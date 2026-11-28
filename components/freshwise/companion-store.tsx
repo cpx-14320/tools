@@ -285,7 +285,7 @@ export function CompanionProvider({ children }: { children: ReactNode }) {
       const unlocked = stageUnlockedBy(current.current, next);
       setMessage(
         unlocked
-          ? `${companionLevel(next).pet.nickname}長大了！解鎖${stageLabel(unlocked)}的樣子 🎉`
+          ? `${companionLevel(next).pet.nickname}長大了！解鎖${stageLabel(unlocked)}的樣子`
           : action === "water"
             ? `收到你的澆水，成長 +${gained}！`
             : `一起玩得好開心，成長 +${gained}！`,
