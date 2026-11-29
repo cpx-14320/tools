@@ -34,13 +34,35 @@ const DateFilterContext = createContext<{
  *  本來是消費紀錄頁在 useEffect 裡 setFilter，但那是**算繪完才跑**的：伺服器先吐出當月
  *  （11 月）的畫面，瀏覽器接手後才切成 10 月，使用者會實際看到數字閃一次。在這裡當成
  *  useState 的初始值讀，伺服器那一輪就已經是 10 月，從頭到尾只有一個畫面。 */
+/** `YYYY-MM` → 那個月的篩選器；不是合法的月份就回 null。 */
+function monthFilterOf(yearMonth: string): DateFilter | null {
+  if (!isValidYearMonth(yearMonth)) return null;
+  const [year, month] = yearMonth.split("-").map(Number);
+  return { ...defaultDateFilter(), mode: "month", year, month };
+}
+
 export function DateFilterProvider({ children }: { children: ReactNode }) {
   const requestedMonth = useSearchParams().get("month") ?? "";
-  const [filter, setFilter] = useState<DateFilter>(() => {
-    if (!isValidYearMonth(requestedMonth)) return defaultDateFilter();
-    const [year, month] = requestedMonth.split("-").map(Number);
-    return { ...defaultDateFilter(), mode: "month", year, month };
-  });
+  const [filter, setFilter] = useState<DateFilter>(() => monthFilterOf(requestedMonth) ?? defaultDateFilter());
+
+  // 記住「上一次套過的 ?month」，網址換了就再套一次。
+  //
+  // 上面那個 useState 初始值只在這個 Provider 挂載時跑一次，而它在 (workspace) 的
+  // layout 裡（ExpensesShell）——從首頁點「查看全部」跳到明細頁是客戶端路由切換，
+  // layout 不會重新挂載，初始值也就不會再跑。結果是首頁翻到 2026/10 、點進去卻
+  // 停在 11 月，只有直接輸網址或重新整理才會對——也就是這段註解本來要解決的問題。
+  //
+  // 修法是在算繪當中比對、當場 setState（React 官方的「依 props 調整 state」寫法），
+  // 不是放進 useEffect：effect 是畫完才跑的，使用者會看到數字先出現 11 月再跳成 10 月。
+  //
+  // 網址沒帶 ?month（底部導覽列切頁、回首頁）時只更新記錄、不動篩選器：幾個頁共用
+  // 同一個期間是故意的（見上面的說明）。順便讓下一次帶著同一個月進來時又會生效。
+  const [appliedMonth, setAppliedMonth] = useState(requestedMonth);
+  if (requestedMonth !== appliedMonth) {
+    setAppliedMonth(requestedMonth);
+    const requested = monthFilterOf(requestedMonth);
+    if (requested) setFilter(requested);
+  }
   const [compare, setCompare] = useState<CompareSetting>(defaultCompareSetting);
 
   return <DateFilterContext.Provider value={{ filter, setFilter, compare, setCompare }}>{children}</DateFilterContext.Provider>;
