@@ -3183,5 +3183,18 @@ background:
 `margin-top:8px`，擺進 `align-items:center` 的標題列會往下偏一截。
 
 字級與粗細跟同一頁的「登出」對齊：區塊標題是 semibold，`action` 會繼承成粗體，而
-`.fw-section-action` 只有 13px。所以加一個 `text.linkAction` token（14px、weight 500、
-品牌綠）——跟 `DangerButton` md 同形狀只差顏色，設定頁這兩顆文字按鈕字級才不會一大一小。
+`.fw-section-action` 只有 13px。先用一個 `text.linkAction` token 處理，隨即改成下面那條
+——樣式統一到 `.fw-section-action` 本身，token 收掉。
+
+### E. 區塊標題右邊的文字連結統一一種樣式
+
+「看全部 →」「查看菜籃 →」「總覽 →」原本三種長相：第一個繼承標題的 20px semibold、第二個
+掛 `.fw-leaf-link`（13px/700）、第三個剛加的 token。改成樣式只在 `.fw-section-action`
+定義一次——`14px / weight 500 / var(--fw-green)`，加上
+`.fw-section-action a,button{color:inherit;text-decoration:none}`——呼叫端一律不掛 class。
+
+為什麼不留 token：這個位置的樣式只有一種，留著 token 等於開一個「可以不一樣」的門，
+而三個連結長得不一樣本來就是這次要修的問題。`.fw-leaf-link` 本身留著，它還有三個
+非標題列的用途（詳情頁、夥伴頁、食譜頁的按鈕）。
+
+食譜頁標題右邊那個「約 N 元」不受影響：它自己掛 `text.hint`，Tailwind 的色與字級蓋過繼承值。

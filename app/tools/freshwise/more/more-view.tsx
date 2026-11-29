@@ -195,9 +195,8 @@ export function MoreView({
       <section className="flex flex-col gap-2.5" aria-label="其他小工具">
         {/* 右邊那個「總覽」回的是工具包的入口頁（/），不是這個工具的首頁——這一區列的是
             「其他小工具」，想看全部有哪些工具就該回入口頁。
-            樣式用 text.linkAction：跟下面「登出」同一個形狀（14px、weight 500），只差顏色，
-            不要靠 .fw-section-action 的 13px，也不要用 .fw-leaf-link（有 margin-top）。 */}
-        <SectionTitle leaf action={<Link href="/" className={text.linkAction}>總覽 →</Link>}>其他小工具</SectionTitle>
+            樣式不掛 class，由 .fw-section-action 決定（14px weight 500 綠，跟「登出」同字級）。 */}
+        <SectionTitle leaf action={<Link href="/">總覽 →</Link>}>其他小工具</SectionTitle>
         <Paper variant="flush" className="fw-stack fw-other-tools">
           {authLoading ? <Hint>{copy.loading}</Hint> : otherTools.length === 0 ? <Hint>目前沒有其他小工具的使用權限</Hint> : otherTools.map((tool) => <Link key={tool.toolId} href={tool.href} className="fw-other-tool-link fw-stack-row">
             <IllustratedArt src={OTHER_TOOL_ICONS[tool.toolId]} size={48}/>

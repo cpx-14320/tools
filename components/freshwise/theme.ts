@@ -204,10 +204,6 @@ export const text = {
   note: "text-[13px] text-[#836A54]",
   hint: "text-[13px] text-[#8C7864]",
   error: "text-xs text-[#AE4F4A]",
-  /** 文字型的次要動作（區塊標題右邊的「總覽 →」）。跟設定頁「登出」(DangerButton md)
-   *  同一個形狀——14px、weight 500——只有顏色換成品牌綠；同一列裡兩顆文字按鈕字級不同
-   *  很明顯。區塊標題是 semibold，這顆要自己把 weight 壓回 500，不然會被繼承成粗體。 */
-  linkAction: "text-sm font-medium text-[#6E8C41]",
   meta: "text-xs text-[#836A54]",
   badge: "text-xs font-medium",
   micro: "text-[11px]",
