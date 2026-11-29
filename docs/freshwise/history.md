@@ -3181,3 +3181,7 @@ background:
 寫法跟首頁那幾個區塊的「看全部 →」一致：`SectionTitle` 的 `action` 放一個不掛 class 的
 `<Link>`，字級由 `.fw-section-action` 決定。**不要用 `.fw-leaf-link`**——那條有
 `margin-top:8px`，擺進 `align-items:center` 的標題列會往下偏一截。
+
+字級與粗細跟同一頁的「登出」對齊：區塊標題是 semibold，`action` 會繼承成粗體，而
+`.fw-section-action` 只有 13px。所以加一個 `text.linkAction` token（14px、weight 500、
+品牌綠）——跟 `DangerButton` md 同形狀只差顏色，設定頁這兩顆文字按鈕字級才不會一大一小。
