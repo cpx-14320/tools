@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { describeConfig } from "@/lib/gamebundle/game-config";
 import { canDo, grantCohost, hostLabel, isHost, isOwner, onlineHosts, revokeCohost, transferOwner } from "@/lib/gamebundle/hosts";
-import { DEMO_BANKS, DEMO_PLAY } from "@/lib/gamebundle/mock-data";
+import { DEMO_BANKS } from "@/lib/gamebundle/mock-data";
 import {
   jumpToRound,
   nextRound,
@@ -14,14 +14,15 @@ import {
   type RoundDotState,
 } from "@/lib/gamebundle/session-flow";
 import { canTransitionRound } from "@/lib/gamebundle/state-machine";
-import { initialLives, startSession, useRoom } from "@/components/gamebundle/room-store";
+import { aliveMembers, initialLives, removeMember, revealRound, startSession, useRoom } from "@/components/gamebundle/room-store";
+import { PracticePanel } from "@/components/gamebundle/practice-panel";
 import { PartyPageHeader } from "@/components/gamebundle/page-header";
 import { FaIcon } from "@/components/gamebundle/fa-icon";
 import { SegmentedTabs } from "@/components/gamebundle/form-pieces";
 import { border, colors, gap, radius, spacing, text } from "@/components/gamebundle/theme";
 import {
   ConnectionBadge,
-  InsetPanel,
+  IconAction,
   PartyButton,
   PartyButtonLink,
   PartyCard,
@@ -50,6 +51,10 @@ export default function HostPage() {
 
   const bank = DEMO_BANKS.find((b) => b.id === state.bankId) ?? DEMO_BANKS[0];
   const questionIds = bank.questions.map((q) => q.id);
+  // 作答狀況是真的：分母是還在場的有效參賽者，分子是這一題真的送出答案的人
+  const alive = aliveMembers(state);
+  const answered = alive.filter((m) => state.answers[m.id]).length;
+  const question = bank.questions[(Math.max(state.progress?.roundIndex ?? 1, 1) - 1) % bank.questions.length];
   const progress = state.progress;
   const me = state.meId;
   const amHost = isHost(state.hostCtx, me);
@@ -174,10 +179,10 @@ export default function HostPage() {
                 作答狀況
               </span>
               <span className={`${text.card} tabular-nums`} style={{ color: colors.ink }}>
-                {DEMO_PLAY.answered} / {DEMO_PLAY.eligible}
+                {answered} / {alive.length}
               </span>
             </div>
-            <ProgressBar value={DEMO_PLAY.answered} max={DEMO_PLAY.eligible} />
+            <ProgressBar value={answered} max={Math.max(alive.length, 1)} />
             <span className={text.micro} style={{ color: colors.muted }}>
               現場沒有手機的人由主持人代答，代答會留下紀錄；一般玩家的答案主持人不能覆寫。
             </span>
@@ -219,7 +224,8 @@ export default function HostPage() {
                   icon="eye"
                   disabled={!amHost || !canTransitionRound(progress.phase, "REVEALED")}
                   onClick={() => {
-                    act((p) => setPhase(p, "REVEALED", { actor: me }));
+                    // 公布＝判定答對名單、扣命、寫進紀錄（跟玩家那一頁走同一支）
+                    setError(revealRound(state.code, question.correctOptionIds, state.config.gameId === "consensus").error);
                     router.push(`/party/room/${state.code}/result`);
                   }}
                 >
@@ -231,6 +237,7 @@ export default function HostPage() {
                   disabled={!amHost}
                   onClick={() => {
                     act((p) => nextRound(p, questionIds, { actor: me }));
+                    update({ answers: {} });
                     router.push(`/party/room/${state.code}/play`);
                   }}
                 >
@@ -264,11 +271,21 @@ export default function HostPage() {
             可以同時有很多位。主控的手機沒電或當掉時，其他主持人可以直接接手。
           </span>
 
+          {state.members.length === 0 ? (
+            <span className={text.hint} style={{ color: colors.muted }}>
+              房間裡還沒有人
+            </span>
+          ) : null}
           {state.members.map((m) => {
             const label = hostLabel(state.hostCtx, m.id);
             const owner = isOwner(state.hostCtx, m.id);
             return (
-              <SettingRow key={m.id} icon={owner ? "crown" : "user"} label={m.nickname} note={m.connection === "offline" ? "離線中" : undefined}>
+              <SettingRow
+                key={m.id}
+                icon={owner ? "crown" : m.manual ? "hand" : "user"}
+                label={`${m.nickname}${m.manual ? "（代答）" : ""}`}
+                note={m.connection === "offline" ? "離線中" : undefined}
+              >
                 <span className={`flex items-center ${gap.sm}`}>
                   {label ? <Pill tone={owner ? "danger" : "yellow"}>{label}</Pill> : null}
                   {owner ? null : (
@@ -282,6 +299,14 @@ export default function HostPage() {
                         setError(result.error);
                         if (!result.error) update({ hostCtx: result.ctx });
                       }}
+                    />
+                  )}
+                  {owner ? null : (
+                    <IconAction
+                      icon="user-minus"
+                      label={`把 ${m.nickname} 移出房間`}
+                      tone={colors.danger}
+                      onClick={() => setError(removeMember(state.code, m.id).error)}
                     />
                   )}
                 </span>
@@ -310,21 +335,10 @@ export default function HostPage() {
             </PartyButton>
           </div>
 
-          <InsetPanel className="mt-2">
-            <span className={text.micro} style={{ color: colors.muted }}>
-              示範用：這台裝置目前是「{state.members.find((m) => m.id === me)?.nickname ?? me}」。
-              接上伺服器之後，身分由席位權杖決定，不能自己切換。
-            </span>
-          </InsetPanel>
-          <div className={`flex ${gap.sm} pt-2`}>
-            {state.members.slice(0, 4).map((m) => (
-              <PartyButton key={m.id} tone={m.id === me ? "primary" : "ghost"} onClick={() => update({ meId: m.id })}>
-                {m.nickname}
-              </PartyButton>
-            ))}
-          </div>
         </PartyCard>
       ) : null}
+
+      {tab === "members" ? <PracticePanel /> : null}
 
       {tab === "log" ? (
         <>

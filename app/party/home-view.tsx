@@ -1,8 +1,10 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import type { GateResult } from "@/lib/gamebundle/access";
 import { GAMES } from "@/lib/gamebundle/games";
-import { DEMO_ROOM_CODE } from "@/lib/gamebundle/mock-data";
+import { DEFAULTS } from "@/lib/gamebundle/types";
+import { createRoom } from "@/components/gamebundle/room-store";
 import { ArtImg } from "@/components/gamebundle/art-img";
 import { FaIcon } from "@/components/gamebundle/fa-icon";
 import { GameCoverCard } from "@/components/gamebundle/game-pieces";
@@ -17,7 +19,29 @@ import { EntryTile, PartyCard, SectionTitle, StrokeText } from "@/components/gam
  * 按到「建立房間」或「加入房間」。
  */
 export function HomeView({ hostGate }: { hostGate: GateResult }) {
+  const router = useRouter();
   const hotGames = GAMES.slice(0, 4);
+
+  /**
+   * 快速試玩：當場建一間個人賽的房間，房主參賽，另外放三位代答玩家——
+   * **湊得剛好可以按「開始遊戲」**，不用先去建房、再開三個分頁加入。
+   *
+   * 這裡放代答玩家是刻意的：想測真的加入流程就走「建立房間」＋「輸入代碼加入」，
+   * 想一秒看到遊戲流程就按這顆。
+   */
+  function quickPlay() {
+    const code = createRoom({
+      name: "快速試玩房",
+      mode: "solo",
+      capacity: DEFAULTS.capacity,
+      password: null,
+      hostCompetes: true,
+      hostNickname: "主持人",
+      hostAvatarId: "avatar-10",
+      practicePlayers: 3,
+    });
+    router.push(`/party/room/${code}/lobby`);
+  }
 
   return (
     <div className={`flex flex-col ${spacing.section} pb-2`}>
@@ -58,11 +82,12 @@ export function HomeView({ hostGate }: { hostGate: GateResult }) {
           tone="purple"
         />
         <EntryTile
-          href={`/party/room/${DEMO_ROOM_CODE}/lobby`}
+          onClick={quickPlay}
           icon="rocket"
           artSlot={<ArtImg artKey="mascot-champion" alt="" size={48} rounded={false} />}
           label="快速試玩"
           tone="green"
+          note="含 3 位代答玩家"
         />
       </div>
 
@@ -79,7 +104,8 @@ export function HomeView({ hostGate }: { hostGate: GateResult }) {
       <PartyCard tone="navy" className="flex items-center gap-2">
         <FaIcon icon="circle-info" size={16} color={colors.yellow} />
         <span className={text.note} style={{ color: "#FFFFFF" }}>
-          目前是版面試玩階段：房間、題目與分數都是假資料，還沒有真的跨裝置連線。
+          目前是本機試玩階段：房間、玩家、分數都是真的（存在這台裝置、重新整理還在），
+          題目用的是範例題庫，但還沒有跨裝置連線——別人的手機連不進你開的房間。
         </span>
       </PartyCard>
     </div>

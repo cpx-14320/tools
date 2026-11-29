@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { defaultConfig, estimateMinutes } from "@/lib/gamebundle/game-config";
 import { GAME_STATUS_LABELS, type GameMeta } from "@/lib/gamebundle/games";
-import { DEMO_ROOM_CODE } from "@/lib/gamebundle/mock-data";
+import { applyGame, lastRoomCode } from "@/components/gamebundle/room-store";
 import { PartyPageHeader } from "@/components/gamebundle/page-header";
 import { ArtImg } from "@/components/gamebundle/art-img";
 import { FaIcon } from "@/components/gamebundle/fa-icon";
@@ -72,7 +72,15 @@ export function GameDetailView({ game }: { game: GameMeta }) {
         icon="gamepad"
         block
         disabled={unavailable}
-        onClick={() => router.push(`/party/room/${DEMO_ROOM_CODE}/lobby`)}
+        onClick={() => {
+          const code = lastRoomCode();
+          if (!code) {
+            router.push("/party/rooms");
+            return;
+          }
+          applyGame(code, game.id);
+          router.push(`/party/room/${code}/lobby`);
+        }}
       >
         {unavailable ? "這款還沒開放" : "套用此遊戲"}
       </PartyButton>

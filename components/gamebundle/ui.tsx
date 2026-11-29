@@ -472,16 +472,19 @@ export function SettingRow({
   );
 }
 
-/** 首頁那三個大方塊（建立房間／輸入代碼加入／快速試玩）。 */
+/** 首頁那三個大方塊（建立房間／輸入代碼加入／快速試玩）。
+ *  給 href 是連結，給 onClick 是按鈕（「快速試玩」要先建一間房才知道要去哪個房號）。 */
 export function EntryTile({
   href,
+  onClick,
   icon,
   artSlot,
   label,
   tone,
   note,
 }: {
-  href: string;
+  href?: string;
+  onClick?: () => void;
   icon: string;
   /** 插畫（用 ArtImg 傳進來，這支不直接依賴素材清冊） */
   artSlot?: ReactNode;
@@ -495,12 +498,10 @@ export function EntryTile({
     green: "linear-gradient(180deg, #A5F08A 0%, #3FC91F 100%)",
   }[tone];
 
-  return (
-    <Link
-      href={href}
-      className={`flex flex-col items-center gap-1 ${radius.cardLarge} px-2 py-3 text-center transition-transform active:translate-y-[2px]`}
-      style={{ background: bg, border: border.solid, boxShadow: "0 6px 0 rgba(23,33,59,0.3)" }}
-    >
+  const className = `flex flex-col items-center gap-1 ${radius.cardLarge} px-2 py-3 text-center transition-transform active:translate-y-[2px]`;
+  const style = { background: bg, border: border.solid, boxShadow: "0 6px 0 rgba(23,33,59,0.3)" };
+  const inner = (
+    <>
       <span className="relative">
         {artSlot}
         <span className="absolute -right-1 -top-1">
@@ -515,6 +516,20 @@ export function EntryTile({
           {note}
         </span>
       ) : null}
+    </>
+  );
+
+  if (!href) {
+    return (
+      <button type="button" onClick={onClick} className={className} style={style}>
+        {inner}
+      </button>
+    );
+  }
+
+  return (
+    <Link href={href} className={className} style={style}>
+      {inner}
     </Link>
   );
 }

@@ -2,13 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { DEMO_BANKS, DEMO_PLAY } from "@/lib/gamebundle/mock-data";
-import { applyLives, roundPoints } from "@/lib/gamebundle/scoring";
-import { settleRound, setPhase } from "@/lib/gamebundle/session-flow";
+import { DEMO_BANKS } from "@/lib/gamebundle/mock-data";
+import { teamScoreRows } from "@/lib/gamebundle/answers";
+import { roundPoints } from "@/lib/gamebundle/scoring";
 import { isHost } from "@/lib/gamebundle/hosts";
 import { findGame } from "@/lib/gamebundle/games";
 import type { Question } from "@/lib/gamebundle/types";
-import { useRoom } from "@/components/gamebundle/room-store";
+import { aliveMembers, revealRound, submitAnswer, useRoom } from "@/components/gamebundle/room-store";
 import { FaIcon } from "@/components/gamebundle/fa-icon";
 import { ArtImg } from "@/components/gamebundle/art-img";
 import { CountdownRing, OptionButton, QuestionCard, QuestionProgressDots, RoundMeta, WaitingPanel } from "@/components/gamebundle/quiz-pieces";
@@ -22,7 +22,11 @@ import { InsetPanel, PartyButton, PartyCard, Pill, ProgressBar, RoundIconButton 
  *
  * **題目與第幾題都從房間狀態讀**（room-store），所以：
  * - 主持人在控制台按「跳到第 5 題」，這一頁跟著換題。
- * - 重新整理之後還在同一題，不會回到第 1 題。
+ * - 重新整理之後還在同一題，而且**自己送出的答案還在**（答案存房間裡，不是存在這個元件）。
+ *
+ * **作答進度與答對名單都是真的**：答案記在房間的 `answers` 裡（一人一票、送出後不能改），
+ * 公布時由 `settleAnswers` 判定——沒作答的算答錯，投票題比多數派。
+ * 所以同一個瀏覽器開三個分頁當三個人，「已作答 2 / 3」就是真的 2 / 3。
  *
  * 換題時要把倒數與已選的答案清掉。這裡**用 key 讓 React 重新掛載**而不是在 effect 裡
  * setState——後者是串聯更新（eslint 的 react-hooks/set-state-in-effect 會擋），
@@ -30,7 +34,7 @@ import { InsetPanel, PartyButton, PartyCard, Pill, ProgressBar, RoundIconButton 
  */
 export default function PlayPage() {
   const router = useRouter();
-  const { state, update } = useRoom();
+  const { state } = useRoom();
 
   const bank = DEMO_BANKS.find((b) => b.id === state.bankId) ?? DEMO_BANKS[0];
   const roundIndex = Math.max(state.progress?.roundIndex ?? 1, 1);
@@ -45,6 +49,20 @@ export default function PlayPage() {
   const myLives = state.lives[state.meId] ?? state.config.lives;
   const eliminated = survival && myLives <= 0;
 
+  // 這一題的作答狀況。分母是還在場的有效參賽者（純主持人、已淘汰、已移出的都不算）
+  const eligibleIds = aliveMembers(state).map((m) => m.id);
+  const answeredCount = eligibleIds.filter((id) => state.answers[id]).length;
+  const myAnswer = state.answers[state.meId]?.optionId ?? null;
+  const canHost = isHost(state.hostCtx, state.meId);
+  // 純主持人（建房時「主持人也要參賽」關著）不作答、不計分、不占分母，
+  // 所以這一頁給他看的是「現場進度」而不是四個選項（規劃書 3）
+  const competing = eligibleIds.includes(state.meId);
+
+  /** 公布這一題。判定與扣命都在 room-store 的 revealRound（主持台按「公布」走同一支）。 */
+  function settle() {
+    revealRound(state.code, question.correctOptionIds, isVote);
+    router.push(`/party/room/${state.code}/result`);
+  }
 
   // 被淘汰的人不作答、改看觀戰（規劃書 6.3：淘汰後可以觀戰，但不計分）
   if (eliminated) {
@@ -76,46 +94,25 @@ export default function PlayPage() {
       speedBonus={state.config.speedBonus}
       gameName={game?.name ?? "問答遊戲"}
       isVote={isVote}
-      lives={survival ? myLives : null}
+      lives={survival && competing ? myLives : null}
       maxLives={state.config.lives}
       code={state.code}
-      canHost={isHost(state.hostCtx, state.meId)}
+      canHost={canHost}
+      competing={competing}
+      answered={answeredCount}
+      eligible={eligibleIds.length}
+      myAnswer={myAnswer}
+      teams={teamScoreRows({
+        teams: state.teams,
+        members: state.members,
+        records: state.progress?.records ?? [],
+        lives: state.lives,
+        survival,
+      })}
       history={(state.progress?.records ?? []).map((r) => r.correctMemberIds.length >= r.wrongMemberIds.length)}
-      onLock={() =>
-        update((prev) => {
-          if (!prev.progress) return {};
-          return { progress: setPhase(prev.progress, "LOCKED", { actor: prev.meId }).progress };
-        })
-      }
-      onSettle={(correct) => {
-        update((prev) => {
-          if (!prev.progress) return {};
-          // 示範用的結算：這台裝置答對就算答對，其他人用假資料湊。
-          // 接上伺服器後這一段整個不見——答對名單由後端判定。
-          const correctIds = correct ? [prev.meId, "member-2", "member-3"] : ["member-2", "member-3"];
-          const wrongIds = correct ? ["member-5"] : [prev.meId, "member-5"];
-          const locked = prev.progress.phase === "OPEN" ? setPhase(prev.progress, "LOCKED", { actor: prev.meId }).progress : prev.progress;
-          const settled = settleRound(locked, { correctMemberIds: correctIds, wrongMemberIds: wrongIds }, { actor: prev.meId }).progress;
-
-          // 生存賽才扣命。**全員答錯時不扣**（applyLives 內建那條例外）。
-          if (prev.config.lives <= 0) return { progress: settled };
-          const players = prev.members
-            .filter((m) => m.role === "player" || m.competing)
-            .map((m) => ({
-              memberId: m.id,
-              nickname: m.nickname,
-              avatarId: m.avatarId,
-              teamId: m.teamId,
-              lives: prev.lives[m.id] ?? prev.config.lives,
-              score: 0,
-              streak: 0,
-              eliminatedAtRound: (prev.lives[m.id] ?? prev.config.lives) <= 0 ? settled.roundIndex : null,
-            }));
-          const { lives } = applyLives({ players, correctIds, wrongIds });
-          return { progress: settled, lives: { ...prev.lives, ...lives } };
-        });
-        router.push(`/party/room/${state.code}/result`);
-      }}
+      onSubmit={(optionId) => submitAnswer(state.code, state.meId, optionId)}
+      onSettle={settle}
+      onPeek={() => router.push(`/party/room/${state.code}/result`)}
       onBack={() => router.push(`/party/room/${state.code}/lobby`)}
     />
   );
@@ -133,9 +130,15 @@ function RoundPlay({
   maxLives,
   code,
   canHost,
+  competing,
+  answered,
+  eligible,
+  myAnswer,
+  teams,
   history,
-  onLock,
+  onSubmit,
   onSettle,
+  onPeek,
   onBack,
 }: {
   question: Question;
@@ -151,15 +154,25 @@ function RoundPlay({
   maxLives: number;
   code: string;
   canHost: boolean;
+  /** 我是不是參賽者。純主持人是 false——看得到進度，但沒有選項可以按 */
+  competing: boolean;
+  /** 已作答人數 / 有效參賽者（都是真的，從房間的 answers 算出來） */
+  answered: number;
+  eligible: number;
+  /** 我這一題送出的選項（沒送出是 null）。**重新整理之後還在** */
+  myAnswer: string | null;
+  teams: { teamId: string; name: string; colorId: string; score: number }[];
   history: boolean[];
-  onLock: () => void;
-  onSettle: (correct: boolean) => void;
+  onSubmit: (optionId: string) => void;
+  onSettle: () => void;
+  onPeek: () => void;
   onBack: () => void;
 }) {
   const [seconds, setSeconds] = useState(duration);
-  const [picked, setPicked] = useState<string | null>(null);
-  const [locked, setLocked] = useState(false);
+  const [picked, setPicked] = useState<string | null>(myAnswer);
   const [muted, setMuted] = useState(false);
+
+  const locked = myAnswer !== null;
 
   useEffect(() => {
     if (locked || seconds <= 0) return;
@@ -169,7 +182,6 @@ function RoundPlay({
 
   const timeUp = seconds <= 0;
   const correct = picked ? question.correctOptionIds.includes(picked) : false;
-  const answered = Math.min(DEMO_PLAY.answered + (locked ? 1 : 0), DEMO_PLAY.eligible);
 
   // 這一題的預估得分。算繪期間不呼叫 Date.now()，用「已經過幾秒」這個相對量即可
   // （正式版在伺服器端用收件時間算）。
@@ -182,12 +194,6 @@ function RoundPlay({
         deadlineAt: duration * 1000,
       })
     : 0;
-
-  function submit() {
-    if (!picked) return;
-    setLocked(true);
-    onLock();
-  }
 
   return (
     <div className={`flex flex-col ${spacing.card} pb-2`}>
@@ -202,7 +208,7 @@ function RoundPlay({
         </div>
       </header>
 
-      <TeamScorePills teams={DEMO_PLAY.teamScores} />
+      <TeamScorePills teams={teams} />
 
       {lives !== null ? (
         <div className={`flex items-center justify-center ${gap.xs}`}>
@@ -224,7 +230,7 @@ function RoundPlay({
       ) : null}
 
       <div className="flex items-center justify-between gap-2">
-        <RoundMeta roundIndex={roundIndex} totalRounds={totalRounds} answered={answered} eligible={DEMO_PLAY.eligible} />
+        <RoundMeta roundIndex={roundIndex} totalRounds={totalRounds} answered={answered} eligible={eligible} />
       </div>
 
       <div className="flex justify-center">
@@ -235,19 +241,39 @@ function RoundPlay({
 
       <QuestionCard prompt={question.prompt} mediaKey="mascot-thinking" />
 
-      {locked ? (
+      {!competing ? (
         <>
-          <WaitingPanel answered={answered} eligible={DEMO_PLAY.eligible} />
+          <PartyCard tone="panel" className={`flex flex-col ${gap.sm}`}>
+            <span className={`flex items-center ${gap.xs} ${text.cardTitle}`} style={{ color: colors.ink }}>
+              <FaIcon icon="microphone-lines" size={15} color={colors.purple} /> 你是純主持人，這一題不作答
+            </span>
+            <div className="flex items-center justify-between">
+              <span className={text.note} style={{ color: colors.muted }}>
+                作答進度
+              </span>
+              <span className={`${text.label} tabular-nums`} style={{ color: colors.ink }}>
+                {answered} / {eligible}
+              </span>
+            </div>
+            <ProgressBar value={answered} max={Math.max(eligible, 1)} />
+            <span className={text.micro} style={{ color: colors.muted }}>
+              要一起玩的話，建房時把「主持人也要參賽」打開。
+            </span>
+          </PartyCard>
+        </>
+      ) : locked ? (
+        <>
+          <WaitingPanel answered={answered} eligible={eligible} />
           <PartyCard tone="panel" className={`flex flex-col ${gap.sm}`}>
             <div className="flex items-center justify-between">
               <span className={text.note} style={{ color: colors.muted }}>
                 作答進度
               </span>
               <span className={`${text.label} tabular-nums`} style={{ color: colors.ink }}>
-                {answered} / {DEMO_PLAY.eligible}
+                {answered} / {eligible}
               </span>
             </div>
-            <ProgressBar value={answered} max={DEMO_PLAY.eligible} />
+            <ProgressBar value={answered} max={Math.max(eligible, 1)} />
             <div className="flex items-center justify-between">
               <span className={text.note} style={{ color: colors.muted }}>
                 {isVote ? "多數派才有分，等大家投完" : `這一題預估得分${speedBonus ? "（含速度加成）" : ""}`}
@@ -275,13 +301,19 @@ function RoundPlay({
         </div>
       )}
 
-      {locked ? null : (
-        <PartyButton tone="primary" icon="paper-plane" block onClick={submit} disabled={!picked || timeUp}>
+      {locked || !competing ? null : (
+        <PartyButton
+          tone="primary"
+          icon="paper-plane"
+          block
+          onClick={() => picked && onSubmit(picked)}
+          disabled={!picked || timeUp}
+        >
           {timeUp ? "時間到" : picked ? "送出並鎖定" : "選一個答案"}
         </PartyButton>
       )}
 
-      {timeUp && !locked ? (
+      {timeUp && !locked && competing ? (
         <div className={`flex items-center ${gap.sm} ${radius.field} p-2`} style={{ background: "rgba(255,255,255,0.75)", border: border.thin }}>
           <ArtImg artKey="mascot-wrong" alt="" size={36} rounded={false} />
           <span className={text.note} style={{ color: colors.ink }}>
@@ -290,10 +322,17 @@ function RoundPlay({
         </div>
       ) : null}
 
+      {/* 公布是主持人的事（其他人只能看目前結果）——不然誰先按誰決定全場的進度 */}
       <div className="flex items-center justify-between">
-        <PartyButton tone="ghost" icon="forward" onClick={() => onSettle(correct)}>
-          看回合結果
-        </PartyButton>
+        {canHost ? (
+          <PartyButton tone="yellow" icon="bullhorn" onClick={onSettle}>
+            公布答案（{answered} / {eligible} 已作答）
+          </PartyButton>
+        ) : (
+          <PartyButton tone="ghost" icon="forward" onClick={onPeek}>
+            看回合結果
+          </PartyButton>
+        )}
       </div>
     </div>
   );

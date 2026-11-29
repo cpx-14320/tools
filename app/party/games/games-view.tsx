@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { GAME_CATEGORIES, gamesInCategory } from "@/lib/gamebundle/games";
 import type { GameId } from "@/lib/gamebundle/types";
-import { DEMO_ROOM_CODE } from "@/lib/gamebundle/mock-data";
+import { applyGame, lastRoomCode } from "@/components/gamebundle/room-store";
 import { CategoryPills, GameCoverCard, GameDetailBar } from "@/components/gamebundle/game-pieces";
 import { PartyPageHeader } from "@/components/gamebundle/page-header";
 import { spacing, text } from "@/components/gamebundle/theme";
@@ -33,7 +33,20 @@ export function GamesView() {
 
       {detail ? (
         <>
-          <GameDetailBar game={detail} onApply={() => router.push(`/party/room/${DEMO_ROOM_CODE}/lobby`)} />
+          <GameDetailBar
+            game={detail}
+            onApply={() => {
+              // 套用到「這台裝置最後碰過的房間」。還沒有房間就先去建一間
+              // （不要導到一個不存在的房號）
+              const code = lastRoomCode();
+              if (!code) {
+                router.push("/party/rooms");
+                return;
+              }
+              applyGame(code, detail.id);
+              router.push(`/party/room/${code}/lobby`);
+            }}
+          />
           <PartyCard tone="navy" className="flex flex-col gap-1">
             {detail.rules.map((rule) => (
               <span key={rule} className={text.note} style={{ color: "#FFFFFF" }}>

@@ -5,6 +5,8 @@ import { useState } from "react";
 import { DEMO_BANKS } from "@/lib/gamebundle/mock-data";
 import { eligibleFor, type LotteryCandidate } from "@/lib/gamebundle/lottery";
 import { consensusWinners } from "@/lib/gamebundle/scoring";
+import { memberScores, tallyVotes } from "@/lib/gamebundle/answers";
+import { eligibleMembers } from "@/lib/gamebundle/room";
 import { findGame } from "@/lib/gamebundle/games";
 import { drawFromPool } from "@/lib/gamebundle/rewards";
 import { nextRound, recordLotteryWinner } from "@/lib/gamebundle/session-flow";
@@ -52,31 +54,30 @@ export default function ResultPage() {
   // 這一關被扣到 0 的人（示範用：直接看目前的生命表）
   const eliminatedNow = survival ? wrongIds.filter((id) => (state.lives[id] ?? state.config.lives) <= 0) : [];
 
-  // 默契大考驗的票數：示範用，用題號與選項位置算出固定的分佈（每次看都一樣）
-  const votes: Record<string, number> = {};
-  if (isVote) {
-    question.options.forEach((option, index) => {
-      votes[option.id] = ((roundIndex * 7 + index * 5) % 6) + 1;
-    });
-  }
+  // 默契大考驗的票數：**真的票數**，從這一題每個人按了什麼算出來
+  const eligible = eligibleMembers(state.members);
+  const votes = tallyVotes(state.answers, eligible.map((m) => m.id));
   const majority = isVote ? consensusWinners(votes) : [];
 
   function draw() {
     if (!progress || !record) return;
     setDrawing(true);
 
-    const candidates: LotteryCandidate[] = state.members
-      .filter((m) => m.role === "player")
-      .map((m) => ({
+    // 抽獎池是**這個房間真的在場的人**（純主持人不算，被淘汰的不算）
+    const scores = memberScores(progress.records);
+    const candidates: LotteryCandidate[] = eligible.map((m) => {
+      const alive = !survival || (state.lives[m.id] ?? state.config.lives) > 0;
+      return {
         memberId: m.id,
         nickname: m.nickname,
         teamId: m.teamId,
         correct: correctIds.includes(m.id),
-        score: correctIds.includes(m.id) ? 1000 : 0,
-        alive: true,
+        score: scores[m.id] ?? 0,
+        alive,
         wonBefore: state.winners.some((w) => w.memberId === m.id && !w.voidReason),
-        eliminated: false,
-      }));
+        eliminated: !alive,
+      };
+    });
 
     const pool = eligibleFor(state.pool.eligibility, candidates, { allowRepeatWinners: state.pool.allowRepeatWinners });
     // 可重現的亂數：同一關重抽會抽到同一個人，示範時才看得出「結果在動畫前就定了」
@@ -122,7 +123,8 @@ export default function ResultPage() {
     if (!progress) return;
     const questionIds = bank.questions.map((q) => q.id);
     const { progress: next } = nextRound(progress, questionIds, { actor: state.meId });
-    update({ progress: next });
+    // 換題就把上一題的答案清掉（一題一份；留著會讓下一題一開始就顯示「已作答」）
+    update({ progress: next, answers: {} });
     router.push(next.finished ? `/party/room/${state.code}/final` : `/party/room/${state.code}/play`);
   }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { eligibleMembers } from "@/lib/gamebundle/room";
 import { useRoom } from "@/components/gamebundle/room-store";
 import { PartyPageHeader } from "@/components/gamebundle/page-header";
 import { ArtImg } from "@/components/gamebundle/art-img";
@@ -16,11 +17,14 @@ import { PartyButtonLink, PartyCard, Pill, StrokeText } from "@/components/gameb
 export default function SpectatePage() {
   const { state } = useRoom();
 
+  // 存活人數是真的：生存賽看生命值（0 就是淘汰），積分賽沒有淘汰所以全部算存活
+  const survival = state.config.lives > 0;
+  const isAlive = (id: string) => !survival || (state.lives[id] ?? state.config.lives) > 0;
+  const players = eligibleMembers(state.members);
+
   const teams = state.teams.map((team) => {
     const members = state.members.filter((m) => m.teamId === team.id);
-    // 示範用：假設每隊有一位被淘汰
-    const alive = Math.max(members.length - (team.order % 2), 0);
-    return { team, total: members.length, alive };
+    return { team, total: members.length, alive: members.filter((m) => isAlive(m.id)).length };
   });
 
   return (
@@ -37,8 +41,27 @@ export default function SpectatePage() {
 
       <PartyCard tone="panel" className={`flex flex-col ${gap.sm}`}>
         <span className={`flex items-center ${gap.xs} ${text.cardTitle}`} style={{ color: colors.ink }}>
-          <FaIcon icon="users" size={16} color={colors.purple} /> 隊伍狀態（存活成員 / 總人數）
+          <FaIcon icon="users" size={16} color={colors.purple} />{" "}
+          {state.teams.length > 0 ? "隊伍狀態（存活成員 / 總人數）" : `場上狀態（還有 ${players.filter((m) => isAlive(m.id)).length} / ${players.length} 人）`}
         </span>
+        {state.teams.length === 0
+          ? players.map((m) => (
+              <div
+                key={m.id}
+                className={`flex items-center justify-between ${radius.field} px-3 py-2`}
+                style={{
+                  background: isAlive(m.id) ? "rgba(255,255,255,0.85)" : "rgba(200,210,232,0.9)",
+                  border: border.thin,
+                  opacity: isAlive(m.id) ? 1 : 0.75,
+                }}
+              >
+                <span className={text.bodyStrong} style={{ color: colors.ink }}>
+                  {m.nickname}
+                </span>
+                {isAlive(m.id) ? <Pill tone="success">存活</Pill> : <Pill tone="danger">已淘汰</Pill>}
+              </div>
+            ))
+          : null}
         {teams.map(({ team, total, alive }) => (
           <div
             key={team.id}
