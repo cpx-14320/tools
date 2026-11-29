@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { ConfirmModal } from "@/components/expenses/confirm-modal";
 import { MonthFilterPicker } from "@/components/expenses/date-filter-picker";
@@ -37,6 +37,27 @@ import { goalProgress, type SavingsGoalDTO } from "@/lib/expenses/goals";
 import { petOsLines } from "@/lib/expenses/pet-os";
 import { formatCurrency, formatDateWithWeekday } from "@/lib/format";
 
+/** 內容面板的底：三層疊起來，寫在前面的蓋在上面。
+ *
+ *  1. 村子（main-bg-house.png）——釘在面板的**最底下**、不重複，寬度擐滿。圖本身是
+ *     上半透明、下半才有房子的構圖，所以貼底才是對的——捲到最後會看到一排房子收尾。
+ *  2. 雲（main-bg-cloud.png）——**垂直重複**。首頁的高度跟資料量走（有幾筆收入來源、
+ *     幾個預算、存錢目標有沒有），寫死一張的話資料一多底下就空了一大段；
+ *     repeat-y 不管頁面多長都填得滿。
+ *  3. 跟其他頁共用的漸層（gradient.page）在最底層當底色。
+ *
+  *  兩張圖都是透明背景的淡色插畫，疊在漸層上面不會把底色蓋掉，卡片都是白底不受影響。
+ *  用 CSS background 而不是 <img>：這是裝飾、不是內容，不該進無障礙樹，也不必為它排版。 */
+const PANEL_BACKGROUND: CSSProperties = {
+  backgroundImage: `url("/expenses/main-bg-house.png"), url("/expenses/main-bg-cloud.png"), ${gradient.page}`,
+  backgroundRepeat: "no-repeat, repeat-y, no-repeat",
+  // 村子釘在「底部導覽列之上」而不是面板的最底邊：導覽列是不透明的白色橫列、總是蓋在
+  // 最下面，貼底的話整排房子有一半藏在它底下、只露出屋頂。位移跟浮動按鈕一樣要把
+  // safe-area 算進去（iPhone 底部那條橪條）。
+  backgroundPosition: "center bottom calc(env(safe-area-inset-bottom) + 4rem), top center, center",
+  backgroundSize: "100% auto, 100% auto, cover",
+};
+
 /** 首頁的主視覺＋底下那張蓋上來的白色內容面板，比照搭乘車首頁的版型
  *  （app/tools/transit/home-view.tsx）。
  *
@@ -65,7 +86,7 @@ function HeroShell({ children, overlay, image }: { children: ReactNode; overlay:
           就是把主視覺的下緣蓋住（-mt-16 配圓角），透明的話插畫會從圓角裡透出來。 */}
       <div
         className="relative z-10 -mt-16 flex-1 rounded-t-[2rem] px-5 pb-28 pt-5 shadow-[0_-8px_24px_-8px_rgba(111,95,214,0.2)]"
-        style={{ background: gradient.page }}
+        style={PANEL_BACKGROUND}
       >
         {children}
       </div>
