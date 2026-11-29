@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useAuth } from "@/components/auth-provider";
 import { BrandMark } from "@/components/brand-mark";
-import { Badge, ButtonLink, IconTile, ListCard, ListRow, SectionLabel } from "@/components/ui";
+import { ButtonLink, FaIcon, IconTile, ListCard, ListRow, SectionLabel, ToolIcon } from "@/components/ui";
 import { TOOLS_REGISTRY } from "@/lib/tools-registry";
 
 /** 工具入口頁——這個站的「首頁」，長得像 App 的主畫面：
@@ -67,38 +67,50 @@ export function HubView() {
 
       <div>
         <SectionLabel>小工具</SectionLabel>
-        <ListCard>
+        {/* 格狀、一列五個、只有圖示跟名字——工具變多之後清單會一路往下長，而「挑一個
+            工具進去」這件事本來就是用認圖示的，不是逐行讀說明。說明文字改放在工具
+            自己的頁面與登入頁的「登入後可以使用」那一區。 */}
+        <div className="grid grid-cols-5 gap-0.5 rounded-2xl border border-line bg-surface p-2 shadow-[0_6px_20px_-8px_rgba(111,95,214,0.2)]">
           {TOOLS_REGISTRY.map((tool) => {
             const hasAccess = !loading && (user?.tools ?? []).includes(tool.toolId);
-            // 沒登入的人看到的不是「需要權限」而是「請先登入」，而且整列會把他帶去登入頁。
-            // 兩種情況都寫「需要權限」又都不能點的話，沒登入的人會以為要跟管理員申請，
-            // 實際上登入完就有了。
+            // 沒登入的人看到的不是「沒權限」而是「點了去登入」——兩種都做成不能點的話，
+            // 沒登入的人會以為要跟管理員申請，實際上登入完就有了。
             const needLogin = !loading && !user;
             const dim = !loading && !hasAccess && !needLogin;
-            const icon = tool.iconImage ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={tool.iconImage} alt="" className={`size-10 object-contain ${dim ? "grayscale" : ""}`} />
-            ) : (
-              // 還沒有插畫的工具用線條圖示墊著，不要用表情符號——理由見 ui.tsx 的 FaIcon。
-              <IconTile icon={tool.faIcon ?? "shapes"} />
+            const cell = (
+              <>
+                <span className="relative">
+                  <ToolIcon tool={tool} size={40} dim={dim} />
+                  {/* 沒權限的那幾個：灰掉之外再掛一把鎖。只靠灰階的話，在一排彩色圖示
+                      中間不夠明確，而且色弱的人分不出來。 */}
+                  {dim && (
+                    <span aria-hidden className="absolute -right-1 -top-1 grid size-4 place-items-center rounded-full bg-muted text-white">
+                      <FaIcon icon="lock" size={8} />
+                    </span>
+                  )}
+                </span>
+                <span className={`line-clamp-2 text-[11px] font-medium leading-tight ${dim ? "text-muted" : "text-ink"}`}>{tool.name}</span>
+              </>
             );
+            const cellClass = "flex flex-col items-center gap-1.5 rounded-xl px-0.5 py-2.5 text-center transition-colors active:bg-surface-2";
+            const href = hasAccess ? tool.href : needLogin ? "/login" : null;
 
-            return (
-              <ListRow
-                key={tool.toolId}
-                href={hasAccess ? tool.href : needLogin ? "/login" : undefined}
-                icon={icon}
-                title={tool.name}
-                desc={tool.description}
-                chevron={hasAccess || needLogin}
-                right={
-                  dim ? <Badge tone="future">需要權限</Badge> : needLogin ? <Badge tone="brand">請先登入</Badge> : undefined
-                }
-                className={dim ? "opacity-60" : ""}
-              />
+            return href ? (
+              <Link key={tool.toolId} href={href} className={cellClass} title={tool.name}>
+                {cell}
+              </Link>
+            ) : (
+              <div key={tool.toolId} className={cellClass} title={dim ? `${tool.name}（需要權限）` : tool.name}>
+                {cell}
+              </div>
             );
           })}
-        </ListCard>
+        </div>
+        {/* 一列小字取代每一格各自掛一個「需要權限」徽章——格子只有 90px 寬，塞不下，
+            而且五個工具裡通常只有一兩個是灰的，講一次就夠。 */}
+        {!loading && user && TOOLS_REGISTRY.some((t) => !(user.tools ?? []).includes(t.toolId)) && (
+          <p className="mt-2 px-1 text-xs text-muted">灰掉的工具還沒開通，找管理者勾一下就能用。</p>
+        )}
       </div>
 
       {/* 帳號那一區只有登入後才有意義。管理後台放在這裡（不是只藏在頁首的小按鈕裡）：

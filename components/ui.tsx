@@ -116,6 +116,48 @@ export function IconTile({ icon, tone = "brand" }: { icon: string; tone?: "brand
   return <span className={`grid size-10 place-items-center rounded-xl ${toneCls}`}>{<FaIcon icon={icon} size={16} />}</span>;
 }
 
+/** 工具的圖示——插畫疊在線條圖示上面，外觀跟記帳本清單列的 IconAvatar 同一組尺寸
+ *  （40px 方塊、rounded-xl、內緣 4px、圖 32px），兩邊並排看起來才是同一套。
+ *
+ *  **為什麼不用 `<img>`**：新工具的插畫常常是「路徑先填好、圖之後再補」，`<img>` 指到
+ *  還不存在的檔案會留下一個破圖圖示。改成 CSS background 疊在 FaIcon 上面：圖檔在就把
+ *  底下那顆蓋住、404 就什麼都不畫、露出底下的線條圖示，兩種情況都不會壞版（做法跟記帳本
+ *  的 IconImg 同一招）。所以 tools-registry 可以放心先填 `/hub/<工具>.png`。 */
+export function ToolIcon({
+  tool,
+  size = 44,
+  /** 不要底下那塊淡紫方塊——已經有自己的外框時（例如管理後台那顆可勾選的方塊）用。 */
+  tile = true,
+  /** 沒權限／沒勾選：整顆灰掉。 */
+  dim = false,
+}: {
+  tool: { name: string; iconImage?: string; faIcon?: string };
+  size?: number;
+  tile?: boolean;
+  dim?: boolean;
+}) {
+  // 幾何完全照記帳本的 IconAvatar（預算支出、資產總表那幾列的圖示就是它）：40px 的
+  // 方塊、rounded-xl、內緣留 4px，圖畫在剩下的 32px 裡。那 4px 不是裝飾——插畫檔自己
+  // 只留了很窄的透明邊，直接鋪滿色塊的話圖會貼著邊，看起來像被框框夾住。
+  return (
+    <span
+      className={`relative grid shrink-0 place-items-center rounded-xl ${tile ? "bg-brand-soft" : ""} ${
+        dim ? "opacity-45 grayscale" : ""
+      }`}
+      style={{ width: size, height: size }}
+    >
+      <FaIcon icon={tool.faIcon ?? "shapes"} size={Math.round(size * 0.42)} className="text-brand" />
+      {tool.iconImage && (
+        <span
+          aria-hidden
+          className="absolute inset-1 bg-contain bg-center bg-no-repeat"
+          style={{ backgroundImage: `url("${tool.iconImage}")` }}
+        />
+      )}
+    </span>
+  );
+}
+
 export function Badge({
   children,
   tone = "neutral",

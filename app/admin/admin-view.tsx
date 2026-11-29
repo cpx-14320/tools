@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
-import { Badge, Button, ButtonLink, Card, CardBody, FaIcon, PageHeader, SectionLabel } from "@/components/ui";
+import { Badge, Button, ButtonLink, Card, CardBody, FaIcon, PageHeader, SectionLabel, ToolIcon } from "@/components/ui";
 import { TOOLS_REGISTRY } from "@/lib/tools-registry";
 import { GamebundleAccessCard } from "./gamebundle-access-card";
 
@@ -247,28 +247,40 @@ export function AdminView() {
                       可用工具
                       {saving && <span className="ml-1.5 text-brand">儲存中…</span>}
                     </p>
+                    {/* 只有圖示、不寫工具名：五個工具排成一列膠囊時，名字加起來會換成
+                        三行，整張卡大半都是重複的字。圖示本身就認得出是哪個工具，滑過去
+                        還有 title 可以確認。
+                        **名字沒有消失，只是不用看的**：每一顆的 aria-label 都是
+                        「<名字> 的 <工具> 權限」，讀螢幕軟體念得出來。 */}
                     <div className="flex flex-wrap gap-2">
                       {TOOLS_REGISTRY.map((tool) => {
                         const on = u.tools.includes(tool.toolId);
                         return (
                           <label
                             key={tool.toolId}
-                            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-within:ring-2 focus-within:ring-brand/40 ${
-                              on ? "border-brand bg-brand-soft text-brand" : "border-line bg-surface text-muted hover:text-ink"
+                            title={`${tool.name}${on ? "（已開通）" : ""}`}
+                            className={`relative grid size-12 cursor-pointer place-items-center rounded-2xl border-2 transition-colors focus-within:ring-2 focus-within:ring-brand/40 ${
+                              on ? "border-brand bg-brand-soft" : "border-line bg-surface"
                             } ${saving ? "pointer-events-none opacity-50" : ""}`}
                           >
                             {/* 底下是一顆真的勾選框（sr-only，看不到但還在），鍵盤、讀螢幕
-                                軟體、表單語意全部照原生的來；外觀用左邊那個勾／加號表示，
-                                不是系統預設的藍色方框。 */}
+                                軟體、表單語意全部照原生的來，不是系統預設的藍色方框。 */}
                             <input
                               type="checkbox"
                               checked={on}
                               disabled={saving}
                               onChange={() => toggleTool(u, tool.toolId)}
+                              aria-label={`${u.name} 的${tool.name}權限`}
                               className="sr-only"
                             />
-                            <FaIcon icon={on ? "check" : "plus"} size={10} className={on ? "text-brand" : "text-[#C7BFE6]"} />
-                            {tool.name}
+                            <ToolIcon tool={tool} size={40} tile={false} dim={!on} />
+                            {/* 右上角的勾：沒開通的那幾顆是灰階＋淡框，但「灰一點」在一排
+                                圖示裡不夠明確，開通的那幾顆補一個明確的記號。 */}
+                            {on && (
+                              <span aria-hidden className="absolute -right-1.5 -top-1.5 grid size-4 place-items-center rounded-full bg-brand text-white">
+                                <FaIcon icon="check" size={8} />
+                              </span>
+                            )}
                           </label>
                         );
                       })}

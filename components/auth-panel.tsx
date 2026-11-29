@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BrandMark } from "@/components/brand-mark";
-import { Card, CardBody, SectionLabel } from "@/components/ui";
+import { Card, CardBody, SectionLabel, ToolIcon } from "@/components/ui";
 import { TOOLS_REGISTRY } from "@/lib/tools-registry";
 
 /** 登入／註冊兩頁共用的版型。
@@ -43,24 +43,15 @@ export function AuthPanel({
       <p className="text-center text-sm text-muted">{footer}</p>
 
       {/* 登入後有什麼可以用——第一次開這個網址的人只看到兩個輸入框的話，看不出這是什麼
-          服務。純展示的清單，沒有連結（還沒登入，點了也只會被擋回來）。 */}
+          服務。純展示，沒有連結（還沒登入，點了也只會被擋回來）。
+          版型跟入口頁的工具區一致：一列五個、只有圖示跟名字，不放說明文字。 */}
       <div className="mt-auto pt-2">
         <SectionLabel>登入後可以使用</SectionLabel>
-        <div className="flex flex-col gap-2">
+        <div className="grid grid-cols-5 gap-0.5 rounded-2xl border border-line bg-surface/70 p-2">
           {TOOLS_REGISTRY.map((tool) => (
-            <div key={tool.toolId} className="flex items-center gap-3 rounded-2xl border border-line bg-surface/70 px-3.5 py-2.5">
-              {tool.iconImage ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={tool.iconImage} alt="" className="size-9 shrink-0 object-contain" />
-              ) : (
-                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand">
-                  <i aria-hidden className={`fa-solid fa-${tool.faIcon ?? "shapes"} text-sm`} />
-                </span>
-              )}
-              <span className="min-w-0">
-                <span className="block truncate text-sm font-medium text-ink">{tool.name}</span>
-                <span className="block truncate text-xs text-muted">{tool.description}</span>
-              </span>
+            <div key={tool.toolId} className="flex flex-col items-center gap-1.5 px-0.5 py-2 text-center" title={tool.name}>
+              <ToolIcon tool={tool} size={40} />
+              <span className="line-clamp-2 text-[11px] font-medium leading-tight text-ink">{tool.name}</span>
             </div>
           ))}
         </div>
