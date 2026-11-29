@@ -33,8 +33,8 @@
 | 頁標題／段落標題 | 26px／20px |
 | 主價格／列價格 | 38px／22px，估算區間可降一階 |
 | 備註、來源 | 12–13px |
-| 區塊標題右邊的文字連結 | 13px weight 500 品牌綠（`--fw-fs-label`），由 `.fw-section-action` 一處決定，呼叫端不要掛 class |
-| 文字型次要動作 | weight 500；字級看位置——標題右邊的附屬連結 13px，獨立成一列的文字按鈕（`DangerButton` md 紅）14px。**同一列裡的文字按鈕字級要一致** |
+| 區塊標題右邊的文字連結 | 13px weight 500，顏色 `var(--fw-ink)`（深可可，不是綠）。用 Tailwind 寫在 `ui.tsx` 的 `SectionTitle` 一處（`text-[13px] font-medium text-[color:var(--fw-ink)]`），**不在 `game.css`**；呼叫端只傳 `<Link>`、不掛 class |
+| 文字型次要動作 | weight 500；字級與顏色看位置——標題右邊的附屬連結 13px 深可可，獨立成一列的文字按鈕（`DangerButton` md 紅）14px。**同一列裡的文字按鈕字級要一致** |
 | 頁面左右內距 | 20px，小於 365px 時 15px |
 | 區塊間距 | 24px |
 | 主要按鈕 | 高度至少 48px，圓角 100px |

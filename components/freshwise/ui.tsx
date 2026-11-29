@@ -56,7 +56,13 @@ export function SectionTitle({
           ?
         </button>
       )}
-      {action && <span className="fw-section-action ml-auto shrink-0">{action}</span>}
+      {/* 標題右邊的文字連結（看全部 →／查看菜籃 →／總覽 →）。樣式只在這一行決定，呼叫端
+          一律只傳 `<Link>`、不掛 class——標題是 20px semibold，繼承下來會變成又粗又大的
+          一串字。13px 是因為它是標題的附屬動作，不是跟標題並重的第二個標題。
+          色碼不寫死，吃 game.css 的 `--fw-ink`（主要文字的深可可 #624839）——那裡是這個
+          工具唯一的色碼來源。`<a>` 的顏色與底線不用另外處理：Tailwind preflight 已經讓
+          它繼承父層。 */}
+      {action && <span className="ml-auto shrink-0 text-[13px] font-medium text-[color:var(--fw-ink)]">{action}</span>}
     </div>
   );
 }

@@ -104,6 +104,17 @@ includes 會命中「紫菜」，於是一個有五十筆結果的搜尋上面�
   同一種樣式在兩個以上的地方出現過，就該收進 `components/freshwise/ui.tsx`。
 - **class 用 `cx()` 串**（`theme.ts`），不要用模板字串——條件沒中會留下 `class="fw-badge  "`
   這種空格尾巴。
+- **顏色一律用變數，不要額外建立色碼。** 色碼只在 `game.css` 的 `.fw-app,.fw-modal` 那組
+  `--fw-*` 定義一次（`--fw-ink` 就是深可可 #624839）。要在 Tailwind 裡用就寫成
+  `text-[color:var(--fw-ink)]`、`bg-[var(--fw-paper)]`；**不要寫 `text-[#624839]` 這種把色碼
+  抄進任意值的寫法**，也不要為了某一個地方新增一個差一點點的近似色。`theme.ts` 的 `text.*`
+  裡還有一批寫死的 `#624839` 是舊帳，新寫的不要跟著抄。
+- **只是字級／粗細／顏色／間距的樣式，寫在元件的 Tailwind class 上，不要加進 `game.css`。**
+  `game.css` 留給 Tailwind 做不了或寫起來很醜的東西（紙紋背景、圖集的
+  `background-position`、偽元素裝飾、`@media`）。同一顆元件在 CSS 與 Tailwind 各有一份樣式
+  就會打架——那是這個工具曾經有 36 個 `!important` 的來源。例：區塊標題右邊的文字連結
+  （看全部 →／查看菜籃 →／總覽 →）寫在 `ui.tsx` 的 `SectionTitle` 裡
+  （`text-[13px] font-medium text-[color:var(--fw-ink)]`），`game.css` 那邊只留一行指路註解。
 - **徽章的語意色在 `badges.tsx`**，不要在頁面裡寫 `className="fw-xxx"` 配一條只有它在用的
   CSS。「什麼情況該亮什麼顏色」是徽章的事，散出去下一個人改配色就改不到。
 - 骨架（skeleton）在這個工具已經全部移除，只有搭乘車還在用。

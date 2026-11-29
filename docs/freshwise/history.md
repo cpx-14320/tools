@@ -3209,3 +3209,24 @@ background:
 所以「文字型次要動作一律 14px」這條規則不再成立，`design.md` 已改成按位置分：**標題右邊的
 附屬連結 13px，獨立成一列的文字按鈕（`DangerButton` md）14px**。「同一列裡的文字按鈕字級
 要一致」那半句留著——它管的是同一列並排的兩顆按鈕，跟這次的標題列無關。
+
+### G. 這顆連結的樣式搬出 game.css，改成 Tailwind ＋ 變數色（2026-11-29）
+
+同一天接著改的三件事：
+
+1. **顏色從品牌綠換成 `var(--fw-ink)`**（深可可，值是 `#624839`）。綠色讓它看起來像一顆要
+   按的按鈕，但它只是「這一區還有更多」的去處；跟標題同色、靠 13px 與 weight 500 區分主從
+   就夠了。
+2. **樣式搬到 `ui.tsx` 的 `SectionTitle`**，用 Tailwind 寫
+   `text-[13px] font-medium text-[color:var(--fw-ink)]`。`game.css` 的 `.fw-section-action`
+   兩條規則（本體與 `a,button{color:inherit;text-decoration:none}`）整個刪掉，只留一行指路
+   註解。那兩條裡的 `color:inherit` 與 `text-decoration:none` 不需要補回來：Tailwind v4 的
+   preflight 已經讓 `<a>` 繼承父層的顏色與 `text-decoration`。
+   `fw-section-action` 這個 class 名字也從 `<span>` 上拿掉了——沒有規則在用，留著只會讓下一
+   個人以為樣式在 CSS 裡。
+3. **色碼不寫死。** 用 `text-[color:var(--fw-ink)]` 而不是 `text-[#624839]`，色碼仍然只在
+   `game.css` 定義一次。這條已經寫進 `rules.md` 的「畫面規則」，連同「只是字級／粗細／顏色／
+   間距的樣式就寫在 Tailwind class 上、不要加進 game.css」一起。
+
+E、F、G 三段是同一顆連結連續改三輪的紀錄：E 統一樣式（14px 綠、定在 CSS）、F 改字級
+（13px）、G 換顏色並把樣式搬到 Tailwind。現行狀態看 G 與 `design.md`。
