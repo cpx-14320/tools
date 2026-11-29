@@ -18,7 +18,10 @@
 - **lib 拆兩份**：`xxx.ts`（純函式，client 也能 import）與 `xxx.server.ts`（碰 Mongo／金鑰，
   只能從 `app/api/**` 或 Server Component 匯入）。
 - **資料存 Mongo，以帳號為範圍**（`expenses.*` 13 個 collection）。
-- **骨架（skeleton）已經全部移除**。只有搭乘車還在用骨架，改那邊的版面時才要同步改 skeleton。
+- **頁面不再畫骨架**（資料都在伺服器讀好了，沒有「載入中」這個狀態），但
+  **`components/expenses/skeleton.tsx` 要留著，不要當成死碼刪掉**：它是「載入資料時避免
+  區塊跳動」用的備件，哪一頁改回客戶端取資料（或加上 Suspense）就會再用到，重寫一份比留著貴。
+  搭乘車是現在就在用骨架，改那邊的版面要同步改 skeleton。
 
 ## 2. 新增／刪除／編輯／還原：三條共用規則
 
