@@ -193,7 +193,10 @@ export function MoreView({
       </section>
 
       <section className="flex flex-col gap-2.5" aria-label="其他小工具">
-        <SectionTitle leaf>其他小工具</SectionTitle>
+        {/* 右邊那個「總覽」回的是工具包的入口頁（/），不是這個工具的首頁——這一區列的是
+            「其他小工具」，想看全部有哪些工具就該回入口頁。寫法跟首頁那幾個區塊標題的
+            「看全部 →」一致（不掛 class，由 .fw-section-action 決定字級）。 */}
+        <SectionTitle leaf action={<Link href="/">總覽 →</Link>}>其他小工具</SectionTitle>
         <Paper variant="flush" className="fw-stack fw-other-tools">
           {authLoading ? <Hint>{copy.loading}</Hint> : otherTools.length === 0 ? <Hint>目前沒有其他小工具的使用權限</Hint> : otherTools.map((tool) => <Link key={tool.toolId} href={tool.href} className="fw-other-tool-link fw-stack-row">
             <IllustratedArt src={OTHER_TOOL_ICONS[tool.toolId]} size={48}/>
