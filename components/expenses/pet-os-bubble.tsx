@@ -52,7 +52,7 @@ export function PetOsBubble({ lines, className = "" }: { lines: string[]; classN
           // 不用 line-height: normal（Tailwind 寫成 leading-[normal]）是因為那個值由字體
           // 的 ascent/descent 決定，換一套字體就變；而且兩行時行間會太擠。1.375 是「外緣
           // 貼合、行間還讀得開」的折衷，而且是固定比例，跨字體結果一致。
-          className="text-sm font-medium leading-snug text-[#4A3B7C] transition-opacity duration-[400ms]"
+          className="text-[13px] font-medium leading-snug text-[#4A3B7C] transition-opacity duration-[400ms]"
           style={{ opacity: visible ? 1 : 0 }}
         >
           {lines[index]}
