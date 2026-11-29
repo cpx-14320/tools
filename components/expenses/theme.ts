@@ -26,9 +26,10 @@ export const gradient = {
    *  （HeroShell）共用同一條：首頁往下捲、切到明細頁，底色是連起來的同一片，
    *  不是「首頁白的、其他頁紫的」兩種背景。兩邊各寫一次的話，改色永遠會漏掉一邊。
    *
-   *  搭乘車（transit-mobile-shell.tsx）跟入口頁（site-shell.tsx）的外殼用的是同一組
-   *  色碼，但這份 tokens 只給記帳本用（見檔案開頭），所以那兩邊維持各自內嵌。 */
-  page: "linear-gradient(180deg, #EDE6FB 0%, #F3E7F3 45%, #E7DEF9 100%)",
+   *  搭乘車（transit-mobile-shell.tsx）跟入口頁（site-shell.tsx）的外殼是從同一組色碼
+   *  走出來的，現在第一個色停已經不一樣（那兩邊還是 #EDE6FB）——這份 tokens 只給記帳本
+   *  用（見檔案開頭），其他工具要跟著換就各自改自己那一行。 */
+  page: "linear-gradient(180deg, #F9F4FA 0%, #F3E7F3 45%, #E7DEF9 100%)",
 };
 
 export const shadow = {
