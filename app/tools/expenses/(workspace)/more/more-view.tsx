@@ -172,16 +172,21 @@ export function MoreView({
             <ListCard>
               {otherTools.map((tool) => (
                 <Link key={tool.toolId} href={tool.href} className="flex items-center gap-3 px-4 py-3.5 active:bg-[#F3EFFC]">
-                  {/* 有真圖就不墊底色方塊；沒有插畫的工具墊一塊底色＋線條圖示，不要印
-                      tool.icon 那個表情符號——表情符號的長相由作業系統字型決定，跟其他
-                      幾列的插畫不是同一種畫風。 */}
-                  {tool.iconImage ? (
-                    <IconAvatar icon={tool.iconImage} plain />
-                  ) : (
-                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#F3EFFC]">
-                      <FaIcon icon={tool.faIcon ?? "shapes"} size={16} className="text-[#6F5FD6]" />
-                    </span>
-                  )}
+                  {/* 跟上面「分類、預算與帳戶」那幾列同一種長相：IconAvatar plain 的幾何
+                      （40px、rounded-xl、內緣 4px），**沒有底色方塊**——圖本身是去背的，
+                      墊一層淡紫只會讓這一區跟同一頁其他列長得不一樣。
+                      線條圖示墊在底下是給「路徑先填好、圖還沒補上」的工具用的：CSS
+                      background 404 時什麼都不畫、露出底下那顆，不像 <img> 會留一個破圖。 */}
+                  <span className="relative grid size-10 shrink-0 place-items-center rounded-xl">
+                    <FaIcon icon={tool.faIcon ?? "shapes"} size={16} className="text-[#6F5FD6]" />
+                    {tool.iconImage && (
+                      <span
+                        aria-hidden
+                        className="absolute inset-1 bg-contain bg-center bg-no-repeat"
+                        style={{ backgroundImage: `url("${tool.iconImage}")` }}
+                      />
+                    )}
+                  </span>
                   <span className={`min-w-0 flex-1 ${text.body}`}>{tool.name}</span>
                   <span aria-hidden className="text-[#C7BFE6]">
                     ›

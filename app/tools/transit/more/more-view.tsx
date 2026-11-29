@@ -226,16 +226,20 @@ export function MoreView() {
             ) : (
               otherTools.map((tool) => (
                 <Link key={tool.toolId} href={tool.href} className="flex w-full items-center gap-3 px-4 py-3 text-left">
-                  {tool.iconImage ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={tool.iconImage} alt={tool.name} className="size-10 shrink-0 object-contain" />
-                  ) : (
-                    // 還沒有插畫的工具墊一個線條圖示，不要直接印 tool.icon 那個表情符號——
-                    // 表情符號的長相由作業系統字型決定，跟旁邊幾列的插畫不是同一種畫風。
-                    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#F3EFFC]">
-                      <FaIcon icon={tool.faIcon ?? "shapes"} size={16} className="text-[#6F5FD6]" />
-                    </span>
-                  )}
+                  {/* 插畫疊在線條圖示上面：tools-registry 的 iconImage 允許「路徑先填好、
+                      圖之後再補」，所以圖檔可能還不存在。CSS background 404 時什麼都不畫、
+                      露出底下那顆線條圖示，不像 <img> 會留一個破圖。不直接印 tool.icon
+                      那個表情符號——它的長相由作業系統字型決定，跟旁邊幾列的插畫不同調。 */}
+                  <span className="relative grid size-10 shrink-0 place-items-center rounded-xl">
+                    <FaIcon icon={tool.faIcon ?? "shapes"} size={16} className="text-[#6F5FD6]" />
+                    {tool.iconImage && (
+                      <span
+                        aria-hidden
+                        className="absolute inset-1 bg-contain bg-center bg-no-repeat"
+                        style={{ backgroundImage: `url("${tool.iconImage}")` }}
+                      />
+                    )}
+                  </span>
                   <span className={`flex-1 ${text.body}`}>{tool.name}</span>
                   <span aria-hidden className="text-[#C7BFE6]">
                     ›
