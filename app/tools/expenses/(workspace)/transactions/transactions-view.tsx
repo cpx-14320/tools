@@ -25,7 +25,7 @@ import { TransactionModal, type TransactionModalDraft } from "@/components/expen
 import { FloatingAddButton } from "@/components/expenses/floating-add-button";
 import { AiEntryButton } from "@/components/expenses/ai/ai-entry-button";
 import { BreakdownToggle, TransactionBreakdown } from "@/components/expenses/transaction-breakdown";
-import { dateFilterRange } from "@/lib/expenses/date-filter";
+import { dateFilterRange, inDateRange } from "@/lib/expenses/date-filter";
 import { Modal, ModalFooter, fieldInputClass } from "@/components/expenses/modal";
 import {
   categoryById,
@@ -86,6 +86,10 @@ export function TransactionsView({
   const [categories, setCategories] = useState<CategoryDTO[]>(initialCategories);
   const [transactions, setTransactions] = useState<TransactionDTO[]>(initialTransactions);
   const [query, setQuery] = useState("");
+  // 搜尋預設只找「現在看的這段期間」，按了提示裡那顆按鈕才翻遍所有日期。
+  // 無條件搜全部日期的話，期間按鈕寫著 2027、清單卻跳出 2026 的紀錄，
+  // 畫面上兩個地方講的事是矛盾的。
+  const [searchAllDates, setSearchAllDates] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState<string[] | null>(null);
   const [kind, setKind] = useState<CategoryKind>(initialKind);
   // 只看某一個大分類（含它的子分類）的篩選，空字串＝全部分類。
@@ -147,12 +151,22 @@ export function TransactionsView({
     setMaxAmount("");
   }
 
-  const rows = (isSearching ? transactions.filter(inKind) : totals[kind === "支出" ? "expenseTx" : "incomeTx"])
-    .filter((t) => matchesQuery(t, categories, query))
-    .filter(inCategoryFilter)
-    .filter(inAmountFilter)
-    .filter(inAccountFilter)
-    .sort((a, b) => (a.date < b.date ? 1 : -1));
+  /** 「除了日期以外的所有條件」：關鍵字加彈窗裡那幾個。跟日期分開寫是因為要拿同
+   *  一組條件去數「期間之外還有幾筆」。 */
+  const matchesConditions = (t: TransactionDTO) =>
+    matchesQuery(t, categories, query) && inCategoryFilter(t) && inAmountFilter(t) && inAccountFilter(t);
+
+  // 期間內符合條件的那幾筆。totals 已經按期間跟收支分好（totalsForRange）。
+  const periodRows = totals[kind === "支出" ? "expenseTx" : "incomeTx"].filter(matchesConditions);
+  // 期間之外還有幾筆符合的——只在搜尋時有意義：沒搜尋的時候「點期間就是要只看這段」，
+  // 不需要再提醒別的月份有資料。搜尋時則相反：翻舊帳很常是「不記得是哪一天」，
+  // 所以要告訴他「這段期間沒有，別的日期有 N 筆」，而不是掉下一句「找不到」。
+  const outsideRows = isSearching
+    ? transactions.filter((t) => inKind(t) && !inDateRange(t.date, range) && matchesConditions(t))
+    : [];
+  const showAllDates = isSearching && searchAllDates;
+
+  const rows = (showAllDates ? [...periodRows, ...outsideRows] : periodRows).sort((a, b) => (a.date < b.date ? 1 : -1));
 
   const total = rows.reduce((sum, t) => sum + t.amount, 0);
   // 這一頁刻意不做跟上一期的比較：它是「翻這段期間的每一筆」的地方，合計卡只負責講
@@ -465,7 +479,12 @@ export function TransactionsView({
         <input
           type="search"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            // 清空關鍵字就回到「只看這段期間」：下一次搜尋是新的問題，不該沿用上一次
+            // 展開到全部日期的狀態（那會變成「為什麼這次一開始就搜到別的年」）。
+            if (e.target.value.trim() === "") setSearchAllDates(false);
+          }}
           placeholder="搜尋備註、分類名稱⋯"
           className="w-full bg-transparent text-sm text-[#4A3B7C] outline-none placeholder:text-[#B3ABD4]"
         />
@@ -498,9 +517,26 @@ export function TransactionsView({
         )}
 
         {isSearching ? (
-          <p className={`px-1 ${text.muted}`}>
-            已翻過所有日期，找到 {rows.length} 筆「{query.trim()}」的{kind}紀錄。
-          </p>
+          // 「其他日期還有 N 筆」釘在這一列的最右邊（justify-between），跟上面「篩選中」
+          // 那一列的「清除」同一個位置——兩列都是「說明在左、可以按的在右」。
+          <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 px-1">
+            <p className={text.muted}>
+              {showAllDates
+                ? `已翻過所有日期，找到 ${rows.length} 筆「${query.trim()}」的${kind}紀錄。`
+                : `這段期間有 ${rows.length} 筆「${query.trim()}」的${kind}紀錄。`}
+            </p>
+            {/* 期間之外真的有東西的時候才出現。數字寫在按鈕上：「搜全部日期」按下去前
+                不知道有沒有用，「其他日期還有 3 筆」就知道。 */}
+            {outsideRows.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setSearchAllDates((v) => !v)}
+                className="text-xs font-medium text-[#6F5FD6]"
+              >
+                {showAllDates ? "只看這段期間" : `其他日期還有 ${outsideRows.length} 筆`}
+              </button>
+            )}
+          </div>
         ) : (
           rows.length > 0 && (
             <Card>
@@ -517,7 +553,15 @@ export function TransactionsView({
             <CardBody className={`py-10 text-center ${text.muted}`}>
               {/* 有條件在作用時不能寫成「這段期間還沒有支出紀錄」——剛批次改完帳戶的人
                   會以為資料被改不見了，其實只是不符合「只看未指定帳戶」了。 */}
-              {isSearching ? "找不到符合的紀錄，試試其他關鍵字。" : filterLabels.length > 0 ? "沒有符合篩選條件的紀錄。" : `這段期間還沒有${kind}紀錄。`}
+              {isSearching
+                ? outsideRows.length > 0
+                  ? // 這段期間沒有、別的日期有——不能寫成「試試其他關鍵字」，關鍵字沒打錯，
+                    // 只是東西不在這一期，要看就按上面那顆「其他日期還有 N 筆」。
+                    "這段期間沒有符合的紀錄。"
+                  : "找不到符合的紀錄，試試其他關鍵字。"
+                : filterLabels.length > 0
+                  ? "沒有符合篩選條件的紀錄。"
+                  : `這段期間還沒有${kind}紀錄。`}
             </CardBody>
           </Card>
         ) : (
