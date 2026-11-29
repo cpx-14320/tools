@@ -373,7 +373,7 @@ export function DashboardView({
             {(incomeRowsExpanded ? incomeRows : incomeRows.slice(0, SUMMARY_LIMIT)).map((row) => (
               <Link
                 key={row.id}
-                href={`/tools/expenses/transactions?${incomeDetailQuery}`}
+                href={`/tools/expenses/transactions?${incomeDetailQuery}&category=${row.id}`}
                 className="flex w-full items-center gap-3 px-4 py-3.5 text-left"
               >
                 <ListProgressRow
@@ -442,7 +442,7 @@ export function DashboardView({
             {(expenseRowsExpanded ? budgetedRows : budgetedRows.slice(0, SUMMARY_LIMIT)).map((row) => (
               <Link
                 key={row.category.id}
-                href={`/tools/expenses/transactions?${budgetDetailQuery}`}
+                href={`/tools/expenses/transactions?${budgetDetailQuery}&category=${row.category.id}`}
                 className="flex w-full items-center gap-3 px-4 py-3.5 text-left"
               >
                 <ListProgressRow
@@ -484,7 +484,7 @@ export function DashboardView({
             {(unbudgetedRowsExpanded ? unbudgetedRows : unbudgetedRows.slice(0, SUMMARY_LIMIT)).map((row) => (
               <ListRow
                 key={row.category.id}
-                href={`/tools/expenses/transactions?${budgetDetailQuery}`}
+                href={`/tools/expenses/transactions?${budgetDetailQuery}&category=${row.category.id}`}
                 icon={row.category.icon}
                 iconClassName={categoryColorClass[row.category.color]}
                 name={row.category.name}

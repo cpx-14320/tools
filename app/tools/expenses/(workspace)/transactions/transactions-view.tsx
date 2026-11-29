@@ -95,7 +95,20 @@ export function TransactionsView({
   // 只看某一個大分類（含它的子分類）的篩選，空字串＝全部分類。
   // 只看哪幾個大分類（含各自的子分類）；空陣列＝全部。複選而不是單選——「這個月餐飲
   // 加交通總共花多少」這種問題，單選一次只能看一邊，得自己把兩個數字加起來。
-  const [categoryFilters, setCategoryFilters] = useState<string[]>([]);
+  //
+  // ?category=<分類 id> 會先幫你勾好一個：首頁的「收入來源」「預算支出」每一列
+  // 點進來時帶的（見 dashboard-view.tsx）——點的是「餐飲 1,350」那一列，進來却看到
+  // 整個月所有分類的支出，跟剛剛點的東西對不起來。可以改、可以按「清除」，
+  // 条件列本來就寫在清單正上方，不會變成一個看不見的篩選。
+  //
+  // 子分類的 id 也接受，一律收斂成它的大分類：比對的是大分類（inCategoryFilter），
+  // 直接塞子分類 id 會一筆都篩不到。分類已經被刪掉的網址則當沒篩。
+  const [categoryFilters, setCategoryFilters] = useState<string[]>(() => {
+    const requested = searchParams.get("category") ?? "";
+    if (!requested) return [];
+    const topId = topLevelCategoryId(initialCategories, requested);
+    return initialCategories.some((c) => c.id === topId) ? [topId] : [];
+  });
   const [filterOpen, setFilterOpen] = useState(false);
   // 金額區間篩選（字串是因為使用者可能只填一邊）——翻舊帳時「我記得那筆大概一兩萬」
   // 比關鍵字好用，備註常常根本沒打。
