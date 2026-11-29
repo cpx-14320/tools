@@ -64,3 +64,7 @@ UIUX示意設計稿/
 # 設計參考素材（第三方 bundle ＋ 參考圖，16MB）——放手邊看就好，不進版控。
 # 這個專案的慣例是素材不放 repo，見 docs/README.md。
 /gamebundle設計參考風格/
+
+# Claude Code 在本機開的暫存 worktree、種子設定等。跟這台電腦的工具有關，
+# 跟專案的程式無關，不進版控。
+.claude/
