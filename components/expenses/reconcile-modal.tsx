@@ -81,7 +81,7 @@ export function ReconcileModal({
         </div>
         <div className="mt-3 border-t border-[#ECE4FA] pt-3 text-sm">
           {adjustment === null ? (
-            <p className="text-[#2FAE82]">兩邊一致，不需要調整 🎉</p>
+            <p className="text-[#2FAE82]">兩邊一致，不需要調整</p>
           ) : (
             <p className="text-[#4A3B7C]">
               差額會補成一筆
