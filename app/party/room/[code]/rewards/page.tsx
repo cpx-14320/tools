@@ -18,10 +18,9 @@ import { useRoom } from "@/components/gamebundle/room-store";
 import { PartyPageHeader } from "@/components/gamebundle/page-header";
 import { FaIcon } from "@/components/gamebundle/fa-icon";
 import { ArtImg } from "@/components/gamebundle/art-img";
-import { OrderedListRow, SegmentedTabs } from "@/components/gamebundle/form-pieces";
+import { OrderedListRow, SegmentedTabs, UploadSlot } from "@/components/gamebundle/form-pieces";
 import { colors, gap, spacing, text } from "@/components/gamebundle/theme";
 import {
-  DemoBadge,
   Field,
   IconAction,
   PartyButton,
@@ -74,7 +73,7 @@ export default function RewardsPage() {
 
   return (
     <div className={`flex flex-col ${spacing.section} pb-2`}>
-      <PartyPageHeader title="獎池與" accent="抽獎" right={<DemoBadge />} />
+      <PartyPageHeader title="獎池與" accent="抽獎" />
 
       <PartyCard tone="navy" className="flex items-center justify-between">
         <span className={text.label} style={{ color: "#FFFFFF" }}>
@@ -105,7 +104,7 @@ export default function RewardsPage() {
                   <Pill tone={prize.tier === "grand" ? "danger" : prize.tier === "second" ? "yellow" : "white"}>
                     {TIER_LABELS[prize.tier]}
                   </Pill>
-                  <ArtImg artKey={prize.imageKey ?? "prize-default"} alt="" size={56} />
+                  <ArtImg artKey="prize-default" src={prize.imageKey?.startsWith("data:") ? prize.imageKey : null} alt="" size={56} />
                   <span className={text.bodyStrong} style={{ color: colors.ink }}>
                     {prize.name || "（未命名）"}
                   </span>
@@ -145,6 +144,13 @@ export default function RewardsPage() {
                   onStep={(d) => setEditing({ ...editing, quantityTotal: Math.max(1, Math.min(999, editing.quantityTotal + d)) })}
                 />
               </SettingRow>
+              <UploadSlot
+                icon="image"
+                label="獎品照片（可選）"
+                note="點一下開啟檔案選擇視窗，5MB 以內"
+                value={editing.imageKey?.startsWith("data:") ? editing.imageKey : null}
+                onChange={(dataUrl) => setEditing({ ...editing, imageKey: dataUrl ?? undefined })}
+              />
               <div className="flex gap-2">
                 <PartyButton tone="primary" icon="check" block onClick={savePrize}>
                   儲存

@@ -9,11 +9,14 @@ export interface ToolMeta {
   name: string;
   description: string;
   icon: string;
-  /** 真的有插畫圖示檔案時才填，沒有的工具先用上面的 emoji icon 墊著顯示。 */
+  /** 插畫圖示的路徑。**檔案還沒放進 public/hub 也可以先填**——畫面上的圖示是
+   *  「插畫疊在線條圖示上面」，圖檔 404 時就只是沒蓋住、露出底下的 faIcon，不會變破圖
+   *  （見 components/ui.tsx 的 ToolIcon）。所以新工具一開始就把路徑填好，圖補上去的
+   *  那一刻自動生效，不用再回來改程式。 */
   iconImage?: string;
-  /** 還沒有插畫、但在入口頁／登入頁想指定一個像樣的線條圖示時填 Font Awesome 的名字
-   *  （不填就是通用的 `shapes`）。那兩頁的圖示一律走 Font Awesome、不用表情符號，
-   *  理由見 components/ui.tsx 的 FaIcon。 */
+  /** 插畫還沒放上去之前墊在底下的 Font Awesome 圖示名稱（不填就是通用的 `shapes`）。
+   *  一律用線條圖示、不用 icon 那個表情符號——表情符號的長相由作業系統字型決定，
+   *  跟插畫不是同一種畫風，理由見 components/ui.tsx 的 FaIcon。 */
   faIcon?: string;
   href: string;
 }
@@ -40,14 +43,16 @@ export const TOOLS_REGISTRY: ToolMeta[] = [
     name: "菜鳥買菜記",
     description: "查今天的蔬果魚肉蛋行情，順便記住你常買的那幾樣。",
     icon: "🥬",
+    iconImage: "/hub/freshwise.png",
     faIcon: "carrot",
     href: "/tools/freshwise",
   },
   {
     toolId: "gamebundle",
     name: "聚會遊戲室",
-    description: "聚餐、尾牙、部門活動用的多人遊戲房：掃碼加入、分隊競賽、抽獎。",
+    description: "聚餐、尾牙、部門活動用的多人遊戲房：輸入房號加入、分隊競賽、抽獎。",
     icon: "🎮",
+    iconImage: "/hub/gamebundle.png",
     faIcon: "gamepad",
     // 真正的路由樹在 /party（玩家不一定有帳號，不能掛在一律要登入的 /tools 底下），
     // /tools/gamebundle 只是一行 redirect，見那支 page.tsx 的說明。
@@ -58,6 +63,7 @@ export const TOOLS_REGISTRY: ToolMeta[] = [
     name: "圖片壓縮",
     description: "把照片、截圖壓到夠小再存下來，圖片不會離開你的裝置。",
     icon: "🖼️",
+    iconImage: "/hub/compress.png",
     faIcon: "image",
     href: "/tools/compress",
   },

@@ -5,7 +5,7 @@ import { GATE_DESCRIPTIONS, GATE_LABELS } from "@/lib/gamebundle/access";
 import { PartyPageHeader } from "@/components/gamebundle/page-header";
 import { ArtImg } from "@/components/gamebundle/art-img";
 import { border, colors, radius, spacing, text } from "@/components/gamebundle/theme";
-import { DemoBadge, PartyButtonLink, PartyCard, Pill } from "@/components/gamebundle/ui";
+import { PartyButtonLink, PartyCard, Pill } from "@/components/gamebundle/ui";
 
 /** 我的（底部導覽第四格）。八張稿裡沒有這一頁，用既有元件拼。
  *
@@ -18,7 +18,7 @@ export default async function MePage() {
 
   return (
     <div className={`flex flex-col ${spacing.section} pb-2`}>
-      <PartyPageHeader title="我的" accent="資料" back={false} right={<DemoBadge />} />
+      <PartyPageHeader title="我的" accent="資料" back={false} />
 
       <PartyCard tone="panel" className="flex items-center gap-3">
         <ArtImg artKey="avatar-01" alt="" size={64} />

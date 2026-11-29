@@ -6,14 +6,14 @@ import type { GateResult } from "@/lib/gamebundle/access";
 import { isValidRoomCode, validateCapacity, validateNickname, validateRoomName, validateRoomPassword, capacityWarning } from "@/lib/gamebundle/room";
 import { DEFAULTS, LIMITS } from "@/lib/gamebundle/types";
 import { DEMO_ROOM_CODE } from "@/lib/gamebundle/mock-data";
-import { initRoom } from "@/components/gamebundle/room-store";
+import { initRoom, joinRoom } from "@/components/gamebundle/room-store";
 import { randomNickname } from "@/lib/gamebundle/nicknames";
 import { ArtImg } from "@/components/gamebundle/art-img";
 import { FaIcon } from "@/components/gamebundle/fa-icon";
 import { PartyPageHeader } from "@/components/gamebundle/page-header";
 import { border, colors, radius, spacing, text } from "@/components/gamebundle/theme";
 import { CodeInput } from "@/components/gamebundle/form-pieces";
-import { ChoiceGroup, DemoBadge, Field, PartyButton, PartyCard, SelectInput, StrokeText, SwitchRow, TextInput } from "@/components/gamebundle/ui";
+import { ChoiceGroup, Field, PartyButton, PartyCard, SelectInput, StrokeText, SwitchRow, TextInput } from "@/components/gamebundle/ui";
 
 /**
  * 設計稿 02。上面黃色卡＝建立房間，下面紫色卡＝輸入代碼加入。
@@ -23,6 +23,9 @@ import { ChoiceGroup, DemoBadge, Field, PartyButton, PartyCard, SelectInput, Str
  * - 房間代碼：稿上是 A7F9K3，實際一律 6 位數字。
  * - 密碼：照稿的 4～6 位數字，但是選填。
  */
+/** 可以挑的頭像。素材還沒做好時 ArtImg 會顯示替代色塊，一樣選得了。 */
+const AVATARS = Array.from({ length: 12 }, (_, i) => `avatar-${String(i + 1).padStart(2, "0")}`);
+
 export function RoomsView({ hostGate, defaultNickname }: { hostGate: GateResult; defaultNickname: string }) {
   const router = useRouter();
 
@@ -36,6 +39,7 @@ export function RoomsView({ hostGate, defaultNickname }: { hostGate: GateResult;
 
   const [codeDigits, setCodeDigits] = useState<string[]>(Array(LIMITS.roomCodeLength).fill(""));
   const [nickname, setNickname] = useState(defaultNickname);
+  const [avatarIndex, setAvatarIndex] = useState(0);
   const [joinError, setJoinError] = useState<string | null>(null);
 
   const code = codeDigits.join("");
@@ -73,12 +77,13 @@ export function RoomsView({ hostGate, defaultNickname }: { hostGate: GateResult;
       return;
     }
     setJoinError(null);
+    joinRoom(code, { nickname: nickname.trim(), avatarId: AVATARS[avatarIndex] });
     router.push(`/party/room/${code}/lobby`);
   }
 
   return (
     <div className={`flex flex-col ${spacing.section} pb-2`}>
-      <PartyPageHeader title="揪團" accent="開局" subtitle="建立房間或輸入代碼加入，一起開玩！" right={<DemoBadge />} />
+      <PartyPageHeader title="揪團" accent="開局" subtitle="建立房間或輸入代碼加入，一起開玩！" />
 
       {/* 建立房間 */}
       <PartyCard tone="yellow" className={`flex flex-col ${spacing.field}`}>
@@ -206,6 +211,53 @@ export function RoomsView({ hostGate, defaultNickname }: { hostGate: GateResult;
               </button>
             </div>
           </Field>
+          <Field label="頭像" icon="face-smile">
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                aria-label="上一個頭像"
+                onClick={() => setAvatarIndex((i) => (i - 1 + AVATARS.length) % AVATARS.length)}
+                className={`flex h-9 w-9 items-center justify-center ${radius.chip}`}
+                style={{ background: colors.panelSoft, border: border.solid }}
+              >
+                <FaIcon icon="chevron-left" size={14} color={colors.outline} />
+              </button>
+
+              <div className="flex items-center gap-2">
+                {[-1, 0, 1].map((offset) => {
+                  const index = (avatarIndex + offset + AVATARS.length) % AVATARS.length;
+                  const active = offset === 0;
+                  return (
+                    <button
+                      key={offset}
+                      type="button"
+                      aria-label={`選第 ${index + 1} 個頭像`}
+                      aria-pressed={active}
+                      onClick={() => setAvatarIndex(index)}
+                      className={`flex items-center justify-center ${radius.field} p-1`}
+                      style={{
+                        background: active ? "rgba(255,211,41,0.45)" : "#FFFFFF",
+                        border: active ? `3px solid ${colors.outline}` : border.thin,
+                      }}
+                    >
+                      <ArtImg artKey={AVATARS[index]} alt="" size={active ? 52 : 40} />
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                aria-label="下一個頭像"
+                onClick={() => setAvatarIndex((i) => (i + 1) % AVATARS.length)}
+                className={`flex h-9 w-9 items-center justify-center ${radius.chip}`}
+                style={{ background: colors.panelSoft, border: border.solid }}
+              >
+                <FaIcon icon="chevron-right" size={14} color={colors.outline} />
+              </button>
+            </div>
+          </Field>
+
           {joinError ? (
             <span className={text.note} style={{ color: colors.danger }}>
               {joinError}
@@ -213,16 +265,11 @@ export function RoomsView({ hostGate, defaultNickname }: { hostGate: GateResult;
           ) : null}
         </div>
 
-        <div className="flex gap-2">
-          <PartyButton tone="primary" icon="users" block onClick={join}>
-            立即加入
-          </PartyButton>
-          <PartyButton tone="blue" icon="qrcode" block disabled title="接上真實房間後才會開放">
-            掃描 QR Code
-          </PartyButton>
-        </div>
+        <PartyButton tone="primary" icon="users" block onClick={join}>
+          立即加入
+        </PartyButton>
         <span className={text.micro} style={{ color: "#FFFFFF" }}>
-          小提醒：房間代碼是 {LIMITS.roomCodeLength} 位數字，可由房主分享給你，或掃描對方提供的 QR Code 加入。
+          小提醒：房間代碼是 {LIMITS.roomCodeLength} 位數字，跟房主要，或點他分享的邀請連結。
         </span>
       </PartyCard>
     </div>

@@ -23,6 +23,7 @@ export function ArtImg({
   size,
   className = "",
   rounded = true,
+  src: directSrc,
 }: {
   artKey: string;
   /** 純裝飾時傳空字串，旁邊一定要有看得懂的文字 */
@@ -31,8 +32,11 @@ export function ArtImg({
   size?: number;
   className?: string;
   rounded?: boolean;
+  /** 直接給一張圖（使用者剛上傳的 data URL、或伺服器回的 media 路徑）。
+   *  有給就用它，沒給才去素材清冊找。 */
+  src?: string | null;
 }) {
-  const src = artSrc(artKey);
+  const src = directSrc ?? artSrc(artKey);
   const [failed, setFailed] = useState(false);
 
   const boxStyle = size ? { width: size, height: size } : undefined;

@@ -5,7 +5,7 @@ import { PartyPageHeader } from "@/components/gamebundle/page-header";
 import { ArtImg } from "@/components/gamebundle/art-img";
 import { FaIcon } from "@/components/gamebundle/fa-icon";
 import { border, colors, gap, radius, spacing, text } from "@/components/gamebundle/theme";
-import { DemoBadge, PartyButtonLink, PartyCard, Pill, StrokeText } from "@/components/gamebundle/ui";
+import { PartyButtonLink, PartyCard, Pill, StrokeText } from "@/components/gamebundle/ui";
 
 /**
  * 觀戰模式（設計稿 P13）。被淘汰的人看到的畫面。
@@ -25,7 +25,7 @@ export default function SpectatePage() {
 
   return (
     <div className={`flex flex-col ${spacing.section} pb-2`}>
-      <PartyPageHeader title="觀戰" accent="模式" right={<DemoBadge />} />
+      <PartyPageHeader title="觀戰" accent="模式" />
 
       <div className="flex flex-col items-center gap-2">
         <ArtImg artKey="mascot-eliminated" alt="" size={96} rounded={false} />

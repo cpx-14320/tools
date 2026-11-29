@@ -8,7 +8,7 @@ import { DEMO_ROOM_CODE } from "@/lib/gamebundle/mock-data";
 import { CategoryPills, GameCoverCard, GameDetailBar } from "@/components/gamebundle/game-pieces";
 import { PartyPageHeader } from "@/components/gamebundle/page-header";
 import { spacing, text } from "@/components/gamebundle/theme";
-import { DemoBadge, PartyCard } from "@/components/gamebundle/ui";
+import { PartyCard } from "@/components/gamebundle/ui";
 
 /** 設計稿 04：分類膠囊 → 2 欄封面（選中描邊）→ 底部詳情條「套用到本輪」。 */
 export function GamesView() {
@@ -21,7 +21,7 @@ export function GamesView() {
 
   return (
     <div className={`flex flex-col ${spacing.section} pb-2`}>
-      <PartyPageHeader title="選擇" accent="本輪遊戲" subtitle="歡樂聚會小遊戲，炒熱氣氛、增進感情！" right={<DemoBadge />} />
+      <PartyPageHeader title="選擇" accent="本輪遊戲" subtitle="歡樂聚會小遊戲，炒熱氣氛、增進感情！" />
 
       <CategoryPills categories={GAME_CATEGORIES} value={category} onChange={setCategory} />
 

@@ -7,13 +7,13 @@ import { hostLabel, isHost } from "@/lib/gamebundle/hosts";
 import { DEMO_BANKS } from "@/lib/gamebundle/mock-data";
 import { checkCanStart } from "@/lib/gamebundle/room";
 import { teamBalance } from "@/lib/gamebundle/teams";
-import { startSession, useRoom } from "@/components/gamebundle/room-store";
+import { initialLives, startSession, useRoom } from "@/components/gamebundle/room-store";
 import { PartyPageHeader } from "@/components/gamebundle/page-header";
 import { FaIcon } from "@/components/gamebundle/fa-icon";
 import { ArtImg } from "@/components/gamebundle/art-img";
 import { RoomCodePanel, SettingChip } from "@/components/gamebundle/room-pieces";
 import { border, colors, gap, radius, spacing, text } from "@/components/gamebundle/theme";
-import { DemoBadge, InsetPanel, PartyButton, PartyButtonLink, PartyCard, Pill, SectionTitle } from "@/components/gamebundle/ui";
+import { InsetPanel, PartyButton, PartyButtonLink, PartyCard, Pill, SectionTitle } from "@/components/gamebundle/ui";
 
 /**
  * 等待大廳（設計稿 P04）：房間代碼 → 遊戲／人數／分隊資訊列 → 玩家列表（準備狀態）
@@ -45,13 +45,13 @@ export function LobbyView() {
 
   function start() {
     if (!startCheck.ok) return;
-    update((prev) => ({ progress: startSession(prev) }));
+    update((prev) => ({ progress: startSession(prev), lives: initialLives(prev) }));
     router.push(`/party/room/${state.code}/countdown`);
   }
 
   return (
     <div className={`flex flex-col ${spacing.section} pb-2`}>
-      <PartyPageHeader title="等待" accent="大廳" right={<DemoBadge />} info={<Pill tone="white">{state.name}</Pill>} />
+      <PartyPageHeader title="等待" accent="大廳" info={<Pill tone="white">{state.name}</Pill>} />
 
       {/* 房間代碼 ＋ 邀請連結（共用元件，主持台之後也會用到同一張） */}
       <RoomCodePanel code={state.code} playerCount={players.length} capacity={state.capacity} inviteUrl={inviteUrl} />

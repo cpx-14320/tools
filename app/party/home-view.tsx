@@ -1,49 +1,26 @@
 "use client";
 
-import Link from "next/link";
 import type { GateResult } from "@/lib/gamebundle/access";
 import { GAMES } from "@/lib/gamebundle/games";
 import { DEMO_ROOM_CODE } from "@/lib/gamebundle/mock-data";
 import { ArtImg } from "@/components/gamebundle/art-img";
 import { FaIcon } from "@/components/gamebundle/fa-icon";
 import { GameCoverCard } from "@/components/gamebundle/game-pieces";
-import { border, colors, radius, spacing, text } from "@/components/gamebundle/theme";
-import { DemoBadge, EntryTile, PartyCard, Pill, SectionTitle, StrokeText } from "@/components/gamebundle/ui";
+import { colors, spacing, text } from "@/components/gamebundle/theme";
+import { EntryTile, PartyCard, SectionTitle, StrokeText } from "@/components/gamebundle/ui";
 
 /**
  * 首頁（設計稿 01）：品牌 → 三個大入口 → 熱門遊戲 2×2。
  *
- * **設計稿頂部那排體力／金幣／寶石／票券沒有做**，理由寫在 page-header.tsx。
- * 那個位置改成顯示「你現在是誰」：訪客就寫訪客（並給一條註冊的路），登入了就寫名字。
+ * **頂部不放任何身分列**：設計稿那排體力／金幣／寶石／票券是風格示意（沒有貨幣系統），
+ * 而「你是誰」屬於「我的」那一頁，首頁只留品牌與三個入口——這一頁的工作是讓人在三秒內
+ * 按到「建立房間」或「加入房間」。
  */
-export function HomeView({
-  hostGate,
-  signedIn,
-  displayName,
-}: {
-  hostGate: GateResult;
-  signedIn: boolean;
-  displayName: string | null;
-}) {
+export function HomeView({ hostGate }: { hostGate: GateResult }) {
   const hotGames = GAMES.slice(0, 4);
 
   return (
     <div className={`flex flex-col ${spacing.section} pb-2`}>
-      {/* 身分列：取代設計稿的資源列 */}
-      <div className="flex items-center justify-between gap-2">
-        <Pill tone="navy" icon={signedIn ? "user-check" : "user"}>
-          {signedIn ? displayName ?? "已登入" : "訪客"}
-        </Pill>
-        <div className="flex items-center gap-2">
-          <DemoBadge />
-          {signedIn ? null : (
-            <Link href="/register" className={`${radius.pill} px-3 py-1 ${text.badge}`} style={{ background: colors.yellow, border: border.solid, color: colors.outline }}>
-              註冊保留紀錄
-            </Link>
-          )}
-        </div>
-      </div>
-
       {/* 品牌 */}
       <div className="flex flex-col items-center gap-1">
         <div className="flex items-end gap-1">

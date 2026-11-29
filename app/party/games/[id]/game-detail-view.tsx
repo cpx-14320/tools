@@ -8,7 +8,7 @@ import { PartyPageHeader } from "@/components/gamebundle/page-header";
 import { ArtImg } from "@/components/gamebundle/art-img";
 import { FaIcon } from "@/components/gamebundle/fa-icon";
 import { border, colors, gap, radius, spacing, text } from "@/components/gamebundle/theme";
-import { DemoBadge, PartyButton, PartyCard, Pill, SettingRow, StrokeText } from "@/components/gamebundle/ui";
+import { PartyButton, PartyCard, Pill, SettingRow, StrokeText } from "@/components/gamebundle/ui";
 
 /** 設計稿 P06 的版型：封面標題條 → 遊戲規則／推薦人數／遊戲時間／遊戲特色 → 套用此遊戲。 */
 export function GameDetailView({ game }: { game: GameMeta }) {
@@ -18,7 +18,7 @@ export function GameDetailView({ game }: { game: GameMeta }) {
 
   return (
     <div className={`flex flex-col ${spacing.section} pb-2`}>
-      <PartyPageHeader title="遊戲" accent="介紹" right={<DemoBadge />} />
+      <PartyPageHeader title="遊戲" accent="介紹" />
 
       <div className="flex items-center justify-center gap-2">
         <ArtImg artKey="mascot-slime" alt="" size={48} rounded={false} />

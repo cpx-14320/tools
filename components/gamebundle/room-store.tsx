@@ -5,6 +5,7 @@ import { DEFAULT_POOL, type RewardPool, type WinnerRecord } from "@/lib/gamebund
 import { defaultConfig } from "@/lib/gamebundle/game-config";
 import { DEMO_BANKS, DEMO_MEMBERS, DEMO_TEAMS } from "@/lib/gamebundle/mock-data";
 import { createProgress, parseProgress, type SessionProgress } from "@/lib/gamebundle/session-flow";
+import { suggestUniqueNickname } from "@/lib/gamebundle/room";
 import type { GameConfig, Member, RoomMode, Team } from "@/lib/gamebundle/types";
 import type { HostContext } from "@/lib/gamebundle/hosts";
 
@@ -40,6 +41,8 @@ export interface RoomState {
   pool: RewardPool;
   winners: WinnerRecord[];
   bankId: string;
+  /** 每個人還剩幾條命（生存淘汰賽用）。開局時依設定發，0 就是淘汰 */
+  lives: Record<string, number>;
   progress: SessionProgress | null;
   /** 這台裝置是誰（示範用，之後換成伺服器發的席位 id） */
   meId: string;
@@ -68,6 +71,7 @@ function seedRoom(code: string): RoomState {
     },
     winners: [],
     bankId: DEMO_BANKS[0].id,
+    lives: {},
     progress: null,
     meId: "member-host",
   };
@@ -194,6 +198,47 @@ export function useRoom(): RoomStore {
 export function initRoom(code: string, init: Partial<RoomState>): void {
   if (typeof window === "undefined") return;
   writeStore(code, { ...seedRoom(code), ...init, code });
+}
+
+/**
+ * 以玩家身分加入房間（設計稿 P03）。回傳這個人的 member id。
+ *
+ * 階段 A 直接寫進這台裝置的房間狀態；階段 B 換成
+ * `POST /api/gamebundle/rooms/:code/join` —— 伺服器發席位 id 與短期 token，
+ * 重連時認那個 token 回到原席位（規劃書 5.1）。
+ *
+ * 同名會自動加後綴（suggestUniqueNickname），不擋——現場兩個「小明」是常態。
+ */
+export function joinRoom(code: string, who: { nickname: string; avatarId: string }): string {
+  if (typeof window === "undefined") return "";
+  const prev = entryFor(code).state;
+  const nickname = suggestUniqueNickname(
+    who.nickname,
+    prev.members.map((m) => m.nickname),
+  );
+  const member: Member = {
+    id: `member-${Date.now().toString(36)}`,
+    nickname,
+    avatarId: who.avatarId,
+    role: "player",
+    teamId: null,
+    competing: true,
+    ready: true,
+    connection: "online",
+  };
+  writeStore(code, { ...prev, members: [...prev.members, member], meId: member.id });
+  return member.id;
+}
+
+/** 開局時發的生命值。**每一場重發**——上一場被淘汰的人，下一場要能重新玩
+ *  （規劃書 6.3：同房間切換新遊戲時恢復參賽者生命與場次分數）。 */
+export function initialLives(state: RoomState): Record<string, number> {
+  if (state.config.lives <= 0) return {};
+  const lives: Record<string, number> = {};
+  for (const member of state.members) {
+    if (member.role === "player" || member.competing) lives[member.id] = state.config.lives;
+  }
+  return lives;
 }
 
 /** 還沒開局時建一場新的。 */

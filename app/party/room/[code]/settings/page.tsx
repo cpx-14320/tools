@@ -20,7 +20,6 @@ import { PartyPageHeader } from "@/components/gamebundle/page-header";
 import { FaIcon } from "@/components/gamebundle/fa-icon";
 import { colors, gap, spacing, text } from "@/components/gamebundle/theme";
 import {
-  DemoBadge,
   PartyButton,
   PartyCard,
   Pill,
@@ -54,7 +53,7 @@ export default function SettingsPage() {
 
   return (
     <div className={`flex flex-col ${spacing.section} pb-2`}>
-      <PartyPageHeader title="遊戲" accent="設定" right={<DemoBadge />} />
+      <PartyPageHeader title="遊戲" accent="設定" />
 
       <PartyCard tone="panel" className="flex flex-col">
         <SettingRow icon="clipboard-list" label="題目數量" note={`這個題庫有 ${available} 題`}>

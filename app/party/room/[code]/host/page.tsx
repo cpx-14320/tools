@@ -14,14 +14,13 @@ import {
   type RoundDotState,
 } from "@/lib/gamebundle/session-flow";
 import { canTransitionRound } from "@/lib/gamebundle/state-machine";
-import { startSession, useRoom } from "@/components/gamebundle/room-store";
+import { initialLives, startSession, useRoom } from "@/components/gamebundle/room-store";
 import { PartyPageHeader } from "@/components/gamebundle/page-header";
 import { FaIcon } from "@/components/gamebundle/fa-icon";
 import { SegmentedTabs } from "@/components/gamebundle/form-pieces";
 import { border, colors, gap, radius, spacing, text } from "@/components/gamebundle/theme";
 import {
   ConnectionBadge,
-  DemoBadge,
   InsetPanel,
   PartyButton,
   PartyButtonLink,
@@ -191,6 +190,7 @@ export default function HostPage() {
             <ControlTile icon="gift" label="獎池抽獎" href={`/party/room/${state.code}/rewards`} />
             <ControlTile icon="users" label="分組管理" href={`/party/room/${state.code}/teams`} />
             <ControlTile icon="tv" label="大螢幕" href={`/display/${state.code}`} />
+            <ControlTile icon="hand-back-fist" label="同分決勝" href={`/party/room/${state.code}/tiebreak`} />
             <ControlTile icon="ranking-star" label="最終結算" href={`/party/room/${state.code}/final`} />
           </div>
 
@@ -244,7 +244,7 @@ export default function HostPage() {
                 block
                 disabled={!amHost}
                 onClick={() => {
-                  update((prev) => ({ progress: startSession(prev) }));
+                  update((prev) => ({ progress: startSession(prev), lives: initialLives(prev) }));
                   router.push(`/party/room/${state.code}/countdown`);
                 }}
               >
@@ -390,7 +390,6 @@ export default function HostPage() {
       ) : null}
 
       <div className="flex items-center justify-between">
-        <DemoBadge />
         <PartyButtonLink href={`/party/room/${state.code}/lobby`} tone="ghost" icon="house">
           回大廳
         </PartyButtonLink>

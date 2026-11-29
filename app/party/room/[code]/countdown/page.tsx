@@ -8,7 +8,7 @@ import { LIMITS } from "@/lib/gamebundle/types";
 import { startSession, useRoom } from "@/components/gamebundle/room-store";
 import { ArtImg } from "@/components/gamebundle/art-img";
 import { border, colors, gap, radius, text } from "@/components/gamebundle/theme";
-import { DemoBadge, StrokeText } from "@/components/gamebundle/ui";
+import { StrokeText } from "@/components/gamebundle/ui";
 
 /** 3-2-1 開場（設計稿 P08）。數到 0 就進第一題。
  *
@@ -70,7 +70,6 @@ export default function CountdownPage() {
       <span className={text.note} style={{ color: "#FFFFFF" }}>
         第 1 題・每題 {state.config.durationSeconds} 秒
       </span>
-      <DemoBadge />
     </div>
   );
 }

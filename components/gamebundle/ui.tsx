@@ -4,6 +4,7 @@ import type { ButtonHTMLAttributes, CSSProperties, InputHTMLAttributes, ReactNod
 import Link from "next/link";
 import { border, colors, displayText, gradient, motion, radius, shadow, spacing, text } from "./theme";
 import { FaIcon } from "./fa-icon";
+import { Dropdown } from "./dropdown";
 
 /** 手機還是投影。**同一批元件兩種尺寸**，不要為投影另外抄一份（見 theme.ts 的說明）。 */
 export type Size = "mobile" | "display";
@@ -518,35 +519,28 @@ export function EntryTile({
   );
 }
 
+/**
+ * 下拉選單。**不是原生 `<select>`**——原生的選單由作業系統畫（Windows 灰方塊、
+ * iOS 底部滾輪），跟這套的深色描邊＋厚底完全不搭，在深藍底上還常常看不見。
+ * 實作在 `dropdown.tsx`，這裡只是沿用舊名字的薄包裝，呼叫端不用改。
+ */
 export function SelectInput({
   value,
   onChange,
   options,
   className = "",
+  placeholder,
+  label,
 }: {
   value: string;
   onChange: (value: string) => void;
-  options: { value: string; label: string }[];
+  options: { value: string; label: string; icon?: string; note?: string; disabled?: boolean }[];
   className?: string;
+  placeholder?: string;
+  label?: string;
 }) {
   return (
-    <div className="relative">
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className={`min-h-[44px] w-full appearance-none ${radius.field} px-3 pr-9 ${text.body} outline-none ${className}`}
-        style={{ background: "#FFFFFF", border: border.solid, color: colors.ink }}
-      >
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2">
-        <FaIcon icon="caret-down" size={16} color={colors.purple} />
-      </span>
-    </div>
+    <Dropdown value={value} onChange={onChange} options={options} className={className} placeholder={placeholder} label={label} />
   );
 }
 

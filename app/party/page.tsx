@@ -11,5 +11,5 @@ export const dynamic = "force-dynamic";
 
 export default async function PartyHomePage() {
   const [{ access }, user] = await Promise.all([getGamebundleSettings(), getSessionUser()]);
-  return <HomeView hostGate={checkGate(access.host, user)} signedIn={!!user} displayName={user?.name ?? null} />;
+  return <HomeView hostGate={checkGate(access.host, user)} />;
 }

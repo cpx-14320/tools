@@ -9,7 +9,7 @@ import { PartyPageHeader } from "@/components/gamebundle/page-header";
 import { FaIcon } from "@/components/gamebundle/fa-icon";
 import { SegmentedTabs } from "@/components/gamebundle/form-pieces";
 import { border, colors, gap, radius, spacing, text } from "@/components/gamebundle/theme";
-import { DemoBadge, PartyButton, PartyCard, Pill } from "@/components/gamebundle/ui";
+import { PartyButton, PartyCard, Pill } from "@/components/gamebundle/ui";
 
 /** 題庫選擇（設計稿 P07）：系統題庫／我的題庫兩個分頁、分類膠囊、單選清單、套用。
  *
@@ -33,7 +33,7 @@ export default function BankPickerPage() {
 
   return (
     <div className={`flex flex-col ${spacing.section} pb-2`}>
-      <PartyPageHeader title="題庫" accent="選擇" right={<DemoBadge />} />
+      <PartyPageHeader title="題庫" accent="選擇" />
 
       <SegmentedTabs
         value={tab}

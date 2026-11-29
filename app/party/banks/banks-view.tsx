@@ -9,7 +9,7 @@ import { border, colors, radius, spacing, text } from "@/components/gamebundle/t
 import { FaIcon } from "@/components/gamebundle/fa-icon";
 import { PartyPageHeader } from "@/components/gamebundle/page-header";
 import { OptionEditorRow, OrderedListRow, SegmentedTabs, UploadSlot } from "@/components/gamebundle/form-pieces";
-import { DemoBadge, Field, IconAction, PartyButton, PartyCard, Pill, SelectInput, TextInput } from "@/components/gamebundle/ui";
+import { Field, IconAction, PartyButton, PartyCard, Pill, SelectInput, TextInput } from "@/components/gamebundle/ui";
 
 type Tab = "list" | "edit" | "io";
 
@@ -61,7 +61,7 @@ export function BanksView({ banks, canSaveCloud }: { banks: QuestionBank[]; canS
 
   return (
     <div className={`flex flex-col ${spacing.section} pb-2`}>
-      <PartyPageHeader title="我的" accent="題庫" right={<DemoBadge />} info={<Pill tone="white">題庫編輯</Pill>} />
+      <PartyPageHeader title="我的" accent="題庫" info={<Pill tone="white">題庫編輯</Pill>} />
 
       <PartyCard tone="panel" className="flex items-center gap-2">
         <span className={text.label} style={{ color: colors.ink }}>
@@ -151,7 +151,13 @@ export function BanksView({ banks, canSaveCloud }: { banks: QuestionBank[]; canS
             <TextInput value={draft.explanation ?? ""} onChange={(e) => setDraft({ ...draft, explanation: e.target.value })} />
           </Field>
 
-          <UploadSlot icon="image" label="上傳圖片（可選，JPG / PNG）" note="接上伺服器後開放" />
+          <UploadSlot
+            icon="image"
+            label="上傳圖片（可選，PNG / JPEG / WebP）"
+            note="點一下開啟檔案選擇視窗，5MB 以內"
+            value={draft.mediaPath ?? null}
+            onChange={(dataUrl) => setDraft({ ...draft, mediaPath: dataUrl ?? undefined })}
+          />
         </PartyCard>
       ) : null}
 

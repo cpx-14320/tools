@@ -22,7 +22,6 @@ import { FaIcon } from "@/components/gamebundle/fa-icon";
 import { ArtImg } from "@/components/gamebundle/art-img";
 import { border, colors, gap, radius, spacing, teamColorHex, text } from "@/components/gamebundle/theme";
 import {
-  DemoBadge,
   IconAction,
   InsetPanel,
   PartyButton,
@@ -83,7 +82,6 @@ export default function TeamsPage() {
       <PartyPageHeader
         title="分組"
         accent="管理"
-        right={<DemoBadge />}
         info={<Pill tone="white">{state.teams.length} 支隊伍・{players.length} 位參賽者</Pill>}
       />
 

@@ -7,7 +7,7 @@ import { PartyPageHeader } from "@/components/gamebundle/page-header";
 import { ArtImg } from "@/components/gamebundle/art-img";
 import { FaIcon } from "@/components/gamebundle/fa-icon";
 import { border, colors, gap, radius, spacing, text } from "@/components/gamebundle/theme";
-import { DemoBadge, PartyButton, PartyButtonLink, PartyCard, Pill, SectionTitle, StrokeText } from "@/components/gamebundle/ui";
+import { PartyButton, PartyButtonLink, PartyCard, Pill, SectionTitle, StrokeText } from "@/components/gamebundle/ui";
 
 /** 最終結算（設計稿 P16）：頒獎台 → 隊伍排名表 → MVP → 返回大廳。 */
 export default function FinalPage() {
@@ -31,12 +31,17 @@ export default function FinalPage() {
     })
     .sort((a, b) => b.score - a.score);
 
+  // 第一名同分就要加賽（規劃書 9：只有真正同分的候選人進加賽）
+  const topScore = teamRows[0]?.score ?? 0;
+  const tiedAtTop = teamRows.filter((row) => row.score === topScore);
+  const needsTieBreak = state.config.tieBreak === "rps" && tiedAtTop.length > 1;
+
   const mvpId = [...scoreByMember.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
   const mvp = state.members.find((m) => m.id === mvpId) ?? null;
 
   return (
     <div className={`flex flex-col ${spacing.section} pb-2`}>
-      <PartyPageHeader title="最終" accent="結算" right={<DemoBadge />} />
+      <PartyPageHeader title="最終" accent="結算" />
 
       {/* 頒獎台 */}
       <div className="flex items-end justify-center gap-2">
@@ -101,6 +106,18 @@ export default function FinalPage() {
           </div>
         ))}
       </PartyCard>
+
+      {needsTieBreak ? (
+        <PartyCard tone="pink" className={`flex items-center ${gap.sm}`}>
+          <FaIcon icon="hand-back-fist" size={20} color="#FFFFFF" />
+          <span className={`flex-1 ${text.note}`} style={{ color: "#FFFFFF" }}>
+            {tiedAtTop.map((row) => row.team.name).join("、")} 同分，要先猜拳決勝才算冠軍。
+          </span>
+          <PartyButtonLink href={`/party/room/${state.code}/tiebreak`} tone="yellow" icon="play">
+            去猜拳
+          </PartyButtonLink>
+        </PartyCard>
+      ) : null}
 
       {/* MVP */}
       {mvp ? (

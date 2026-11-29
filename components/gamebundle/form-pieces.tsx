@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { border, colors, gap, gradient, optionLetters, radius, text } from "./theme";
 import { FaIcon } from "./fa-icon";
 import { TextInput } from "./ui";
@@ -175,16 +175,97 @@ export function OrderedListRow({
   );
 }
 
-/** 虛線的「還沒接上」區塊（上傳圖片、之後的匯入檔案拖放區）。 */
-export function UploadSlot({ icon, label, note }: { icon: string; label: string; note?: string }) {
+/**
+ * 上傳圖片。點一下會開**作業系統的檔案選擇視窗**（隱藏的 `<input type="file">`），
+ * 選完就在原地預覽，可以換一張或清掉。
+ *
+ * 階段 A 把圖讀成 data URL 留在記憶體裡（重新整理就沒了）；接上伺服器之後改成
+ * 先丟 `POST /api/gamebundle/media`、拿回 mediaId 再存。**檔案大小與格式的檢查現在就做**，
+ * 不然之後接上傳時會冒出一堆 5MB 的 PNG（規劃書 10.2：PNG/JPEG/WebP ≤ 5MB）。
+ */
+export function UploadSlot({
+  icon,
+  label,
+  note,
+  value,
+  onChange,
+  accept = "image/png,image/jpeg,image/webp",
+  maxBytes = 5 * 1024 * 1024,
+}: {
+  icon: string;
+  label: string;
+  note?: string;
+  /** 已經選好的圖（data URL 或之後的 media 路徑） */
+  value?: string | null;
+  onChange?: (dataUrl: string | null, file: File | null) => void;
+  accept?: string;
+  maxBytes?: number;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  function openPicker() {
+    setError(null);
+    inputRef.current?.click();
+  }
+
+  function onPick(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    // 同一個檔案連選兩次也要觸發 onChange，所以選完就把 input 清空
+    event.target.value = "";
+    if (!file) return;
+
+    if (!accept.split(",").includes(file.type)) {
+      setError("只收 PNG、JPEG、WebP");
+      return;
+    }
+    if (file.size > maxBytes) {
+      setError(`檔案太大了（上限 ${Math.round(maxBytes / 1024 / 1024)}MB）`);
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => onChange?.(String(reader.result), file);
+    reader.onerror = () => setError("讀不到這個檔案，換一張試試");
+    reader.readAsDataURL(file);
+  }
+
   return (
-    <div
-      className={`flex h-[84px] flex-col items-center justify-center ${gap.xs} ${radius.field}`}
-      style={{ border: border.dashed, color: colors.muted }}
-    >
-      <FaIcon icon={icon} size={20} color={colors.purple} />
-      <span className={text.note}>{label}</span>
-      {note ? <span className={text.micro}>{note}</span> : null}
+    <div className={`flex flex-col ${gap.xs}`}>
+      <input ref={inputRef} type="file" accept={accept} onChange={onPick} className="hidden" aria-hidden="true" tabIndex={-1} />
+
+      {value ? (
+        <div className={`flex items-center ${gap.sm} ${radius.field} p-2`} style={{ background: "rgba(255,255,255,0.8)", border: border.thin }}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- 使用者剛選的檔案是 data URL，不走 next/image */}
+          <img src={value} alt="已選擇的圖片" className={`h-[64px] w-[64px] object-cover ${radius.chip}`} style={{ border: border.thin }} />
+          <span className={`flex-1 ${text.note}`} style={{ color: colors.ink }}>
+            已選擇圖片
+          </span>
+          <button type="button" onClick={openPicker} className={`${radius.pill} px-3 py-1 ${text.micro}`} style={{ background: colors.panelSoft, border: border.thin, color: colors.ink }}>
+            換一張
+          </button>
+          <button type="button" onClick={() => onChange?.(null, null)} aria-label="移除圖片">
+            <FaIcon icon="trash" size={14} color={colors.danger} />
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={openPicker}
+          className={`flex h-[84px] w-full flex-col items-center justify-center ${gap.xs} ${radius.field}`}
+          style={{ border: border.dashed, color: colors.muted, background: "rgba(255,255,255,0.45)" }}
+        >
+          <FaIcon icon={icon} size={20} color={colors.purple} />
+          <span className={text.note}>{label}</span>
+          {note ? <span className={text.micro}>{note}</span> : null}
+        </button>
+      )}
+
+      {error ? (
+        <span className={text.micro} style={{ color: colors.danger }}>
+          {error}
+        </span>
+      ) : null}
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { FaIcon } from "@/components/gamebundle/fa-icon";
 import { CountdownRing, QuestionCard } from "@/components/gamebundle/quiz-pieces";
 import { StatBlock } from "@/components/gamebundle/room-pieces";
 import { border, colors, displayText, radius } from "@/components/gamebundle/theme";
-import { DemoBadge, PartyCard, Pill, StrokeText } from "@/components/gamebundle/ui";
+import { PartyCard, Pill, StrokeText } from "@/components/gamebundle/ui";
 
 export const metadata: Metadata = { title: "投影畫面" };
 export const dynamic = "force-dynamic";
@@ -123,7 +123,6 @@ export default async function DisplayPage({ params }: { params: Promise<{ token:
             {d.answered} / {d.eligible}
           </span>
         </span>
-        <DemoBadge size="display" />
       </div>
     </DisplayShell>
   );

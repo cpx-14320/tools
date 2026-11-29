@@ -3,9 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { DEMO_BANKS, DEMO_PLAY } from "@/lib/gamebundle/mock-data";
-import { roundPoints } from "@/lib/gamebundle/scoring";
+import { applyLives, roundPoints } from "@/lib/gamebundle/scoring";
 import { settleRound, setPhase } from "@/lib/gamebundle/session-flow";
 import { isHost } from "@/lib/gamebundle/hosts";
+import { findGame } from "@/lib/gamebundle/games";
 import type { Question } from "@/lib/gamebundle/types";
 import { useRoom } from "@/components/gamebundle/room-store";
 import { FaIcon } from "@/components/gamebundle/fa-icon";
@@ -13,7 +14,7 @@ import { ArtImg } from "@/components/gamebundle/art-img";
 import { CountdownRing, OptionButton, QuestionCard, QuestionProgressDots, RoundMeta, WaitingPanel } from "@/components/gamebundle/quiz-pieces";
 import { TeamScorePills } from "@/components/gamebundle/room-pieces";
 import { border, colors, gap, radius, spacing, text } from "@/components/gamebundle/theme";
-import { DemoBadge, PartyButton, PartyCard, Pill, ProgressBar, RoundIconButton } from "@/components/gamebundle/ui";
+import { InsetPanel, PartyButton, PartyCard, Pill, ProgressBar, RoundIconButton } from "@/components/gamebundle/ui";
 
 /**
  * 作答中（設計稿 P10）與等待作答（P11）。兩個狀態同一頁，用狀態切換不換路由——
@@ -36,6 +37,34 @@ export default function PlayPage() {
   const question = bank.questions[(roundIndex - 1) % bank.questions.length];
   const attempt = state.progress?.records.filter((r) => r.roundIndex === roundIndex).length ?? 1;
 
+  const game = findGame(state.config.gameId);
+  // 默契大考驗沒有正解：跟多數派一樣就得分，所以作答頁不講「答對」
+  const isVote = state.config.gameId === "consensus";
+  // 生存淘汰賽才有生命
+  const survival = state.config.lives > 0;
+  const myLives = state.lives[state.meId] ?? state.config.lives;
+  const eliminated = survival && myLives <= 0;
+
+
+  // 被淘汰的人不作答、改看觀戰（規劃書 6.3：淘汰後可以觀戰，但不計分）
+  if (eliminated) {
+    return (
+      <div className={`flex flex-col ${spacing.section} pb-2`}>
+        <PartyCard tone="panel" className={`flex flex-col items-center ${gap.sm}`}>
+          <ArtImg artKey="mascot-eliminated" alt="" size={72} rounded={false} />
+          <span className={text.card} style={{ color: colors.ink }}>
+            你已經被淘汰了
+          </span>
+          <span className={text.note} style={{ color: colors.muted }}>
+            還是可以留在房間裡看完這一場。
+          </span>
+        </PartyCard>
+        <PartyButton tone="purple" icon="tv" block onClick={() => router.push(`/party/room/${state.code}/spectate`)}>
+          去觀戰模式
+        </PartyButton>
+      </div>
+    );
+  }
 
   return (
     <RoundPlay
@@ -45,6 +74,10 @@ export default function PlayPage() {
       totalRounds={state.config.questionCount}
       duration={state.config.durationSeconds}
       speedBonus={state.config.speedBonus}
+      gameName={game?.name ?? "問答遊戲"}
+      isVote={isVote}
+      lives={survival ? myLives : null}
+      maxLives={state.config.lives}
       code={state.code}
       canHost={isHost(state.hostCtx, state.meId)}
       history={(state.progress?.records ?? []).map((r) => r.correctMemberIds.length >= r.wrongMemberIds.length)}
@@ -57,11 +90,29 @@ export default function PlayPage() {
       onSettle={(correct) => {
         update((prev) => {
           if (!prev.progress) return {};
-          // 示範用的結算：這台裝置答對就算答對，其他人用假資料湊
+          // 示範用的結算：這台裝置答對就算答對，其他人用假資料湊。
+          // 接上伺服器後這一段整個不見——答對名單由後端判定。
           const correctIds = correct ? [prev.meId, "member-2", "member-3"] : ["member-2", "member-3"];
           const wrongIds = correct ? ["member-5"] : [prev.meId, "member-5"];
           const locked = prev.progress.phase === "OPEN" ? setPhase(prev.progress, "LOCKED", { actor: prev.meId }).progress : prev.progress;
-          return { progress: settleRound(locked, { correctMemberIds: correctIds, wrongMemberIds: wrongIds }, { actor: prev.meId }).progress };
+          const settled = settleRound(locked, { correctMemberIds: correctIds, wrongMemberIds: wrongIds }, { actor: prev.meId }).progress;
+
+          // 生存賽才扣命。**全員答錯時不扣**（applyLives 內建那條例外）。
+          if (prev.config.lives <= 0) return { progress: settled };
+          const players = prev.members
+            .filter((m) => m.role === "player" || m.competing)
+            .map((m) => ({
+              memberId: m.id,
+              nickname: m.nickname,
+              avatarId: m.avatarId,
+              teamId: m.teamId,
+              lives: prev.lives[m.id] ?? prev.config.lives,
+              score: 0,
+              streak: 0,
+              eliminatedAtRound: (prev.lives[m.id] ?? prev.config.lives) <= 0 ? settled.roundIndex : null,
+            }));
+          const { lives } = applyLives({ players, correctIds, wrongIds });
+          return { progress: settled, lives: { ...prev.lives, ...lives } };
         });
         router.push(`/party/room/${state.code}/result`);
       }}
@@ -76,6 +127,10 @@ function RoundPlay({
   totalRounds,
   duration,
   speedBonus,
+  gameName,
+  isVote,
+  lives,
+  maxLives,
   code,
   canHost,
   history,
@@ -88,6 +143,12 @@ function RoundPlay({
   totalRounds: number;
   duration: number;
   speedBonus: boolean;
+  gameName: string;
+  /** 默契大考驗：沒有正解 */
+  isVote: boolean;
+  /** 生存賽剩幾條命；不是生存賽傳 null */
+  lives: number | null;
+  maxLives: number;
   code: string;
   canHost: boolean;
   history: boolean[];
@@ -132,8 +193,8 @@ function RoundPlay({
     <div className={`flex flex-col ${spacing.card} pb-2`}>
       <header className="flex items-center justify-between gap-2">
         <RoundIconButton icon="chevron-left" label="返回大廳" onClick={onBack} />
-        <Pill tone="navy" icon="lightbulb">
-          問答遊戲
+        <Pill tone="navy" icon={isVote ? "heart" : "lightbulb"}>
+          {gameName}
         </Pill>
         <div className="flex gap-2">
           <RoundIconButton icon={muted ? "volume-xmark" : "volume-high"} label="音效開關" onClick={() => setMuted(!muted)} size={40} />
@@ -142,6 +203,25 @@ function RoundPlay({
       </header>
 
       <TeamScorePills teams={DEMO_PLAY.teamScores} />
+
+      {lives !== null ? (
+        <div className={`flex items-center justify-center ${gap.xs}`}>
+          {Array.from({ length: maxLives }, (_, i) => (
+            <FaIcon key={i} icon="heart" size={18} color={i < lives ? colors.pink : "rgba(255,255,255,0.35)"} />
+          ))}
+          <span className={text.micro} style={{ color: "#FFFFFF" }}>
+            剩 {lives} 條命
+          </span>
+        </div>
+      ) : null}
+
+      {isVote ? (
+        <InsetPanel className="flex items-center justify-center">
+          <span className={text.note} style={{ color: colors.muted }}>
+            這一題沒有正解——跟最多人選一樣的就得分。
+          </span>
+        </InsetPanel>
+      ) : null}
 
       <div className="flex items-center justify-between gap-2">
         <RoundMeta roundIndex={roundIndex} totalRounds={totalRounds} answered={answered} eligible={DEMO_PLAY.eligible} />
@@ -170,10 +250,10 @@ function RoundPlay({
             <ProgressBar value={answered} max={DEMO_PLAY.eligible} />
             <div className="flex items-center justify-between">
               <span className={text.note} style={{ color: colors.muted }}>
-                這一題預估得分{speedBonus ? "（含速度加成）" : ""}
+                {isVote ? "多數派才有分，等大家投完" : `這一題預估得分${speedBonus ? "（含速度加成）" : ""}`}
               </span>
               <span className={`${text.card} tabular-nums`} style={{ color: colors.success }}>
-                {points}
+                {isVote ? "？" : points}
               </span>
             </div>
             <span className={`flex items-center ${gap.xs} ${text.micro}`} style={{ color: colors.muted }}>
@@ -211,7 +291,6 @@ function RoundPlay({
       ) : null}
 
       <div className="flex items-center justify-between">
-        <DemoBadge />
         <PartyButton tone="ghost" icon="forward" onClick={() => onSettle(correct)}>
           看回合結果
         </PartyButton>
