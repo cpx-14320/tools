@@ -138,9 +138,10 @@ export function RecipeView({ book, groupId }: { book: PriceBook; groupId: string
 
       {/* ── 主食材 ──────────────────────────────────────── */}
       <section className="flex flex-col gap-2.5">
-        {/* 標題右邊的金額跟行情頁的「共 N 項 · 元/公斤」用同一個字級與顏色（text.hint）：
-            它是這一區的附註，不是這一頁的主角——每一列自己的金額才是要被讀的數字。 */}
-        <SectionTitle leaf action={<span className={text.hint} aria-live="polite">{cost.counted > 0 ? `約 ${formatMoney(cost.total)} 元` : "暫無行情"}</span>}>主食材</SectionTitle>
+        {/* 標題右邊的金額不掛 class，跟「看全部 →」那幾個連結一樣交給 .fw-section-action：
+            這一格不管放的是連結還是數字，長相只有一種。它仍然是這一區的附註，不是這一頁的
+            主角——每一列自己的金額才是要被讀的數字，靠的是字級比標題小，不是另外一個顏色。 */}
+        <SectionTitle leaf action={<span aria-live="polite">{cost.counted > 0 ? `約 ${formatMoney(cost.total)} 元` : "暫無行情"}</span>}>主食材</SectionTitle>
         <Paper variant="list">
           {recipe.main.map((ing, i) => (
             <IngredientRow

@@ -1,6 +1,6 @@
 "use client";
 import {useMemo,useState} from "react";
-import {Callout,EmptyState,FilterPill,Hint,PageTitle,Paper,SearchInput,SortBar} from "@/components/freshwise/ui";
+import {Callout,EmptyState,FilterPill,PageTitle,Paper,SearchInput,SortBar} from "@/components/freshwise/ui";
 import {ItemRow} from "@/components/freshwise/item-row";
 import {GameIcon} from "@/components/freshwise/game-art";
 import {StickyShelf} from "@/components/freshwise/sticky-shelf";
@@ -40,7 +40,10 @@ export function BrowseView({today,book,initialKeyword,initialCategory}:{today:st
  <MarketContext book={book}/>
  <StickyShelf className="fw-category-shelf" role="group" label="食材分類"><button type="button" aria-pressed={!category} onClick={()=>setCategory("")}><GameIcon name="book" size={48}/><span className="sr-only">全部</span></button>{CATEGORIES.map(c=><button key={c.key} type="button" aria-pressed={category===c.key} onClick={()=>setCategory(c.key)}><GameIcon name={c.key} size={48}/><span className="sr-only">{c.name}</span></button>)}</StickyShelf>
  <SearchInput value={keyword} onChange={setKeyword} placeholder="搜尋食材或常用名稱"/>
- <div className="flex items-center justify-between gap-2"><h2 className={text.sectionTitle}>{category?CATEGORIES.find(c=>c.key===category)?.name:"食材"}行情</h2><Hint>共 {rows.length} 項 · {unitLabel(prefs.unit)}</Hint></div>
+ {/* 右邊的「共 N 項 · 單位」掛 .fw-section-action，跟食譜頁的「約 N 元」和首頁那幾個
+     連結同一種長相——標題右邊只有一種樣式。這一列沒有用 SectionTitle：那個元件渲染的是
+     div，換過去會把這裡唯一一個真的 <h2> 弄沒了。 */}
+ <div className="flex items-center justify-between gap-2"><h2 className={text.sectionTitle}>{category?CATEGORIES.find(c=>c.key===category)?.name:"食材"}行情</h2><span className="fw-section-action">共 {rows.length} 項 · {unitLabel(prefs.unit)}</span></div>
  <SortBar options={SORT_COLUMNS} value={sort} onChange={setSort} filterCount={activeFilters} onFilter={()=>setFiltersOpen(!filtersOpen)} filterOpen={filtersOpen}/>
  {filtersOpen&&<div className="fw-filter-panel"><div className="fw-filter-pills"><FilterPill label="只看當季" active={inSeasonOnly} onClick={()=>setInSeasonOnly(!inSeasonOnly)}/><FilterPill label="只看划算" active={cheapOnly} onClick={()=>setCheapOnly(!cheapOnly)}/><FilterPill label="只看實際訪價" active={measuredOnly} onClick={()=>setMeasuredOnly(!measuredOnly)}/></div></div>}
  {pantry.length>0&&<Callout icon="circle-question">{pantry.slice(0,3).map(p=>p.name).join("、")}{pantry.length>3&&`等 ${pantry.length} 樣`}
