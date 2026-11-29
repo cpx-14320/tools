@@ -14,7 +14,7 @@ import { ListCard } from "@/components/expenses/list-row";
 import { OptionGrid } from "@/components/expenses/option-grid";
 import { LineIconButton } from "@/components/expenses/line-icon-button";
 import { TransactionRowLabel } from "@/components/expenses/transaction-row-label";
-import { dangerText, text } from "@/components/expenses/theme";
+import { cardShadow, dangerText, panel, text } from "@/components/expenses/theme";
 import { DateFilterPicker } from "@/components/expenses/date-filter-picker";
 import { PageHeader } from "@/components/expenses/page-header";
 import { TOAST, useToast } from "@/components/expenses/toast";
@@ -485,7 +485,7 @@ export function TransactionsView({
 
       {/* 搜尋列貼著清單：它篩的是下面那份清單，擺在整頁最上面（日期篩選器之上）看起來
           像是跟期間同一組設定。 */}
-      <label className="flex items-center gap-2 rounded-full border border-[#ECE4FA] bg-white px-4 py-2.5">
+      <label className={`flex items-center gap-2 px-4 py-2.5 ${panel} ${cardShadow}`}>
         {/* 跟搭乘車同一套 Font Awesome 實心圖（那邊的鉛筆是 fa-pen），emoji 在不同
             平台長得不一樣、線條粗細也跟整頁的圖示對不上。 */}
         <FaIcon icon="magnifying-glass" size={14} className="shrink-0 text-[#9C94C4]" />

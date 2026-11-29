@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { PillButton } from "./button";
-import { dangerText } from "./theme";
+import { dangerText, panel } from "./theme";
 
 /** 多選模式的狀態——分類、帳戶類型、存錢目標、固定收支、明細這幾個清單頁本來各自寫一份
  *  一模一樣的 `selecting` / `selectedIds` / `toggleSelected` / 清空邏輯，收斂成這一個 hook。
@@ -134,7 +134,7 @@ export function SelectionBar({
 
   if (pending) {
     return (
-      <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#ECE4FA] bg-white px-4 py-2">
+      <div className={`flex items-center justify-between gap-3 px-4 py-2 ${panel}`}>
         {/* 左邊「要套用什麼」，全選先收起來——這一刻該做的是確認或取消，再讓人去改選了
             哪些項目，等於邀請使用者在送出前一刻又動一次範圍。 */}
         <div className="flex min-w-0 items-center gap-2">
@@ -170,7 +170,7 @@ export function SelectionBar({
   return (
     // 白底＋淡紫邊框，跟清單卡片同一種底色。本來整條是淡紫底（#F3EFFC），在同樣是淡紫
     // 的頁面背景上看起來像一塊暈開的色塊，而且它壓在白色清單卡上方時又變成第三種底色。
-    <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#ECE4FA] bg-white px-4 py-2">
+    <div className={`flex items-center justify-between gap-3 px-4 py-2 ${panel}`}>
       {/* 全選跟數量擺一起：兩個都在講「選了哪些」。數量用淡字當註腳，全選才是可以按的。 */}
       <div className="flex min-w-0 items-center gap-2">
         <button type="button" onClick={onToggleAll} className="shrink-0 text-xs font-medium text-[#6F5FD6]">

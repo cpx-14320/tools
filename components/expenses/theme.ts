@@ -51,6 +51,11 @@ export const cardShadow = "shadow-[0_6px_20px_-8px_rgba(111,95,214,0.2)]";
  *  不該一個紅的、一個紫的。 */
 export const dangerText = "text-[#D1517E]";
 
+/** 頁面上「白底、淡紫細框、rounded-2xl」的區塊外觀——選取列、明細頁的搜尋欄都是這一種。
+ *  （清單跟卡片不走這條，它們有自己的元件：ListCard／Card，其中的外觀跟這裡一致。）
+ *  圓角要改就改這一行，不要讓搜尋欄是膠囊、選取列是圓角方塊這種兩種說法。 */
+export const panel = "rounded-2xl border border-[#ECE4FA] bg-white";
+
 /** 字級規範——直接當 className 字串用（比照既有 categoryColorClass 的用法），
  *  避免每個頁面自己決定標題/內文要多大、顏色深淺不一致。 */
 export const text = {
