@@ -44,6 +44,16 @@ export const TOOLS_REGISTRY: ToolMeta[] = [
     href: "/tools/freshwise",
   },
   {
+    toolId: "gamebundle",
+    name: "聚會遊戲室",
+    description: "聚餐、尾牙、部門活動用的多人遊戲房：掃碼加入、分隊競賽、抽獎。",
+    icon: "🎮",
+    faIcon: "gamepad",
+    // 真正的路由樹在 /party（玩家不一定有帳號，不能掛在一律要登入的 /tools 底下），
+    // /tools/gamebundle 只是一行 redirect，見那支 page.tsx 的說明。
+    href: "/tools/gamebundle",
+  },
+  {
     toolId: "compress",
     name: "圖片壓縮",
     description: "把照片、截圖壓到夠小再存下來，圖片不會離開你的裝置。",

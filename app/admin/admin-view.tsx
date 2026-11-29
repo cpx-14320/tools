@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
 import { Badge, Button, ButtonLink, Card, CardBody, FaIcon, PageHeader, SectionLabel } from "@/components/ui";
 import { TOOLS_REGISTRY } from "@/lib/tools-registry";
+import { GamebundleAccessCard } from "./gamebundle-access-card";
 
 interface AdminUser {
   id: string;
@@ -175,6 +176,10 @@ export function AdminView() {
           {loadError}
         </p>
       )}
+
+      {/* 聚會遊戲室的入口管制：這張卡管的是「還沒有帳號的人進不進得來」，
+          跟下面那一堆「這個帳號能用哪些工具」是兩件事，所以分開放。 */}
+      <GamebundleAccessCard />
 
       {!users ? (
         <Card>

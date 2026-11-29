@@ -54,6 +54,12 @@ const USER_DATA_COLLECTIONS = [
   "expenses.transactions",
   "expenses.transfers",
   "expenses.trash",
+  // 聚會遊戲室：使用者自己的資料只有題庫與他開的房間。訪客（gamebundle.guests）不是
+  // 帳號、不帶 userId，靠 TTL 自己過期；場次、回合、抽獎紀錄掛在房間底下，房間清掉
+  // 之後會變成孤兒——接上伺服器那一階段要在這裡補成「先查出這個人的 roomId 再連帶刪」，
+  // 現在階段 A 還沒有真的房間資料，先列這兩個。
+  "gamebundle.banks",
+  "gamebundle.rooms",
 ];
 
 export async function deleteUserCascade(userId: ObjectId): Promise<void> {

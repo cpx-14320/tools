@@ -95,6 +95,31 @@ async function ensureIndexes(db: Db): Promise<void> {
       .catch((error: unknown) => {
         console.warn("[mongodb] expenses.meta 的 userId unique index 建不起來，可能有重複的 meta 文件要先清掉：", error);
       }),
+
+    // 聚會遊戲室（gamebundle.*）——目前是階段 A（畫面與純函式），底下這幾個索引先建好，
+    // 接上伺服器時就不用再回頭補。幾個關鍵的唯一性（見 docs/gamebundle/rules.md）：
+    //
+    // - rooms.code：現存房間的代碼不能重複，建房時靠這個 unique 擋掉碰撞後重抽。
+    //   房間過期用 expiresAt 的 TTL 自動清，代碼就能被重新使用。
+    // - rounds (sessionId, roundIndex)：同一場的同一關只會有一份，重複送出 next 不會
+    //   生出第二個第 3 關。
+    // - lotteries.idempotencyKey：**連按兩下「開始抽獎」只會產生一筆得主**。這是整個
+    //   抽獎功能的那道鎖，跟 expenses.transactions 的 sourceRuleId 同一個套路。
+    db.collection("gamebundle.rooms").createIndex({ code: 1 }, { unique: true }),
+    db.collection("gamebundle.rooms").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
+    db.collection("gamebundle.rooms").createIndex({ userId: 1, createdAt: -1 }),
+    db.collection("gamebundle.guests").createIndex({ tokenHash: 1 }, { unique: true }),
+    db.collection("gamebundle.guests").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
+    db.collection("gamebundle.sessions").createIndex({ roomId: 1, startedAt: -1 }),
+    db.collection("gamebundle.rounds").createIndex({ sessionId: 1, roundIndex: 1 }, { unique: true }),
+    db.collection("gamebundle.strokes").createIndex({ roundId: 1, sequence: 1 }, { unique: true }),
+    db.collection("gamebundle.strokes").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
+    db.collection("gamebundle.ties").createIndex({ sessionId: 1 }),
+    db.collection("gamebundle.lotteries").createIndex({ idempotencyKey: 1 }, { unique: true }),
+    db.collection("gamebundle.lotteries").createIndex({ sessionId: 1, createdAt: 1 }),
+    db.collection("gamebundle.prizes").createIndex({ roomId: 1 }),
+    db.collection("gamebundle.banks").createIndex({ userId: 1, deletedAt: 1, updatedAt: -1 }),
+    db.collection("gamebundle.audit").createIndex({ roomId: 1, createdAt: -1 }),
   ]);
 
   // toolsRegistry 是目前工具清單的真實來源，用 upsert 寫入 lib/tools-registry.ts 裡
