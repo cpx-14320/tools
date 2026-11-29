@@ -109,6 +109,15 @@ import {
   teamBalance,
   validateTeamName,
 } from "../lib/gamebundle/teams";
+import {
+  answerProgress,
+  memberScoreRows,
+  memberScores,
+  settleAnswers,
+  tallyVotes,
+  teamScoreRows,
+  type RoundAnswers,
+} from "../lib/gamebundle/answers";
 import { displayText, gap, space, spacing, teamColorHex, text } from "../components/gamebundle/theme";
 
 // ── 小小的測試工具（跟另外三支同一套）────────────────────────────────────
@@ -1039,7 +1048,91 @@ run("分組管理", () => {
   check("有空隊要提示", emptyTeam.warning?.includes("還沒有成員") ?? false);
 });
 
-// ── 18. 設計系統守則 ────────────────────────────────────────────────────
+// ── 18. 作答與結算（真玩家的答案） ──────────────────────────────────────
+run("作答與結算", () => {
+  const players: Member[] = ["a", "b", "c", "d"].map((id) => ({
+    id,
+    nickname: id.toUpperCase(),
+    avatarId: "avatar-01",
+    role: "player",
+    teamId: id === "a" || id === "b" ? "team-1" : "team-2",
+    competing: true,
+    ready: true,
+    connection: "online",
+  }));
+  const ids = players.map((p) => p.id);
+
+  const answers: RoundAnswers = {
+    a: { optionId: "x", at: 1 },
+    b: { optionId: "x", at: 2 },
+    c: { optionId: "y", at: 3 },
+    // d 沒作答
+  };
+
+  eq("作答進度的分母是有效參賽者", answerProgress(answers, ids), { answered: 3, eligible: 4 });
+  eq("不在名單裡的答案不算（已經被移出房間的人）", answerProgress(answers, ["a", "d"]), { answered: 1, eligible: 2 });
+
+  const quiz = settleAnswers({ answers, eligibleIds: ids, correctOptionIds: ["x"] });
+  eq("答對名單", quiz.correctMemberIds, ["a", "b"]);
+  eq("沒作答的算答錯（超時規則）", quiz.wrongMemberIds, ["c", "d"]);
+  eq("沒作答的另外列出來", quiz.unansweredIds, ["d"]);
+
+  // 投票題：沒有正解，跟多數派一樣就得分
+  const vote = settleAnswers({ answers, eligibleIds: ids, correctOptionIds: [], majorityWins: true });
+  eq("投票題比多數派", vote.correctMemberIds, ["a", "b"]);
+  eq("少數派與沒投的算答錯", vote.wrongMemberIds, ["c", "d"]);
+
+  // 同票時每個並列選項都算多數派（跟 consensusWinners 同一條規則）
+  const tieVote = settleAnswers({
+    answers: { a: { optionId: "x", at: 1 }, b: { optionId: "y", at: 1 } },
+    eligibleIds: ["a", "b"],
+    correctOptionIds: [],
+    majorityWins: true,
+  });
+  eq("同票時兩邊都算多數派", tieVote.correctMemberIds, ["a", "b"]);
+
+  const noneVote = settleAnswers({ answers: {}, eligibleIds: ids, correctOptionIds: [], majorityWins: true });
+  eq("沒有人投票時沒有多數派", noneVote.correctMemberIds, []);
+  eq("沒有人投票時全部算答錯", noneVote.wrongMemberIds, ids);
+
+  eq("票數統計", tallyVotes(answers, ids), { x: 2, y: 1 });
+
+  // 分數一律從已結算的紀錄算，不另外維護一份分數表
+  const records = [
+    { roundIndex: 1, questionId: "q1", phase: "REVEALED" as const, attempt: 1, answeredCount: 4, correctMemberIds: ["a", "b"], wrongMemberIds: ["c", "d"], lotteryWinnerId: null, settledAt: 1 },
+    { roundIndex: 2, questionId: "q2", phase: "REVEALED" as const, attempt: 1, answeredCount: 4, correctMemberIds: ["a"], wrongMemberIds: ["b", "c", "d"], lotteryWinnerId: null, settledAt: 2 },
+  ];
+  eq("答對一題一千分，答兩題兩千", memberScores(records), { a: 2000, b: 1000 });
+
+  const rows = teamScoreRows({
+    teams: [
+      { id: "team-1", name: "一隊", colorId: "yellow", order: 0 },
+      { id: "team-2", name: "二隊", colorId: "purple", order: 1 },
+    ],
+    members: players,
+    records,
+    lives: { a: 2, b: 0, c: 1, d: 1 },
+    survival: true,
+  });
+  eq("隊伍分數是成員分數加總", rows.map((r) => [r.name, r.score]), [["一隊", 3000], ["二隊", 0]]);
+  eq("分數高的排前面", rows[0].teamId, "team-1");
+  eq("生存賽的存活人數看生命值（B 已淘汰）", rows[0].alive, 1);
+  eq("總人數不因淘汰縮減", rows[0].total, 2);
+
+  const noSurvival = teamScoreRows({
+    teams: [{ id: "team-1", name: "一隊", colorId: "yellow", order: 0 }],
+    members: players,
+    records,
+    lives: {},
+    survival: false,
+  });
+  eq("積分賽沒有淘汰，全部算存活", noSurvival[0].alive, 2);
+
+  const solo = memberScoreRows({ members: players, records });
+  eq("個人排名", solo.map((r) => [r.member.id, r.score]), [["a", 2000], ["b", 1000], ["c", 0], ["d", 0]]);
+});
+
+// ── 19. 設計系統守則 ────────────────────────────────────────────────────
 run("設計系統守則（間距與字級）", () => {
   const dirs = [
     join(process.cwd(), "components", "gamebundle"),

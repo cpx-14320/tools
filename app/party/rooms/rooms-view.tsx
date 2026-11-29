@@ -5,8 +5,7 @@ import { useState } from "react";
 import type { GateResult } from "@/lib/gamebundle/access";
 import { isValidRoomCode, validateCapacity, validateNickname, validateRoomName, validateRoomPassword, capacityWarning } from "@/lib/gamebundle/room";
 import { DEFAULTS, LIMITS } from "@/lib/gamebundle/types";
-import { DEMO_ROOM_CODE } from "@/lib/gamebundle/mock-data";
-import { initRoom, joinRoom } from "@/components/gamebundle/room-store";
+import { createRoom, joinRoom } from "@/components/gamebundle/room-store";
 import { randomNickname } from "@/lib/gamebundle/nicknames";
 import { ArtImg } from "@/components/gamebundle/art-img";
 import { FaIcon } from "@/components/gamebundle/fa-icon";
@@ -23,13 +22,26 @@ import { ChoiceGroup, Field, PartyButton, PartyCard, SelectInput, StrokeText, Sw
  * - 房間代碼：稿上是 A7F9K3，實際一律 6 位數字。
  * - 密碼：照稿的 4～6 位數字，但是選填。
  */
+/** 房主的頭像固定這一個（建房時不挑頭像，少一個步驟）。 */
+const HOST_AVATAR = "avatar-10";
+
 /** 可以挑的頭像。素材還沒做好時 ArtImg 會顯示替代色塊，一樣選得了。 */
 const AVATARS = Array.from({ length: 12 }, (_, i) => `avatar-${String(i + 1).padStart(2, "0")}`);
 
-export function RoomsView({ hostGate, defaultNickname }: { hostGate: GateResult; defaultNickname: string }) {
+export function RoomsView({
+  hostGate,
+  defaultNickname,
+  defaultCode = "",
+}: {
+  hostGate: GateResult;
+  defaultNickname: string;
+  /** 從邀請連結帶進來的房號（`/party/rooms?code=123456`），直接填好六格 */
+  defaultCode?: string;
+}) {
   const router = useRouter();
 
   const [roomName, setRoomName] = useState("");
+  const [hostName, setHostName] = useState(defaultNickname);
   const [mode, setMode] = useState<"solo" | "team">("solo");
   const [capacity, setCapacity] = useState<number>(DEFAULTS.capacity);
   const [usePassword, setUsePassword] = useState(false);
@@ -37,9 +49,12 @@ export function RoomsView({ hostGate, defaultNickname }: { hostGate: GateResult;
   const [hostCompetes, setHostCompetes] = useState<boolean>(DEFAULTS.hostCompetes);
   const [createError, setCreateError] = useState<string | null>(null);
 
-  const [codeDigits, setCodeDigits] = useState<string[]>(Array(LIMITS.roomCodeLength).fill(""));
+  const [codeDigits, setCodeDigits] = useState<string[]>(() =>
+    Array.from({ length: LIMITS.roomCodeLength }, (_, i) => defaultCode[i] ?? ""),
+  );
   const [nickname, setNickname] = useState(defaultNickname);
   const [avatarIndex, setAvatarIndex] = useState(0);
+  const [joinPassword, setJoinPassword] = useState("");
   const [joinError, setJoinError] = useState<string | null>(null);
 
   const code = codeDigits.join("");
@@ -48,22 +63,31 @@ export function RoomsView({ hostGate, defaultNickname }: { hostGate: GateResult;
   function create() {
     const error =
       validateRoomName(roomName || DEFAULTS.roomName) ??
+      validateNickname(hostName.trim() || "主持人") ??
       validateCapacity(capacity) ??
       (usePassword ? validateRoomPassword(password) : null);
     if (error) {
       setCreateError(error);
       return;
     }
-    // 階段 A：還沒有伺服器，所以「建房」就是在這台裝置開一份新的房間狀態。
-    // 接上 API 之後這裡會是 POST /api/gamebundle/rooms，拿伺服器產生的房號再導頁。
+    // 階段 A：還沒有伺服器，所以「建房」就是在這台裝置開一份新的房間狀態，
+    // 房號當場產生（這台裝置上不重複）。接上 API 之後這裡會是
+    // POST /api/gamebundle/rooms，拿伺服器產生的房號再導頁。
+    //
+    // **房間裡只有房主一個人**：其他玩家要自己輸入房號加入，所以人數、分隊、
+    // 開局檢查看到的都是真的狀況（大廳有「加代答玩家」可以湊人數）。
     setCreateError(null);
-    initRoom(DEMO_ROOM_CODE, {
+    const newCode = createRoom({
       name: roomName.trim() || DEFAULTS.roomName,
       mode,
       capacity,
+      password: usePassword ? password : null,
+      hostCompetes,
+      hostNickname: hostName.trim() || "主持人",
+      hostAvatarId: HOST_AVATAR,
     });
     // 團體賽先去分組管理（不先分組就不能開局），個人賽直接進大廳
-    router.push(mode === "team" ? `/party/room/${DEMO_ROOM_CODE}/teams` : `/party/room/${DEMO_ROOM_CODE}/lobby`);
+    router.push(mode === "team" ? `/party/room/${newCode}/teams` : `/party/room/${newCode}/lobby`);
   }
 
   function join() {
@@ -76,8 +100,17 @@ export function RoomsView({ hostGate, defaultNickname }: { hostGate: GateResult;
       setJoinError(nickError);
       return;
     }
+    // 房號不存在、房間滿了、密碼不對都在 joinRoom 裡判定（階段 B 換成伺服器回的錯誤）
+    const result = joinRoom(code, {
+      nickname: nickname.trim(),
+      avatarId: AVATARS[avatarIndex],
+      password: joinPassword || undefined,
+    });
+    if (result.error) {
+      setJoinError(result.error);
+      return;
+    }
     setJoinError(null);
-    joinRoom(code, { nickname: nickname.trim(), avatarId: AVATARS[avatarIndex] });
     router.push(`/party/room/${code}/lobby`);
   }
 
@@ -103,6 +136,15 @@ export function RoomsView({ hostGate, defaultNickname }: { hostGate: GateResult;
               onChange={(e) => setRoomName(e.target.value)}
               placeholder={`${DEFAULTS.roomName}（最多 ${LIMITS.roomNameMaxLength} 個字）`}
               maxLength={LIMITS.roomNameMaxLength}
+            />
+          </Field>
+
+          <Field label="你的暱稱（主持人）" icon="microphone-lines">
+            <TextInput
+              value={hostName}
+              onChange={(e) => setHostName(e.target.value)}
+              placeholder={`主持人（最多 ${LIMITS.nicknameMaxLength} 個字）`}
+              maxLength={LIMITS.nicknameMaxLength}
             />
           </Field>
 
@@ -256,6 +298,16 @@ export function RoomsView({ hostGate, defaultNickname }: { hostGate: GateResult;
                 <FaIcon icon="chevron-right" size={14} color={colors.outline} />
               </button>
             </div>
+          </Field>
+
+          <Field label="房間密碼" icon="lock" hint="只有設了密碼的房間要填">
+            <TextInput
+              value={joinPassword}
+              onChange={(e) => setJoinPassword(e.target.value.replace(/\D/g, ""))}
+              inputMode="numeric"
+              maxLength={LIMITS.passwordMaxLength}
+              placeholder="沒有密碼就留空"
+            />
           </Field>
 
           {joinError ? (
