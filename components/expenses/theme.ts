@@ -22,6 +22,13 @@ export const colors = {
 
 export const gradient = {
   primary: `linear-gradient(90deg, ${colors.brandLight}, ${colors.brand})`,
+  /** 頁面底色。手機外殼（ExpensesMobileShell）跟首頁主視覺下面那張面板
+   *  （HeroShell）共用同一條：首頁往下捲、切到明細頁，底色是連起來的同一片，
+   *  不是「首頁白的、其他頁紫的」兩種背景。兩邊各寫一次的話，改色永遠會漏掉一邊。
+   *
+   *  搭乘車（transit-mobile-shell.tsx）跟入口頁（site-shell.tsx）的外殼用的是同一組
+   *  色碼，但這份 tokens 只給記帳本用（見檔案開頭），所以那兩邊維持各自內嵌。 */
+  page: "linear-gradient(180deg, #EDE6FB 0%, #F3E7F3 45%, #E7DEF9 100%)",
 };
 
 export const shadow = {

@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { ExpensesMobileNav } from "@/components/expenses/expenses-mobile-nav";
+import { gradient } from "@/components/expenses/theme";
 
 /** 記帳本手機版外殼——視覺上參考搭乘車的 TransitMobileShell（固定高度卡片、內容區自己
  *  捲動、漸層底、底部導覽列同一套樣式），但是獨立檔案、獨立元件，不共用搭乘車那邊的
@@ -31,7 +32,8 @@ export function ExpensesMobileShell({ children }: { children: ReactNode }) {
         // TransitMobileShell 當初修正的理由一樣，這裡直接比照辦理。
         // max-h-dvh：視窗比 850px 矮時（筆電），卡片會長到畫面外、底部導覽列整排看不到。
         className="relative flex h-dvh max-h-dvh w-full max-w-[430px] flex-col overflow-hidden sm:h-[850px] sm:rounded-[2.25rem] sm:border-[6px] sm:border-white sm:shadow-2xl"
-        style={{ background: "linear-gradient(180deg, #EDE6FB 0%, #F3E7F3 45%, #E7DEF9 100%)", transform: "translateZ(0)" }}
+        // 底色跟首頁主視覺下面那張面板共用同一條漸層（見 theme.ts 的 gradient.page）。
+        style={{ background: gradient.page, transform: "translateZ(0)" }}
       >
         {/* main 本身的間距比照搭乘車 TransitMobileShell 那份（min-h-0 flex-1 overflow-y-auto
             pb-24，見 transit-mobile-shell.tsx）——pb-24 留給底部導覽列（fixed、不佔版面流動

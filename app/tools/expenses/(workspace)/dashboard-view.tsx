@@ -15,7 +15,7 @@ import { ExpandToggle, PREVIEW_COUNT } from "@/components/expenses/expand-toggle
 import { HiddenAmountsToggle, useHiddenAmounts } from "@/components/expenses/hidden-amounts";
 import { ListProgressRow } from "@/components/expenses/list-progress-row";
 import { TransactionModal, type TransactionModalDraft } from "@/components/expenses/transaction-modal";
-import { text } from "@/components/expenses/theme";
+import { gradient, text } from "@/components/expenses/theme";
 import { TOAST, useToast } from "@/components/expenses/toast";
 import { dateFilterRange, defaultDateFilter, groupByDate, limitDateGroups, referenceYearMonth, shiftDays } from "@/lib/expenses/date-filter";
 import { TransactionRowLabel } from "@/components/expenses/transaction-row-label";
@@ -59,7 +59,14 @@ function HeroShell({ children, overlay, image }: { children: ReactNode; overlay:
             到頭都在那裡，擺進白色面板裡等於每次進首頁都先看到兩列控制項才看到數字。 */}
         {overlay}
       </div>
-      <div className="relative z-10 -mt-16 flex-1 rounded-t-[2rem] bg-white px-5 pb-28 pt-5 shadow-[0_-8px_24px_-8px_rgba(111,95,214,0.2)]">
+      {/* 面板的底色跟外殼是同一條漸層（gradient.page），不是白的：從首頁往下捲、再切到
+          明細或報表頁時，底色是連起來的同一片，不會白底、紫底跳來跳去。
+          不能改成透明直接透出外殼的漸層：這張面板是跟著內容捲動的，而且它的任務
+          就是把主視覺的下緣蓋住（-mt-16 配圓角），透明的話插畫會從圓角裡透出來。 */}
+      <div
+        className="relative z-10 -mt-16 flex-1 rounded-t-[2rem] px-5 pb-28 pt-5 shadow-[0_-8px_24px_-8px_rgba(111,95,214,0.2)]"
+        style={{ background: gradient.page }}
+      >
         {children}
       </div>
     </div>
