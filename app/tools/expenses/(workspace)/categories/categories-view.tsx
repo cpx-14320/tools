@@ -6,7 +6,7 @@ import { useUndoDelete } from "@/components/expenses/use-undo-delete";
 import { PageHeader } from "@/components/expenses/page-header";
 import { FloatingAddButton } from "@/components/expenses/floating-add-button";
 import { SegmentedControl, Badge } from "@/components/expenses/button";
-import { text } from "@/components/expenses/theme";
+import { cardShadow, text } from "@/components/expenses/theme";
 import { CategoryModal, type CategoryModalDraft } from "@/components/expenses/category-modal";
 import { CategoryBatchModal, type CategoryBatchItem } from "@/components/expenses/category-batch-modal";
 import { AccountPickerModal } from "@/components/expenses/account-picker-modal";
@@ -571,7 +571,7 @@ export function CategoriesView({
               // 一眼看出「這張不用管」，而不是讓他去找為什麼那一列沒有箭頭／沒有勾選圈。
               <div
                 key={c.id}
-                className={`overflow-hidden rounded-2xl border border-[#ECE4FA] bg-white ${
+                className={`overflow-hidden rounded-2xl border border-[#ECE4FA] bg-white ${cardShadow} ${
                   (sorting || selection.selecting) && isSystemCategory(c) ? "opacity-50" : ""
                 }`}
               >

@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { PillButton } from "./button";
+import { dangerText } from "./theme";
 
 /** 多選模式的狀態——分類、帳戶類型、存錢目標、固定收支、明細這幾個清單頁本來各自寫一份
  *  一模一樣的 `selecting` / `selectedIds` / `toggleSelected` / 清空邏輯，收斂成這一個 hook。
@@ -193,7 +194,7 @@ export function SelectionBar({
             {action.label}
           </button>
         ))}
-        <button type="button" disabled={disabled} onClick={onDelete} className="text-xs font-semibold text-[#D1517E] disabled:opacity-40">
+        <button type="button" disabled={disabled} onClick={onDelete} className={`text-xs font-semibold ${dangerText} disabled:opacity-40`}>
           {deleteLabel}
         </button>
       </div>

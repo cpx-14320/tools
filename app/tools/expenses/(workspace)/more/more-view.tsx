@@ -11,7 +11,7 @@ import { ConfirmModal } from "@/components/expenses/confirm-modal";
 import { Badge } from "@/components/expenses/button";
 import { ListCard } from "@/components/expenses/list-row";
 import { PageHeader } from "@/components/expenses/page-header";
-import { text } from "@/components/expenses/theme";
+import { cardShadow, text } from "@/components/expenses/theme";
 import { TOOLS_REGISTRY } from "@/lib/tools-registry";
 import { AiSettingsSection } from "@/components/expenses/ai/ai-settings-section";
 
@@ -202,7 +202,7 @@ export function MoreView({
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full rounded-2xl border border-[#ECE4FA] bg-white px-4 py-3 text-center text-sm font-medium text-[#4A3B7C]"
+            className={`w-full rounded-2xl border border-[#ECE4FA] bg-white px-4 py-3 text-center text-sm font-medium text-[#4A3B7C] ${cardShadow}`}
           >
             登出
           </button>

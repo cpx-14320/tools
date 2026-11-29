@@ -32,9 +32,24 @@ export const gradient = {
 };
 
 export const shadow = {
-  card: "0 6px 20px -8px rgba(111,95,214,0.2)",
   cta: "0 8px 20px -6px rgba(111,95,214,0.6)",
 };
+
+/** 浮在頁面底上的白色區塊都用這一顆淡紫陰影：Card（首頁的收支卡、報表頁每一區、
+ *  淨資產／資產／負債的 KpiCard…）、ListCard（收入來源、明細頁的每一列、轉帳明細、
+ *  設定頁的每一列…），以及預算、收支分類那種自己包一層的分類卡。
+ *
+ *  以前 Card 有陰影、ListCard 只有框，所以首頁的收支卡浮著、底下的收入來源却是貼平的，
+ *  同一屏兩種高度。收成這一個 class 之後，要調整陰影改這一行就全部跟著動。
+ *
+ *  寫成完整的 class 字串而不是色碼常數：Tailwind 是掃原始碼找 class 名稱的，
+ *  拼出來的名字掃不到。同 unselectedOption／activeSolid 的做法。 */
+export const cardShadow = "shadow-[0_6px_20px_-8px_rgba(111,95,214,0.2)]";
+
+/** 「刪除」「清除」這種會把東西拿掉的文字按鈕的顏色——跟 colors.negative 同一顆珊瑚紅，
+ *  這是 class 版。選取列的「刪除／清除預算」跟明細頁篩選列的「清除」是同一種動作，
+ *  不該一個紅的、一個紫的。 */
+export const dangerText = "text-[#D1517E]";
 
 /** 字級規範——直接當 className 字串用（比照既有 categoryColorClass 的用法），
  *  避免每個頁面自己決定標題/內文要多大、顏色深淺不一致。 */

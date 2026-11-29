@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { colors } from "./theme";
+import { cardShadow, colors } from "./theme";
 
 /** 記帳本共用卡片——白底、rounded-2xl、搭乘車那套淡紫陰影＋邊框，原本只有總覽頁
  *  （dashboard-view.tsx）自己定義了一份，現在搬出來給其他頁面一起用。Card 本身不帶
@@ -8,7 +8,7 @@ import { colors } from "./theme";
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <div
-      className={`overflow-hidden rounded-2xl bg-white shadow-[0_6px_20px_-8px_rgba(111,95,214,0.2)] ${className}`}
+      className={`overflow-hidden rounded-2xl bg-white ${cardShadow} ${className}`}
       style={{ border: `1px solid ${colors.border}` }}
     >
       {children}

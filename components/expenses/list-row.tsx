@@ -1,13 +1,13 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { IconAvatar } from "./icon-avatar";
-import { text } from "./theme";
+import { cardShadow, text } from "./theme";
 
 /** 清單卡片外框——白底、圓角、細框，列與列之間一條淡淡的分隔線。預算設定、資產總表、
  *  帳戶類型、消費分類這幾頁的清單都是同一個外框，本來每頁各自複製一次這串 class。 */
 export function ListCard({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`flex flex-col divide-y divide-[#F2EEFA] overflow-hidden rounded-2xl border border-[#ECE4FA] bg-white ${className}`}>
+    <div className={`flex flex-col divide-y divide-[#F2EEFA] overflow-hidden rounded-2xl border border-[#ECE4FA] bg-white ${cardShadow} ${className}`}>
       {children}
     </div>
   );
@@ -17,7 +17,7 @@ export function ListCard({ children, className = "" }: { children: ReactNode; cl
  *  空的時候整塊消失的話，版面會上下跳動，而且看不出「這裡本來有東西」。 */
 export function EmptyListCard({ children = "還沒有任何資料" }: { children?: ReactNode }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#ECE4FA] bg-white shadow-[0_6px_20px_-8px_rgba(111,95,214,0.2)]">
+    <div className={`overflow-hidden rounded-2xl border border-[#ECE4FA] bg-white ${cardShadow}`}>
       <div className="p-4 py-6 text-center text-xs text-[#9C94C4]">{children}</div>
     </div>
   );

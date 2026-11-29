@@ -14,7 +14,7 @@ import { ListCard } from "@/components/expenses/list-row";
 import { OptionGrid } from "@/components/expenses/option-grid";
 import { LineIconButton } from "@/components/expenses/line-icon-button";
 import { TransactionRowLabel } from "@/components/expenses/transaction-row-label";
-import { text } from "@/components/expenses/theme";
+import { dangerText, text } from "@/components/expenses/theme";
 import { DateFilterPicker } from "@/components/expenses/date-filter-picker";
 import { PageHeader } from "@/components/expenses/page-header";
 import { TOAST, useToast } from "@/components/expenses/toast";
@@ -518,12 +518,13 @@ export function TransactionsView({
             會把清單推下去，而且講的是同一件事的兩半。 */}
         {!isSearching && filterLabels.length > 0 && (
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl bg-[#F9F7FE] px-3.5 py-2.5">
-            <span className="shrink-0 text-xs font-semibold text-[#6F5FD6]">篩選中</span>
+            <span className="shrink-0 text-xs font-medium text-[#6F5FD6]">篩選中</span>
             {/* 條件佔中間、可以換行；筆數跟「清除」釘在右邊——筆數接在條件後面的話會被
                 讀成條件的一部分（「未指定帳戶 0 筆」看起來像在篩 0 筆的東西）。 */}
             <span className={`min-w-0 flex-1 ${text.muted}`}>{filterLabels.join("・")}</span>
             <span className={`shrink-0 tabular-nums ${text.muted}`}>{rows.length} 筆</span>
-            <button type="button" onClick={clearFilters} className="shrink-0 text-xs font-medium text-[#6F5FD6]">
+            {/* 清除跟選取列的「刪除」「清除預算」是同一種動作，用同一顏色（dangerText）。 */}
+            <button type="button" onClick={clearFilters} className={`shrink-0 text-xs font-medium ${dangerText}`}>
               清除
             </button>
           </div>

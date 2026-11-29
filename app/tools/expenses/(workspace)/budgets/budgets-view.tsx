@@ -10,7 +10,7 @@ import { StickyToolbar } from "@/components/expenses/sticky-toolbar";
 import { SelectionBar, SelectionDot, SelectionToggle, useSelection } from "@/components/expenses/selection-bar";
 import { ConfirmModal } from "@/components/expenses/confirm-modal";
 import { useBusy } from "@/components/expenses/busy";
-import { text } from "@/components/expenses/theme";
+import { cardShadow, text } from "@/components/expenses/theme";
 import { budgetForMonth, isLegacyRule, rulesForCategory, withLegacyCategoryBudgets, type BudgetRuleDTO } from "@/lib/expenses/budgets";
 import { topLevelCategories, categoryColorClass, type CategoryDTO } from "@/lib/expenses/categories";
 import { formatCurrency, formatYearMonth } from "@/lib/format";
@@ -180,7 +180,7 @@ export function BudgetsView({ initialCategories, initialRules }: { initialCatego
             const history = rulesForCategory(effectiveRules, c.id);
             const current = budgetForMonth(effectiveRules, c.id, thisMonth);
             return (
-              <div key={c.id} className="overflow-hidden rounded-2xl border border-[#ECE4FA] bg-white">
+              <div key={c.id} className={`overflow-hidden rounded-2xl border border-[#ECE4FA] bg-white ${cardShadow}`}>
                 <ListRow
                   icon={c.icon}
                   iconClassName={categoryColorClass[c.color]}
