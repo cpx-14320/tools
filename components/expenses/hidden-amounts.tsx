@@ -57,7 +57,10 @@ export function useHiddenAmounts(scope: string) {
   return { hidden, toggle, mask };
 }
 
-/** 眼睛按鈕：睜眼＝現在看得到（按下去會遮起來），閉眼＝現在遮著。 */
+/** 眼睛按鈕：睜眼＝現在看得到（按下去會遮起來），閉眼＝現在遮著。
+ *
+ *  `-my-1` 是為了讓它排進「收入」「支出」那種小標題列：按鈕本身維持 32px
+ *  （手指按得到），但只佔 24px 的排版高度，不會把整張卡撐高一截。 */
 export function HiddenAmountsToggle({ hidden, onToggle }: { hidden: boolean; onToggle: () => void }) {
   return (
     <button
@@ -65,7 +68,7 @@ export function HiddenAmountsToggle({ hidden, onToggle }: { hidden: boolean; onT
       onClick={onToggle}
       aria-label={hidden ? "顯示金額" : "隱藏金額"}
       aria-pressed={hidden}
-      className="grid size-8 shrink-0 place-items-center rounded-full text-[#9C94C4] hover:bg-[#F3EFFC] hover:text-[#6F5FD6]"
+      className="-my-1 grid size-8 shrink-0 place-items-center rounded-full text-[#9C94C4] hover:bg-[#F3EFFC] hover:text-[#6F5FD6]"
     >
       <EyeIcon closed={hidden} />
     </button>

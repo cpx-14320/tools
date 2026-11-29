@@ -321,7 +321,7 @@ export function DashboardView({
         onClose={() => setDemoNoticeOpen(false)}
       />
 
-      <PageHeader flush title="這個月的錢" actions={<MonthFilterPicker filter={filter} onChange={setFilter} />} />
+      <PageHeader flush title="記帳本" actions={<MonthFilterPicker filter={filter} onChange={setFilter} />} />
 
       <Card>
         <CardBody className="grid grid-cols-2 gap-3 p-3">
@@ -330,18 +330,20 @@ export function DashboardView({
             { label: "支出", total: totalExpense, state: expense, divider: true },
           ].map(({ label, total, state, divider }) => (
             <div key={label} className={divider ? "border-l border-[#F2EEFA] pl-3" : undefined}>
-              <p className={text.muted}>{label}</p>
-              <div className="mt-0.5 flex min-h-8 items-center justify-between gap-1">
-                {/* 數字本身可以點，帶同一個月份進到消費紀錄的對應分頁；眼睛是另一顆按鈕，
-                    不能包在連結裡（HTML 不允許 a 裡面再放互動元素）。 */}
-                <Link
-                  href={`/tools/expenses/transactions?kind=${label}&month=${budgetYearMonth}`}
-                  className="min-w-0 truncate text-lg font-bold tabular-nums text-[#4A3B7C]"
-                >
-                  {state.mask(formatCurrency(total))}
-                </Link>
+              {/* 眼睛跟「收入」「支出」排同一列、靠右：下面那一行整條都留給數字，
+                  六、七位數的金額不再被按鈕擠成刪節號。眼睛跟標題都是「這一欄是什麼」
+                  的註解，擺在同一列也比跟數字擺一起合理。 */}
+              <div className="flex min-h-6 items-center justify-between gap-1">
+                <p className={text.muted}>{label}</p>
                 <HiddenAmountsToggle hidden={state.hidden} onToggle={state.toggle} />
               </div>
+              {/* 數字本身可以點，帶同一個月份進到消費紀錄的對應分頁。 */}
+              <Link
+                href={`/tools/expenses/transactions?kind=${label}&month=${budgetYearMonth}`}
+                className="block truncate text-lg font-bold tabular-nums text-[#4A3B7C]"
+              >
+                {state.mask(formatCurrency(total))}
+              </Link>
             </div>
           ))}
         </CardBody>
