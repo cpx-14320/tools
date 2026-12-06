@@ -59,6 +59,9 @@ export const dangerText = "text-[#D1517E]";
 export const panel = "rounded-[var(--ex-list-radius,1rem)] border border-[var(--ex-line,#ECE4FA)] bg-white";
 
 /** 篩選摘要與選取工具列沿用搜尋框的紙張陰影，不改變一般輸入欄位。 */
+/** 篩選摘要與選取操作列共用淡紙底。 */
+export const statusPanel = "rounded-[var(--ex-list-radius,1rem)] border border-[var(--ex-line,#ECE4FA)] bg-[#FCFAFE]";
+
 export const panelShadow = "shadow-[var(--ex-list-shadow,none)]";
 
 /** 日期膠囊、圖示按鈕與次要操作共用的外觀：圓角、手帳資料列細框、白底。

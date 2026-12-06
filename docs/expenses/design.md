@@ -465,3 +465,21 @@ AI金鑰入口改前往設定API Key並加底線，AI解析／寫入與金鑰儲
 月份選擇彈窗新增帳本最早收支年月與前往最早月份捷徑；只更新彈窗選擇，按儲存才套用。無紀錄顯示目前尚無收支紀錄，不依賴測試資料；不更動原可選年份、月份、翻頁及日期上下限。日期由伺服器依帳號查最早交易（非目前分類／搜尋篩選），共用DateFilterProvider傳遞；新增表單日期選擇器不受影響。
 
 最早收支提示與前往捷徑移至月份選擇格下方，維持共用彈窗gap-4間距；選擇範圍與套用行為不變。
+
+
+### 2026-12-06 頁首與輔助操作列
+PageHeader共用左右內距改px-1。新增statusPanel供篩選摘要及SelectionBar共用#FCFAFE背景，保留一般panel白底，避免影響其他輸入控制項。元件展示日期範例補獨立DateFilterProvider與Suspense，修復MonthFilterPicker讀取Context錯誤，最早收支以展示資料2020/03說明。
+
+
+### 2026-12-06 紙張上緣接縫修正
+移除上緣固定18px的border-image左右切片：切片縮放率與中段100%全寬背景不同，導致邊框橫向錯位。上緣恢復使用var(--ex-paper-top)全寬背景，與中段、下緣採相同水平縮放座標；上下沿用--ex-paper-cap 24px。素材原檔不變，本輪不重新生圖。
+
+
+### 2026-12-06 圖片WebP與可重用轉檔
+首頁使用main-kv-01.webp；setting-hero.webp與首頁主視覺等比輸出860px寬（430px頁面約2倍）。public/expenses內1254×1254 PNG圖示以256px WebP提供，保留透明度、比例與原始PNG。共用IconAvatar／PickerIcon／InlineIcon／IconImg透過expenseImageUrl映射舊PNG路徑，不改資料庫或預設分類選取值。新增scripts/optimize-tool-images.mjs、assets:optimize與assets:expenses，明確宣告sharp開發相依。腳本預設僅預覽，--write才寫入，不裁切、不放大，保留PNG供重跑；詳見image-optimization.md。
+
+轉檔結果：110張圖示256×256，main-kv-01為860×358，setting-hero為860×344；總量141,953,902 bytes降為1,746,130 bytes（98.8%）。目前素材包位置為D:/coding-project/小工具素材/記帳本/v2/素材，WebP集中網站素材，完整PNG保存在原始大圖；清單、總覽與WebP轉檔紀錄同步。
+
+
+### 2026-12-06 移除網站重複PNG
+依轉檔清單核對WebP及素材包原始PNG的SHA-256後，移除public/expenses中112份已轉換PNG。保留未轉換的背景、紙張、養成素材。expenseImageUrl繼續支援資料庫舊PNG路徑，next.config.ts以精確轉址相容直接圖片URL。轉檔腳本新增--out-dir；assets:expenses從素材包原始大圖讀取，輸出到public/expenses，避免再把PNG留在網站目錄。

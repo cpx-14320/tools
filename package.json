@@ -11,7 +11,9 @@
     "check:gamebundle": "tsx scripts/gamebundle-feature-check.mts",
     "check:freshwise": "tsx scripts/freshwise-feature-check.mts",
     "check:transit": "tsx scripts/transit-feature-check.mts",
-    "sync:freshwise": "tsx scripts/freshwise-sync.mts"
+    "sync:freshwise": "tsx scripts/freshwise-sync.mts",
+    "assets:optimize": "node scripts/optimize-tool-images.mjs",
+    "assets:expenses": "node scripts/optimize-tool-images.mjs --dir \"../小工具素材/記帳本/v2/素材/原始大圖\" --out-dir public/expenses --url-prefix /expenses --heroes setting-hero,main-kv-01 --hero-width 860 --manifest lib/expenses/optimized-images.json --write"
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^7.3.1",
@@ -31,6 +33,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.3.8",
+    "sharp": "^0.35.5",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
     "typescript": "^5"

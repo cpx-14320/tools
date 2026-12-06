@@ -1,5 +1,6 @@
 "use client";
 
+import { expenseImageUrl } from "@/lib/expenses/image-url";
 import { useEffect, useState } from "react";
 
 /** 記帳本的小圖示元件，做法比照搭乘車的 components/transit/icon-img.tsx（兩個工具刻意
@@ -8,7 +9,7 @@ import { useEffect, useState } from "react";
  *  圖片還沒放進 public/expenses、404 時瀏覽器會自動退回清單裡的下一層（漸層色），
  *  不需要額外的 onError 處理。 */
 export function IconImg({
-  src,
+  src: originalSrc,
   alt,
   size = 24,
   className = "",
@@ -21,6 +22,7 @@ export function IconImg({
   /** 已經是去背的真圖時關掉——不然圖片透明的地方會透出漸層色，看起來像圖示後面多一層底。 */
   background?: boolean;
 }) {
+  const src = expenseImageUrl(originalSrc);
   const [loaded, setLoaded] = useState(false);
 
   // 這是 CSS background-image 不是 <img>，沒有原生 onLoad 可以掛；用一個不會進畫面的

@@ -14,7 +14,7 @@ import { ListCard, ListItem } from "@/components/expenses/list-row";
 import { OptionGrid } from "@/components/expenses/option-grid";
 import { LineIconButton } from "@/components/expenses/line-icon-button";
 import { TransactionRowLabel } from "@/components/expenses/transaction-row-label";
-import { dangerText, panel, panelShadow, text, spacing } from "@/components/expenses/theme";
+import { dangerText, statusPanel, panelShadow, text, spacing } from "@/components/expenses/theme";
 import { DateFilterPicker } from "@/components/expenses/date-filter-picker";
 import { NotebookSheet } from "@/components/expenses/notebook";
 import { PageHeader } from "@/components/expenses/page-header";
@@ -518,7 +518,7 @@ export function TransactionsView({
           {/* 搜尋中時不畫這一條：搜尋本身已經有自己的說明列（就在下面），兩條疊在一起
               會把清單推下去，而且講的是同一件事的兩半。 */}
           {!isSearching && filterLabels.length > 0 && (
-            <div className={`flex flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2.5 ${panel} ${panelShadow}`}>
+            <div className={`flex flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2.5 ${statusPanel} ${panelShadow}`}>
               <span className="shrink-0 text-xs  text-[#9C94C4]">篩選中</span>
               {/* 條件佔中間、可以換行；筆數跟「清除」釘在右邊——筆數接在條件後面的話會被
                   讀成條件的一部分（「未指定帳戶 0 筆」看起來像在篩 0 筆的東西）。 */}

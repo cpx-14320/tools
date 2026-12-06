@@ -10,7 +10,7 @@ export const ICON_PATHS = {
   navSettings: "/expenses/nav-settings-handdrawn.png",
 
   // 首頁固定主視覺；摘要圖示使用 side- 小尺寸專用素材。
-  homeHero: "/expenses/main-kv-02.png",
+  homeHero: "/expenses/main-kv-01.webp",
   summaryIncome: "/expenses/side-income.png",
   summaryExpense: "/expenses/side-expense.png",
   summaryBalance: "/expenses/side-balance.png",

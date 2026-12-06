@@ -1,13 +1,14 @@
+import { expenseImageUrl } from "@/lib/expenses/image-url";
 import type { ReactNode } from "react";
 
 /** 圖片只提供紙張與外框，標題、內容與操作維持 HTML。
  *  橫向標籤與直向紙張都保留固定端點，只延伸中段。 */
 export function NotebookIcon({ src }: { src: string }) {
-  return <span aria-hidden="true" className="ex-notebook-icon" style={{ backgroundImage: `url("${src}")` }} />;
+  return <span aria-hidden="true" className="ex-notebook-icon" style={{ backgroundImage: `url("${expenseImageUrl(src)}")` }} />;
 }
 
 /** 設定與首頁共用的手帳頁首，標題與對話保留 HTML，插畫獨立替換。 */
-export function NotebookHeader({ title, image = "/expenses/setting-hero.png", children, actions, scene = false, className = "" }: {
+export function NotebookHeader({ title, image = "/expenses/setting-hero.webp", children, actions, scene = false, className = "" }: {
   title: string;
   image?: string;
   children?: ReactNode;

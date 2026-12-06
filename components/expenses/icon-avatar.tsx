@@ -1,3 +1,4 @@
+import { expenseImageUrl } from "@/lib/expenses/image-url";
 import { isIconPath } from "@/lib/expenses/presets";
 
 /** 記帳本的圖示分成四種情境，各自一個元件、各自決定尺寸，不要互相借用：
@@ -46,7 +47,7 @@ export function IconAvatar({
       <span className={base}>
         {/* 用 CSS background 而不是 <img>：圖檔還沒上傳時 <img> 會留下破圖圖示，
             background 404 只是沒東西顯示，底色方塊照常。 */}
-        <span role="img" aria-hidden className="size-full bg-contain bg-center bg-no-repeat" style={{ backgroundImage: `url("${icon}")` }} />
+        <span role="img" aria-hidden className="size-full bg-contain bg-center bg-no-repeat" style={{ backgroundImage: `url("${expenseImageUrl(icon)}")` }} />
       </span>
     );
   }
@@ -67,14 +68,14 @@ export function PickerIcon({ icon, className = "" }: { icon: string; className?:
       role="img"
       aria-hidden
       className={`block aspect-square w-full max-w-10 bg-contain bg-center bg-no-repeat ${className}`}
-      style={{ backgroundImage: `url("${icon}")` }}
+      style={{ backgroundImage: `url("${expenseImageUrl(icon)}")` }}
     />
   );
 }
 
 /** 擠在一行文字旁邊的小圖示（膠囊、按鈕標籤、頁首小字那種），沒有底色方塊。
  *
- *  這些地方以前是直接把表情符號接進字串裡（`${icon} ${name}`），換成圖片路徑之後不能
+ *  這些地方以前是直接把表情符號接進字串裡（`${expenseImageUrl(icon)} ${name}`），換成圖片路徑之後不能
  *  再那樣寫——路徑字串接進文字只會印出一串網址。統一用這個元件，圖片跟表情符號都吃。 */
 export function InlineIcon({ icon, className = "size-4" }: { icon: string; className?: string }) {
   if (!isIconPath(icon)) return <span aria-hidden>{icon}</span>;
@@ -83,7 +84,7 @@ export function InlineIcon({ icon, className = "size-4" }: { icon: string; class
       role="img"
       aria-hidden
       className={`inline-block shrink-0 bg-contain bg-center bg-no-repeat ${className}`}
-      style={{ backgroundImage: `url("${icon}")` }}
+      style={{ backgroundImage: `url("${expenseImageUrl(icon)}")` }}
     />
   );
 }
