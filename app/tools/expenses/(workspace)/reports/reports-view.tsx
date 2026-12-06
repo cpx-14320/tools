@@ -71,6 +71,26 @@ const OTHER_COLOR = "#9C94C4";
  *  （日期＋金額）跟細項隔開，細項之間只靠 gap 分，不再每一列之間畫一條線——那幾列本來
  *  就是同一份清單，列列都有線會比上面的標頭分隔線還搶眼，整塊看起來像表格。 */
 const DETAIL_LIST = "ex-paper-section mt-4 pt-4";
+
+/** 收支及結餘的趨勢明細使用同一張紙卡，避免標頭與列表間距不同。 */
+function TrendBreakdownCard({ label, total, rows }: {
+  label?: string;
+  total: number;
+  rows: { id: string; name: string; icon: string; colorClass: string; amount: number }[];
+}) {
+  return (
+    <Card appearance="paper"><CardBody className="pb-0">
+      <div className={`flex items-center gap-2 ${label ? "justify-between" : "justify-end"}`}>
+        {label && <p className="text-sm font-medium text-[#4A3B7C]">{label}</p>}
+        <p className="shrink-0 text-sm font-bold tabular-nums text-[#4A3B7C]">{formatCurrency(total)}</p>
+      </div>
+      <ListCard appearance="paper" embedded className="mt-4">
+        {rows.map((row) => <ListRow appearance="paper" key={row.id} icon={row.icon} iconClassName={row.colorClass} name={<span className={`min-w-0 flex-1 truncate ${text.body}`}>{row.name}</span>} right={<span className="shrink-0 tabular-nums text-sm text-[#4A3B7C]">{formatCurrency(row.amount)}</span>} />)}
+      </ListCard>
+    </CardBody></Card>
+  );
+}
+
 const TOP_N = PREVIEW_COUNT;
 
 /** 報表頁。
@@ -837,47 +857,14 @@ export function ReportsView({
                   併進「其他」的那份收合版）、跟總計——手機沒辦法 hover 看明細，點開
                   才是唯一能看到完整拆項的地方。 */}
               {(selectedPoint || selectedIncomePoint || selectedExpensePoint) && (
-                <div className="mt-4 flex flex-col gap-2"><p className="text-xs text-[#4A3B7C]">{periodRangeLabel(selectedPoint ?? selectedIncomePoint ?? selectedExpensePoint!)}</p><Card appearance="paper"><CardBody className="pb-0">
-                  {selectedPoint && (
-                    <>
-                      <div className="flex items-center justify-end gap-2">
-                        <p className="shrink-0 text-sm font-bold tabular-nums text-[#4A3B7C]">{formatCurrency(selectedPoint.total)}</p>
-                      </div>
-                      <ListCard appearance="paper" embedded className="mt-4">
-                        {categoryRows(selectedPoint).map((r) => (
-                          <ListRow appearance="paper" key={r.id} icon={r.icon} iconClassName={r.colorClass} name={<span className={`min-w-0 flex-1 truncate ${text.body}`}>{r.name}</span>} right={<span className="shrink-0 tabular-nums text-sm  text-[#4A3B7C]">{formatCurrency(r.amount)}</span>} />
-                        ))}
-                      </ListCard>
-                    </>
-                  )}
-
-                  {(selectedIncomePoint || selectedExpensePoint) && (
-                    <>
-                      {/* 只留日期：右邊原本再寫一次「結餘 NT$ ◯◯」，但長條上方本來就標著
-                          那一期的結餘，底下又分「收入」「支出」兩段列出來，同一個數字講三次。 */}
-                      {selectedIncomePoint && selectedIncomePoint.byCategory.length > 0 && (
-                        <div className={DETAIL_LIST}>
-                          <p className={text.label}>收入 {formatCurrency(selectedIncomePoint.total)}</p>
-                          <ListCard appearance="paper" embedded>
-                            {categoryRows(selectedIncomePoint).map((r) => (
-                              <ListRow appearance="paper" key={r.id} icon={r.icon} iconClassName={r.colorClass} name={<span className={`min-w-0 flex-1 truncate ${text.body}`}>{r.name}</span>} right={<span className="shrink-0 tabular-nums text-sm  text-[#2FAE82]">{formatCurrency(r.amount)}</span>} />
-                            ))}
-                          </ListCard>
-                        </div>
-                      )}
-                      {selectedExpensePoint && selectedExpensePoint.byCategory.length > 0 && (
-                        <div className={DETAIL_LIST}>
-                          <p className={text.label}>支出 {formatCurrency(selectedExpensePoint.total)}</p>
-                          <ListCard appearance="paper" embedded>
-                            {categoryRows(selectedExpensePoint).map((r) => (
-                              <ListRow appearance="paper" key={r.id} icon={r.icon} iconClassName={r.colorClass} name={<span className={`min-w-0 flex-1 truncate ${text.body}`}>{r.name}</span>} right={<span className="shrink-0 tabular-nums text-sm  text-[#D1517E]">{formatCurrency(r.amount)}</span>} />
-                            ))}
-                          </ListCard>
-                        </div>
-                      )}
-                    </>
-                  )}
-                </CardBody></Card></div>
+                <div className="mt-4 flex flex-col gap-2">
+                  <p className="text-xs text-[#4A3B7C]">{periodRangeLabel(selectedPoint ?? selectedIncomePoint ?? selectedExpensePoint!)}</p>
+                  <div className="flex flex-col gap-4">
+                    {selectedPoint && <TrendBreakdownCard total={selectedPoint.total} rows={categoryRows(selectedPoint)} />}
+                    {selectedIncomePoint && selectedIncomePoint.byCategory.length > 0 && <TrendBreakdownCard label="收入" total={selectedIncomePoint.total} rows={categoryRows(selectedIncomePoint)} />}
+                    {selectedExpensePoint && selectedExpensePoint.byCategory.length > 0 && <TrendBreakdownCard label="支出" total={selectedExpensePoint.total} rows={categoryRows(selectedExpensePoint)} />}
+                  </div>
+                </div>
               )}
             </CardBody>
           </Card>

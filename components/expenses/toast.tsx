@@ -41,8 +41,8 @@ function CenterToast({ message, action, onDone }: { message: string; action?: To
     // 事件收回來（pointer-events-auto），不然點不到。
     <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center px-10">
       <div
-        className="flex items-center gap-3 rounded-2xl px-5 py-3.5 text-center text-sm  text-white shadow-[0_12px_32px_-8px_rgba(154,130,200,0.5)] transition-opacity ease-out"
-        style={{ background: "rgba(154,130,200,0.95)", opacity: visible ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
+        className="flex items-center gap-3 rounded-2xl bg-[#8A7CEE] px-5 py-3.5 text-center text-sm  text-white shadow-[0_12px_32px_-8px_rgba(154,130,200,0.5)] transition-opacity ease-out"
+        style={{ opacity: visible ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
       >
         <span>{message}</span>
         {action && (

@@ -268,7 +268,6 @@ export function RecurringRuleModal({
             value={categoryId}
             onChange={setCategoryId}
             onAddClick={() => setCategoryBatchOpen(true)}
-            maxHeightClass="max-h-[200px]"
           />
         </div>
       )}

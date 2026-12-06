@@ -168,7 +168,7 @@ export function AccountModal({
       )}
 
       <div>
-        <span className="mb-2 block text-xs  text-[#9C94C4]">
+        <span className="mb-2 block text-xs font-medium text-[#9C94C4]">
           類型
           <RequiredMark />
         </span>

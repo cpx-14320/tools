@@ -183,3 +183,6 @@
 
 .ex-settings-header__bubble { position: relative; z-index: 1; grid-area: 1 / 1; justify-self: start; align-self: start; margin-top: 44px; max-width: 62%; }
 .ex-settings-header__bubble .ex-pet-os__text { white-space: nowrap; }
+
+/* 搜尋使用HTML清除按鈕，避免瀏覽器原生叉叉顏色不一致。 */
+.ex-search-input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }

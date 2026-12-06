@@ -37,7 +37,7 @@ export function BatchDraftList<T>({
         </div>
       ))}
 
-      <button type="button" onClick={onAdd} className="rounded-xl border border-dashed border-[#C7BFE6] py-2.5 text-sm  text-[#9A82C8]">
+      <button type="button" onClick={onAdd} className="rounded-xl border border-dashed border-[#9C94C4] py-2.5 text-sm text-[#9C94C4]">
         {addLabel}
       </button>
     </>

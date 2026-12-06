@@ -118,7 +118,7 @@ export function AmountKeypad({
   return (
     <div>
       {label && (
-        <p className="mb-1 truncate text-xs  text-[#9C94C4]">
+        <p className="mb-1 truncate text-xs font-medium text-[#9C94C4]">
           {label}
           {required && <RequiredMark />}
         </p>

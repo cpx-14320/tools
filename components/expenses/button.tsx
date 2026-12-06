@@ -9,7 +9,7 @@ const VARIANT_CLASS: Record<Variant, string> = {
   confirm: "rounded-full bg-[#8A7CEE] text-sm font-medium text-white shadow-[0_8px_20px_-6px_rgba(154,130,200,0.6)]",
   secondary: `${controlSurface} ${controlHover} text-sm font-bold text-[#9A82C8]`,
   ghost: "rounded-full text-sm  text-[#9C94C4] hover:text-[#9A82C8]",
-  dashed: "rounded-xl border border-dashed border-[#C7BFE6] text-sm  text-[#9A82C8]",
+  dashed: "rounded-xl border border-dashed border-[#9C94C4] text-sm text-[#9C94C4]",
 };
 
 const VARIANT_PADDING: Record<Variant, string> = {
@@ -179,7 +179,7 @@ export function OptionChip({
       // 放在 grid 裡時會被欄寬撐滿（年份那兩排），同一顆兩種排法都對得齊。
       className={`flex items-center justify-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium tabular-nums transition-colors ${
         dashed
-          ? "border-dashed border-[#C7BFE6] text-[#9C94C4]"
+          ? "border-dashed border-[#9C94C4] text-[#9C94C4]"
           : active
             ? modalAccent.solid
             : "border-[#ECE4FA] bg-white text-[#4A3B7C]"
@@ -272,7 +272,7 @@ export function Switch({
       />
       <span
         aria-hidden
-        className="pointer-events-none block h-6 w-11 rounded-full bg-[#DDD5F3] transition-colors peer-checked:bg-[#6F5ED4] peer-focus-visible:ring-2 peer-focus-visible:ring-[#9A82C8] peer-focus-visible:ring-offset-2"
+        className="pointer-events-none block h-6 w-11 rounded-full bg-[#DDD5F3] transition-colors peer-checked:bg-[#8A7CEE] peer-focus-visible:ring-2 peer-focus-visible:ring-[#9A82C8] peer-focus-visible:ring-offset-2"
       />
       <span
         aria-hidden

@@ -2069,3 +2069,25 @@ OpenAI API Key彈窗的顯示／隱藏切換文字統一#9C94C4，切換行為�
 
 ### 2026-12-06 彈窗選項與日期色彩
 報表趨勢明細卡上方日期保留text-xs，改#4A3B7C。modalAccent文字及實心底改#8A7CEE，年份基準與比較選項同步；日曆年月日選中改用tabActiveSolid，勾選框activeSolid仍#6F5ED4。confirm共用按鈕預設pressEffect=false，彈窗儲存及其他確認鈕不縮放；一般按鈕仍保留原本效果。OptionGrid上圖下文選項文字統一font-medium，選中使用#4A3B7C，未選透明度表達保留。
+
+
+### 2026-12-06 提示、分類捲動與搜尋操作
+CenterToast背景改Tailwind bg-[#8A7CEE]，淡入淡出與復原行為不變。CategoryGridPicker移除maxHeightClass與獨立overflow-y-auto，固定收支呼叫端同步移除限制，分類及後續欄位統一由Modal內容捲動。搜尋其他日期捷徑改#8A7CEE加底線，摘要採flex-col永遠分列。搜尋原生取消鈕隱藏，HTML清除鈕固定#9C94C4並提供aria-label，清空關鍵字時回本期間。搜尋仍套用既有條件、但目前隱藏篩選摘要；本輪先提供建議、不改篩選顯示條件。年份彈窗基準年標題字色改#9C94C4，年份選項仍#8A7CEE。
+
+
+### 2026-12-06 結餘趨勢明細統一
+支出、收入與結餘點長條的明細共用TrendBreakdownCard（內部沿用Card／CardBody pb-0、右側總額、ListCard embedded mt-4與ListRow）。結餘的收入、支出各用一張同結構紙卡並保留名稱與總額，金額統一#4A3B7C；卡間gap-4，日期維持外層text-xs #4A3B7C與gap-2，不再以小字標題搭配額外虛線分組。資料篩選與點選行為不變。
+
+OptionGrid的新增／全部與一般圖示選項共用OPTION_LABEL_CLASS（text-[11px] font-medium #4A3B7C），未選中及hover仍共同使用unselectedOption透明度效果，避免新增文字保留另一個紫色。
+
+帳戶彈窗手寫的類型欄位標籤補font-medium，與共用Field在彈窗內的標籤字重一致。
+
+AmountKeypad共用文字標籤補font-medium，期初餘額及其他鍵盤欄位名稱字重一致；大金額字級及字重不變。
+
+
+### 2026-12-06 搜尋持續顯示篩選與新增框色
+收支明細只要有分類／金額／帳戶條件就顯示篩選摘要，不再於搜尋中隱藏；筆數仍為目前搜尋加條件的結果，清除條件不清關鍵字。空結果CardBody改py-6。共用BatchDraftList新增一則、OptionChip虛線新增與Button dashed變體的邊線及文字統一#9C94C4。
+
+
+### 2026-12-06 開關啟用色
+共用Switch的peer-checked背景改#8A7CEE，未啟用底色、焦點外框及勾選圓點維持原設定。

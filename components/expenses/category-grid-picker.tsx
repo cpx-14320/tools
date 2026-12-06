@@ -24,7 +24,6 @@ export function CategoryGridPicker({
   onChange,
   onAddClick,
   onAddSubClick,
-  maxHeightClass = "max-h-[260px]",
 }: {
   categories: CategoryDTO[];
   kind: CategoryKind;
@@ -34,16 +33,13 @@ export function CategoryGridPicker({
   /** 「項目」那一排最後面多一顆「＋ 新增」，可以當場補一個子項目。收到的是目前選中的
    *  大分類 id。不給就不顯示那一顆。 */
   onAddSubClick?: (parentId: string) => void;
-  maxHeightClass?: string;
 }) {
   const activeParentId = value ? topLevelCategoryId(categories, value) : "";
   const subcategories = activeParentId ? subCategoriesOf(categories, activeParentId) : [];
 
   return (
     <div>
-      {/* 只有上面的格子會捲動，下面的「項目」留在捲動範圍外——子分類是選完大分類之後
-          緊接著的下一步，被捲走了就等於不存在。 */}
-      <div className={`${maxHeightClass} overflow-y-auto`}>
+      {/* 分類、子項目與下方欄位都由彈窗內容捲動，避免巢狀捲軸攔住手勢。 */}
         <OptionGrid
           options={topLevelCategories(categories, kind).map((c) => ({
             id: c.id,
@@ -55,7 +51,6 @@ export function CategoryGridPicker({
           onChange={onChange}
           onAddClick={onAddClick}
         />
-      </div>
       {/* 還沒有任何子項目、但可以當場新增時也要出現這一區（只有一顆「＋ 新增」）：
           在這個彈窗裡剛建好一個大分類之後，下一步常常就是替它補第一個子項目，沒有這一區
           的話只能關掉彈窗跑去設定頁。 */}

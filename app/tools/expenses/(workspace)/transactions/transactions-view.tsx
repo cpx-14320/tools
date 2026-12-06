@@ -486,12 +486,13 @@ export function TransactionsView({
       {/* 搜尋列貼著清單：它篩的是下面那份清單，擺在整頁最上面（日期篩選器之上）看起來
           像是跟期間同一組設定。 */}
       <NotebookSheet>
-        <label className="ex-paper-surface flex items-center gap-2 px-4 py-2.5">
+        <div className="ex-paper-surface flex items-center gap-2 px-4 py-2.5">
           {/* 跟搭乘車同一套 Font Awesome 實心圖（那邊的鉛筆是 fa-pen），emoji 在不同
               平台長得不一樣、線條粗細也跟整頁的圖示對不上。 */}
           <FaIcon icon="magnifying-glass" size={14} className="shrink-0 text-[#9C94C4]" />
           <input
             type="search"
+            aria-label="搜尋備註或分類名稱"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -500,9 +501,10 @@ export function TransactionsView({
               if (e.target.value.trim() === "") setSearchAllDates(false);
             }}
             placeholder="搜尋備註、分類名稱⋯"
-            className="w-full bg-transparent text-sm text-[#4A3B7C] outline-none placeholder:text-[#9C94C4]"
+            className="ex-search-input min-w-0 w-full bg-transparent text-sm text-[#4A3B7C] outline-none placeholder:text-[#9C94C4]"
           />
-        </label>
+          {query.length > 0 && <button type="button" aria-label="清除搜尋" className="grid size-5 shrink-0 place-items-center text-[#9C94C4]" onClick={() => { setQuery(""); setSearchAllDates(false); }}><FaIcon icon="xmark" size={12} /></button>}
+        </div>
 
         {bulkEdit.element}
 
@@ -515,9 +517,8 @@ export function TransactionsView({
           onConfirm={handleBulkDelete}
         />
 
-          {/* 搜尋中時不畫這一條：搜尋本身已經有自己的說明列（就在下面），兩條疊在一起
-              會把清單推下去，而且講的是同一件事的兩半。 */}
-          {!isSearching && filterLabels.length > 0 && (
+          {/* 搜尋仍套用分類、金額與帳戶條件，摘要持續顯示避免隱藏生效條件。 */}
+          {filterLabels.length > 0 && (
             <div className={`flex flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2.5 ${statusPanel} ${panelShadow}`}>
               <span className="shrink-0 text-xs  text-[#9C94C4]">篩選中</span>
               {/* 條件佔中間、可以換行；筆數跟「清除」釘在右邊——筆數接在條件後面的話會被
@@ -532,9 +533,8 @@ export function TransactionsView({
           )}
 
           {isSearching ? (
-            // 「其他日期還有 N 筆」釘在這一列的最右邊（justify-between），跟上面「篩選中」
-            // 那一列的「清除」同一個位置——兩列都是「說明在左、可以按的在右」。
-            <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 px-1">
+            // 搜尋摘要與跨日期捷徑分列，避免寬度較大時跑到同一行。
+            <div className="flex flex-col items-start gap-1 px-1">
               <p className={text.muted}>
                 {showAllDates
                   ? `已翻過所有日期，找到 ${rows.length} 筆「${query.trim()}」的${kind}紀錄。`
@@ -546,7 +546,7 @@ export function TransactionsView({
                 <button
                   type="button"
                   onClick={() => setSearchAllDates((v) => !v)}
-                  className="text-xs  text-[#9A82C8]"
+                  className="text-xs text-[#8A7CEE] underline underline-offset-2"
                 >
                   {showAllDates ? "只看這段期間" : `其他日期還有 ${outsideRows.length} 筆`}
                 </button>
@@ -565,7 +565,7 @@ export function TransactionsView({
 
           {rows.length === 0 ? (
             <Card appearance="paper">
-              <CardBody className={`py-10 text-center ${text.muted}`}>
+              <CardBody className={`py-6 text-center ${text.muted}`}>
                 {/* 有條件在作用時不能寫成「這段期間還沒有支出紀錄」——剛批次改完帳戶的人
                     會以為資料被改不見了，其實只是不符合「只看未指定帳戶」了。 */}
                 {isSearching

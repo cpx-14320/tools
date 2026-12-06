@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Modal, ModalFooter } from "./modal";
 import { OptionChip, SegmentedControl } from "./button";
-import { modalAccent, text } from "./theme";
+import { text } from "./theme";
 import type { YearDeltaMode } from "./year-compare-table";
 
 /** 年度對照表要比哪幾年——基準年一個、比較年可以挑好幾個。
@@ -82,7 +82,7 @@ export function YearPickerModal({
       </div>
 
       <div>
-        <p className={`mb-2 text-xs font-medium ${modalAccent.text}`}>基準年</p>
+        <p className={`mb-2 text-xs font-medium text-[#9C94C4]`}>基準年</p>
         <div className={YEAR_GRID}>
           {availableYears.map((y) => (
             <OptionChip key={y} active={y === base} onClick={() => chooseBase(y)}>
