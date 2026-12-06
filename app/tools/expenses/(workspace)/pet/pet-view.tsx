@@ -38,7 +38,7 @@ interface PetState {
   justHatched: boolean;
 }
 
-/** 食物列上方的純圖示入口；文字名稱保留於無障礙標籤與桌面提示。 */
+/** 右上方問號下方的純圖示入口；文字名稱保留於無障礙標籤與桌面提示。 */
 function StageNavButton({ label, icon, onClick }: { label: string; icon: string; onClick: () => void }) {
   return <button type="button" aria-label={label} title={label} onClick={onClick} className="grid size-12 shrink-0 place-items-center rounded-xl transition-transform active:scale-95"><IconImg src={icon} alt="" size={48} background={false} /></button>;
 }
@@ -395,13 +395,15 @@ export function PetView({ initialPet }: { initialPet: PetState | null }) {
           />
         </div>
 
-        {/* 功能入口與食物列共用底部定位；入口橫排靠右，並以 gap-2 分隔。 */}
-        <div className="absolute inset-x-3 bottom-24 z-10 flex flex-col gap-2">
-          <nav aria-label="養成功能" className="flex justify-end gap-2">
+        {/* 功能入口直排於右上方問號下方。 */}
+        <nav aria-label="養成功能" className="absolute right-3 top-14 z-10 flex flex-col items-end gap-2">
             <StageNavButton label="簽到" icon={ICON_PATHS.petNavCheckin} onClick={() => setSigninOpen(true)} />
             <StageNavButton label="商店" icon={ICON_PATHS.petNavShop} onClick={() => setShopOpen(true)} />
             <StageNavButton label="背包" icon={ICON_PATHS.petNavBag} onClick={() => openBag("服裝")} />
           </nav>
+
+        {/* 食物列保留底部定位與4.5格顯示。 */}
+        <div className="absolute inset-x-3 bottom-24 z-10 flex flex-col gap-2">
           {/* 餵食鍵：可以左右滑的一列，按鈕框是 pet-buttonbox.png、食物圖疊在框中間。
               沒有的食物整顆淡掉（不是藏起來）：它同時也是「商店有這個、去買」的提示。
 
