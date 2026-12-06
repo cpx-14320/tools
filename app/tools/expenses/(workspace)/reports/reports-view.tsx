@@ -614,7 +614,7 @@ export function ReportsView({
                       組成的。版面跟支出／收入那張完全一樣（日期一列、底下一份圖示＋名稱＋
                       金額的清單），四個分頁點下去看到的才是同一種東西。 */}
                   {selectedAssetPoint && (
-                    <div className="mt-4 flex flex-col gap-2"><p className="text-xs text-[#9C94C4]">{periodRangeLabel(selectedAssetPoint)}</p><Card appearance="paper"><CardBody className="pb-0">
+                    <div className="mt-4 flex flex-col gap-2"><p className="text-xs text-[#4A3B7C]">{periodRangeLabel(selectedAssetPoint)}</p><Card appearance="paper"><CardBody className="pb-0">
                       <div className="flex items-center justify-end gap-2">
                         <p
                           className="shrink-0 text-sm font-bold tabular-nums"
@@ -837,7 +837,7 @@ export function ReportsView({
                   併進「其他」的那份收合版）、跟總計——手機沒辦法 hover 看明細，點開
                   才是唯一能看到完整拆項的地方。 */}
               {(selectedPoint || selectedIncomePoint || selectedExpensePoint) && (
-                <div className="mt-4 flex flex-col gap-2"><p className="text-xs text-[#9C94C4]">{periodRangeLabel(selectedPoint ?? selectedIncomePoint ?? selectedExpensePoint!)}</p><Card appearance="paper"><CardBody className="pb-0">
+                <div className="mt-4 flex flex-col gap-2"><p className="text-xs text-[#4A3B7C]">{periodRangeLabel(selectedPoint ?? selectedIncomePoint ?? selectedExpensePoint!)}</p><Card appearance="paper"><CardBody className="pb-0">
                   {selectedPoint && (
                     <>
                       <div className="flex items-center justify-end gap-2">

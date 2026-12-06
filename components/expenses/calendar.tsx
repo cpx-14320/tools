@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { activeSolid, modalAccent } from "./theme";
+import { tabActiveSolid, modalAccent } from "./theme";
 
 /** 日期選擇器共用的那一套月曆零件——單日選擇（DatePickerModal）跟區間選擇
  *  （DateRangePickerModal）本來各自複製了一份一模一樣的常數、日期算式、年份格、
@@ -70,7 +70,7 @@ export function YearGrid({ year, onSelect }: { year: number; onSelect: (year: nu
             type="button"
             onClick={() => onSelect(y)}
             className={`rounded-xl py-2.5 text-sm font-medium transition-colors ${
-              y === year ? activeSolid : "text-[#4A3B7C] hover:bg-[#EFEAFC]"
+              y === year ? tabActiveSolid : "text-[#4A3B7C] hover:bg-[#EFEAFC]"
             }`}
           >
             {y}
@@ -112,7 +112,7 @@ export function MonthGrid({
               type="button"
               onClick={() => onSelectMonth(m)}
               className={`rounded-xl py-2.5 text-sm font-medium transition-colors ${
-                isSelected ? activeSolid : isCurrent ? `bg-[#EFEAFC] ${modalAccent.text}` : "text-[#4A3B7C] hover:bg-[#EFEAFC]"
+                isSelected ? tabActiveSolid : isCurrent ? `bg-[#EFEAFC] ${modalAccent.text}` : "text-[#4A3B7C] hover:bg-[#EFEAFC]"
               }`}
             >
               {label}
@@ -193,10 +193,10 @@ export function CalendarGrid({ year, month, renderDay }: { year: number; month: 
   );
 }
 
-/** 共用的「一天」圓鈕樣式——選中紫底白字（跟報表分頁、篩選膠囊同一個 activeSolid）、
+/** 共用的「一天」圓鈕樣式——選中紫底白字（跟報表分頁、篩選膠囊同一個 tabActiveSolid）、
  *  今天淡紫底紫字、其他則是一般字色。 */
 export function dayButtonClass({ selected, today }: { selected: boolean; today: boolean }): string {
   return `mx-auto grid size-9 place-items-center rounded-full text-sm  transition-colors ${
-    selected ? activeSolid : today ? `bg-[#EFEAFC] ${modalAccent.text}` : "text-[#4A3B7C] hover:bg-[#EFEAFC]"
+    selected ? tabActiveSolid : today ? `bg-[#EFEAFC] ${modalAccent.text}` : "text-[#4A3B7C] hover:bg-[#EFEAFC]"
   }`;
 }

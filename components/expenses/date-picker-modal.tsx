@@ -30,11 +30,15 @@ export function DatePickerModal({
   onClose,
   onSave,
   earliestRecordDate,
+  earliestRecordLabel = "最早收支紀錄",
+  emptyRecordLabel = "目前尚無收支紀錄",
 }: {
   open: boolean;
   granularity?: DateGranularity;
   initial: string;
   earliestRecordDate?: string | null;
+  earliestRecordLabel?: string;
+  emptyRecordLabel?: string;
   onClose: () => void;
   onSave: (value: string) => void;
 }) {
@@ -107,7 +111,7 @@ export function DatePickerModal({
       </div>
       {granularity === "month" && earliestRecordDate !== undefined && (
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#9C94C4]">
-          <span>{earliestRecordDate ? `最早收支紀錄：${earliestRecordDate.slice(0, 7).replace("-", "/")}` : "目前尚無收支紀錄"}</span>
+          <span>{earliestRecordDate ? `${earliestRecordLabel}：${earliestRecordDate.slice(0, 7).replace("-", "/")}` : emptyRecordLabel}</span>
           {earliestRecordDate && <button type="button" className="underline underline-offset-2" onClick={() => { const first = parseISO(earliestRecordDate); setYear(first.year); setMonth(first.month); setDay(first.day); setView("month"); }}>前往最早月份</button>}
         </div>
       )}

@@ -39,9 +39,9 @@ export function PageHeader({
   return (
     // 左邊只有一行標題時跟右邊的控制項垂直置中（首頁、明細、報表那種「標題＋日期膠囊」
     // 的排法）；有 description 時左邊是兩行，改成靠上對齊，不然膠囊會掉到兩行的中間。
-    <div className={appearance === "notebook" ? "ex-notebook-page-header pt-1 px-1 pb-4.5" : `flex flex-wrap justify-between gap-3 px-1 ${description ? "items-start" : "items-center"} ${flush ? "" : "mb-3"}`}>
+    <div className={appearance === "notebook" ? "ex-notebook-page-header w-full min-w-0 pt-1 px-1 pb-4.5" : `flex w-full min-w-0 flex-wrap justify-between gap-3 px-1 ${description ? "items-start" : "items-center"} ${flush ? "" : "mb-3"}`}>
       {appearance === "notebook" && <Link href="/tools/expenses/more" className="ex-notebook-back text-3xl font-normal" aria-label="返回設定">‹</Link>}
-      <div>
+      <div className="min-w-0">
         <div className="ex-page-header__heading pl-1.5 flex items-center gap-2">
           <h1 className={`ex-page-title-outline ${appearance === "notebook" ? "ex-notebook-page-title text-3xl font-bold [.ex-notebook-data_&]:text-2xl  " : text.pageTitle}`}>{title}</h1>
           {help && (

@@ -145,6 +145,7 @@ export function BudgetsView({ initialCategories, initialRules }: { initialCatego
   // 改版前存在分類身上的舊預算會補成一筆虛擬規則，使用者的舊設定不會因為改版就不見。
   const effectiveRules = withLegacyCategoryBudgets(rules, categories);
   const thisMonth = currentYearMonth();
+  const earliestYearMonth = effectiveRules.filter((rule) => !isLegacyRule(rule)).map((rule) => rule.effectiveFrom).sort()[0] ?? null;
 
   return (
     <div className="ex-notebook-page flex flex-col gap-4">
@@ -207,6 +208,7 @@ export function BudgetsView({ initialCategories, initialRules }: { initialCatego
                           key={rule.id}
                           appearance="paper"
                           compact
+                          titleClassName="text-xs font-medium text-[#4A3B7C]"
                           disabled={legacy || selection.selecting}
                           name={legacy ? "改版前的設定" : formatYearMonth(rule.effectiveFrom) + " 起"}
                           right={
@@ -240,6 +242,7 @@ export function BudgetsView({ initialCategories, initialRules }: { initialCatego
         key={editing ? `${editing.category.id}-${editing.rule?.id ?? "new"}` : "closed"}
         open={editing !== null}
         category={editing?.category ?? null}
+        earliestYearMonth={earliestYearMonth}
         initialYearMonth={editing?.rule?.effectiveFrom && !isLegacyRule(editing.rule) ? editing.rule.effectiveFrom : thisMonth}
         currentAmount={editing?.rule?.amount ?? (editing ? (budgetForMonth(effectiveRules, editing.category.id, thisMonth) ?? 0) : 0)}
         onClose={() => setEditing(null)}
@@ -255,6 +258,7 @@ export function BudgetsView({ initialCategories, initialRules }: { initialCatego
         key={batchOpen ? `batch-${[...selection.selectedIds].sort().join(",")}` : "batch-closed"}
         open={batchOpen}
         categories={expenseCategories.filter((c) => selection.selectedIds.has(c.id))}
+        earliestYearMonth={earliestYearMonth}
         defaultYearMonth={thisMonth}
         currentAmounts={Object.fromEntries(expenseCategories.map((c) => [c.id, budgetForMonth(effectiveRules, c.id, thisMonth)]))}
         onClose={() => setBatchOpen(false)}

@@ -1,12 +1,12 @@
 import type { ButtonHTMLAttributes, ComponentPropsWithoutRef, ReactNode } from "react";
 import Link from "next/link";
-import { activeSolid, controlHover, controlBackgroundHover, controlSurface, segmentedControlSurface, modalTabs, modalAccent, gradient } from "./theme";
+import { tabActiveSolid, controlHover, controlBackgroundHover, controlSurface, segmentedControlSurface, modalTabs, modalAccent, gradient } from "./theme";
 
 type Variant = "primary" | "confirm" | "secondary" | "ghost" | "dashed";
 
 const VARIANT_CLASS: Record<Variant, string> = {
   primary: "rounded-full text-sm font-bold text-white shadow-[0_8px_20px_-6px_rgba(154,130,200,0.6)]",
-  confirm: "rounded-full bg-[#6F5ED4] text-sm font-bold text-white shadow-[0_8px_20px_-6px_rgba(154,130,200,0.6)]",
+  confirm: "rounded-full bg-[#8A7CEE] text-sm font-medium text-white shadow-[0_8px_20px_-6px_rgba(154,130,200,0.6)]",
   secondary: `${controlSurface} ${controlHover} text-sm font-bold text-[#9A82C8]`,
   ghost: "rounded-full text-sm  text-[#9C94C4] hover:text-[#9A82C8]",
   dashed: "rounded-xl border border-dashed border-[#C7BFE6] text-sm  text-[#9A82C8]",
@@ -14,13 +14,13 @@ const VARIANT_CLASS: Record<Variant, string> = {
 
 const VARIANT_PADDING: Record<Variant, string> = {
   primary: "px-5 py-2.5",
-  confirm: "px-5 py-2.5",
+  confirm: "px-4 py-2",
   secondary: "px-5 py-2.5",
   ghost: "px-4 py-2",
   dashed: "px-4 py-2.5",
 };
 
-/** 記帳本共用按鈕：primary＝頁面漸層實心、confirm＝彈窗儲存純色#6F5ED4，
+/** 記帳本共用按鈕：primary＝頁面漸層實心、confirm＝彈窗儲存純色#8A7CEE，
  *  secondary＝白底紫框（次要操作），ghost＝純文字（取消；要做成刪除這種警示動作時
  *  另外傳 `className="text-[#D1517E]"` 蓋色就好，不用再開一個 variant），
  *  dashed＝虛線框（新增一列這類附加動作）。 */
@@ -30,6 +30,7 @@ export function Button({
   className = "",
   type = "button",
   padding = "default",
+  pressEffect = variant !== "confirm",
   style,
   ...rest
 }: {
@@ -37,12 +38,13 @@ export function Button({
   variant?: Variant;
   /** 無內距文字操作，例如彈窗清除條件。 */
   padding?: "default" | "none";
+  pressEffect?: boolean;
   className?: string;
 } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className" | "children">) {
   return (
     <button
       type={type}
-      className={`inline-flex items-center justify-center gap-1.5 transition-colors active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none ${VARIANT_CLASS[variant]} ${padding === "none" ? "" : VARIANT_PADDING[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 transition-colors ${pressEffect ? "active:scale-[0.97]" : ""} disabled:opacity-50 disabled:pointer-events-none ${VARIANT_CLASS[variant]} ${padding === "none" ? "" : VARIANT_PADDING[variant]} ${className}`}
       style={variant === "primary" ? { background: gradient.primary, ...style } : style}
       {...rest}
     >
@@ -58,16 +60,18 @@ export function ButtonLink({
   href,
   variant = "primary",
   className = "",
+  pressEffect = variant !== "confirm",
 }: {
   children: ReactNode;
   href: string;
   variant?: Variant;
   className?: string;
+  pressEffect?: boolean;
 }) {
   return (
     <Link
       href={href}
-      className={`inline-flex items-center justify-center gap-1.5 transition-colors active:scale-[0.97] ${VARIANT_CLASS[variant]} ${VARIANT_PADDING[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 transition-colors ${pressEffect ? "active:scale-[0.97]" : ""} ${VARIANT_CLASS[variant]} ${VARIANT_PADDING[variant]} ${className}`}
       style={variant === "primary" ? { background: gradient.primary } : undefined}
     >
       {children}
@@ -99,7 +103,7 @@ export interface SegmentOption<T extends string> {
 }
 
 /** 分頁式切換（支出/收入、加項/扣項、vs上月/vs去年同月/自訂…）：
- *  頁面外框與選取按鈕共用白底及淡紫細框，選中項目使用activeSolid實心紫底白字。
+ *  頁面外框與選取按鈕共用白底及淡紫細框，選中項目使用tabActiveSolid實心紫底白字。
  *  彈窗使用appearance="modal"，沿用modalTabs淡紫底、白底選中與陰影。 */
 export function SegmentedControl<T extends string>({
   options,
@@ -131,8 +135,8 @@ export function SegmentedControl<T extends string>({
           type="button"
           onClick={() => onChange(o.value)}
           aria-pressed={value === o.value}
-          className={appearance === "modal" ? `${fullWidth ? "flex-1" : ""} rounded-full font-medium transition-colors ${sizeClass} ${value === o.value ? modalTabs.active : modalTabs.inactive}` : appearance === "sheet" ? `min-w-20 rounded-t-xl px-5 py-2 text-sm font-medium transition-colors ${value === o.value ? "bg-[var(--ex-paper-solid,#FCFBFE)] text-[#9A82C8]" : "bg-[#F3EFFC] text-[#9C94C4]"}` : appearance === "notebook" ? `ex-notebook-tabs__option py-1.75 px-3.25  text-sm font-bold ${value === o.value ? activeSolid : ""}` : `${fullWidth ? "flex-1" : ""} rounded-full  transition-colors ${sizeClass} ${
-            value === o.value ? activeSolid : "text-[#9C94C4]"
+          className={appearance === "modal" ? `${fullWidth ? "flex-1" : ""} rounded-full font-medium transition-colors ${sizeClass} ${value === o.value ? modalTabs.active : modalTabs.inactive}` : appearance === "sheet" ? `min-w-20 rounded-t-xl px-5 py-2 text-sm font-medium transition-colors ${value === o.value ? "bg-[var(--ex-paper-solid,#FCFBFE)] text-[#9A82C8]" : "bg-[#F3EFFC] text-[#9C94C4]"}` : appearance === "notebook" ? `ex-notebook-tabs__option py-1.75 px-3.25  text-sm font-bold ${value === o.value ? tabActiveSolid : ""}` : `${fullWidth ? "flex-1" : ""} rounded-full  transition-colors ${sizeClass} ${
+            value === o.value ? tabActiveSolid : "text-[#9C94C4]"
           }`}
         >
           {o.label}
@@ -145,7 +149,7 @@ export function SegmentedControl<T extends string>({
 /** 「一排裡挑一個」的小膠囊——報表的近 3／6／12／24 月、年度對照的年份都是同一種。
  *
  *  本來三個地方各自手刻一次同樣的 class，而且其中兩處的選中色還停在舊的 #9A82C8，
- *  跟其他「選中」狀態（分頁、篩選膠囊、月曆選到的那天）用的 activeSolid #6F5ED4 差一階
+ *  跟其他「選中」狀態（分頁、篩選膠囊、月曆選到的那天）用的 tabActiveSolid #6F5ED4 差一階
  *  ——同一頁兩種紫，看得出來但說不上哪裡怪。收斂成這一顆之後只有一個色。 */
 /** 有外框的選項膠囊——新增收支紀錄彈窗裡「項目」那一排（子分類）、報表選擇年份彈窗
  *  都用這一顆。
@@ -200,7 +204,7 @@ export function ChoiceChip({
       type="button"
       onClick={onClick}
       className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs  tabular-nums transition-colors ${
-        active ? activeSolid : "bg-[#F3EFFC] text-[#9C94C4]"
+        active ? tabActiveSolid : "bg-[#F3EFFC] text-[#9C94C4]"
       }`}
     >
       {children}
@@ -231,7 +235,7 @@ export function PillButton({
       onClick={onClick}
       className={`inline-flex h-9 shrink-0 items-center gap-1 px-3.5 text-xs  transition-colors ${
         active
-          ? `rounded-full border border-transparent ${activeSolid}`
+          ? `rounded-full border border-transparent ${tabActiveSolid}`
           : `${controlSurface} ${controlBackgroundHover} text-[#9C94C4]`
       } ${className}`}
       {...rest}

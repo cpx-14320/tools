@@ -2052,3 +2052,20 @@ NotebookSection新增選用action欄位，標題與操作沿用首頁flex items-
 OpenAI API Key彈窗的顯示／隱藏切換文字統一#9C94C4，切換行為不變。
 
 匯出／匯入資料頁主要Button與完成後ButtonLink共用confirm純色#6F5ED4；重選／重設secondary操作維持次要按鈕樣式。
+
+
+### 2026-12-06 預算日期與資料匯出入排版
+預算歷史日期由ListRow titleClassName指定text-xs（其他主列不變）。DateField將最早日期與標籤傳入共用DatePickerModal；單筆、批次預算可跳到最早實際預算設定月份，排除legacy 0000-01，原可選範圍及儲存時套用不變。0元預算行為與文案本輪不變。分類／預算匯出摘要移除虛線與py-3.5，CardBody gap-3比照完整備份；交易匯出保留既有期間摘要。CSV選檔說明移除圖片、無上方mt-4，刪除失用intro CSS。下載範本CSV字色#9C94C4，按鈕與範本連結字重採font-bold，主要Button／ButtonLink共用confirm與ModalFooter儲存相同。
+
+
+### 2026-12-06 實心操作鈕與頁首寬度
+新增tabActiveSolid #8A7CEE供SegmentedControl、ChoiceChip、PillButton選中使用（包括取消／完成）；原activeSolid保留#6F5ED4供日曆及勾選狀態，開關不變。confirm共用變體改#8A7CEE、font-medium、px-4 py-2，彈窗儲存及匯出入同步；等號按鈕同色。Button／ButtonLink新增pressEffect可選，匯出入頁全數關閉點擊縮放，其餘呼叫維持預設。
+頁首來源核對（非瀏覽器computed量測）：外殼所有非養成頁均px-4；一般PageHeader原寬為W-32，固定notebook工具列因-m-4及px-5使內寬W-40，預算／帳戶類型／存錢目標因此較窄8px。工具列改px-4後同為W-32；PageHeader明確w-full min-w-0，px-1與左標題pl-1.5保留，右側日期、排序、選取含在同一寬度，放不下時沿用flex-wrap。首頁與設定NotebookHeader未改。
+
+
+### 2026-12-06 修正資產趨勢重複key
+開發伺服器瀏覽器日誌出現1月至12月重複React key警告；AssetTrendChart底部標籤以p.label當key，跨年月份同名導致碰撞。改為p.start完整起始日期，與長條按鈕相同的穩定識別；不改標籤文案、數據與點選。以跨年24期／36期及縮短期數檢查兄弟節點key唯一。Issues數可能累積同一警告，並非24種獨立故障；既有快取刪除訊息是開發環境歷史警告。
+
+
+### 2026-12-06 彈窗選項與日期色彩
+報表趨勢明細卡上方日期保留text-xs，改#4A3B7C。modalAccent文字及實心底改#8A7CEE，年份基準與比較選項同步；日曆年月日選中改用tabActiveSolid，勾選框activeSolid仍#6F5ED4。confirm共用按鈕預設pressEffect=false，彈窗儲存及其他確認鈕不縮放；一般按鈕仍保留原本效果。OptionGrid上圖下文選項文字統一font-medium，選中使用#4A3B7C，未選透明度表達保留。

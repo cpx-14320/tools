@@ -5,7 +5,7 @@ import { Card, CardBody } from "@/components/expenses/card";
 import { Button, ButtonLink, SegmentedControl } from "@/components/expenses/button";
 import { PageHeader } from "@/components/expenses/page-header";
 import { DateField } from "@/components/expenses/date-field";
-import { NotebookSheet, NotebookSection, NotebookIcon } from "@/components/expenses/notebook";
+import { NotebookSheet, NotebookSection } from "@/components/expenses/notebook";
 import { ICON_PATHS } from "@/components/expenses/icon-paths";
 import { text } from "@/components/expenses/theme";
 import {
@@ -249,7 +249,7 @@ function ExportPanel({
   return (
     <div className="ex-notebook-data-panels">
       <NotebookSection appearance="bookmark" title={kind === "transactions" ? "選擇匯出期間" : "匯出資料"} icon={ICON_PATHS.settingCategories}>
-        <CardBody className="flex flex-col items-start gap-4">
+        <CardBody className={`flex flex-col items-start ${kind === "transactions" ? "gap-4" : "gap-3"}`}>
           {kind === "transactions" && (
             <div className="ex-notebook-data-dates">
               <label className="flex flex-col gap-1.5">
@@ -263,7 +263,7 @@ function ExportPanel({
             </div>
           )}
 
-          <div className="ex-notebook-data-summary py-3.5">
+          <div className={kind === "transactions" ? "ex-notebook-data-summary py-3.5" : ""}>
             {kind === "transactions" && (
               <>
                 <p className={text.muted}>
@@ -288,7 +288,7 @@ function ExportPanel({
             <p className={`mt-1 ${text.faint}`}>{FIELD_HINT[kind]}</p>
           </div>
 
-          <Button variant="confirm" onClick={handleExport} disabled={count === 0}>
+          <Button pressEffect={false} variant="confirm" onClick={handleExport} disabled={count === 0}>
             下載 CSV（{count} 筆）
           </Button>
           {count === 0 && <p className={text.muted}>目前沒有可以匯出的資料</p>}
@@ -304,7 +304,7 @@ function ExportPanel({
           </div>
           {/* items-start＋按鈕自己的 inline-flex：不加的話 flex 直欄的 stretch 會把按鈕
               拉成整張卡片的寬度，一顆只有六個字的按鈕佔滿一整列看起來像一塊色條。 */}
-          <Button variant="confirm" onClick={handleFullBackup}>下載完整備份</Button>
+          <Button pressEffect={false} variant="confirm" onClick={handleFullBackup}>下載完整備份</Button>
         </CardBody>
       </NotebookSection>
     </div>
@@ -522,10 +522,10 @@ function ImportPanel({
         )}
 
         <div className="flex flex-wrap gap-3">
-          <Button variant="secondary" onClick={reset}>
+          <Button pressEffect={false} variant="secondary" onClick={reset}>
             重新選擇
           </Button>
-          <Button variant="confirm" onClick={handleConfirmImport} disabled={validCount === 0}>
+          <Button pressEffect={false} variant="confirm" onClick={handleConfirmImport} disabled={validCount === 0}>
             確認匯入 {validCount} 筆
           </Button>
         </div>
@@ -542,10 +542,10 @@ function ImportPanel({
           </p>
           {duplicateCount > 0 && <p className={text.faint}>其中 {duplicateCount} 筆與現有紀錄完全相同，已自動略過</p>}
           <div className="flex flex-wrap gap-3">
-            <Button variant="secondary" onClick={reset}>
+            <Button pressEffect={false} variant="secondary" onClick={reset}>
               再匯入一次
             </Button>
-            <ButtonLink variant="confirm" href={doneLink.href}>{doneLink.label}</ButtonLink>
+            <ButtonLink pressEffect={false} variant="confirm" href={doneLink.href}>{doneLink.label}</ButtonLink>
           </div>
         </CardBody>
       </Card>
@@ -557,19 +557,16 @@ function ImportPanel({
       {/* items-start＋靠左：這張卡是「準備要做一件事」的說明，不是成果頁。置中又配
           一顆大圖示會讓它看起來像空狀態插圖，而且說明文字一置中就很難掃讀。 */}
       <CardBody className="flex flex-col items-start gap-4">
-        <div className="ex-notebook-import-intro">
-          <NotebookIcon src={ICON_PATHS.settingImport} />
-          <ol className="ex-notebook-import-hints mt-4 pl-4.5 text-xs [&>li::marker]:font-bold">
+        <ol className="ex-notebook-import-hints pl-4.5 text-xs [&>li::marker]:font-bold">
             {FORMAT_HINT[kind].map((line) => (
               <li key={line}>{line}</li>
             ))}
-          </ol>
-        </div>
+        </ol>
         <div className="flex flex-wrap items-center gap-3">
-          <Button variant="confirm" onClick={() => fileRef.current?.click()}>選擇檔案</Button>
+          <Button pressEffect={false} variant="confirm" onClick={() => fileRef.current?.click()}>選擇檔案</Button>
           {/* 還沒有任何資料時，先下載範本在試算表裡排好再匯入，比在手機上一個一個
               點彈窗建立快得多；範本裡的範例列可以直接改成自己的資料。 */}
-          <button type="button" onClick={handleDownloadTemplate} className="text-xs  text-[#9A82C8] hover:underline">
+          <button type="button" onClick={handleDownloadTemplate} className="text-xs font-bold text-[#9C94C4] hover:underline">
             下載範本 CSV
           </button>
         </div>

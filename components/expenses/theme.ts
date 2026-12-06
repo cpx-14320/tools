@@ -110,6 +110,8 @@ export const unselectedOption = "opacity-40 hover:opacity-70";
  *  篩選膠囊都是同一種狀態，共用這一組 class——以前兩邊各寫一次、色碼還差一階
  *  （#9A82C8 vs #6F5ED4），同一個 App 裡出現兩種幾乎一樣的紫。要改選中色改這裡一處。 */
 export const activeSolid = "bg-[#6F5ED4] text-white";
+/** 頁籤、篩選與取消／完成操作的選中底色。 */
+export const tabActiveSolid = "bg-[#8A7CEE] text-white";
 
 /** 間距規範——卡片/區塊/欄位之間統一用這幾階，不要每個頁面自己湊 gap-3／gap-4／gap-5。
  *  card：同一張卡片內，標題跟內容、內容跟內容之間的間距。section：頁面裡一個區塊
@@ -196,6 +198,6 @@ export const modalTabs = {
 
 /** 彈窗選項與使用中標記共用的強調色，與頁面品牌紫分開。 */
 export const modalAccent = {
-  text: "text-[#6F5FD6]",
-  solid: "border-[#6F5FD6] bg-[#6F5FD6] text-white",
+  text: "text-[#8A7CEE]",
+  solid: "border-[#8A7CEE] bg-[#8A7CEE] text-white",
 } as const;

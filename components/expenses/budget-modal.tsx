@@ -21,9 +21,11 @@ export function BudgetModal({
   initialYearMonth,
   currentAmount,
   onClose,
+  earliestYearMonth = null,
   onSave,
 }: {
   open: boolean;
+  earliestYearMonth?: string | null;
   category: CategoryDTO | null;
   /** 生效月份的預設值；編輯既有的那一筆時帶它自己的月份。 */
   initialYearMonth: string;
@@ -53,7 +55,7 @@ export function BudgetModal({
       }
     >
       <Field label="從哪個月開始">
-        <DateField value={yearMonth} onChange={setYearMonth} granularity="month" />
+        <DateField value={yearMonth} onChange={setYearMonth} granularity="month" earliestRecordDate={earliestYearMonth ? earliestYearMonth + "-01" : null} earliestRecordLabel="最早預算設定" emptyRecordLabel="目前尚無預算設定" />
       </Field>
 
       <p className={`${text.muted} leading-relaxed`}>

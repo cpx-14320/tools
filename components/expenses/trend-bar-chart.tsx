@@ -365,7 +365,7 @@ export function AssetTrendChart({
           // 淨資產的漲跌沿用所有報表的共同方向色。
           const delta = netWorthDelta(p.value, points[i - 1]?.value);
           return (
-            <div key={p.label} className="flex-1 overflow-hidden text-center" style={{ minWidth: MIN_COLUMN_WIDTH }}>
+            <div key={p.start} className="flex-1 overflow-hidden text-center" style={{ minWidth: MIN_COLUMN_WIDTH }}>
               <span className="block truncate text-[10px] text-[#9C94C4]">{p.label}</span>
               {delta && (
                 <span className="block truncate text-[10px]  tabular-nums" style={{ color: deltaDirectionColor(delta.up ? 1 : -1) }}>

@@ -337,7 +337,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/option-grid.tsx",
-        "line": 95,
+        "line": 79,
         "detail": "OptionGrid · text-[#4A3B7C]",
         "kind": "頁面或元件",
         "pages": [
@@ -351,8 +351,23 @@ export const colorUsageAudit = [
         "directPages": []
       },
       {
+        "source": "components/expenses/option-grid.tsx",
+        "line": 95,
+        "detail": "OptionGrid · line-clamp-1 w-full text-center text-[11px] font-medium text-[#4A3B7C]",
+        "kind": "頁面或元件",
+        "pages": [
+          "home",
+          "assets",
+          "detail",
+          "transactions",
+          "recurring",
+          "draftDetail"
+        ],
+        "directPages": []
+      },
+      {
         "source": "components/expenses/button.tsx",
-        "line": 181,
+        "line": 185,
         "detail": "OptionChip · border-[#ECE4FA] bg-white text-[#4A3B7C]",
         "kind": "頁面或元件",
         "pages": [
@@ -729,6 +744,18 @@ export const colorUsageAudit = [
       },
       {
         "source": "app/tools/expenses/(workspace)/reports/reports-view.tsx",
+        "line": 617,
+        "detail": "ReportsView · text-xs text-[#4A3B7C]",
+        "kind": "頁面或元件",
+        "pages": [
+          "reports"
+        ],
+        "directPages": [
+          "reports"
+        ]
+      },
+      {
+        "source": "app/tools/expenses/(workspace)/reports/reports-view.tsx",
         "line": 621,
         "detail": "ReportsView · #4A3B7C",
         "kind": "頁面或元件",
@@ -880,6 +907,18 @@ export const colorUsageAudit = [
           "reports"
         ],
         "directPages": []
+      },
+      {
+        "source": "app/tools/expenses/(workspace)/reports/reports-view.tsx",
+        "line": 840,
+        "detail": "ReportsView · text-xs text-[#4A3B7C]",
+        "kind": "頁面或元件",
+        "pages": [
+          "reports"
+        ],
+        "directPages": [
+          "reports"
+        ]
       },
       {
         "source": "app/tools/expenses/(workspace)/reports/reports-view.tsx",
@@ -1177,7 +1216,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "app/tools/expenses/(workspace)/budgets/budgets-view.tsx",
-        "line": 195,
+        "line": 196,
         "detail": "BudgetsView · tabular-nums text-sm font-bold text-[#4A3B7C]",
         "kind": "頁面或元件",
         "pages": [
@@ -1188,8 +1227,20 @@ export const colorUsageAudit = [
         ]
       },
       {
+        "source": "app/tools/expenses/(workspace)/budgets/budgets-view.tsx",
+        "line": 211,
+        "detail": "BudgetsView · text-xs font-medium text-[#4A3B7C]",
+        "kind": "頁面或元件",
+        "pages": [
+          "budgets"
+        ],
+        "directPages": [
+          "budgets"
+        ]
+      },
+      {
         "source": "components/expenses/budget-modal.tsx",
-        "line": 60,
+        "line": 62,
         "detail": "BudgetModal · font-bold text-[#4A3B7C]",
         "kind": "頁面或元件",
         "pages": [
@@ -1199,7 +1250,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/budget-batch-modal.tsx",
-        "line": 81,
+        "line": 83,
         "detail": "BudgetBatchModal · font-bold text-[#4A3B7C]",
         "kind": "頁面或元件",
         "pages": [
@@ -1581,7 +1632,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 157,
+        "line": 155,
         "detail": ".ex-paper-list__amount · color: var(--ex-ink)",
         "kind": "CSS定義",
         "pages": [],
@@ -1589,7 +1640,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 157,
+        "line": 155,
         "detail": ".ex-paper-list__amount · color: var(--ex-ink)",
         "kind": "CSS條件來源",
         "pages": [
@@ -1601,7 +1652,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 183,
+        "line": 181,
         "detail": ".ex-pet-os__text · color: var(--ex-ink)",
         "kind": "CSS定義",
         "pages": [],
@@ -1609,7 +1660,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 183,
+        "line": 181,
         "detail": ".ex-pet-os__text · color: var(--ex-ink)",
         "kind": "CSS條件來源",
         "pages": [
@@ -1806,7 +1857,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/theme.ts",
-        "line": 157,
+        "line": 159,
         "detail": "#665098",
         "kind": "主題定義",
         "pages": [],
@@ -1911,7 +1962,7 @@ export const colorUsageAudit = [
     "sources": [
       {
         "source": "components/expenses/theme.ts",
-        "line": 174,
+        "line": 176,
         "detail": "0 3px 0 #DED1F1, 0 7px 14px -9px #7E659C4D",
         "kind": "主題定義",
         "pages": [],
@@ -2130,7 +2181,7 @@ export const colorUsageAudit = [
     "sources": [
       {
         "source": "components/expenses/theme.ts",
-        "line": 140,
+        "line": 142,
         "detail": "#82729E",
         "kind": "主題定義",
         "pages": [],
@@ -2210,7 +2261,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 119,
+        "line": 117,
         "detail": ".ex-notebook-import-hints · color: var(--ex-muted)",
         "kind": "CSS定義",
         "pages": [],
@@ -2218,7 +2269,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 119,
+        "line": 117,
         "detail": ".ex-notebook-import-hints · color: var(--ex-muted)",
         "kind": "CSS條件來源",
         "pages": [
@@ -2369,8 +2420,6 @@ export const colorUsageAudit = [
     "swatchClass": "bg-[#6F5ED4]",
     "pages": [
       "home",
-      "reports",
-      "assets",
       "detail",
       "transactions",
       "settings",
@@ -2379,82 +2428,14 @@ export const colorUsageAudit = [
       "accountTypes",
       "goals",
       "recurring",
-      "data",
       "trash",
       "drafts",
-      "draftDetail",
       "pet"
     ],
     "directPages": [
       "pet"
     ],
     "sources": [
-      {
-        "source": "components/expenses/button.tsx",
-        "line": 9,
-        "detail": "VARIANT_CLASS · rounded-full bg-[#6F5ED4] text-sm font-bold text-white shadow-[0_8px_20px_-6px_rgba(154,130,200,0.6)]",
-        "kind": "頁面或元件",
-        "pages": [
-          "home",
-          "reports",
-          "assets",
-          "detail",
-          "transactions",
-          "settings",
-          "categories",
-          "budgets",
-          "accountTypes",
-          "goals",
-          "recurring",
-          "data",
-          "trash",
-          "drafts",
-          "draftDetail"
-        ],
-        "directPages": []
-      },
-      {
-        "source": "components/expenses/theme.ts",
-        "line": 112,
-        "detail": "activeSolid · bg-[#6F5ED4] text-white",
-        "kind": "共用文字／色彩樣式",
-        "pages": [
-          "home",
-          "reports",
-          "assets",
-          "detail",
-          "transactions",
-          "categories",
-          "budgets",
-          "accountTypes",
-          "goals",
-          "recurring",
-          "data",
-          "trash",
-          "drafts",
-          "draftDetail",
-          "pet"
-        ],
-        "directPages": []
-      },
-      {
-        "source": "components/expenses/amount-keypad.tsx",
-        "line": 55,
-        "detail": "KeyButton · bg-[#6F5ED4] text-white",
-        "kind": "頁面或元件",
-        "pages": [
-          "home",
-          "assets",
-          "detail",
-          "transactions",
-          "budgets",
-          "goals",
-          "recurring",
-          "draftDetail",
-          "pet"
-        ],
-        "directPages": []
-      },
       {
         "source": "components/expenses/confirm-modal.tsx",
         "line": 100,
@@ -2494,8 +2475,26 @@ export const colorUsageAudit = [
         "directPages": []
       },
       {
+        "source": "components/expenses/theme.ts",
+        "line": 112,
+        "detail": "activeSolid · bg-[#6F5ED4] text-white",
+        "kind": "共用文字／色彩樣式",
+        "pages": [
+          "detail",
+          "transactions",
+          "categories",
+          "budgets",
+          "accountTypes",
+          "goals",
+          "recurring",
+          "trash",
+          "drafts"
+        ],
+        "directPages": []
+      },
+      {
         "source": "components/expenses/button.tsx",
-        "line": 271,
+        "line": 275,
         "detail": "Switch · pointer-events-none block h-6 w-11 rounded-full bg-[#DDD5F3] transition-colors peer-checked:bg-[#6F5ED4] peer-focus-visible:ring-2 peer-focus-visible:ring-[#9A82C8] peer-focus-visible:ring-offset-2",
         "kind": "頁面或元件",
         "pages": [
@@ -2536,40 +2535,20 @@ export const colorUsageAudit = [
       "assets",
       "detail",
       "transactions",
-      "budgets",
+      "categories",
+      "accountTypes",
       "goals",
       "recurring",
       "data",
-      "draftDetail",
-      "categories",
-      "accountTypes",
       "trash",
+      "draftDetail",
       "pet"
     ],
     "directPages": [],
     "sources": [
       {
         "source": "components/expenses/theme.ts",
-        "line": 199,
-        "detail": "modalAccent.text · text-[#6F5FD6]",
-        "kind": "共用文字／色彩樣式",
-        "pages": [
-          "home",
-          "reports",
-          "assets",
-          "detail",
-          "transactions",
-          "budgets",
-          "goals",
-          "recurring",
-          "data",
-          "draftDetail"
-        ],
-        "directPages": []
-      },
-      {
-        "source": "components/expenses/theme.ts",
-        "line": 193,
+        "line": 195,
         "detail": "modalTabs.active · bg-white text-[#6F5FD6] shadow-[0_2px_8px_-2px_rgba(111,95,214,0.4)]",
         "kind": "共用文字／色彩樣式",
         "pages": [
@@ -2591,39 +2570,8 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/theme.ts",
-        "line": 200,
-        "detail": "modalAccent.solid · border-[#6F5FD6] bg-[#6F5FD6] text-white",
-        "kind": "共用文字／色彩樣式",
-        "pages": [
-          "home",
-          "reports",
-          "detail",
-          "transactions",
-          "recurring",
-          "draftDetail"
-        ],
-        "directPages": []
-      },
-      {
-        "source": "components/expenses/theme.ts",
-        "line": 193,
+        "line": 195,
         "detail": "bg-white text-[#6F5FD6] shadow-[0_2px_8px_-2px_rgba(111,95,214,0.4)]",
-        "kind": "主題定義",
-        "pages": [],
-        "directPages": []
-      },
-      {
-        "source": "components/expenses/theme.ts",
-        "line": 199,
-        "detail": "text-[#6F5FD6]",
-        "kind": "主題定義",
-        "pages": [],
-        "directPages": []
-      },
-      {
-        "source": "components/expenses/theme.ts",
-        "line": 200,
-        "detail": "border-[#6F5FD6] bg-[#6F5FD6] text-white",
         "kind": "主題定義",
         "pages": [],
         "directPages": []
@@ -2654,7 +2602,7 @@ export const colorUsageAudit = [
     "sources": [
       {
         "source": "components/expenses/theme.ts",
-        "line": 193,
+        "line": 195,
         "detail": "modalTabs.active · bg-white text-[#6F5FD6] shadow-[0_2px_8px_-2px_rgba(111,95,214,0.4)]",
         "kind": "共用文字／色彩樣式",
         "pages": [
@@ -2676,7 +2624,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/theme.ts",
-        "line": 193,
+        "line": 195,
         "detail": "bg-white text-[#6F5FD6] shadow-[0_2px_8px_-2px_rgba(111,95,214,0.4)]",
         "kind": "主題定義",
         "pages": [],
@@ -2773,8 +2721,7 @@ export const colorUsageAudit = [
       "home",
       "detail",
       "transactions",
-      "categories",
-      "data"
+      "categories"
     ],
     "sources": [
       {
@@ -2949,7 +2896,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/button.tsx",
-        "line": 134,
+        "line": 138,
         "detail": "SegmentedControl · bg-[var(--ex-paper-solid,#FCFBFE)] text-[#9A82C8]",
         "kind": "頁面或元件",
         "pages": [
@@ -2987,22 +2934,7 @@ export const colorUsageAudit = [
       {
         "source": "components/expenses/option-grid.tsx",
         "line": 79,
-        "detail": "OptionGrid · line-clamp-1 w-full text-center text-[11px]  text-[#9A82C8]",
-        "kind": "頁面或元件",
-        "pages": [
-          "home",
-          "assets",
-          "detail",
-          "transactions",
-          "recurring",
-          "draftDetail"
-        ],
-        "directPages": []
-      },
-      {
-        "source": "components/expenses/option-grid.tsx",
-        "line": 95,
-        "detail": "OptionGrid · font-bold text-[#9A82C8]",
+        "detail": "OptionGrid · text-[#9A82C8]",
         "kind": "頁面或元件",
         "pages": [
           "home",
@@ -3393,7 +3325,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/button.tsx",
-        "line": 271,
+        "line": 275,
         "detail": "Switch · pointer-events-none block h-6 w-11 rounded-full bg-[#DDD5F3] transition-colors peer-checked:bg-[#6F5ED4] peer-focus-visible:ring-2 peer-focus-visible:ring-[#9A82C8] peer-focus-visible:ring-offset-2",
         "kind": "頁面或元件",
         "pages": [
@@ -3427,7 +3359,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/button.tsx",
-        "line": 87,
+        "line": 91,
         "detail": "BADGE_TONE_CLASS · bg-[#F3EFFC] text-[#9A82C8]",
         "kind": "頁面或元件",
         "pages": [
@@ -3450,25 +3382,13 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/budget-batch-modal.tsx",
-        "line": 103,
+        "line": 105,
         "detail": "BudgetBatchModal · shrink-0 rounded-full bg-[#F3EFFC] px-3.5 py-2 text-xs  text-[#9A82C8] disabled:opacity-40",
         "kind": "頁面或元件",
         "pages": [
           "budgets"
         ],
         "directPages": []
-      },
-      {
-        "source": "app/tools/expenses/(workspace)/more/data/data-view.tsx",
-        "line": 572,
-        "detail": "ImportPanel · text-xs  text-[#9A82C8] hover:underline",
-        "kind": "頁面或元件",
-        "pages": [
-          "data"
-        ],
-        "directPages": [
-          "data"
-        ]
       },
       {
         "source": "components/expenses/icon-button.tsx",
@@ -3696,7 +3616,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 120,
+        "line": 118,
         "detail": ".ex-notebook-import-hints li::marker · color: var(--ex-brand)",
         "kind": "CSS定義",
         "pages": [],
@@ -3704,7 +3624,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 120,
+        "line": 118,
         "detail": ".ex-notebook-import-hints li::marker · color: var(--ex-brand)",
         "kind": "CSS條件來源",
         "pages": [
@@ -3714,7 +3634,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 138,
+        "line": 136,
         "detail": ".ex-paper-list__main:focus-visible · outline: 2px solid var(--ex-brand)",
         "kind": "CSS定義",
         "pages": [],
@@ -3722,7 +3642,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 138,
+        "line": 136,
         "detail": ".ex-paper-list__main:focus-visible · outline: 2px solid var(--ex-brand)",
         "kind": "CSS條件來源",
         "pages": [
@@ -3873,7 +3793,7 @@ export const colorUsageAudit = [
       {
         "source": "components/expenses/button.tsx",
         "line": 9,
-        "detail": "VARIANT_CLASS · rounded-full bg-[#6F5ED4] text-sm font-bold text-white shadow-[0_8px_20px_-6px_rgba(154,130,200,0.6)]",
+        "detail": "VARIANT_CLASS · rounded-full bg-[#8A7CEE] text-sm font-medium text-white shadow-[0_8px_20px_-6px_rgba(154,130,200,0.6)]",
         "kind": "頁面或元件",
         "pages": [
           "home",
@@ -3998,7 +3918,7 @@ export const colorUsageAudit = [
     "sources": [
       {
         "source": "components/expenses/theme.ts",
-        "line": 161,
+        "line": 163,
         "detail": "drop-shadow(0 3px 1px #a58cc54d)",
         "kind": "主題定義",
         "pages": [],
@@ -4181,7 +4101,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/date-picker-modal.tsx",
-        "line": 109,
+        "line": 113,
         "detail": "DatePickerModal · flex flex-wrap items-center justify-between gap-2 text-xs text-[#9C94C4]",
         "kind": "頁面或元件",
         "pages": [
@@ -4236,7 +4156,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/theme.ts",
-        "line": 194,
+        "line": 196,
         "detail": "modalTabs.inactive · text-[#9C94C4]",
         "kind": "共用文字／色彩樣式",
         "pages": [
@@ -4258,7 +4178,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/button.tsx",
-        "line": 134,
+        "line": 138,
         "detail": "SegmentedControl · bg-[#F3EFFC] text-[#9C94C4]",
         "kind": "頁面或元件",
         "pages": [
@@ -4280,7 +4200,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/button.tsx",
-        "line": 135,
+        "line": 139,
         "detail": "SegmentedControl · text-[#9C94C4]",
         "kind": "頁面或元件",
         "pages": [
@@ -4338,7 +4258,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/button.tsx",
-        "line": 178,
+        "line": 182,
         "detail": "OptionChip · border-dashed border-[#C7BFE6] text-[#9C94C4]",
         "kind": "頁面或元件",
         "pages": [
@@ -4837,7 +4757,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/button.tsx",
-        "line": 235,
+        "line": 239,
         "detail": "PillButton · text-[#9C94C4]",
         "kind": "頁面或元件",
         "pages": [
@@ -4864,7 +4784,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/button.tsx",
-        "line": 203,
+        "line": 207,
         "detail": "ChoiceChip · bg-[#F3EFFC] text-[#9C94C4]",
         "kind": "頁面或元件",
         "pages": [
@@ -4881,18 +4801,6 @@ export const colorUsageAudit = [
           "reports"
         ],
         "directPages": []
-      },
-      {
-        "source": "app/tools/expenses/(workspace)/reports/reports-view.tsx",
-        "line": 617,
-        "detail": "ReportsView · text-xs text-[#9C94C4]",
-        "kind": "頁面或元件",
-        "pages": [
-          "reports"
-        ],
-        "directPages": [
-          "reports"
-        ]
       },
       {
         "source": "components/expenses/year-compare-table.tsx",
@@ -4943,18 +4851,6 @@ export const colorUsageAudit = [
           "reports"
         ],
         "directPages": []
-      },
-      {
-        "source": "app/tools/expenses/(workspace)/reports/reports-view.tsx",
-        "line": 840,
-        "detail": "ReportsView · text-xs text-[#9C94C4]",
-        "kind": "頁面或元件",
-        "pages": [
-          "reports"
-        ],
-        "directPages": [
-          "reports"
-        ]
       },
       {
         "source": "components/expenses/account-modal.tsx",
@@ -5252,6 +5148,18 @@ export const colorUsageAudit = [
         ]
       },
       {
+        "source": "app/tools/expenses/(workspace)/more/data/data-view.tsx",
+        "line": 569,
+        "detail": "ImportPanel · text-xs font-bold text-[#9C94C4] hover:underline",
+        "kind": "頁面或元件",
+        "pages": [
+          "data"
+        ],
+        "directPages": [
+          "data"
+        ]
+      },
+      {
         "source": "components/expenses/theme.ts",
         "line": 11,
         "detail": "#9C94C4",
@@ -5309,7 +5217,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/theme.ts",
-        "line": 194,
+        "line": 196,
         "detail": "text-[#9C94C4]",
         "kind": "主題定義",
         "pages": [],
@@ -5375,7 +5283,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 147,
+        "line": 145,
         "detail": ":is(.ex-paper-sublist--connected, .ex-paper-sublist--detail) .ex-paper-list__meta · color: var(--ex-faint, #9C94C4)",
         "kind": "CSS定義",
         "pages": [],
@@ -5383,7 +5291,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 147,
+        "line": 145,
         "detail": ":is(.ex-paper-sublist--connected, .ex-paper-sublist--detail) .ex-paper-list__meta · color: var(--ex-faint, #9C94C4)",
         "kind": "CSS條件來源",
         "pages": [
@@ -5472,10 +5380,35 @@ export const colorUsageAudit = [
       "data",
       "trash",
       "drafts",
-      "draftDetail"
+      "draftDetail",
+      "pet"
     ],
     "directPages": [],
     "sources": [
+      {
+        "source": "components/expenses/button.tsx",
+        "line": 9,
+        "detail": "VARIANT_CLASS · rounded-full bg-[#8A7CEE] text-sm font-medium text-white shadow-[0_8px_20px_-6px_rgba(154,130,200,0.6)]",
+        "kind": "頁面或元件",
+        "pages": [
+          "home",
+          "reports",
+          "assets",
+          "detail",
+          "transactions",
+          "settings",
+          "categories",
+          "budgets",
+          "accountTypes",
+          "goals",
+          "recurring",
+          "data",
+          "trash",
+          "drafts",
+          "draftDetail"
+        ],
+        "directPages": []
+      },
       {
         "source": "components/expenses/theme.ts",
         "line": 19,
@@ -5502,8 +5435,107 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/theme.ts",
+        "line": 114,
+        "detail": "tabActiveSolid · bg-[#8A7CEE] text-white",
+        "kind": "共用文字／色彩樣式",
+        "pages": [
+          "home",
+          "reports",
+          "assets",
+          "detail",
+          "transactions",
+          "categories",
+          "budgets",
+          "accountTypes",
+          "goals",
+          "recurring",
+          "data",
+          "trash",
+          "draftDetail",
+          "pet"
+        ],
+        "directPages": []
+      },
+      {
+        "source": "components/expenses/theme.ts",
+        "line": 201,
+        "detail": "modalAccent.text · text-[#8A7CEE]",
+        "kind": "共用文字／色彩樣式",
+        "pages": [
+          "home",
+          "reports",
+          "assets",
+          "detail",
+          "transactions",
+          "budgets",
+          "goals",
+          "recurring",
+          "data",
+          "draftDetail"
+        ],
+        "directPages": []
+      },
+      {
+        "source": "components/expenses/amount-keypad.tsx",
+        "line": 55,
+        "detail": "KeyButton · bg-[#8A7CEE] text-white",
+        "kind": "頁面或元件",
+        "pages": [
+          "home",
+          "assets",
+          "detail",
+          "transactions",
+          "budgets",
+          "goals",
+          "recurring",
+          "draftDetail",
+          "pet"
+        ],
+        "directPages": []
+      },
+      {
+        "source": "components/expenses/theme.ts",
+        "line": 202,
+        "detail": "modalAccent.solid · border-[#8A7CEE] bg-[#8A7CEE] text-white",
+        "kind": "共用文字／色彩樣式",
+        "pages": [
+          "home",
+          "reports",
+          "detail",
+          "transactions",
+          "recurring",
+          "draftDetail"
+        ],
+        "directPages": []
+      },
+      {
+        "source": "components/expenses/theme.ts",
         "line": 19,
         "detail": "#8A7CEE",
+        "kind": "主題定義",
+        "pages": [],
+        "directPages": []
+      },
+      {
+        "source": "components/expenses/theme.ts",
+        "line": 114,
+        "detail": "bg-[#8A7CEE] text-white",
+        "kind": "主題定義",
+        "pages": [],
+        "directPages": []
+      },
+      {
+        "source": "components/expenses/theme.ts",
+        "line": 201,
+        "detail": "text-[#8A7CEE]",
+        "kind": "主題定義",
+        "pages": [],
+        "directPages": []
+      },
+      {
+        "source": "components/expenses/theme.ts",
+        "line": 202,
+        "detail": "border-[#8A7CEE] bg-[#8A7CEE] text-white",
         "kind": "主題定義",
         "pages": [],
         "directPages": []
@@ -6138,7 +6170,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/button.tsx",
-        "line": 178,
+        "line": 182,
         "detail": "OptionChip · border-dashed border-[#C7BFE6] text-[#9C94C4]",
         "kind": "頁面或元件",
         "pages": [
@@ -6393,7 +6425,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/theme.ts",
-        "line": 143,
+        "line": 145,
         "detail": "#D5C7ED",
         "kind": "主題定義",
         "pages": [],
@@ -6763,7 +6795,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 127,
+        "line": 125,
         "detail": ".ex-paper-list--embedded · border-top: 1px dashed var(--ex-line)",
         "kind": "CSS定義",
         "pages": [],
@@ -6771,7 +6803,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 127,
+        "line": 125,
         "detail": ".ex-paper-list--embedded · border-top: 1px dashed var(--ex-line)",
         "kind": "CSS條件來源",
         "pages": [
@@ -6792,7 +6824,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 131,
+        "line": 129,
         "detail": ".ex-paper-list > * + * · border-top: 1px dashed var(--ex-line)",
         "kind": "CSS定義",
         "pages": [],
@@ -6800,7 +6832,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 131,
+        "line": 129,
         "detail": ".ex-paper-list > * + * · border-top: 1px dashed var(--ex-line)",
         "kind": "CSS條件來源",
         "pages": [
@@ -6821,7 +6853,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 139,
+        "line": 137,
         "detail": ".ex-paper-section · border-top: 1px dashed var(--ex-line)",
         "kind": "CSS定義",
         "pages": [],
@@ -6829,7 +6861,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 139,
+        "line": 137,
         "detail": ".ex-paper-section · border-top: 1px dashed var(--ex-line)",
         "kind": "CSS條件來源",
         "pages": [
@@ -6839,7 +6871,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 140,
+        "line": 138,
         "detail": ".ex-paper-sublist · border-top: 1px dashed var(--ex-line)",
         "kind": "CSS定義",
         "pages": [],
@@ -6847,7 +6879,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 140,
+        "line": 138,
         "detail": ".ex-paper-sublist · border-top: 1px dashed var(--ex-line)",
         "kind": "CSS條件來源",
         "pages": [
@@ -6859,7 +6891,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 141,
+        "line": 139,
         "detail": ".ex-paper-sublist > * + * · border-top: 1px dashed var(--ex-line)",
         "kind": "CSS定義",
         "pages": [],
@@ -6867,7 +6899,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 141,
+        "line": 139,
         "detail": ".ex-paper-sublist > * + * · border-top: 1px dashed var(--ex-line)",
         "kind": "CSS條件來源",
         "pages": [
@@ -6879,7 +6911,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 143,
+        "line": 141,
         "detail": ".ex-paper-sublist--connected · border-left: 1px solid var(--ex-line)",
         "kind": "CSS定義",
         "pages": [],
@@ -6887,7 +6919,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 143,
+        "line": 141,
         "detail": ".ex-paper-sublist--connected · border-left: 1px solid var(--ex-line)",
         "kind": "CSS條件來源",
         "pages": [
@@ -6897,7 +6929,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 148,
+        "line": 146,
         "detail": ".ex-paper-breakdown · border-top: 1px dashed var(--ex-line)",
         "kind": "CSS定義",
         "pages": [],
@@ -6905,7 +6937,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 148,
+        "line": 146,
         "detail": ".ex-paper-breakdown · border-top: 1px dashed var(--ex-line)",
         "kind": "CSS條件來源",
         "pages": [
@@ -6916,7 +6948,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 180,
+        "line": 178,
         "detail": ".ex-pet-os__body · border: 1px solid var(--ex-line)",
         "kind": "CSS定義",
         "pages": [],
@@ -6924,7 +6956,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 180,
+        "line": 178,
         "detail": ".ex-pet-os__body · border: 1px solid var(--ex-line)",
         "kind": "CSS條件來源",
         "pages": [
@@ -6935,7 +6967,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 181,
+        "line": 179,
         "detail": ".ex-pet-os__body::after · border-top: 1px solid var(--ex-line)",
         "kind": "CSS定義",
         "pages": [],
@@ -6943,7 +6975,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 181,
+        "line": 179,
         "detail": ".ex-pet-os__body::after · border-top: 1px solid var(--ex-line)",
         "kind": "CSS條件來源",
         "pages": [
@@ -6954,7 +6986,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 181,
+        "line": 179,
         "detail": ".ex-pet-os__body::after · border-right: 1px solid var(--ex-line)",
         "kind": "CSS定義",
         "pages": [],
@@ -6962,7 +6994,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 181,
+        "line": 179,
         "detail": ".ex-pet-os__body::after · border-right: 1px solid var(--ex-line)",
         "kind": "CSS條件來源",
         "pages": [
@@ -7074,7 +7106,7 @@ export const colorUsageAudit = [
     "sources": [
       {
         "source": "components/expenses/theme.ts",
-        "line": 174,
+        "line": 176,
         "detail": "0 3px 0 #DED1F1, 0 7px 14px -9px #7E659C4D",
         "kind": "主題定義",
         "pages": [],
@@ -7176,7 +7208,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 180,
+        "line": 178,
         "detail": ".ex-pet-os__body · box-shadow: 2px 3px 0 #DED1F1",
         "kind": "CSS定義",
         "pages": [],
@@ -7184,7 +7216,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 180,
+        "line": 178,
         "detail": ".ex-pet-os__body · box-shadow: 2px 3px 0 #DED1F1",
         "kind": "CSS條件來源",
         "pages": [
@@ -7231,7 +7263,7 @@ export const colorUsageAudit = [
     "sources": [
       {
         "source": "components/expenses/button.tsx",
-        "line": 271,
+        "line": 275,
         "detail": "Switch · pointer-events-none block h-6 w-11 rounded-full bg-[#DDD5F3] transition-colors peer-checked:bg-[#6F5ED4] peer-focus-visible:ring-2 peer-focus-visible:ring-[#9A82C8] peer-focus-visible:ring-offset-2",
         "kind": "頁面或元件",
         "pages": [
@@ -7547,7 +7579,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/button.tsx",
-        "line": 181,
+        "line": 185,
         "detail": "OptionChip · border-[#ECE4FA] bg-white text-[#4A3B7C]",
         "kind": "頁面或元件",
         "pages": [
@@ -7866,7 +7898,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/budget-batch-modal.tsx",
-        "line": 110,
+        "line": 112,
         "detail": "BudgetBatchModal · flex flex-col divide-y divide-[#F2EEFA] overflow-hidden rounded-2xl border border-[#ECE4FA] bg-white",
         "kind": "頁面或元件",
         "pages": [
@@ -7949,7 +7981,7 @@ export const colorUsageAudit = [
     "sources": [
       {
         "source": "components/expenses/theme.ts",
-        "line": 130,
+        "line": 132,
         "detail": "#EFE5FB",
         "kind": "主題定義",
         "pages": [],
@@ -8508,7 +8540,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/budget-batch-modal.tsx",
-        "line": 110,
+        "line": 112,
         "detail": "BudgetBatchModal · flex flex-col divide-y divide-[#F2EEFA] overflow-hidden rounded-2xl border border-[#ECE4FA] bg-white",
         "kind": "頁面或元件",
         "pages": [
@@ -8675,7 +8707,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/theme.ts",
-        "line": 192,
+        "line": 194,
         "detail": "modalTabs.surface · rounded-full bg-[#F3EFFC] p-1",
         "kind": "共用文字／色彩樣式",
         "pages": [
@@ -8697,7 +8729,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/button.tsx",
-        "line": 134,
+        "line": 138,
         "detail": "SegmentedControl · bg-[#F3EFFC] text-[#9C94C4]",
         "kind": "頁面或元件",
         "pages": [
@@ -8877,7 +8909,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/button.tsx",
-        "line": 203,
+        "line": 207,
         "detail": "ChoiceChip · bg-[#F3EFFC] text-[#9C94C4]",
         "kind": "頁面或元件",
         "pages": [
@@ -9028,7 +9060,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/button.tsx",
-        "line": 87,
+        "line": 91,
         "detail": "BADGE_TONE_CLASS · bg-[#F3EFFC] text-[#9A82C8]",
         "kind": "頁面或元件",
         "pages": [
@@ -9051,7 +9083,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/budget-batch-modal.tsx",
-        "line": 103,
+        "line": 105,
         "detail": "BudgetBatchModal · shrink-0 rounded-full bg-[#F3EFFC] px-3.5 py-2 text-xs  text-[#9A82C8] disabled:opacity-40",
         "kind": "頁面或元件",
         "pages": [
@@ -9088,7 +9120,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/theme.ts",
-        "line": 192,
+        "line": 194,
         "detail": "rounded-full bg-[#F3EFFC] p-1",
         "kind": "主題定義",
         "pages": [],
@@ -9707,7 +9739,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/button.tsx",
-        "line": 86,
+        "line": 90,
         "detail": "BADGE_TONE_CLASS · bg-[#FDEEF0] text-[#D1517E]",
         "kind": "頁面或元件",
         "pages": [
@@ -9763,7 +9795,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "app/tools/expenses/(workspace)/more/data/data-view.tsx",
-        "line": 586,
+        "line": 583,
         "detail": "ImportPanel · text-sm text-[#D1517E]",
         "kind": "頁面或元件",
         "pages": [
@@ -10234,7 +10266,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/button.tsx",
-        "line": 86,
+        "line": 90,
         "detail": "BADGE_TONE_CLASS · bg-[#FDEEF0] text-[#D1517E]",
         "kind": "頁面或元件",
         "pages": [
@@ -10600,7 +10632,7 @@ export const colorUsageAudit = [
     "sources": [
       {
         "source": "components/expenses/theme.ts",
-        "line": 180,
+        "line": 182,
         "detail": "#FBF3DE",
         "kind": "主題定義",
         "pages": [],
@@ -10924,7 +10956,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/button.tsx",
-        "line": 85,
+        "line": 89,
         "detail": "BADGE_TONE_CLASS · bg-[#E3F6EC] text-[#2FAE82]",
         "kind": "頁面或元件",
         "pages": [
@@ -11119,7 +11151,7 @@ export const colorUsageAudit = [
     "sources": [
       {
         "source": "components/expenses/button.tsx",
-        "line": 85,
+        "line": 89,
         "detail": "BADGE_TONE_CLASS · bg-[#E3F6EC] text-[#2FAE82]",
         "kind": "頁面或元件",
         "pages": [
@@ -11328,7 +11360,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/button.tsx",
-        "line": 234,
+        "line": 238,
         "detail": "PillButton · rounded-full border border-transparent",
         "kind": "頁面或元件",
         "pages": [
@@ -11357,7 +11389,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 127,
+        "line": 125,
         "detail": ".ex-paper-list--embedded · background: transparent",
         "kind": "CSS定義",
         "pages": [],
@@ -11365,7 +11397,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 127,
+        "line": 125,
         "detail": ".ex-paper-list--embedded · background: transparent",
         "kind": "CSS條件來源",
         "pages": [
@@ -11386,7 +11418,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 133,
+        "line": 131,
         "detail": ".ex-paper-list__row--nested · background: transparent",
         "kind": "CSS定義",
         "pages": [],
@@ -11394,7 +11426,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 133,
+        "line": 131,
         "detail": ".ex-paper-list__row--nested · background: transparent",
         "kind": "CSS條件來源",
         "pages": [
@@ -11414,7 +11446,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 140,
+        "line": 138,
         "detail": ".ex-paper-sublist · background: transparent",
         "kind": "CSS定義",
         "pages": [],
@@ -11422,7 +11454,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 140,
+        "line": 138,
         "detail": ".ex-paper-sublist · background: transparent",
         "kind": "CSS條件來源",
         "pages": [
@@ -11434,7 +11466,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 148,
+        "line": 146,
         "detail": ".ex-paper-breakdown · background: transparent",
         "kind": "CSS定義",
         "pages": [],
@@ -11442,7 +11474,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 148,
+        "line": 146,
         "detail": ".ex-paper-breakdown · background: transparent",
         "kind": "CSS條件來源",
         "pages": [
@@ -11584,7 +11616,7 @@ export const colorUsageAudit = [
     "sources": [
       {
         "source": "components/expenses/theme.ts",
-        "line": 156,
+        "line": 158,
         "detail": "#F5EFFF",
         "kind": "主題定義",
         "pages": [],
@@ -12006,7 +12038,7 @@ export const colorUsageAudit = [
     "sources": [
       {
         "source": "components/expenses/button.tsx",
-        "line": 134,
+        "line": 138,
         "detail": "SegmentedControl · bg-[var(--ex-paper-solid,#FCFBFE)] text-[#9A82C8]",
         "kind": "頁面或元件",
         "pages": [
@@ -12046,7 +12078,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 180,
+        "line": 178,
         "detail": ".ex-pet-os__body · background: var(--ex-paper-solid)",
         "kind": "CSS定義",
         "pages": [],
@@ -12054,7 +12086,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 180,
+        "line": 178,
         "detail": ".ex-pet-os__body · background: var(--ex-paper-solid)",
         "kind": "CSS條件來源",
         "pages": [
@@ -12065,7 +12097,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 181,
+        "line": 179,
         "detail": ".ex-pet-os__body::after · background: var(--ex-paper-solid)",
         "kind": "CSS定義",
         "pages": [],
@@ -12073,7 +12105,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 181,
+        "line": 179,
         "detail": ".ex-pet-os__body::after · background: var(--ex-paper-solid)",
         "kind": "CSS條件來源",
         "pages": [
@@ -12251,7 +12283,7 @@ export const colorUsageAudit = [
       {
         "source": "components/expenses/button.tsx",
         "line": 9,
-        "detail": "VARIANT_CLASS · rounded-full bg-[#6F5ED4] text-sm font-bold text-white shadow-[0_8px_20px_-6px_rgba(154,130,200,0.6)]",
+        "detail": "VARIANT_CLASS · rounded-full bg-[#8A7CEE] text-sm font-medium text-white shadow-[0_8px_20px_-6px_rgba(154,130,200,0.6)]",
         "kind": "頁面或元件",
         "pages": [
           "home",
@@ -12274,8 +12306,8 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/theme.ts",
-        "line": 112,
-        "detail": "activeSolid · bg-[#6F5ED4] text-white",
+        "line": 114,
+        "detail": "tabActiveSolid · bg-[#8A7CEE] text-white",
         "kind": "共用文字／色彩樣式",
         "pages": [
           "home",
@@ -12290,7 +12322,6 @@ export const colorUsageAudit = [
           "recurring",
           "data",
           "trash",
-          "drafts",
           "draftDetail",
           "pet"
         ],
@@ -12299,7 +12330,7 @@ export const colorUsageAudit = [
       {
         "source": "components/expenses/amount-keypad.tsx",
         "line": 55,
-        "detail": "KeyButton · bg-[#6F5ED4] text-white",
+        "detail": "KeyButton · bg-[#8A7CEE] text-white",
         "kind": "頁面或元件",
         "pages": [
           "home",
@@ -12334,7 +12365,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/theme.ts",
-        "line": 193,
+        "line": 195,
         "detail": "modalTabs.active · bg-white text-[#6F5FD6] shadow-[0_2px_8px_-2px_rgba(111,95,214,0.4)]",
         "kind": "共用文字／色彩樣式",
         "pages": [
@@ -12356,8 +12387,8 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/theme.ts",
-        "line": 200,
-        "detail": "modalAccent.solid · border-[#6F5FD6] bg-[#6F5FD6] text-white",
+        "line": 202,
+        "detail": "modalAccent.solid · border-[#8A7CEE] bg-[#8A7CEE] text-white",
         "kind": "共用文字／色彩樣式",
         "pages": [
           "home",
@@ -12371,7 +12402,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/button.tsx",
-        "line": 181,
+        "line": 185,
         "detail": "OptionChip · border-[#ECE4FA] bg-white text-[#4A3B7C]",
         "kind": "頁面或元件",
         "pages": [
@@ -12627,6 +12658,24 @@ export const colorUsageAudit = [
         "directPages": []
       },
       {
+        "source": "components/expenses/theme.ts",
+        "line": 112,
+        "detail": "activeSolid · bg-[#6F5ED4] text-white",
+        "kind": "共用文字／色彩樣式",
+        "pages": [
+          "detail",
+          "transactions",
+          "categories",
+          "budgets",
+          "accountTypes",
+          "goals",
+          "recurring",
+          "trash",
+          "drafts"
+        ],
+        "directPages": []
+      },
+      {
         "source": "components/expenses/selection-bar.tsx",
         "line": 216,
         "detail": "SelectionDot · border-[#C7BFE6] bg-white",
@@ -12658,7 +12707,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/button.tsx",
-        "line": 275,
+        "line": 279,
         "detail": "Switch · pointer-events-none absolute left-0.5 top-0.5 size-5 rounded-full bg-white shadow-sm transition-transform peer-checked:translate-x-5",
         "kind": "頁面或元件",
         "pages": [
@@ -12692,7 +12741,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/budget-batch-modal.tsx",
-        "line": 110,
+        "line": 112,
         "detail": "BudgetBatchModal · flex flex-col divide-y divide-[#F2EEFA] overflow-hidden rounded-2xl border border-[#ECE4FA] bg-white",
         "kind": "頁面或元件",
         "pages": [
@@ -12824,7 +12873,15 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/theme.ts",
-        "line": 160,
+        "line": 114,
+        "detail": "bg-[#8A7CEE] text-white",
+        "kind": "主題定義",
+        "pages": [],
+        "directPages": []
+      },
+      {
+        "source": "components/expenses/theme.ts",
+        "line": 162,
         "detail": "#FFFFFF",
         "kind": "主題定義",
         "pages": [],
@@ -12832,7 +12889,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/theme.ts",
-        "line": 193,
+        "line": 195,
         "detail": "bg-white text-[#6F5FD6] shadow-[0_2px_8px_-2px_rgba(111,95,214,0.4)]",
         "kind": "主題定義",
         "pages": [],
@@ -12840,8 +12897,8 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/theme.ts",
-        "line": 200,
-        "detail": "border-[#6F5FD6] bg-[#6F5FD6] text-white",
+        "line": 202,
+        "detail": "border-[#8A7CEE] bg-[#8A7CEE] text-white",
         "kind": "主題定義",
         "pages": [],
         "directPages": []
@@ -13161,7 +13218,7 @@ export const colorUsageAudit = [
     "sources": [
       {
         "source": "components/expenses/theme.ts",
-        "line": 146,
+        "line": 148,
         "detail": "#FFFFFFA6",
         "kind": "主題定義",
         "pages": [],

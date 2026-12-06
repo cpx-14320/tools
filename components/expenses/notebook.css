@@ -114,8 +114,6 @@
 .ex-notebook-data-dates { display: grid; width: 100%; min-width: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .ex-notebook-data-dates label { min-width: 0; }
 .ex-notebook-data-summary { width: 100%; border-top: 1px dashed var(--ex-line); border-bottom: 1px dashed var(--ex-line); }
-.ex-notebook-import-intro { width: 100%; }
-.ex-notebook-import-intro > .ex-notebook-icon { float: right; width: 48px; height: 48px; margin: 0 0 8px 10px; transform: rotate(7deg); }
 .ex-notebook-import-hints { clear: both; display: flex; flex-direction: column; gap: 10px; list-style: decimal; color: var(--ex-muted); }
 .ex-notebook-import-hints li::marker { color: var(--ex-brand); }
 

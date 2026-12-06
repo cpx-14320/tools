@@ -19,6 +19,9 @@ export function DateField({
   placeholder = "選擇日期",
   disabled = false,
   className = "",
+  earliestRecordDate,
+  earliestRecordLabel,
+  emptyRecordLabel,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -27,6 +30,9 @@ export function DateField({
   disabled?: boolean;
   /** 外層要控制寬度時用（例如跟「今天／昨天」快捷鍵排在同一列要 flex-1）。 */
   className?: string;
+  earliestRecordDate?: string | null;
+  earliestRecordLabel?: string;
+  emptyRecordLabel?: string;
 }) {
   const [open, setOpen] = useState(false);
   const label = value ? formatLabel(value, granularity) : "";
@@ -43,6 +49,9 @@ export function DateField({
           open
           granularity={granularity}
           initial={value}
+          earliestRecordDate={earliestRecordDate}
+          earliestRecordLabel={earliestRecordLabel}
+          emptyRecordLabel={emptyRecordLabel}
           onClose={() => setOpen(false)}
           onSave={(v) => {
             onChange(v);

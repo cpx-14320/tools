@@ -52,7 +52,7 @@ function KeyButton({
       onClick={onClick}
       disabled={disabled}
       className={`grid h-12 place-items-center rounded-2xl text-lg font-bold transition-colors disabled:opacity-40 ${
-        tone === "eq" ? "bg-[#6F5ED4] text-white" : tone === "op" ? "bg-[#F3EFFC] text-[#9A82C8]" : "border border-[#ECE4FA] bg-white text-[#4A3B7C]"
+        tone === "eq" ? "bg-[#8A7CEE] text-white" : tone === "op" ? "bg-[#F3EFFC] text-[#9A82C8]" : "border border-[#ECE4FA] bg-white text-[#4A3B7C]"
       }`}
     >
       {label}

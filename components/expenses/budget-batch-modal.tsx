@@ -32,9 +32,11 @@ export function BudgetBatchModal({
   /** 每個分類目前生效中的金額，用來當輸入框的預設值。 */
   currentAmounts,
   onClose,
+  earliestYearMonth = null,
   onSave,
 }: {
   open: boolean;
+  earliestYearMonth?: string | null;
   categories: CategoryDTO[];
   defaultYearMonth: string;
   currentAmounts: Record<string, number | undefined>;
@@ -74,7 +76,7 @@ export function BudgetBatchModal({
       }
     >
       <Field label="從哪個月開始">
-        <DateField value={yearMonth} onChange={setYearMonth} granularity="month" />
+        <DateField value={yearMonth} onChange={setYearMonth} granularity="month" earliestRecordDate={earliestYearMonth ? earliestYearMonth + "-01" : null} earliestRecordLabel="最早預算設定" emptyRecordLabel="目前尚無預算設定" />
       </Field>
 
       <p className={`${text.muted} leading-relaxed`}>
