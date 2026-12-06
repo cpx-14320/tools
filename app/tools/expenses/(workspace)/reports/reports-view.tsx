@@ -649,7 +649,7 @@ export function ReportsView({
                       ) : (
                         <ListCard appearance="paper" embedded className="mt-4">
                           {selectedAssetRows.map((r) => (
-                            <ListRow appearance="paper" key={r.id} icon={r.icon} iconClassName={r.colorClass} name={<span className={`min-w-0 flex-1 truncate ${text.body}`}>{r.name}</span>} right={<span className="shrink-0 tabular-nums text-sm  text-[#4A3B7C]">{formatCurrency(r.amount)}</span>} />
+                            <ListRow appearance="paper" key={r.id} icon={r.icon} iconClassName={r.colorClass} name={<span className={`min-w-0 flex-1 truncate ${text.body}`}>{r.name}</span>} right={<span className="shrink-0 tabular-nums text-sm text-[#4A3B7C]">{formatCurrency(r.amount)}</span>} />
                           ))}
                         </ListCard>
                       )}
@@ -723,7 +723,8 @@ export function ReportsView({
                         iconClassName={d.iconClass}
                         name={d.label}
                         amount={formatCurrency(d.amount)}
-                        pct={netDonutTotal > 0 ? Math.round((d.amount / netDonutTotal) * 100) : 0}
+                        pct={netDonutTotal > 0 ? (d.amount / netDonutTotal) * 100 : 0}
+                        pctLabel={`${(netDonutTotal > 0 ? (d.amount / netDonutTotal) * 100 : 0).toFixed(1)}%`}
                         barColorHex={d.colorHex}
                       />
                     </ListItem>
@@ -798,7 +799,7 @@ export function ReportsView({
                               <div className="ex-paper-sublist ex-paper-sublist--connected">
                                 {subRows.map((sub) => (
                                   <ListRow appearance="paper" nested key={sub.id || "self"} name={<span className={`min-w-0 truncate ${sub.id ? "text-[#4A3B7C]" : text.muted}`}>{sub.name}</span>} right={<span className="flex shrink-0 items-center gap-2">
-                                      <span className="tabular-nums  text-[#4A3B7C]">{formatCurrency(sub.amount)}</span>
+                                      <span className="tabular-nums text-[#4A3B7C]">{formatCurrency(sub.amount)}</span>
                                       <span className={`tabular-nums ${text.faint}`}>{sub.pct}%</span>
                                     </span>} />
                                 ))}

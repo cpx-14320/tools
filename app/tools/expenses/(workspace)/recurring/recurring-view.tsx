@@ -1,5 +1,6 @@
 "use client";
 
+import { todayInTaipei } from "@/lib/expenses/date-filter";
 import { useState } from "react";
 import { ExpandToggle, PREVIEW_COUNT } from "@/components/expenses/expand-toggle";
 import { TOAST, useToast } from "@/components/expenses/toast";
@@ -35,9 +36,7 @@ import {
 } from "@/lib/expenses/recurring-rules";
 import { formatCurrency, formatDate } from "@/lib/format";
 
-function todayISO(): string {
-  return new Date().toISOString().slice(0, 10);
-}
+
 
 type ModalState = { mode: "create" } | { mode: "edit"; rule: RecurringRuleDTO };
 
@@ -221,7 +220,7 @@ export function RecurringView({
     await refreshPending();
   }
 
-  const today = todayISO();
+  const today = todayInTaipei();
   // 分類被刪掉的孤兒規則當成支出，跟 totalsForRange 對查無分類的處理方式一致。
   // 轉帳規則沒有分類，所以不能靠分類的收支方向分頁——它們只出現在「轉帳」那一頁。
   const ruleKind = (r: { categoryId: string; transfer?: unknown }): RecurringRuleKind =>

@@ -39,7 +39,7 @@ function AiKeyModalBody({ open, onClose }: { open: boolean; onClose: () => void 
                 clear();
                 setDraft("");
               }}
-              className="text-xs  text-[#D1517E]"
+              className="text-xs text-[#D1517E]"
             >
               清除金鑰
             </button>

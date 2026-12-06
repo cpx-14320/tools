@@ -84,12 +84,6 @@
 
 .ex-notebook-toolbar { transition: background-color .15s ease, box-shadow .15s ease; }
 .ex-notebook-toolbar[data-stuck="true"] { background: var(--ex-sticky); box-shadow: 0 3px 0 var(--ex-line), 0 7px 12px -8px #7e659c4d; }
-.ex-notebook-tabs { display: inline-flex; align-items: stretch; gap: 3px; border: 1px solid var(--ex-line); border-radius: 15px 15px 7px 7px; background: var(--ex-paper); box-shadow: 0 2px 0 #ded1f1; }
-.ex-notebook-tabs--full { display: flex; width: 100%; }
-.ex-notebook-tabs__option { flex: 1; min-width: 0; border: 1px solid transparent; border-radius: 11px 11px 5px 5px; color: var(--ex-muted); white-space: nowrap; transition: background-color .15s ease; }
-.ex-notebook-tabs__option:not([aria-pressed="true"]):hover { background: var(--ex-hover); }
-.ex-notebook-tabs__option[aria-pressed="true"] { border-color: white; color: white; box-shadow: 0 0 0 1px #b29bdc, inset 0 0 0 1px #ffffff8a; }
-.ex-notebook-tabs__option:focus-visible { outline: 2px solid var(--ex-brand); outline-offset: 2px; }
 
 .ex-notebook-category { display: flex; min-width: 0; flex-direction: column; }
 .ex-notebook-item { display: flex; width: 100%; min-width: 0; align-items: center; gap: 7px; text-align: left; color: var(--ex-ink); }
@@ -98,8 +92,6 @@
 .ex-notebook-item__name .ex-notebook-label { --ex-label-cap: 12px; --ex-label-height: 34px; max-width: calc(100% + 6px); margin: 0 0 0 -6px; }
 .ex-notebook-item__meta { flex-shrink: 0; max-width: 40%; text-align: right; }
 .ex-notebook-item__meta > span { color: var(--ex-muted); }
-.ex-notebook-subitems { position: relative; border: 1px solid var(--ex-line); border-radius: 8px; background: var(--ex-paper); box-shadow: 0 3px 0 #ded1f1; }
-.ex-notebook-subitems > div + div { border-top: 1px dashed var(--ex-line); }
 .ex-notebook-item--nested { gap: 8px; }
 .ex-notebook-item--nested > :nth-child(1):not(.ex-notebook-item__name) { flex-shrink: 0; }
 .ex-notebook-category__add { border-radius: 8px; background: var(--ex-hover); }
@@ -159,7 +151,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ex-notebook-row { transition: none; }
-  .ex-notebook-toolbar, .ex-notebook-tabs__option { transition: none; }
+  .ex-notebook-toolbar { transition: none; }
 }
 
 /* 首頁與設定共用頁首插畫層，日期沿用原控制項，放在標題同列右側。 */

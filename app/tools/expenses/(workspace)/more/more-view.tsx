@@ -84,14 +84,18 @@ export function MoreView({
   }
 
   async function handleReset(scope: ResetScope) {
-    const data: { total?: number } = await fetch("/api/expenses/reset", {
+    const response = await fetch("/api/expenses/reset", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ scope, includePet: scope === "all" && resetPet }),
-    })
-      .then((res) => res.json())
-      .catch(() => ({}));
-    setResult(`已清除 ${data.total ?? 0} 筆資料。`);
+    });
+    const data: { total?: number; error?: string } = await response.json().catch(() => {
+      throw new Error("清除失敗，伺服器回應異常，請稍後再試");
+    });
+    if (!response.ok || typeof data.total !== "number") {
+      throw new Error(data.error || "清除失敗，請稍後再試");
+    }
+    setResult(`已清除 ${data.total} 筆資料。`);
     router.refresh();
   }
 
@@ -103,7 +107,7 @@ export function MoreView({
         {GROUPS.map((group) => (
           <NotebookSection appearance="bookmark" key={group.heading} title={group.heading}>
             {group.items.map((item) => (
-              <Link key={item.href} href={item.href} className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3 ">
+              <Link key={item.href} href={item.href} className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3">
                 <IconAvatar className="bg-cat-a-bg text-cat-a-fg" icon={item.icon} />
                 <span className="ex-notebook-row__copy">
                   <span className={`ex-notebook-row__title ${text.rowTitle}`}>{item.label}</span>
@@ -121,7 +125,7 @@ export function MoreView({
         <AiSettingsSection initialEnabled={aiEnabled} draftCount={aiDraftCount} />
 
         <NotebookSection appearance="bookmark" title="資料管理">
-          <Link href="/tools/expenses/more/data" className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3 ">
+          <Link href="/tools/expenses/more/data" className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3">
             <IconAvatar className="bg-cat-a-bg text-cat-a-fg" icon={ICON_PATHS.settingExport} />
             <span className="ex-notebook-row__copy">
               <span className={`ex-notebook-row__title ${text.rowTitle}`}>匯出／匯入資料</span>
@@ -130,13 +134,13 @@ export function MoreView({
             <span aria-hidden="true" className="ex-notebook-row__chevron text-2xl font-normal">›</span>
           </Link>
           {trashCount > 0 && (
-            <Link href="/tools/expenses/more/trash" className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3 ">
+            <Link href="/tools/expenses/more/trash" className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3">
               <IconAvatar className="bg-cat-a-bg text-cat-a-fg" icon={ICON_PATHS.settingTrash} />
               <span className="ex-notebook-row__copy">
                 <span className={`ex-notebook-row__title ${text.rowTitle}`}>最近刪除</span>
                 <span className="ex-notebook-row__description mt-1 text-xs font-normal">還原誤刪的紀錄，或永久清掉</span>
               </span>
-              <span className="ex-notebook-count py-0.75 px-1.75  [.ex-notebook-row__copy_>_&]:mt-1.5 text-xs font-normal">{trashCount}</span>
+              <span className="ex-notebook-count py-0.75 px-1.75 [.ex-notebook-row__copy_>_&]:mt-1.5 text-xs font-normal">{trashCount}</span>
               <span aria-hidden="true" className="ex-notebook-row__chevron text-2xl font-normal">›</span>
             </Link>
           )}
@@ -145,7 +149,7 @@ export function MoreView({
         {otherTools.length > 0 && (
           <NotebookSection appearance="bookmark" title="其他小工具" action={<a href="https://tools-orpin-seven.vercel.app/" className="text-xs text-[#9C94C4]">總覽</a>}>
             {otherTools.map((tool) => (
-              <Link key={tool.toolId} href={tool.href} className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3 ">
+              <Link key={tool.toolId} href={tool.href} className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3">
                 <IconAvatar className="bg-cat-a-bg text-cat-a-fg" icon={tool.iconImage ?? ICON_PATHS.navSettings} />
                 <span className="ex-notebook-row__copy">
                   <span className={`ex-notebook-row__title ${text.rowTitle}`}>{tool.name}</span>
@@ -157,7 +161,7 @@ export function MoreView({
         )}
 
         <NotebookSection appearance="bookmark" title="帳號">
-          <button type="button" onClick={handleLogout} className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3 ">
+          <button type="button" onClick={handleLogout} className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3">
             <IconAvatar className="bg-cat-a-bg text-cat-a-fg" icon={ICON_PATHS.settingLogout} />
             <span className="ex-notebook-row__copy">
               <span className={`ex-notebook-row__title ${text.rowTitle}`}>登出</span>
@@ -167,13 +171,13 @@ export function MoreView({
         </NotebookSection>
 
         <NotebookSection appearance="bookmark" title="清除資料" danger>
-          <button type="button" onClick={() => setResetScope("records")} className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3 ">
+          <button type="button" onClick={() => setResetScope("records")} className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3">
             <span className="ex-notebook-row__copy">
               <span className={`ex-notebook-row__title ${text.rowTitle}`}>清除所有交易與轉帳</span>
               <span className="ex-notebook-row__description mt-1 text-xs font-normal">只刪交易與轉帳，分類、帳戶、目標都保留</span>
             </span>
           </button>
-          <button type="button" onClick={() => setResetScope("all")} className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3 ">
+          <button type="button" onClick={() => setResetScope("all")} className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3">
             <span className="ex-notebook-row__copy">
               <span className={`ex-notebook-row__title ${text.rowTitle}`}>清除全部資料</span>
               <span className="ex-notebook-row__description mt-1 text-xs font-normal">清除自訂分類、帳戶、類型、目標、固定收支與預算。系統預設資料保留；養成進度預設保留，可於確認時一併清除。</span>

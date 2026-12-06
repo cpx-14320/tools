@@ -50,7 +50,7 @@ export function SelectField({
       onClick={onClick}
       disabled={disabled}
       aria-label={ariaLabel}
-      className={`${fieldInputClass} text-left disabled:opacity-60 ${active ? "border-[#9A82C8] bg-[#F9F7FE]" : ""} ${className}`}
+      className={(`${fieldInputClass} text-left disabled:opacity-60 ${active ? "border-[#9A82C8] bg-[#F9F7FE]" : ""} ${className}`).trim()}
     >
       {/* block min-h-5：空字串的 placeholder（例如目標金額那一欄刻意不給提示文字）會讓
           行內元素高度變成 0，整顆按鈕比旁邊的輸入框矮一截。固定一行的高度就不會。 */}

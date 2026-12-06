@@ -1,6 +1,6 @@
 // 元件及樣式盤點快照；展示元件本身仍直接引用正式共用元件。
 export const auditInfo = {
-  "date": "2026-12-06",
+  "date": "2026-12-07",
   "tailwind": "4.3.3",
   "scope": "notebook.css、theme.ts及16個記帳本頁面直接引用的元件；間距以根字級16px與一般畫面變數換算。"
 };
@@ -1891,7 +1891,7 @@ export const spacingAudit = [
     "value": "var(--ex-nav-padding, 8px) var(--ex-nav-padding, 8px) calc(var(--ex-nav-padding, 8px) + env(safe-area-inset-bottom))",
     "resolved": "8px 8px calc(8px + env(safe-area-inset-bottom))",
     "classes": "pt-2 pr-2 pb-[calc(8px_+_env(safe-area-inset-bottom))] pl-2",
-    "line": 69,
+    "line": 67,
     "media": ""
   },
   {
@@ -1900,7 +1900,7 @@ export const spacingAudit = [
     "value": "0 0 0 -6px",
     "resolved": "0 0 0 -6px",
     "classes": "mt-0 mr-0 mb-0 -ml-1.5",
-    "line": 101,
+    "line": 92,
     "media": ""
   },
   {
@@ -1909,7 +1909,7 @@ export const spacingAudit = [
     "value": "5px",
     "resolved": "5px",
     "classes": "px-1.25",
-    "line": 114,
+    "line": 103,
     "media": ""
   },
   {
@@ -1918,16 +1918,7 @@ export const spacingAudit = [
     "value": "16px 12px",
     "resolved": "16px 12px",
     "classes": "py-4 px-3",
-    "line": 116,
-    "media": ""
-  },
-  {
-    "selector": ".ex-notebook-import-intro > .ex-notebook-icon",
-    "property": "margin",
-    "value": "0 0 8px 10px",
-    "resolved": "0 0 8px 10px",
-    "classes": "mt-0 mr-0 mb-2 ml-2.5",
-    "line": 121,
+    "line": 105,
     "media": ""
   },
   {
@@ -1936,7 +1927,7 @@ export const spacingAudit = [
     "value": "calc(-1 * var(--ex-list-padding))",
     "resolved": "-12px",
     "classes": "-mx-3",
-    "line": 130,
+    "line": 117,
     "media": ""
   },
   {
@@ -1945,7 +1936,7 @@ export const spacingAudit = [
     "value": "calc(-4 * var(--spacing, .25rem))",
     "resolved": "-16px",
     "classes": "-mx-4",
-    "line": 132,
+    "line": 119,
     "media": ""
   },
   {
@@ -1954,7 +1945,7 @@ export const spacingAudit = [
     "value": "calc(4 * var(--spacing, .25rem))",
     "resolved": "16px",
     "classes": "px-4",
-    "line": 133,
+    "line": 120,
     "media": ""
   },
   {
@@ -1963,17 +1954,8 @@ export const spacingAudit = [
     "value": "0 var(--ex-list-padding) var(--ex-list-padding) calc(var(--ex-list-padding) + var(--ex-row-icon) / 2 - 1px)",
     "resolved": "0 12px 12px 31px",
     "classes": "mt-0 mr-3 mb-3 ml-7.75",
-    "line": 147,
+    "line": 133,
     "media": ""
-  },
-  {
-    "selector": ".ex-notebook-data .ex-notebook-list > div",
-    "property": "padding-inline",
-    "value": "10px",
-    "resolved": "10px",
-    "classes": "px-2.5",
-    "line": 170,
-    "media": "(max-width: 360px)"
   },
   {
     "selector": ".ex-settings > .ex-notebook-header--scene .ex-settings__hero",
@@ -1981,7 +1963,7 @@ export const spacingAudit = [
     "value": "0 -8px calc(-1 * var(--ex-header-paper-overlap))",
     "resolved": "0 -8px -24px",
     "classes": "mt-0 -mr-2 -mb-6 -ml-2",
-    "line": 186,
+    "line": 164,
     "media": ""
   },
   {
@@ -1990,492 +1972,17 @@ export const spacingAudit = [
     "value": "var(--ex-home-speech-offset)",
     "resolved": "24px",
     "classes": "mt-6",
-    "line": 187,
+    "line": 165,
     "media": ""
-  }
-];
-
-export const colorAudit = [
-  {
-    "hex": "#BCA5DA",
-    "roles": [
-      "scrollbar-color · .ex-notebook-skin main, .ex-paper-skin main"
-    ],
-    "swatchClass": "bg-[#BCA5DA]",
-    "candidate": "可用 bg-[#BCA5DA]／text-[#BCA5DA]；建議先確認語意"
   },
   {
-    "hex": "#EFE6FA",
-    "roles": [
-      "scrollbar-color · .ex-notebook-skin main, .ex-paper-skin main"
-    ],
-    "swatchClass": "bg-[#EFE6FA]",
-    "candidate": "可用 bg-[#EFE6FA]／text-[#EFE6FA]；建議先確認語意"
-  },
-  {
-    "hex": "#FFFFFF",
-    "roles": [
-      "-webkit-text-stroke · .ex-page-title-outline",
-      "box-shadow · .ex-notebook-sheet::before",
-      "--ex-title-outline-color",
-      "theme.ts 第 156 行"
-    ],
-    "swatchClass": "bg-[#FFFFFF]",
-    "candidate": "bg-white／text-white"
-  },
-  {
-    "hex": "#A58CC54D",
-    "roles": [
-      "filter · .ex-page-title-outline",
-      "--ex-title-outline-shadow",
-      "theme.ts 第 157 行"
-    ],
-    "swatchClass": "bg-[#A58CC54D]",
-    "candidate": "可用 bg-[#A58CC54D]／text-[#A58CC54D]；建議先確認語意"
-  },
-  {
-    "hex": "#FFFFFFD9",
-    "roles": [
-      "border · .ex-settings__header::after"
-    ],
-    "swatchClass": "bg-[#FFFFFFD9]",
-    "candidate": "可用 bg-[#FFFFFFD9]／text-[#FFFFFFD9]；建議先確認語意"
-  },
-  {
-    "hex": "#F8D4E8",
-    "roles": [
-      "background-color · .ex-settings__header::after"
-    ],
-    "swatchClass": "bg-[#F8D4E8]",
-    "candidate": "可用 bg-[#F8D4E8]／text-[#F8D4E8]；建議先確認語意"
-  },
-  {
-    "hex": "#FFFFFF8A",
-    "roles": [
-      "background-image · .ex-settings__header::after",
-      "box-shadow · .ex-notebook-tabs__option[aria-pressed=\"true\"]"
-    ],
-    "swatchClass": "bg-[#FFFFFF8A]",
-    "candidate": "可用 bg-[#FFFFFF8A]／text-[#FFFFFF8A]；建議先確認語意"
-  },
-  {
-    "hex": "#8063A333",
-    "roles": [
-      "box-shadow · .ex-settings__header::after",
-      "box-shadow · .ex-notebook-sheet__indexes i"
-    ],
-    "swatchClass": "bg-[#8063A333]",
-    "candidate": "可用 bg-[#8063A333]／text-[#8063A333]；建議先確認語意"
-  },
-  {
-    "hex": "#B29BDC",
-    "roles": [
-      "border · .ex-notebook-sheet::before",
-      "box-shadow · .ex-notebook-tabs__option[aria-pressed=\"true\"]"
-    ],
-    "swatchClass": "bg-[#B29BDC]",
-    "candidate": "可用 bg-[#B29BDC]／text-[#B29BDC]；建議先確認語意"
-  },
-  {
-    "hex": "#D8C9EF",
-    "roles": [
-      "background · .ex-notebook-sheet::before"
-    ],
-    "swatchClass": "bg-[#D8C9EF]",
-    "candidate": "可用 bg-[#D8C9EF]／text-[#D8C9EF]；建議先確認語意"
-  },
-  {
-    "hex": "#89709D26",
-    "roles": [
-      "box-shadow · .ex-notebook-sheet::before"
-    ],
-    "swatchClass": "bg-[#89709D26]",
-    "candidate": "可用 bg-[#89709D26]／text-[#89709D26]；建議先確認語意"
-  },
-  {
-    "hex": "#F7F0FF",
-    "roles": [
-      "background · .ex-notebook-sheet__rings"
-    ],
-    "swatchClass": "bg-[#F7F0FF]",
-    "candidate": "可用 bg-[#F7F0FF]／text-[#F7F0FF]；建議先確認語意"
-  },
-  {
-    "hex": "#AB8BD9",
-    "roles": [
-      "background · .ex-notebook-sheet__rings"
-    ],
-    "swatchClass": "bg-[#AB8BD9]",
-    "candidate": "可用 bg-[#AB8BD9]／text-[#AB8BD9]；建議先確認語意"
-  },
-  {
-    "hex": "#C6B0EF",
-    "roles": [
-      "background · .ex-notebook-sheet__indexes i"
-    ],
-    "swatchClass": "bg-[#C6B0EF]",
-    "candidate": "可用 bg-[#C6B0EF]／text-[#C6B0EF]；建議先確認語意"
-  },
-  {
-    "hex": "#FFE1A4",
-    "roles": [
-      "background · .ex-notebook-sheet__indexes i:nth-child(2)"
-    ],
-    "swatchClass": "bg-[#FFE1A4]",
-    "candidate": "可用 bg-[#FFE1A4]／text-[#FFE1A4]；建議先確認語意"
-  },
-  {
-    "hex": "#EFB9DC",
-    "roles": [
-      "background · .ex-notebook-sheet__indexes i:nth-child(3)"
-    ],
-    "swatchClass": "bg-[#EFB9DC]",
-    "candidate": "可用 bg-[#EFB9DC]／text-[#EFB9DC]；建議先確認語意"
-  },
-  {
-    "hex": "#9C94C4",
-    "roles": [
-      "color · .ex-notebook-row__description",
-      "color · .ex-notebook-row__chevron",
-      "color · :is(.ex-paper-sublist--connected, .ex-paper-sublist--detail) .ex-paper-list__meta",
-      "--ex-faint",
-      "theme.ts 第 11 行",
-      "theme.ts 第 12 行",
-      "theme.ts 第 83 行",
-      "theme.ts 第 84 行",
-      "theme.ts 第 86 行",
-      "theme.ts 第 88 行",
-      "theme.ts 第 89 行",
-      "theme.ts 第 190 行"
-    ],
-    "swatchClass": "bg-[#9C94C4]",
-    "candidate": "text-muted（同值，來源為全域色票）"
-  },
-  {
-    "hex": "#E9DDFA",
-    "roles": [
-      "background · .ex-notebook-count"
-    ],
-    "swatchClass": "bg-[#E9DDFA]",
-    "candidate": "可用 bg-[#E9DDFA]／text-[#E9DDFA]；建議先確認語意"
-  },
-  {
-    "hex": "#BB4C7B",
-    "roles": [
-      "color · .ex-notebook-count--notice"
-    ],
-    "swatchClass": "bg-[#BB4C7B]",
-    "candidate": "可用 bg-[#BB4C7B]／text-[#BB4C7B]；建議先確認語意"
-  },
-  {
-    "hex": "#FCE2EF",
-    "roles": [
-      "background · .ex-notebook-count--notice"
-    ],
-    "swatchClass": "bg-[#FCE2EF]",
-    "candidate": "可用 bg-[#FCE2EF]／text-[#FCE2EF]；建議先確認語意"
-  },
-  {
-    "hex": "#408C7B",
-    "roles": [
-      "color · .ex-notebook-status--ready"
-    ],
-    "swatchClass": "bg-[#408C7B]",
-    "candidate": "可用 bg-[#408C7B]／text-[#408C7B]；建議先確認語意"
-  },
-  {
-    "hex": "#FFF0F5",
-    "roles": [
-      "background · .ex-notebook-section--danger .ex-notebook-row:hover"
-    ],
-    "swatchClass": "bg-[#FFF0F5]",
-    "candidate": "可用 bg-[#FFF0F5]／text-[#FFF0F5]；建議先確認語意"
-  },
-  {
-    "hex": "#ECE4FA",
-    "roles": [
-      "border-top · .ex-mobile-nav",
-      "theme.ts 第 13 行",
-      "theme.ts 第 59 行"
-    ],
-    "swatchClass": "bg-[#ECE4FA]",
-    "candidate": "border-line（僅一般備援色）"
-  },
-  {
-    "hex": "#9A82C8",
-    "roles": [
-      "outline · .ex-mobile-nav a:focus-visible",
-      "--ex-brand",
-      "theme.ts 第 18 行",
-      "theme.ts 第 72 行",
-      "theme.ts 第 107 行"
-    ],
-    "swatchClass": "bg-[#9A82C8]",
-    "candidate": "可用 bg-[#9A82C8]／text-[#9A82C8]；建議先確認語意"
-  },
-  {
-    "hex": "#FFFCFF",
-    "roles": [
-      "background · .ex-notebook-nav"
-    ],
-    "swatchClass": "bg-[#FFFCFF]",
-    "candidate": "近白色，與 #FFFFFF 不同"
-  },
-  {
-    "hex": "#C8B4E6",
-    "roles": [
-      "box-shadow · .ex-notebook-nav"
-    ],
-    "swatchClass": "bg-[#C8B4E6]",
-    "candidate": "可用 bg-[#C8B4E6]／text-[#C8B4E6]；建議先確認語意"
-  },
-  {
-    "hex": "#8765AC1F",
-    "roles": [
-      "box-shadow · .ex-notebook-nav"
-    ],
-    "swatchClass": "bg-[#8765AC1F]",
-    "candidate": "可用 bg-[#8765AC1F]／text-[#8765AC1F]；建議先確認語意"
-  },
-  {
-    "hex": "#D5C2EB",
-    "roles": [
-      "box-shadow · .ex-notebook-back"
-    ],
-    "swatchClass": "bg-[#D5C2EB]",
-    "candidate": "可用 bg-[#D5C2EB]／text-[#D5C2EB]；建議先確認語意"
-  },
-  {
-    "hex": "#7E659C4D",
-    "roles": [
-      "box-shadow · .ex-notebook-toolbar[data-stuck=\"true\"]",
-      "--ex-list-shadow",
-      "theme.ts 第 170 行"
-    ],
-    "swatchClass": "bg-[#7E659C4D]",
-    "candidate": "可用 bg-[#7E659C4D]／text-[#7E659C4D]；建議先確認語意"
-  },
-  {
-    "hex": "#DED1F1",
-    "roles": [
-      "box-shadow · .ex-notebook-tabs",
-      "box-shadow · .ex-notebook-subitems",
-      "box-shadow · .ex-notebook-card",
-      "box-shadow · .ex-pet-os__body",
-      "--ex-list-shadow",
-      "theme.ts 第 170 行"
-    ],
-    "swatchClass": "bg-[#DED1F1]",
-    "candidate": "可用 bg-[#DED1F1]／text-[#DED1F1]；建議先確認語意"
-  },
-  {
-    "hex": "#EFE5FB",
-    "roles": [
-      "--ex-cover",
-      "theme.ts 第 126 行"
-    ],
-    "swatchClass": "bg-[#EFE5FB]",
-    "candidate": "可用 bg-[#EFE5FB]／text-[#EFE5FB]；建議先確認語意"
-  },
-  {
-    "hex": "#4A3B7C",
-    "roles": [
-      "--ex-ink",
-      "theme.ts 第 10 行",
-      "theme.ts 第 77 行",
-      "theme.ts 第 78 行",
-      "theme.ts 第 79 行",
-      "theme.ts 第 81 行",
-      "theme.ts 第 90 行",
-      "theme.ts 第 92 行"
-    ],
-    "swatchClass": "bg-[#4A3B7C]",
-    "candidate": "text-ink（同值，來源為全域色票）"
-  },
-  {
-    "hex": "#82729E",
-    "roles": [
-      "--ex-muted",
-      "theme.ts 第 136 行"
-    ],
-    "swatchClass": "bg-[#82729E]",
-    "candidate": "不能以 text-muted 取代；色碼不同"
-  },
-  {
-    "hex": "#D5C7ED",
-    "roles": [
-      "--ex-line",
-      "theme.ts 第 66 行",
-      "theme.ts 第 139 行"
-    ],
-    "swatchClass": "bg-[#D5C7ED]",
-    "candidate": "不能以 border-line 取代；色碼不同"
-  },
-  {
-    "hex": "#F3EFFC",
-    "roles": [
-      "--ex-hover",
-      "theme.ts 第 16 行",
-      "theme.ts 第 72 行",
-      "theme.ts 第 188 行"
-    ],
-    "swatchClass": "bg-[#F3EFFC]",
-    "candidate": "bg-surface-2（同值）"
-  },
-  {
-    "hex": "#D1517E",
-    "roles": [
-      "--ex-danger",
-      "theme.ts 第 23 行",
-      "theme.ts 第 56 行"
-    ],
-    "swatchClass": "bg-[#D1517E]",
-    "candidate": "text-negative（同值）"
-  },
-  {
-    "hex": "#FFFFFFA6",
-    "roles": [
-      "--ex-paper",
-      "theme.ts 第 142 行"
-    ],
-    "swatchClass": "bg-[#FFFFFFA6]",
-    "candidate": "半透明白，約65.1%；與實色白不同"
-  },
-  {
-    "hex": "#FCFBFE",
-    "roles": [
-      "--ex-paper-solid",
-      "theme.ts 第 15 行"
-    ],
-    "swatchClass": "bg-[#FCFBFE]",
-    "candidate": "可用 bg-[#FCFBFE]／text-[#FCFBFE]；建議先確認語意"
-  },
-  {
-    "hex": "#F5EFFF",
-    "roles": [
-      "--ex-sticky",
-      "theme.ts 第 152 行"
-    ],
-    "swatchClass": "bg-[#F5EFFF]",
-    "candidate": "可用 bg-[#F5EFFF]／text-[#F5EFFF]；建議先確認語意"
-  },
-  {
-    "hex": "#665098",
-    "roles": [
-      "--ex-title",
-      "theme.ts 第 153 行"
-    ],
-    "swatchClass": "bg-[#665098]",
-    "candidate": "可用 bg-[#665098]／text-[#665098]；建議先確認語意"
-  },
-  {
-    "hex": "#FBF3DE",
-    "roles": [
-      "--ex-section-label-bg",
-      "theme.ts 第 176 行"
-    ],
-    "swatchClass": "bg-[#FBF3DE]",
-    "candidate": "可用 bg-[#FBF3DE]／text-[#FBF3DE]；建議先確認語意"
-  },
-  {
-    "hex": "#F2EEFA",
-    "roles": [
-      "theme.ts 第 14 行"
-    ],
-    "swatchClass": "bg-[#F2EEFA]",
-    "candidate": "可用 bg-[#F2EEFA]／text-[#F2EEFA]；建議先確認語意"
-  },
-  {
-    "hex": "#EFEAFC",
-    "roles": [
-      "theme.ts 第 17 行"
-    ],
-    "swatchClass": "bg-[#EFEAFC]",
-    "candidate": "可用 bg-[#EFEAFC]／text-[#EFEAFC]；建議先確認語意"
-  },
-  {
-    "hex": "#8A7CEE",
-    "roles": [
-      "theme.ts 第 19 行"
-    ],
-    "swatchClass": "bg-[#8A7CEE]",
-    "candidate": "可用 bg-[#8A7CEE]／text-[#8A7CEE]；建議先確認語意"
-  },
-  {
-    "hex": "#B38CFF",
-    "roles": [
-      "theme.ts 第 20 行"
-    ],
-    "swatchClass": "bg-[#B38CFF]",
-    "candidate": "可用 bg-[#B38CFF]／text-[#B38CFF]；建議先確認語意"
-  },
-  {
-    "hex": "#2FAE82",
-    "roles": [
-      "theme.ts 第 21 行"
-    ],
-    "swatchClass": "bg-[#2FAE82]",
-    "candidate": "可用 bg-[#2FAE82]／text-[#2FAE82]；建議先確認語意"
-  },
-  {
-    "hex": "#E3F6EC",
-    "roles": [
-      "theme.ts 第 22 行"
-    ],
-    "swatchClass": "bg-[#E3F6EC]",
-    "candidate": "可用 bg-[#E3F6EC]／text-[#E3F6EC]；建議先確認語意"
-  },
-  {
-    "hex": "#FDEEF0",
-    "roles": [
-      "theme.ts 第 24 行"
-    ],
-    "swatchClass": "bg-[#FDEEF0]",
-    "candidate": "可用 bg-[#FDEEF0]／text-[#FDEEF0]；建議先確認語意"
-  },
-  {
-    "hex": "#F9F4FA",
-    "roles": [
-      "theme.ts 第 35 行"
-    ],
-    "swatchClass": "bg-[#F9F4FA]",
-    "candidate": "可用 bg-[#F9F4FA]／text-[#F9F4FA]；建議先確認語意"
-  },
-  {
-    "hex": "#F3E7F3",
-    "roles": [
-      "theme.ts 第 35 行"
-    ],
-    "swatchClass": "bg-[#F3E7F3]",
-    "candidate": "可用 bg-[#F3E7F3]／text-[#F3E7F3]；建議先確認語意"
-  },
-  {
-    "hex": "#F3EEFF",
-    "roles": [
-      "theme.ts 第 35 行"
-    ],
-    "swatchClass": "bg-[#F3EEFF]",
-    "candidate": "可用 bg-[#F3EEFF]／text-[#F3EEFF]；建議先確認語意"
-  },
-  {
-    "hex": "#6F5ED4",
-    "roles": [
-      "theme.ts 第 107 行",
-      "theme.ts 第 108 行"
-    ],
-    "swatchClass": "bg-[#6F5ED4]",
-    "candidate": "可用 bg-[#6F5ED4]／text-[#6F5ED4]；建議先確認語意"
-  },
-  {
-    "hex": "#6F5FD6",
-    "roles": [
-      "theme.ts 第 189 行",
-      "theme.ts 第 190 行",
-      "theme.ts 第 195 行",
-      "theme.ts 第 196 行"
-    ],
-    "swatchClass": "bg-[#6F5FD6]",
-    "candidate": "彈窗強調色；保留記帳本modalAccent及modalTabs獨立來源"
+    "selector": ".ex-settings-header__bubble",
+    "property": "margin-top",
+    "value": "44px",
+    "resolved": "44px",
+    "classes": "依變數與狀態決定",
+    "line": 176,
+    "media": ""
   }
 ];
 
@@ -2873,8 +2380,8 @@ export const gapAudit = [
     "value": "8px",
     "resolved": "8px",
     "classes": "gap-2",
-    "media": "",
-    "line": 9
+    "line": 9,
+    "media": ""
   },
   {
     "selector": ".ex-notebook-label__middle",
@@ -2882,8 +2389,8 @@ export const gapAudit = [
     "value": "6px",
     "resolved": "6px",
     "classes": "gap-1.5",
-    "media": "",
-    "line": 32
+    "line": 32,
+    "media": ""
   },
   {
     "selector": ".ex-mobile-nav a",
@@ -2891,8 +2398,8 @@ export const gapAudit = [
     "value": "0",
     "resolved": "0",
     "classes": "gap-0",
-    "media": "",
-    "line": 70
+    "line": 68,
+    "media": ""
   },
   {
     "selector": ".ex-notebook-page-header",
@@ -2900,17 +2407,8 @@ export const gapAudit = [
     "value": "8px",
     "resolved": "8px",
     "classes": "gap-2",
-    "media": "",
-    "line": 78
-  },
-  {
-    "selector": ".ex-notebook-tabs",
-    "property": "gap",
-    "value": "3px",
-    "resolved": "3px",
-    "classes": "gap-0.75",
-    "media": "",
-    "line": 89
+    "line": 76,
+    "media": ""
   },
   {
     "selector": ".ex-notebook-item",
@@ -2918,8 +2416,8 @@ export const gapAudit = [
     "value": "7px",
     "resolved": "7px",
     "classes": "gap-1.75",
-    "media": "",
-    "line": 97
+    "line": 89,
+    "media": ""
   },
   {
     "selector": ".ex-notebook-item--nested",
@@ -2927,8 +2425,8 @@ export const gapAudit = [
     "value": "8px",
     "resolved": "8px",
     "classes": "gap-2",
-    "media": "",
-    "line": 106
+    "line": 95,
+    "media": ""
   },
   {
     "selector": ".ex-notebook-data-controls",
@@ -2936,8 +2434,8 @@ export const gapAudit = [
     "value": "16px",
     "resolved": "16px",
     "classes": "gap-4",
-    "media": "",
-    "line": 112
+    "line": 101,
+    "media": ""
   },
   {
     "selector": ".ex-notebook-data-panels",
@@ -2945,8 +2443,8 @@ export const gapAudit = [
     "value": "var(--ex-section-gap)",
     "resolved": "16px",
     "classes": "gap-4",
-    "media": "",
-    "line": 115
+    "line": 104,
+    "media": ""
   },
   {
     "selector": ".ex-notebook-data-dates",
@@ -2954,8 +2452,8 @@ export const gapAudit = [
     "value": "10px",
     "resolved": "10px",
     "classes": "gap-2.5",
-    "media": "",
-    "line": 117
+    "line": 106,
+    "media": ""
   },
   {
     "selector": ".ex-notebook-import-hints",
@@ -2963,8 +2461,8 @@ export const gapAudit = [
     "value": "10px",
     "resolved": "10px",
     "classes": "gap-2.5",
-    "media": "",
-    "line": 122
+    "line": 109,
+    "media": ""
   },
   {
     "selector": ".ex-paper-section",
@@ -2972,8 +2470,8 @@ export const gapAudit = [
     "value": "var(--ex-list-padding)",
     "resolved": "12px",
     "classes": "gap-3",
-    "media": "",
-    "line": 143
+    "line": 129,
+    "media": ""
   },
   {
     "selector": ".ex-paper-sublist--connected",
@@ -2981,8 +2479,8 @@ export const gapAudit = [
     "value": "8px",
     "resolved": "8px",
     "classes": "gap-2",
-    "media": "",
-    "line": 147
+    "line": 133,
+    "media": ""
   },
   {
     "selector": ".ex-paper-list__summary > div",
@@ -2990,26 +2488,8 @@ export const gapAudit = [
     "value": "8px",
     "resolved": "8px",
     "classes": "gap-y-2",
-    "media": "",
-    "line": 162
-  },
-  {
-    "selector": ".ex-notebook-page-header",
-    "property": "gap",
-    "value": "6px",
-    "resolved": "6px",
-    "classes": "gap-1.5",
-    "media": "(max-width: 360px)",
-    "line": 166
-  },
-  {
-    "selector": ".ex-notebook-item",
-    "property": "gap",
-    "value": "5px",
-    "resolved": "5px",
-    "classes": "gap-1.25",
-    "media": "(max-width: 360px)",
-    "line": 168
+    "line": 148,
+    "media": ""
   },
   {
     "selector": ".ex-notebook-header__row",
@@ -3017,8 +2497,8 @@ export const gapAudit = [
     "value": "12px",
     "resolved": "12px",
     "classes": "gap-3",
-    "media": "",
-    "line": 188
+    "line": 166,
+    "media": ""
   }
 ];
 

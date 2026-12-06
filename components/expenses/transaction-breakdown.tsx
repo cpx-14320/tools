@@ -38,7 +38,7 @@ export function TransactionBreakdown({ items, appearance = "default" }: { items:
           </div>
         ))}
         <div className={`mt-0.5 flex items-center justify-between gap-2 border-t pt-1.5 text-xs ${appearance === "paper" ? "border-dashed border-[var(--ex-line)]" : "border-[#ECE4FA]"}`}>
-          <span className=" text-[#9C94C4]">淨額</span>
+          <span className="text-[#9C94C4]">淨額</span>
           <span className="shrink-0 font-bold tabular-nums text-[#4A3B7C]">{formatCurrency(breakdownNet(items))}</span>
         </div>
       </div>

@@ -39,7 +39,7 @@ export function PetOsBubble({ lines, className = "" }: { lines: string[]; classN
   if (lines.length === 0) return null;
 
   return (
-    <div className={`ex-pet-os ${className}`}>
+    <div className={(`ex-pet-os ${className}`).trim()}>
       <div className="ex-pet-os__body py-2.5 px-3">
         <p className="ex-pet-os__text text-sm font-normal" style={{ opacity: visible ? 1 : 0 }}>
           {lines[index]}

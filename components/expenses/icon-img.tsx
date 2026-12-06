@@ -46,7 +46,7 @@ export function IconImg({
   }, [src]);
 
   return (
-    <span className={`relative inline-block shrink-0 ${className}`} style={{ width: size, height: size }}>
+    <span className={(`relative inline-block shrink-0 ${className}`).trim()} style={{ width: size, height: size }}>
       {!loaded && <span className="absolute inset-0 animate-pulse rounded-lg bg-[#EDE6FB]" />}
       <span
         role="img"

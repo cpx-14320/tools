@@ -67,7 +67,7 @@ export function PickerIcon({ icon, className = "" }: { icon: string; className?:
     <span
       role="img"
       aria-hidden
-      className={`block aspect-square w-full max-w-10 bg-contain bg-center bg-no-repeat ${className}`}
+      className={(`block aspect-square w-full max-w-10 bg-contain bg-center bg-no-repeat ${className}`).trim()}
       style={{ backgroundImage: `url("${expenseImageUrl(icon)}")` }}
     />
   );
@@ -83,7 +83,7 @@ export function InlineIcon({ icon, className = "size-4" }: { icon: string; class
     <span
       role="img"
       aria-hidden
-      className={`inline-block shrink-0 bg-contain bg-center bg-no-repeat ${className}`}
+      className={(`inline-block shrink-0 bg-contain bg-center bg-no-repeat ${className}`).trim()}
       style={{ backgroundImage: `url("${expenseImageUrl(icon)}")` }}
     />
   );

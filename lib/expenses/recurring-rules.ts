@@ -54,12 +54,6 @@ export interface RecurringRuleInput {
   linkedGoalId?: string;
 }
 
-/** 這條規則是轉帳還是收支。畫面上要用的地方很多（圖示、標題、要不要顯示分類），
- *  到處寫 `rule.transfer ? ... : ...` 不如有個名字。 */
-export function isTransferRule(rule: Pick<RecurringRuleDTO, "transfer">): boolean {
-  return !!rule.transfer;
-}
-
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
 function toDateStr(d: Date): string {
@@ -137,32 +131,12 @@ export function occurrenceStatuses(rule: RuleSpan, confirmedByDate: Map<string, 
   }));
 }
 
-
-/** 下一次「預計」發生的日期，不限於是否已經到期——用來顯示「下次預計入帳：2026-11-05」
- *  這種資訊性文字。假設期數都是依序自動入帳、不會有缺漏（auto-confirm 的實作保證這點），
- *  所以直接用已確認期數當作下一期的索引。規則已經跑完全部循環次數就回傳 null。 */
-export function nextOccurrenceDate(rule: RuleSpan, confirmedCount: number): string | null {
-  if (rule.cycleCount && confirmedCount >= rule.cycleCount) return null;
-  return occurrenceDate(rule, confirmedCount);
-}
-
 const UNIT_LABEL: Record<RecurrenceFrequencyUnit, string> = { day: "天", week: "週", month: "月" };
-
-/** 「每月」「每 2 週」這種頻率摘要文字，interval=1 不顯示數字，跟平常說話的習慣一致。 */
-export function describeFrequency(rule: Pick<RecurringRuleDTO, "frequencyUnit" | "interval">): string {
-  const unit = UNIT_LABEL[rule.frequencyUnit];
-  return rule.interval > 1 ? `每 ${rule.interval} ${unit}` : `每${unit}`;
-}
 
 /** 「月」「2 月」「週」——接在「期」後面當單位用（`已入帳 2 / 24 期（月）`）。
  *  把頻率併進期數那一行之後，卡片上就不用再單獨寫一行「每月・循環 24 期」。 */
 export function frequencyUnitLabel(rule: Pick<RecurringRuleDTO, "frequencyUnit" | "interval">): string {
   const unit = UNIT_LABEL[rule.frequencyUnit];
   return rule.interval > 1 ? `${rule.interval} ${unit}` : unit;
-}
-
-/** 「循環 24 期」或「無限期循環」。 */
-export function describeCycle(rule: Pick<RecurringRuleDTO, "cycleCount">): string {
-  return rule.cycleCount ? `循環 ${rule.cycleCount} 期` : "無限期循環";
 }
 

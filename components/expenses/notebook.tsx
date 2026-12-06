@@ -17,9 +17,9 @@ export function NotebookHeader({ title, image = "/expenses/setting-hero.webp", c
   className?: string;
 }) {
   return (
-    <header className={`ex-settings__header pt-2 px-2${scene ? " ex-notebook-header--scene pb-6 [.ex-settings_&]:pb-0" : " pb-5"} ${className}`}>
+    <header className={(`ex-settings__header pt-2 px-2${scene ? " ex-notebook-header--scene pb-6 [.ex-settings_&]:pb-0" : " pb-5"} ${className}`).trim()}>
       <div className="ex-notebook-header__row">
-        <h1 className="ex-settings__title text-3xl  font-bold ex-page-title-outline">{title}</h1>
+        <h1 className="ex-settings__title text-3xl font-bold ex-page-title-outline">{title}</h1>
         {actions && <div className="ex-notebook-header__actions">{actions}</div>}
       </div>
       {children}

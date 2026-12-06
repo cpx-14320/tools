@@ -107,7 +107,7 @@ export function AccountTypeBatchModal({
             {lockedKind ? (
               i === 0 && (
                 <Field label="類型">
-                  <p className="text-sm  text-[#4A3B7C]">{lockedKind === "asset" ? "資產" : "負債"}</p>
+                  <p className="text-sm text-[#4A3B7C]">{lockedKind === "asset" ? "資產" : "負債"}</p>
                 </Field>
               )
             ) : (

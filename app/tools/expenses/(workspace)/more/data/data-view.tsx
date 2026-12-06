@@ -56,7 +56,7 @@ const UNIT_LABEL: Record<DataKind, string> = {
 /** 匯出摘要那一行的欄位說明。只列欄位名稱，細節（格式、哪些欄位可以留空）統一收在
  *  標題旁邊的問號裡——這一行是讓人確認「等一下下載的檔案長這樣」，不是教學。 */
 const FIELD_HINT: Record<DataKind, string> = {
-  transactions: "欄位：日期、分類、金額、備註、明細、帳戶",
+  transactions: "欄位：日期、分類、金額、備註、明細、帳戶、收支類型",
   categories: "欄位：名稱、收支類型、顏色、上層分類",
   budgets: "欄位：分類、生效月份、每月預算",
 };
@@ -64,8 +64,8 @@ const FIELD_HINT: Record<DataKind, string> = {
 /** 選檔案之前的格式提示。刻意只留「欄位順序」跟一句最容易踩到的規則，其餘寫在問號裡。 */
 const FORMAT_HINT: Record<DataKind, string[]> = {
   transactions: [
-    "欄位順序：日期、分類、金額、備註、明細、帳戶",
-    "日期用 2026-09-05；分類與帳戶需先建立",
+    "欄位順序：日期、分類、金額、備註、明細、帳戶、收支類型",
+    "日期用 2026-09-05；分類與帳戶需先建立。舊六欄檔可匯入，同名收支需填第七欄",
   ],
   categories: [
     "欄位順序：名稱、收支類型、顏色、上層分類",
@@ -501,7 +501,7 @@ function ImportPanel({
               <ul className="mt-2 flex flex-col divide-y divide-[#F2EEFA]">
                 {problems.map((r) => (
                   <li key={r.row} className="py-2 text-sm text-[#4A3B7C]">
-                    <span className="">第 {r.row} 列</span>
+                    <span>第 {r.row} 列</span>
                     <span className={text.muted}>　{r.error}</span>
                   </li>
                 ))}

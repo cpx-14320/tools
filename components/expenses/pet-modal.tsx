@@ -22,7 +22,7 @@ function Slice({ name, className }: { name: string; className: string }) {
   return (
     <span
       aria-hidden
-      className={`bg-center bg-no-repeat ${className}`}
+      className={(`bg-center bg-no-repeat ${className}`).trim()}
       style={{ backgroundImage: `url("/expenses/pet-modal-${name}.png")`, backgroundSize: "100% 100%" }}
     />
   );

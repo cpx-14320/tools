@@ -105,7 +105,7 @@ npm run check:expenses
 垃圾桶（撞名改名、永久刪除、清空）／交易批次／CSV 匯出匯入／AI 待確認草稿／養成（簽到、
 商店、餵食、服裝 `minLevel`）／偏好設定／範例資料提示／預算生效月份。
 
-跑完不管成功失敗都在 `finally` 把測試帳號與它的資料清乾淨。報告寫到
+預設跑完不管成功失敗都在 `finally` 把測試帳號與它的資料清乾淨。需要人工檢查時用 `npm run check:expenses:keep` 保留帳號及測試後資料（測試過程本身的刪除仍會執行）；隨機密碼只存本機暫存目錄，不進報告或 Git。報告寫到
 `scripts/.feature-check-report.txt`（已在 `.gitignore`）。
 
 **這支腳本不測 UI。** 按鈕有沒有接對、版面好不好用、文案講不講得清楚都測不到——那些記在
@@ -126,3 +126,12 @@ status.md，要抓新問題還是得真的開瀏覽器走一遍。
   App 的按鈕滑過去都不像可以點。`globals.css` 補一條 base 規則一次蓋掉。
 - **養成的服裝有 `minLevel`**：買得到但等級沒到就是換不上（刻意的設計，說明寫著「衣服可以
   先收進背包，解鎖後再換」）。寫測試時別把這個當 bug。
+
+
+## 2026-12-07 盤點後補充
+
+- 日期與 CSV 純函式可分別執行 npm run check:expenses:dates、npm run check:expenses:csv，不需資料庫；項數統一見 docs/README.md。
+- 清除資料必須確認 HTTP 成功且回傳有效 total；失敗要 throw 交給共用 ConfirmModal 顯示錯誤，不能把空物件當作清除 0 筆成功。
+- 日期型預設值需要台北當日的地方使用 date-filter.ts 的 todayInTaipei；不要以 toISOString 截字串當台北日期。
+- 收支 CSV 新匯出七欄，第七欄收支類型用來區分同名收入與支出；舊四／六欄唯一分類仍可匯入，歧義時提示補欄，不能默選第一個。
+- 骨架及其輔助檔依使用者要求保留；Next 入口、測試腳本引用及條件分支不得僅憑零直接引用刪除。

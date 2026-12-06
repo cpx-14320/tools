@@ -38,22 +38,9 @@ interface PetState {
   justHatched: boolean;
 }
 
-/** 疊在場地下緣、餵食鍵底下那排入口（簽到／商店／衣服／背景）的其中一顆。
- *
- *  本來商店跟背包是疊在場地右上角的兩顆小圖示：背景換成實景圖之後那兩顆很容易被圖吃掉，
- *  而且「換衣服」跟「換背景」都藏在背包的頁籤裡、從外面看不出來。改成一排有名字的大
- *  圖示，四個入口一字排開，點哪顆會開什麼一眼就知道。 */
+/** 場景右側的純圖示入口；文字名稱保留於無障礙標籤與桌面提示。 */
 function StageNavButton({ label, icon, onClick }: { label: string; icon: string; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex flex-1 flex-col items-center gap-1 rounded-xl py-1 transition-transform active:scale-95"
-    >
-      <IconImg src={icon} alt={label} size={60} background={false} />
-      <span className="text-[11px]  text-[#4A3B7C]">{label}</span>
-    </button>
-  );
+  return <button type="button" aria-label={label} title={label} onClick={onClick} className="grid size-16 shrink-0 place-items-center rounded-2xl bg-white/80 backdrop-blur transition-transform active:scale-95"><IconImg src={icon} alt="" size={60} background={false} /></button>;
 }
 
 /** 狀態列那幾塊的共同高度（px）。等級框、星星框、說明鈕三個一樣高，排成一列才齊。 */
@@ -408,9 +395,13 @@ export function PetView({ initialPet }: { initialPet: PetState | null }) {
           />
         </div>
 
-        {/* 下半部由下往上疊：入口列在最底、餵食鍵在它上面、動作提示再上面一層。
-            bottom-24 是讓開底部導覽列的高度——場地圖本身鋪到卡片最底下（外殼那層的
-            pb-24 在這一頁關掉了），但按鈕不能被導覽列蓋住。 */}
+        <nav aria-label="養成功能" className="absolute right-3 top-1/2 z-10 flex -translate-y-1/2 flex-col gap-2">
+          <StageNavButton label="簽到" icon={ICON_PATHS.petNavCheckin} onClick={() => setSigninOpen(true)} />
+          <StageNavButton label="商店" icon={ICON_PATHS.petNavShop} onClick={() => setShopOpen(true)} />
+          <StageNavButton label="背包" icon={ICON_PATHS.petNavBag} onClick={() => openBag("服裝")} />
+        </nav>
+
+        {/* 移除底部入口列後，餵食列自然下移；仍以 bottom-24 避開底部導覽。 */}
         <div className="absolute inset-x-3 bottom-24 flex flex-col gap-2">
           {/* 餵食鍵：可以左右滑的一列，按鈕框是 pet-buttonbox.png、食物圖疊在框中間。
               沒有的食物整顆淡掉（不是藏起來）：它同時也是「商店有這個、去買」的提示。
@@ -476,15 +467,7 @@ export function PetView({ initialPet }: { initialPet: PetState | null }) {
             })}
           </div>
 
-          {/* 四個入口緊接在餵食鍵底下：上面那排是「餵」，這排是「去別的地方」。
-              整排墊一層半透明白底——圖示本身是去背插圖、底下那行字是深紫色，直接壓在
-              房間圖上會跟傢俱的花紋糊在一起。 */}
-          <div className="flex items-start gap-1 rounded-2xl bg-white/80 px-1 py-1 backdrop-blur">
-            <StageNavButton label="簽到" icon={ICON_PATHS.petNavCheckin} onClick={() => setSigninOpen(true)} />
-            <StageNavButton label="商店" icon={ICON_PATHS.petNavShop} onClick={() => setShopOpen(true)} />
-            <StageNavButton label="服裝" icon={ICON_PATHS.petNavOutfit} onClick={() => openBag("服裝")} />
-            <StageNavButton label="背景" icon={ICON_PATHS.petNavBackground} onClick={() => openBag("背景")} />
-          </div>
+
         </div>
       </div>
 

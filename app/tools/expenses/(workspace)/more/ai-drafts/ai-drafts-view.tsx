@@ -15,6 +15,7 @@ import { useToast } from "@/components/expenses/toast";
 import { useBusy } from "@/components/expenses/busy";
 import { draftSummaryLine, pendingItems, unclassifiedItems, type AiDraftDTO } from "@/lib/expenses/ai-drafts";
 import { formatDate } from "@/lib/format";
+import { todayInTaipei } from "@/lib/expenses/date-filter";
 
 /** 「設定 › 待確認的解析結果」——先看有哪幾批，點進去處理其中一批。
  *
@@ -125,7 +126,7 @@ export function AiDraftsView({ initialDrafts }: { initialDrafts: AiDraftDTO[] })
                   <span className="min-w-0 flex-1">
                     <span className={`block truncate ${text.body}`}>{d.inputSummary}</span>
                     <span className={`block ${text.muted}`}>
-                      {formatDate(d.createdAt.slice(0, 10))} · {draftSummaryLine(d)}
+                      {formatDate(todayInTaipei(new Date(d.createdAt)))} · {draftSummaryLine(d)}
                     </span>
                   </span>
                   {unclassifiedItems(d).length > 0 && (

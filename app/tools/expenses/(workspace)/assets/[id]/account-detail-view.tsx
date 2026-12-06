@@ -476,8 +476,8 @@ export function AccountDetailView({
               「收入／支出」：轉帳也算在裡面，它既不是收入也不是支出，但確實是錢進出
               這個戶頭。 */}
             <p className={`mt-2 ${text.muted}`}>
-              期間進帳 <span className=" tabular-nums text-[#2FAE82]">{formatCurrency(periodIn)}</span>／出帳{" "}
-              <span className=" tabular-nums text-[#D1517E]">{formatCurrency(periodOut)}</span>（含轉帳）
+              期間進帳 <span className="tabular-nums text-[#2FAE82]">{formatCurrency(periodIn)}</span>／出帳{" "}
+              <span className="tabular-nums text-[#D1517E]">{formatCurrency(periodOut)}</span>（含轉帳）
             </p>
             <button
               type="button"

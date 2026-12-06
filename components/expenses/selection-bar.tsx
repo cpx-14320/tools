@@ -138,7 +138,7 @@ export function SelectionBar({
         {/* 左邊「要套用什麼」，全選先收起來——這一刻該做的是確認或取消，再讓人去改選了
             哪些項目，等於邀請使用者在送出前一刻又動一次範圍。 */}
         <div className="flex min-w-0 items-center gap-2">
-          <span className="truncate text-xs  text-[#4A3B7C]">{pending.summary}</span>
+          <span className="truncate text-xs text-[#4A3B7C]">{pending.summary}</span>
           <span className="shrink-0 text-xs text-[#9C94C4]">
             已選 {count} {unit}
           </span>
@@ -150,7 +150,7 @@ export function SelectionBar({
               一樣的字做不同範圍的事（一個丟掉這次挑的目標、一個丟掉整批勾選），使用者
               只能靠位置猜。這顆做的是「回去重挑一個」，就寫重選；「取消」在整個記帳本裡
               固定只代表一件事：離開選取模式。 */}
-          <button type="button" disabled={pending.busy} onClick={pending.onCancel} className="text-xs  text-[#9C94C4] disabled:opacity-40">
+          <button type="button" disabled={pending.busy} onClick={pending.onCancel} className="text-xs text-[#9C94C4] disabled:opacity-40">
             重選
           </button>
           <button
@@ -173,7 +173,7 @@ export function SelectionBar({
     <div className={`flex items-center justify-between gap-3 px-4 py-2 ${statusPanel} ${panelShadow}`}>
       {/* 全選跟數量擺一起：兩個都在講「選了哪些」。數量用淡字當註腳，全選才是可以按的。 */}
       <div className="flex min-w-0 items-center gap-2">
-        <button type="button" onClick={onToggleAll} className="shrink-0 text-xs  text-[#9C94C4]">
+        <button type="button" onClick={onToggleAll} className="shrink-0 text-xs text-[#9C94C4]">
           {allSelected ? "取消全選" : "全選"}
         </button>
         <span className="truncate text-xs text-[#9C94C4]">
@@ -189,7 +189,7 @@ export function SelectionBar({
             onClick={action.onClick}
             // 改資料的動作用淡紫膠囊（跟固定收支待確認的「確認」同一顆），刪除維持純紅字
             // 不加底——同樣是按鈕，但一個是補資料、一個是不可逆，不該長得一樣重。
-            className="rounded-full bg-[#F3EFFC] px-3 py-1 text-xs  text-[#9A82C8] disabled:opacity-40"
+            className="rounded-full bg-[#F3EFFC] px-3 py-1 text-xs text-[#9A82C8] disabled:opacity-40"
           >
             {action.label}
           </button>

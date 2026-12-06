@@ -43,6 +43,7 @@ export function ConfirmModal({
   onClose: () => void;
 }) {
   const [typed, setTyped] = useState("");
+  const [error, setError] = useState<string | null>(null);
   // 確認鍵要擋連點，而且要**等 onConfirm 做完才關窗**。
   //
   // 本來是 `onConfirm(); onClose();` ——不 await 也不擋重複：手快點兩下就送出兩次
@@ -53,16 +54,24 @@ export function ConfirmModal({
   // ModalFooter 同一套，整個 app 只有一種「正在做」的長相。
   const runBusy = useBusy();
   const confirmAction = useAsyncAction(async () => {
-    await runBusy(confirmLabel.includes("刪除") ? "刪除中…" : "處理中…", async () => {
-      await onConfirm?.();
-    });
-    onClose();
+    setError(null);
+    try {
+      await runBusy(confirmLabel.includes("刪除") ? "刪除中…" : "處理中…", async () => {
+        await onConfirm?.();
+      });
+      onClose();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "操作失敗，請稍後再試");
+    }
   });
 
   // 每次重新打開都把輸入框清空，不然上一次打過的確認文字會留著，等於沒擋到。
   useEffect(() => {
-    /* eslint-disable-next-line react-hooks/set-state-in-effect */
-    if (open) setTyped("");
+    if (open) {
+      /* eslint-disable-next-line react-hooks/set-state-in-effect -- 重新開窗時清除上次的確認文字。 */
+      setTyped("");
+      setError(null);
+    }
   }, [open]);
 
   const canConfirm = !requireText || typed.trim() === requireText;
@@ -91,6 +100,7 @@ export function ConfirmModal({
       }
     >
       <p className={`${text.body} leading-relaxed`}>{message}</p>
+      {error && <p role="alert" className="text-xs text-[#D1517E]">{error}</p>}
       {option && (
         <label className="flex items-start gap-2.5 rounded-2xl bg-[#F9F7FE] px-4 py-3">
           <input

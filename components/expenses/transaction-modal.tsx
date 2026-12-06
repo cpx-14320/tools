@@ -247,11 +247,11 @@ export function TransactionModal({
 
       <div>
         <div className="mb-2 flex items-center justify-between">
-          <span className="text-xs  text-[#9C94C4]">
+          <span className="text-xs text-[#9C94C4]">
             分類
             <RequiredMark />
           </span>
-          {categoryId && <span className="text-xs  text-[#4A3B7C]">{categoryPath(categories, categoryId)}</span>}
+          {categoryId && <span className="text-xs text-[#4A3B7C]">{categoryPath(categories, categoryId)}</span>}
         </div>
         {/* 只有這一塊自己捲動——分類一多，捲的是這個格子區塊，不是整個彈窗（彈窗本身的
             標題／底部按鈕已經固定不動，見 modal.tsx）。 */}
@@ -311,7 +311,7 @@ export function TransactionModal({
                   placeholder="例如：底薪"
                   className={`${fieldInputClass} flex-1`}
                 />
-                <button type="button" onClick={() => removeBreakdownItem(i)} className="shrink-0 text-xs  text-[#D1517E]">
+                <button type="button" onClick={() => removeBreakdownItem(i)} className="shrink-0 text-xs text-[#D1517E]">
                   刪除
                 </button>
               </div>
@@ -351,7 +351,7 @@ export function TransactionModal({
                 setScratchExpr("");
                 setTarget({ kind: "breakdown", index: breakdown.length });
               }}
-              className="rounded-xl border border-dashed border-[#C7BFE6] px-4 py-2 text-xs  text-[#9C94C4]"
+              className="rounded-xl border border-dashed border-[#C7BFE6] px-4 py-2 text-xs text-[#9C94C4]"
             >
               ＋ 新增明細項目
             </button>
@@ -361,7 +361,7 @@ export function TransactionModal({
                 setBreakdown([]);
                 setTarget({ kind: "amount" });
               }}
-              className="text-xs  text-[#9C94C4] hover:text-[#D1517E]"
+              className="text-xs text-[#9C94C4] hover:text-[#D1517E]"
             >
               移除全部明細
             </button>
@@ -388,7 +388,7 @@ export function TransactionModal({
               setScratchExpr(seeded ? String(seeded) : "");
               setTarget({ kind: "breakdown", index: 0 });
             }}
-            className="self-start text-xs  text-[#9C94C4] hover:underline"
+            className="self-start text-xs text-[#9C94C4] hover:underline"
           >
             ＋ 新增明細
           </button>

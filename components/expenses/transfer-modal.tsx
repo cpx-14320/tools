@@ -1,5 +1,6 @@
 "use client";
 
+import { todayInTaipei } from "@/lib/expenses/date-filter";
 import { useState } from "react";
 import { Modal, Field, fieldInputClass, ModalFooter } from "./modal";
 import { text } from "./theme";
@@ -12,10 +13,6 @@ import { type AccountDTO } from "@/lib/expenses/accounts";
 import { type CategoryDTO } from "@/lib/expenses/categories";
 import { type TransactionDTO } from "@/lib/expenses/transactions";
 import { type TransferDTO } from "@/lib/expenses/transfers";
-
-function todayISO(): string {
-  return new Date().toISOString().slice(0, 10);
-}
 
 export interface TransferModalDraft {
   fromAccountId: string;
@@ -72,7 +69,7 @@ export function TransferModal({
   // 下方那個固定小鍵盤同時服務「轉帳金額」跟「手續費」兩欄，target 記著現在在編哪一個
   // ——跟新增交易、存錢目標彈窗同一套做法，不要讓其中一欄跳原生數字鍵盤。
   const [target, setTarget] = useState<"amount" | "fee">("amount");
-  const [date, setDate] = useState(initial?.date ?? todayISO());
+  const [date, setDate] = useState(initial?.date ?? todayInTaipei());
   const [note, setNote] = useState(initial?.note ?? "");
   const [pickingFrom, setPickingFrom] = useState(false);
   const [pickingTo, setPickingTo] = useState(false);

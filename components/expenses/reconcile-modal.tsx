@@ -99,7 +99,7 @@ export function ReconcileModal({
               這筆調整算在哪一類
               <RequiredMark />
             </span>
-            {categoryId && <span className="text-xs  text-[#4A3B7C]">{categoryPath(categories, categoryId)}</span>}
+            {categoryId && <span className="text-xs text-[#4A3B7C]">{categoryPath(categories, categoryId)}</span>}
           </div>
           <CategoryGridPicker categories={categories} kind={adjustment.kind} value={categoryId} onChange={setCategoryId} />
         </div>

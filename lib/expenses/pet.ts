@@ -71,10 +71,6 @@ export const FOOD_SPRITE_LOOPS = 2;
  *  排法跟其他精靈圖一樣是 7 欄 × 3 列，但它是**演一次就結束**的，不像待機那樣循環。 */
 export const EGG_HATCH_SPRITE = "/expenses/egg-hatch.png";
 
-/** 動作狀態的精靈圖。排法跟其他精靈圖一樣（7 欄 × 3 列），放進 public/expenses 之後
- *  在 PET_ITEMS 加一行就會出現在商店裡。 */
-export const petStateSprite = (slug: string) => `/expenses/pet-state-${slug}.png`;
-
 /** 幾級孵化：到這一級之前角色一律是蛋，其他造型穿不上（但可以先買）。 */
 export const PET_HATCH_LEVEL = 10;
 
@@ -189,9 +185,6 @@ export function petOutfitSprite(id: string, mood: "idle" | "eating" | "hatching"
   return mood === "eating" ? (item.eating ?? item.image) : item.image;
 }
 
-/** 商店賣的狀態（動作狀態）。孵化那種紀念狀態不賣，所以不在這裡。 */
-export const PET_ACTION_STATES = () => PET_ITEMS.filter((i) => i.kind === "狀態" && i.action);
-
 /** 這個品項這個等級解鎖了嗎（服裝能不能穿、狀態能不能看）。 */
 export function outfitUnlocked(item: PetItem, level: number): boolean {
   return level >= (item.minLevel ?? 1);
@@ -270,28 +263,6 @@ export function levelFromXp(totalXp: number): PetLevel {
   }
   const xpNeeded = xpForNextLevel(level);
   return { level, xpInLevel: remaining, xpNeeded, pct: Math.round((remaining / xpNeeded) * 100) };
-}
-
-// ── 理財段位（看淨資產，純展示）──────────────────────────────────────────────
-
-export interface WealthTier {
-  name: string;
-  /** 達到這個段位需要的淨資產。 */
-  min: number;
-}
-
-export const WEALTH_TIERS: WealthTier[] = [
-  { name: "剛起步", min: 0 },
-  { name: "小有積蓄", min: 50_000 },
-  { name: "穩健存款", min: 200_000 },
-  { name: "理財有成", min: 500_000 },
-  { name: "財務自由路上", min: 1_000_000 },
-];
-
-export function wealthTier(netWorth: number): WealthTier {
-  let tier = WEALTH_TIERS[0];
-  for (const t of WEALTH_TIERS) if (netWorth >= t.min) tier = t;
-  return tier;
 }
 
 // ── 獎勵規則 ─────────────────────────────────────────────────────────────────

@@ -195,7 +195,7 @@ export function AiComposeModal({
       footer={
         draft ? (
           <div className="flex w-full items-center justify-between gap-2">
-            <button type="button" onClick={reset} className="text-xs  text-[#9C94C4]">
+            <button type="button" onClick={reset} className="text-xs text-[#9C94C4]">
               重新輸入
             </button>
             <Button variant="confirm" disabled={busy || pending.length === 0 || unclassified.length > 0} onClick={commit}>

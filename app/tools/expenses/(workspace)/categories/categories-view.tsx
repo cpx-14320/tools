@@ -663,7 +663,7 @@ export function CategoriesView({
                       <button
                         type="button"
                         onClick={() => setBatchTarget({ parentId: c.id })}
-                        className="text-xs  text-[#9C94C4] hover:underline"
+                        className="text-xs text-[#9C94C4] hover:underline"
                       >
                         ＋ 新增子項目
                       </button>

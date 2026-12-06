@@ -208,7 +208,7 @@ export function DateFilterPicker({ className = "", actions }: { className?: stri
       {/* 左右兩個區塊：左邊是期間膠囊，右邊是一排圖示。右邊那塊自己是一個 flex 容器，
           所以不管外掛幾顆圖示（日曆一顆、消費紀錄頁再加篩選一顆、以後再加都一樣）全部
           擠在右端對齊，不會像以前那樣一顆一顆從左邊往右長、膠囊旁邊黏著一串按鈕。 */}
-      <div className={`flex items-center justify-between gap-2 ${className}`}>
+      <div className={(`flex items-center justify-between gap-2 ${className}`).trim()}>
         <PeriodNav label={periodLabel(filter)} {...nav} />
         <div className="flex shrink-0 items-center gap-2">
           <LineIconButton icon="calendar" onClick={() => setModeOpen(true)} aria-label="選擇期間" title="選擇期間" />
@@ -324,7 +324,7 @@ export function MonthFilterPicker({
   }
 
   return (
-    <div className={`flex justify-center ${className}`}>
+    <div className={(`flex justify-center ${className}`).trim()}>
       <PeriodNav
         label={periodLabel(filter)}
         onPrev={() => goMonth(-1)}

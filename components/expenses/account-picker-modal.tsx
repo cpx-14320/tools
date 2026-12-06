@@ -13,7 +13,7 @@ import { formatCurrency } from "@/lib/format";
  *  的列表樣式（圖示＋名稱＋目前餘額），選了直接關窗帶回選到的帳戶 id，不用再按一次
  *  確認。這是整個新增交易流程裡唯一允許的「第二層」彈窗，分類／金額都做在主彈窗
  *  裡直接選、不再另外跳窗。轉帳彈窗（TransferModal）的轉出/轉入帳戶選擇也共用這個
- *  元件，`excludeAccountId` 讓「轉入」那邊不會列出已經選成「轉出」的那個帳戶。 */
+ *  元件；轉帳選到另一端的帳戶時，由呼叫端對調轉出與轉入。 */
 export function AccountPickerModal({
   open,
   title = "選擇帳戶",
@@ -24,7 +24,6 @@ export function AccountPickerModal({
   transfers = [],
   showBalance = true,
   value,
-  excludeAccountId,
   allowUnset = true,
   unsetLabel = "不指定帳戶",
   onClose,
@@ -44,9 +43,6 @@ export function AccountPickerModal({
    *  多撈交易與轉帳的全部資料，只為了一行用不到的數字。 */
   showBalance?: boolean;
   value?: string;
-  /** 轉帳彈窗選「轉入」帳戶時，排除已經選成「轉出」的那個帳戶（反之亦然），不讓使用者
-   *  選到同一個帳戶。 */
-  excludeAccountId?: string;
   /** 一般交易的帳戶可以不指定；轉帳的轉出/轉入帳戶都必填，不給「不指定帳戶」這個選項。 */
   allowUnset?: boolean;
   /** 「不指定」那一列的字——分類設定的「預設帳戶」講的是「不設預設」，不是這筆帳沒有帳戶。 */
@@ -54,9 +50,8 @@ export function AccountPickerModal({
   onClose: () => void;
   onSelect: (accountId: string | undefined) => void;
 }) {
-  const visibleAccounts = accounts.filter((a) => a.id !== excludeAccountId);
-  const assets = accountsByKind(visibleAccounts, accountTypes, "asset");
-  const liabilities = accountsByKind(visibleAccounts, accountTypes, "liability");
+  const assets = accountsByKind(accounts, accountTypes, "asset");
+  const liabilities = accountsByKind(accounts, accountTypes, "liability");
 
   function choose(accountId: string | undefined) {
     onSelect(accountId);
@@ -76,7 +71,7 @@ export function AccountPickerModal({
       >
         <IconAvatar icon={type?.icon ?? "❓"} />
         <span className="min-w-0 flex-1">
-          <span className="block text-sm  text-[#4A3B7C]">{account.name}</span>
+          <span className="block text-sm text-[#4A3B7C]">{account.name}</span>
           {showBalance && (
             <span className="block text-xs tabular-nums text-[#9C94C4]">
               {formatCurrency(accountBalance(account, accountTypes, transactions, categories, transfers))}

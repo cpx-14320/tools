@@ -104,10 +104,6 @@ export async function accountUsage(userId: ObjectId, id: string): Promise<Accoun
   return { transactions, transfers, categories, goals, transferRules, total: transactions + transfers + categories + goals + transferRules };
 }
 
-export async function countAccountUsage(userId: ObjectId, id: string): Promise<number> {
-  return (await accountUsage(userId, id)).total;
-}
-
 export async function deleteAccount(userId: ObjectId, id: string): Promise<{ accounts: AccountDTO[]; trashId?: string }> {
   const col = await collection();
   const doc = await col.findOne({ _id: new ObjectId(id), userId });

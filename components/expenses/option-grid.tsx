@@ -69,7 +69,7 @@ export function OptionGrid({
     leadingSlot ?? (onAddClick ? { icon: "＋", name: addLabel, active: false, onClick: onAddClick } : undefined);
 
   return (
-    <div className={`grid grid-cols-5 gap-x-1 gap-y-2.5 ${className}`}>
+    <div className={(`grid grid-cols-5 gap-x-1 gap-y-2.5 ${className}`).trim()}>
       {lead && (
         <div className="flex flex-col items-center gap-1 py-0.5">
           <button

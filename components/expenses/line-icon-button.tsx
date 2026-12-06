@@ -84,9 +84,9 @@ export function LineIconButton({
       type="button"
       // 與日期膠囊共用白底與淡紫細框，尺寸仍由這顆圖示按鈕自己決定。
       // controlHover 排除 disabled，停用時只保留淡色線條。
-      className={`grid ${icon === "help" ? "size-6" : "size-8"} shrink-0 place-items-center ${controlSurface} ${controlHover} transition-colors disabled:text-[#C7BFE6] ${
+      className={(`grid ${icon === "help" ? "size-6" : "size-8"} shrink-0 place-items-center ${controlSurface} ${controlHover} transition-colors disabled:text-[#C7BFE6] ${
         active ? "text-[#9A82C8]" : "text-[#9C94C4]"
-      } ${className}`}
+      } ${className}`).trim()}
       {...rest}
     >
       <LineIcon name={icon} className={icon === "help" ? "size-4" : "size-5"} />

@@ -36,7 +36,7 @@ function DeltaCell({
   const pct = previous === 0 ? null : (diff / Math.abs(previous)) * 100;
   const label = mode === "percent" ? (pct === null ? "無法計算" : `${Math.abs(pct).toFixed(0)}%`) : formatCurrency(Math.abs(diff));
   return (
-    <span className="mt-0.5 block text-[10px]  tabular-nums" style={{ color: deltaDirectionColor(diff) }}>
+    <span className="mt-0.5 block text-[10px] tabular-nums" style={{ color: deltaDirectionColor(diff) }}>
       {isUp ? "▲" : "▼"} {label}
     </span>
   );
@@ -99,7 +99,7 @@ export function YearCompareTable({
                 <tr className={appearance === "paper" ? "border-b border-dashed border-[var(--ex-line)]" : "border-b border-[#F2EEFA]"}>
                   {/* sticky：年份多到要捲時，月份這一欄要釘住，不然捲到右邊就不知道
                       自己在看第幾個月；不透明紙底遮住從下方捲過的數字。 */}
-                  <th style={{ backgroundColor: colors.surfacePaper }} className="sticky left-0 z-10 px-1 py-2 text-left text-xs  text-[#9C94C4]">月份</th>
+                  <th style={{ backgroundColor: colors.surfacePaper }} className="sticky left-0 z-10 px-1 py-2 text-left text-xs text-[#9C94C4]">月份</th>
                   {/* 第一欄就是基準年，標題不再另外寫「基準」兩個字：那是在選擇年份的
                       彈窗裡決定的，使用者剛設完就知道；每次看表都被提醒一次反而是雜訊。 */}
                   {columns.map((c) => (
@@ -134,7 +134,7 @@ export function YearCompareTable({
                 {/* 合計這一列跟上面十二個月之間拉開一點（pt-4），看得出它是結論不是第十三
                     個月；底下不用留白，卡片自己的 padding 就到了。 */}
                 <tr>
-                  <th style={{ backgroundColor: colors.surfacePaper }} className="sticky left-0 z-10 px-1 pb-0 pt-4 text-left align-top text-xs  text-[#4A3B7C]">合計</th>
+                  <th style={{ backgroundColor: colors.surfacePaper }} className="sticky left-0 z-10 px-1 pb-0 pt-4 text-left align-top text-xs text-[#4A3B7C]">合計</th>
                   {totals.map((t, col) => (
                     <td key={columns[col].year} className={`${cellClass} px-3 pb-0 pt-4 font-bold`}>
                       {t === null ? (

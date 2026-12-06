@@ -237,8 +237,8 @@ export function GoalsView({
                           {pace && (
                             <p className="mt-2 rounded-xl bg-[#F9F7FE] px-3 py-2 text-left text-xs text-[#9C94C4]">
                               距離目標還有 {pace.weeksLeft} 週（約 {pace.monthsLeft} 個月）——平均每週要存{" "}
-                              <span className=" text-[#4A3B7C]">{formatCurrency(pace.perWeek)}</span>
-                              ，或每月存 <span className=" text-[#4A3B7C]">{formatCurrency(pace.perMonth)}</span>
+                              <span className="text-[#4A3B7C]">{formatCurrency(pace.perWeek)}</span>
+                              ，或每月存 <span className="text-[#4A3B7C]">{formatCurrency(pace.perMonth)}</span>
                             </p>
                           )}
                         </div>

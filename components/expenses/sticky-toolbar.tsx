@@ -71,13 +71,13 @@ export function StickyToolbar({
     <div
       ref={toolbar}
       data-stuck="false"
-      className={`sticky top-0 z-20 flex flex-col gap-2.5 bg-transparent ${
+      className={(`sticky top-0 z-20 flex flex-col gap-2.5 bg-transparent ${
         appearance === "notebook"
-          ? "ex-notebook-toolbar -m-4 py-3 px-4 "
+          ? "ex-notebook-toolbar -m-4 py-3 px-4"
           : inCard
           ? "-mx-4 -mt-4 rounded-t-2xl px-4 pb-3 pt-4 data-[stuck=true]:bg-white"
           : "-mx-4 -my-4 px-4 py-3 data-[stuck=true]:bg-[#EDE6FB]/95 data-[stuck=true]:backdrop-blur-sm"
-      } ${className}`}
+      } ${className}`).trim()}
     >
       {children}
     </div>

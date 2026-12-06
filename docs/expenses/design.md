@@ -534,3 +534,10 @@ AmountKeypad共用文字標籤補font-medium，期初餘額及其他鍵盤欄位
 
 ### 2026-12-06 空狀態與年份柔和選中
 年度對照橫向容器加no-scrollbar，仍可捲動。報表分類佔比空狀態用CardBody py-6 text-center text.muted，分類頁改共用EmptyListCard paper，同為p-4 py-6置中結構並保留各自文案。帳戶挑選資產／負債標題font-medium。softSelectedOption抽出指定帳戶現有淡紫底／紫框／紫字；OptionChip新增appearance=soft，年份基準與比較選項使用，其他預設實心選項不變。固定收支規則名稱改共用text.rowTitle（14px／500）；API Key外部連結改#9C94C4，說明清單、提示段落及強調文字font-medium。
+
+
+### 2026-12-07 養成入口與元件清理
+
+養成場景右側中央使用三顆純圖示按鈕（簽到／商店／背包），圖示沿用原素材，視覺文字隱藏但保留 aria-label／title。按鈕 size-16、圖示60px、gap-2，場景內 right-3、top-1/2；底部四入口移除，食物列下移並保留底部導覽空間。服裝／背景／狀態統一從背包進入。
+
+SegmentedControl 目前只保留 default／modal 兩種實際外觀；已刪除無呼叫端的 notebook／sheet 分支及對應 CSS。資料列、頁首、日期、標籤沿用既有共用元件，不另加覆蓋 CSS。元件頁 styles 中目前 spacingAudit／gapAudit 已按現行 notebook.css 更新；spacingMigrationAudit 是歷史搬移紀錄，兩者不要混看。

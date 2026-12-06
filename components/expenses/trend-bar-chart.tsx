@@ -117,7 +117,7 @@ export function TrendBarChart({
               style={{ height: CHART_HEIGHT, minWidth: MIN_COLUMN_WIDTH }}
               title={`${p.label}：${formatValue(p.total)}`}
             >
-              <span className="mb-0.5 w-full truncate text-center text-[10px]  tabular-nums text-[#4A3B7C]">
+              <span className="mb-0.5 w-full truncate text-center text-[10px] tabular-nums text-[#4A3B7C]">
                 {compactAmount(p.total)}
               </span>
               <div
@@ -148,7 +148,7 @@ export function TrendBarChart({
             <div key={p.start} className="flex-1 overflow-hidden text-center" style={{ minWidth: MIN_COLUMN_WIDTH }}>
               <span className="block truncate text-[10px] text-[#9C94C4]">{p.label}</span>
               {delta && (
-                <span className="block truncate text-[10px]  tabular-nums" style={{ color: deltaDirectionColor(delta.up ? 1 : -1) }}>
+                <span className="block truncate text-[10px] tabular-nums" style={{ color: deltaDirectionColor(delta.up ? 1 : -1) }}>
                   {delta.text}
                 </span>
               )}
@@ -212,13 +212,14 @@ export function NetTrendChart({
               type="button"
               disabled={!onSelect}
               onClick={() => onSelect?.(inc.start)}
+              aria-label={`${inc.label}：收入 ${formatValue(inc.total)}，支出 ${formatValue(exp.total)}，結餘 ${formatValue(net)}`}
               className={`flex flex-1 flex-col items-center justify-end rounded-lg transition-colors ${isSelected ? "bg-[#F3EFFC]" : ""}`}
               style={{ height: CHART_HEIGHT, minWidth: MIN_COLUMN_WIDTH }}
             >
               {/* 兩根並排的欄位太窄，塞不下兩個數字，所以上面只標這一期的淨額
                   （收入－支出），那也正是這張圖真正想表達的東西。 */}
               <span
-                className="mb-0.5 w-full truncate text-center text-[10px]  tabular-nums"
+                className="mb-0.5 w-full truncate text-center text-[10px] tabular-nums"
                 style={{ color: net < 0 ? NEGATIVE : POSITIVE }}
               >
                 {net === 0 ? "" : `${net < 0 ? "－" : "＋"}${compactAmount(Math.abs(net))}`}
@@ -249,7 +250,7 @@ export function NetTrendChart({
             <div key={inc.start} className="flex-1 overflow-hidden text-center" style={{ minWidth: MIN_COLUMN_WIDTH }}>
               <span className="block truncate text-[10px] text-[#9C94C4]">{inc.label}</span>
               {delta && (
-                <span className="block truncate text-[10px]  tabular-nums" style={{ color: deltaDirectionColor(delta.up ? 1 : -1) }}>
+                <span className="block truncate text-[10px] tabular-nums" style={{ color: deltaDirectionColor(delta.up ? 1 : -1) }}>
                   {delta.text}
                 </span>
               )}
@@ -338,7 +339,7 @@ export function AssetTrendChart({
               <div className="flex w-full flex-col justify-end" style={{ height: VALUE_LABEL_HEIGHT + positiveArea }}>
                 {!negative && (
                   <>
-                    <span className="mb-0.5 w-full truncate text-center text-[10px]  tabular-nums text-[#4A3B7C]">
+                    <span className="mb-0.5 w-full truncate text-center text-[10px] tabular-nums text-[#4A3B7C]">
                       {compactAmount(p.value)}
                     </span>
                     <div className="w-full rounded-t-md" style={{ height, background: categoryColorHex.a }} />
@@ -350,7 +351,7 @@ export function AssetTrendChart({
                 {negative && (
                   <>
                     <div className="w-full rounded-b-md" style={{ height, background: categoryColorHex.a }} />
-                    <span className="mt-0.5 w-full truncate text-center text-[10px]  tabular-nums" style={{ color: NEGATIVE }}>
+                    <span className="mt-0.5 w-full truncate text-center text-[10px] tabular-nums" style={{ color: NEGATIVE }}>
                       －{compactAmount(Math.abs(p.value))}
                     </span>
                   </>
@@ -368,7 +369,7 @@ export function AssetTrendChart({
             <div key={p.start} className="flex-1 overflow-hidden text-center" style={{ minWidth: MIN_COLUMN_WIDTH }}>
               <span className="block truncate text-[10px] text-[#9C94C4]">{p.label}</span>
               {delta && (
-                <span className="block truncate text-[10px]  tabular-nums" style={{ color: deltaDirectionColor(delta.up ? 1 : -1) }}>
+                <span className="block truncate text-[10px] tabular-nums" style={{ color: deltaDirectionColor(delta.up ? 1 : -1) }}>
                   {delta.text}
                 </span>
               )}

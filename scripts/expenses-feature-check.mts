@@ -11,19 +11,25 @@
  *    永久刪除、清空垃圾桶）→ 交易批次編輯／批次刪除 → CSV 匯出入 → AI 待確認草稿 →
  *    養成（簽到／買／餵／換裝）→ 偏好設定 → 範例資料提示 → 預算的生效月份沿用。
  *
- *  不管中間有沒有測試失敗，最後一定會把這個測試帳號本身跟它在 expenses.* 底下留下的
+ *  預設不管中間有沒有測試失敗，最後都會把這個測試帳號本身跟它在 expenses.* 底下留下的
  *  所有資料清乾淨（finally 區塊），不會在資料庫裡留下測試垃圾、也不會留著一個可登入
- *  的帳號。
+ *  的帳號。加 --keep-data 則保留帳號與測試後的資料（測試途中本來會刪除的項目不保留）。
  *
  *  用法：
  *    npx tsx scripts/expenses-feature-check.mts
  *    npm run check:expenses
+ *    npm run check:expenses:keep  # 保留專用測試帳號及資料供人工檢查
  *
  *  結束碼：全部通過是 0，有任何一項失敗是 1（可以接 CI 或 pre-push hook）。
  *  詳細報告另外寫一份到 scripts/.feature-check-report.txt（已在 .gitignore 裡，不會進版控）。
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import bcrypt from "bcryptjs";
+import { randomBytes } from "node:crypto";
+import path from "node:path";
+import os from "node:os";
+
+const keepData = process.argv.includes("--keep-data");
 
 const env = readFileSync(".env.local", "utf8");
 const uriMatch = /^MONGODB_URI=(.*)$/m.exec(env);
@@ -58,7 +64,7 @@ const budgetsLib = await import("../lib/expenses/budgets");
 // 那個模組只能在 Next 的請求情境裡用，standalone 腳本 import 就會炸。
 const db0 = await getDb();
 const testUsername = `qa-expenses-check-${Date.now()}`;
-const testPassword = "feature-check-only"; // 只是個佔位密碼，測完帳號就刪了，沒人會用它登入
+const testPassword = randomBytes(24).toString("base64url");
 const passwordHash = await bcrypt.hash(testPassword, 10);
 const tools = await db0.collection("toolsRegistry").find().map((t) => t.toolId as string).toArray();
 const userInsert = await db0.collection("users").insertOne({
@@ -69,6 +75,10 @@ const userInsert = await db0.collection("users").insertOne({
   isAdmin: false,
 });
 const userId = userInsert.insertedId;
+if (keepData) {
+  // 僅寫本機暫存目錄；不把可登入密碼放進報告或版本控制。
+  writeFileSync(path.join(os.tmpdir(), "expenses-feature-check-account.private.json"), JSON.stringify({ username: testUsername, password: testPassword, userId: userId.toHexString() }, null, 2), { mode: 0o600 });
+}
 
 // ── 小小的測試工具 ──────────────────────────────────────────────────────────
 const lines: string[] = [];
@@ -777,35 +787,38 @@ try {
     await categoriesSrv.deleteCategory(userId, target.id, { force: true }).catch(() => {});
   });
 } finally {
-  // ── 清乾淨：不管前面測試結果如何，把這個測試帳號跟它留下的所有 expenses 資料清掉 ──────
-  section("清理測試資料");
-  const db = await getDb();
-  const COLLECTIONS = [
-    "expenses.meta",
-    "expenses.categories",
-    "expenses.transactions",
-    "expenses.transfers",
-    "expenses.accounts",
-    "expenses.accountTypes",
-    "expenses.recurringRules",
-    "expenses.goals",
-    "expenses.budgets",
-    "expenses.trash",
-    "expenses.aiDrafts",
-    "expenses.pet",
-    "expenses.settings",
-  ];
-  let totalDeleted = 0;
-  for (const coll of COLLECTIONS) {
-    const result = await db.collection(coll).deleteMany({ userId });
-    totalDeleted += result.deletedCount;
+  // ── 預設清理；--keep-data 則保留專用測試帳號供人工檢查 ──────
+  if (keepData) {
+    section("保留測試資料供人工檢查");
+    log(`  帳號：${testUsername}（userId=${userId.toHexString()}）`);
+    log("  密碼另存於本機暫存目錄 expenses-feature-check-account.private.json，不寫入報告。");
+  } else {
+    section("清理測試資料");
+    const db = await getDb();
+    const COLLECTIONS = [
+      "expenses.meta",
+      "expenses.categories",
+      "expenses.transactions",
+      "expenses.transfers",
+      "expenses.accounts",
+      "expenses.accountTypes",
+      "expenses.recurringRules",
+      "expenses.goals",
+      "expenses.budgets",
+      "expenses.trash",
+      "expenses.aiDrafts",
+      "expenses.pet",
+      "expenses.settings",
+    ];
+    let totalDeleted = 0;
+    for (const coll of COLLECTIONS) {
+      const result = await db.collection(coll).deleteMany({ userId });
+      totalDeleted += result.deletedCount;
+    }
+    const userDeleted = await db.collection("users").deleteOne({ _id: userId });
+    const sessionsDeleted = await db.collection("sessions").deleteMany({ userId });
+    log(`  共清掉 ${totalDeleted} 筆 expenses 測試資料 ＋ ${userDeleted.deletedCount} 個測試帳號 ＋ ${sessionsDeleted.deletedCount} 筆 session（userId=${userId.toHexString()}）`);
   }
-  const userDeleted = await db.collection("users").deleteOne({ _id: userId });
-  const sessionsDeleted = await db.collection("sessions").deleteMany({ userId });
-  log(`  共清掉 ${totalDeleted} 筆 expenses 測試資料 ＋ ${userDeleted.deletedCount} 個測試帳號 ＋ ${sessionsDeleted.deletedCount} 筆 session（userId=${userId.toHexString()}）`);
-
-  // 不用 process.exit，讓 MongoClient 的連線自然關閉——getDb() 用的是 global 快取的
-  // client，這支腳本跑完進程就結束了，不用特地呼叫 close()。
 
   log(`\n──────────────────────────────`);
   log(`通過 ${passCount} 項，失敗 ${failCount} 項。`);

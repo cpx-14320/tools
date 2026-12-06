@@ -44,7 +44,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`inline-flex items-center justify-center gap-1.5 transition-colors ${pressEffect ? "active:scale-[0.97]" : ""} disabled:opacity-50 disabled:pointer-events-none ${VARIANT_CLASS[variant]} ${padding === "none" ? "" : VARIANT_PADDING[variant]} ${className}`}
+      className={(`inline-flex items-center justify-center gap-1.5 transition-colors ${pressEffect ? "active:scale-[0.97]" : ""} disabled:opacity-50 disabled:pointer-events-none ${VARIANT_CLASS[variant]} ${padding === "none" ? "" : VARIANT_PADDING[variant]} ${className}`).trim()}
       style={variant === "primary" ? { background: gradient.primary, ...style } : style}
       {...rest}
     >
@@ -71,7 +71,7 @@ export function ButtonLink({
   return (
     <Link
       href={href}
-      className={`inline-flex items-center justify-center gap-1.5 transition-colors ${pressEffect ? "active:scale-[0.97]" : ""} ${VARIANT_CLASS[variant]} ${VARIANT_PADDING[variant]} ${className}`}
+      className={(`inline-flex items-center justify-center gap-1.5 transition-colors ${pressEffect ? "active:scale-[0.97]" : ""} ${VARIANT_CLASS[variant]} ${VARIANT_PADDING[variant]} ${className}`).trim()}
       style={variant === "primary" ? { background: gradient.primary } : undefined}
     >
       {children}
@@ -124,20 +124,18 @@ export function SegmentedControl<T extends string>({
    *  "lg"（報表頁那組主分頁），但那組已經改回預設尺寸跟消費紀錄頁對齊，沒人用了就拿掉
    *  ——留著一個沒有呼叫端的尺寸，下次有人要調大小時會先猜錯該改哪裡。 */
   size?: "xs" | "sm";
-  appearance?: "default" | "notebook" | "sheet" | "modal";
+  appearance?: "default" | "modal";
 }) {
   const sizeClass = size === "xs" ? "px-2.5 py-1.5 text-xs" : "px-3.5 py-1.5 text-xs";
   return (
-    <div className={appearance === "modal" ? `${fullWidth ? "flex" : "inline-flex"} items-center gap-0.5 ${modalTabs.surface} ${className}` : appearance === "sheet" ? `inline-flex items-stretch gap-1 ${className}` : appearance === "notebook" ? `ex-notebook-tabs p-0.75 ${fullWidth ? "ex-notebook-tabs--full" : ""} ${className}` : `${fullWidth ? "flex" : "inline-flex"} items-center gap-0.5 ${segmentedControlSurface} ${className}`}>
+    <div className={`${fullWidth ? "flex" : "inline-flex"} items-center gap-0.5 ${appearance === "modal" ? modalTabs.surface : segmentedControlSurface} ${className}`.trim()}>
       {options.map((o) => (
         <button
           key={o.value}
           type="button"
           onClick={() => onChange(o.value)}
           aria-pressed={value === o.value}
-          className={appearance === "modal" ? `${fullWidth ? "flex-1" : ""} rounded-full font-medium transition-colors ${sizeClass} ${value === o.value ? modalTabs.active : modalTabs.inactive}` : appearance === "sheet" ? `min-w-20 rounded-t-xl px-5 py-2 text-sm font-medium transition-colors ${value === o.value ? "bg-[var(--ex-paper-solid,#FCFBFE)] text-[#9A82C8]" : "bg-[#F3EFFC] text-[#9C94C4]"}` : appearance === "notebook" ? `ex-notebook-tabs__option py-1.75 px-3.25  text-sm font-bold ${value === o.value ? tabActiveSolid : ""}` : `${fullWidth ? "flex-1" : ""} rounded-full  transition-colors ${sizeClass} ${
-            value === o.value ? tabActiveSolid : "text-[#9C94C4]"
-          }`}
+          className={`${fullWidth ? "flex-1" : ""} rounded-full ${appearance === "modal" ? "font-medium" : ""} transition-colors ${sizeClass} ${value === o.value ? (appearance === "modal" ? modalTabs.active : tabActiveSolid) : (appearance === "modal" ? modalTabs.inactive : "text-[#9C94C4]")}`.trim()}
         >
           {o.label}
         </button>
@@ -235,11 +233,11 @@ export function PillButton({
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex h-9 shrink-0 items-center gap-1 px-3.5 text-xs  transition-colors ${
+      className={(`inline-flex h-9 shrink-0 items-center gap-1 px-3.5 text-xs  transition-colors ${
         active
           ? `rounded-full border border-transparent ${tabActiveSolid}`
           : `${controlSurface} ${controlBackgroundHover} text-[#9C94C4]`
-      } ${className}`}
+      } ${className}`).trim()}
       {...rest}
     >
       {children}

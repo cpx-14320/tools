@@ -398,3 +398,8 @@ export function limitDateGroups<T>(groups: [string, T[]][], limit: number): [str
   }
   return out;
 }
+
+/** 記帳本的今天固定以台北時區計算，避免凌晨用 UTC 日期落到前一天。 */
+export function todayInTaipei(at = new Date()): string {
+  return at.toLocaleDateString("en-CA", { timeZone: "Asia/Taipei" });
+}

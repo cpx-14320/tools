@@ -312,7 +312,7 @@ export function DashboardView({
         <div>
             <div className="flex items-center justify-between">
               <NotebookHeading appearance="bookmark">收入來源</NotebookHeading>
-              <Link href={`/tools/expenses/transactions?${incomeDetailQuery}`} className="text-xs  text-[#9C94C4]">
+              <Link href={`/tools/expenses/transactions?${incomeDetailQuery}`} className="text-xs text-[#9C94C4]">
                 查看全部
               </Link>
             </div>
@@ -348,7 +348,7 @@ export function DashboardView({
         <div>
           <div className="flex items-center justify-between">
             <NotebookHeading appearance="bookmark">預算支出</NotebookHeading>
-            <Link href={`/tools/expenses/transactions?${budgetDetailQuery}`} className="text-xs  text-[#9C94C4]">
+            <Link href={`/tools/expenses/transactions?${budgetDetailQuery}`} className="text-xs text-[#9C94C4]">
               查看全部
             </Link>
           </div>
@@ -380,7 +380,7 @@ export function DashboardView({
                       <span className="rounded-full bg-[#FDEEF0] px-2 py-0.5 text-[11px] font-bold text-[#D1517E]">已超支</span>
                     )}
                     {budgetDaysLeft > 0 && (
-                      <span className="rounded-full bg-[#F3EFFC] px-2 py-0.5 text-[11px]  tabular-nums text-[#9A82C8]">
+                      <span className="rounded-full bg-[#F3EFFC] px-2 py-0.5 text-[11px] tabular-nums text-[#9A82C8]">
                         剩 {budgetDaysLeft} 天
                       </span>
                     )}
@@ -428,7 +428,7 @@ export function DashboardView({
           <div>
             <div className="flex items-center justify-between">
               <NotebookHeading appearance="bookmark">尚未設定預算</NotebookHeading>
-              <Link href="/tools/expenses/budgets" className="text-xs  text-[#9A82C8]">
+              <Link href="/tools/expenses/budgets" className="text-xs text-[#9A82C8]">
                 去設定
               </Link>
             </div>
@@ -468,7 +468,7 @@ export function DashboardView({
           <div>
             <div className="flex items-center justify-between">
               <NotebookHeading appearance="bookmark">存錢目標</NotebookHeading>
-              <Link href="/tools/expenses/goals" className="text-xs  text-[#9C94C4]">
+              <Link href="/tools/expenses/goals" className="text-xs text-[#9C94C4]">
                 查看全部
               </Link>
             </div>
@@ -507,7 +507,7 @@ export function DashboardView({
             <NotebookHeading appearance="bookmark">最近消費</NotebookHeading>
             {/* 「查看全部」帶的是現在看的那個月，跟上面兩區一致。這一區的內容允許跨月
                 （見上面 recentEnd 的說明），但「全部」指的是這個月的全部。 */}
-            <Link href={`/tools/expenses/transactions?${budgetDetailQuery}`} className="text-xs  text-[#9C94C4]">
+            <Link href={`/tools/expenses/transactions?${budgetDetailQuery}`} className="text-xs text-[#9C94C4]">
               查看全部
             </Link>
           </div>

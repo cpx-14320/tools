@@ -1,5 +1,6 @@
 "use client";
 
+import { todayInTaipei } from "@/lib/expenses/date-filter";
 import { useState } from "react";
 import { OptionChip, SegmentedControl } from "./button";
 import { Modal, Field, RequiredMark, fieldInputClass, ModalFooter } from "./modal";
@@ -16,10 +17,6 @@ import type { AccountDTO } from "@/lib/expenses/accounts";
 import type { AccountTypeDTO } from "@/lib/expenses/account-types";
 import type { SavingsGoalDTO } from "@/lib/expenses/goals";
 import { InlineIcon } from "./icon-avatar";
-
-function todayISO(): string {
-  return new Date().toISOString().slice(0, 10);
-}
 
 /** 這條規則記的是收支還是轉帳。轉帳不是支出也不是收入（錢只是從一個戶頭搬到另一個），
  *  所以它沒有分類，換成「從哪個帳戶、到哪個帳戶、手續費多少」。 */
@@ -98,7 +95,7 @@ export function RecurringRuleModal({
   const [note, setNote] = useState(initial?.note ?? "");
   const [frequencyUnit, setFrequencyUnit] = useState<RecurrenceFrequencyUnit>(initial?.frequencyUnit ?? "month");
   const [interval, setInterval_] = useState(initial ? String(initial.interval) : "1");
-  const [startDate, setStartDate] = useState(initial?.startDate ?? todayISO());
+  const [startDate, setStartDate] = useState(initial?.startDate ?? todayInTaipei());
   const [cycleCount, setCycleCount] = useState(initial?.cycleCount ? String(initial.cycleCount) : "");
   const [linkedGoalId, setLinkedGoalId] = useState(initial?.linkedGoalId ?? "");
   const [categoryBatchOpen, setCategoryBatchOpen] = useState(false);
@@ -256,11 +253,11 @@ export function RecurringRuleModal({
       ) : (
         <div>
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-xs  text-[#9C94C4]">
+            <span className="text-xs text-[#9C94C4]">
               分類
               <RequiredMark />
             </span>
-            {categoryId && <span className="text-xs  text-[#4A3B7C]">{categoryPath(categories, categoryId)}</span>}
+            {categoryId && <span className="text-xs text-[#4A3B7C]">{categoryPath(categories, categoryId)}</span>}
           </div>
           <CategoryGridPicker
             categories={categories}

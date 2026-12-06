@@ -34,7 +34,7 @@ export function BusyOverlay({
       <div className="flex min-w-[180px] flex-col items-center gap-3 rounded-2xl bg-white px-6 py-5 shadow-[0_12px_32px_-12px_rgba(154,130,200,0.5)]">
         {/* 轉圈用純 CSS 畫（border 其中一邊透明 + animate-spin），不另外載圖或動畫庫。 */}
         <span aria-hidden className="size-7 animate-spin rounded-full border-[3px] border-[#EDE6FB] border-t-[#6F5ED4]" />
-        <span className="text-sm  text-[#4A3B7C]">{label}</span>
+        <span className="text-sm text-[#4A3B7C]">{label}</span>
         {progress && progress.total > 1 && (
           <>
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F3EFFC]">

@@ -8,7 +8,7 @@ import { cardShadow, colors, notebookTheme } from "./theme";
 export function Card({ children, className = "", appearance = "default" }: { children: ReactNode; className?: string; appearance?: "default" | "notebook" | "paper" }) {
   return (
     <div
-      className={`${appearance === "notebook" ? "ex-notebook-card" : appearance === "paper" ? "ex-paper-surface" : `overflow-hidden rounded-2xl bg-white ${cardShadow}`} ${className}`}
+      className={(`${appearance === "notebook" ? "ex-notebook-card" : appearance === "paper" ? "ex-paper-surface" : `overflow-hidden rounded-2xl bg-white ${cardShadow}`} ${className}`).trim()}
       style={appearance === "paper" ? notebookTheme : appearance === "notebook" ? undefined : { border: `1px solid ${colors.border}` }}
     >
       {children}
@@ -17,5 +17,5 @@ export function Card({ children, className = "", appearance = "default" }: { chi
 }
 
 export function CardBody({ children, className = "", padding = "default" }: { children: ReactNode; className?: string; padding?: "default" | "compact" }) {
-  return <div className={`${padding === "compact" ? "p-3" : "p-4"} ${className}`}>{children}</div>;
+  return <div className={(`${padding === "compact" ? "p-3" : "p-4"} ${className}`).trim()}>{children}</div>;
 }

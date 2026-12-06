@@ -39,7 +39,7 @@ export function IconButton({
   return (
     <button
       type="button"
-      className={`grid shrink-0 place-items-center rounded-full transition-colors ${TONE_CLASS[tone]} ${className}`}
+      className={(`grid shrink-0 place-items-center rounded-full transition-colors ${TONE_CLASS[tone]} ${className}`).trim()}
       style={{ width: size, height: size }}
       {...rest}
     >

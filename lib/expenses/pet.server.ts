@@ -1,3 +1,4 @@
+import { todayInTaipei } from "./date-filter";
 import { ObjectId } from "mongodb";
 import { getDb } from "../mongodb";
 import { budgetForMonth, withLegacyCategoryBudgets } from "./budgets";
@@ -79,9 +80,7 @@ function collection() {
 }
 
 /** 跟固定收支那邊同一套：一律用台北時區的今天，不是伺服器所在時區的今天。 */
-export function todayInTaipei(): string {
-  return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Taipei" });
-}
+export { todayInTaipei } from "./date-filter";
 
 function toDTO(doc: PetDoc, justEarned: PetReward[] = [], today = todayInTaipei(), justHatched = false): PetStateDTO {
   const claimed = new Set(doc.claimedKeys);

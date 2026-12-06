@@ -8,6 +8,7 @@ export interface AccountLookupItem {
 
 export interface CategoryLookupItem {
   id: string;
+  kind?: "支出" | "收入";
   name: string;
   parentId?: string;
 }
@@ -94,10 +95,12 @@ export function parseBreakdownText(text: string | undefined): CSVBreakdownItem[]
 /** 消費紀錄轉成 CSV 文字（含標題列）；日期統一用純文字格式，避免 Excel 自動轉成日期序號跑版。
  *  明細欄沒有明細的紀錄就是空字串，匯入時可以原樣還原回來。
  *
- *  帳戶欄放最後：絕大多數的紀錄不會指定帳戶（記帳時那一欄本來就收在「更多」裡），放
+ *  第七欄收支類型用來區分收入、支出同名的分類；舊六欄檔仍可匯入唯一對應的分類。
+ *  帳戶欄保留原來的第六欄：絕大多數的紀錄不會指定帳戶（記帳時那一欄本來就收在「更多」裡），放
  *  前面只會讓整份檔案中間空一長條。帳戶跟分類一樣用名稱對應。 */
 export function transactionsToCSV(rows: CSVTransactionRow[], categories: CategoryLookupItem[], accounts: AccountLookupItem[] = []): string {
-  const header = ["日期", "分類", "金額", "備註", "明細", "帳戶"];
+  const header = ["日期", "分類", "金額", "備註", "明細", "帳戶", "收支類型"];
+  const kindById = new Map(categories.map((c) => [c.id, c.kind]));
   const accountNameById = new Map(accounts.map((a) => [a.id, a.name]));
   const lines = rows.map((t) =>
     [
@@ -107,6 +110,7 @@ export function transactionsToCSV(rows: CSVTransactionRow[], categories: Categor
       t.note ?? "",
       breakdownToText(t.breakdown),
       t.accountId ? (accountNameById.get(t.accountId) ?? "") : "",
+      kindById.get(t.categoryId) ?? "",
     ]
       .map(csvEscape)
       .join(","),
@@ -233,14 +237,15 @@ function matchCategory(categories: CategoryLookupItem[], cell: string): { catego
   if (sameName.length === 0) return { error: `找不到分類「${text}」` };
 
   if (parentName) {
-    const hit = sameName.find((c) => c.parentId && nameById.get(c.parentId) === parentName);
-    if (!hit) return { error: `找不到分類「${text}」——「${parentName}」底下沒有「${leafName}」` };
-    return { category: hit };
+    const hits = sameName.filter((c) => c.parentId && nameById.get(c.parentId) === parentName);
+    if (hits.length === 0) return { error: `找不到分類「${text}」——「${parentName}」底下沒有「${leafName}」` };
+    if (hits.length > 1) return { error: `分類路徑「${text}」同時用於收入與支出，請在第 7 欄「收支類型」填入「收入」或「支出」` };
+    return { category: hits[0] };
   }
 
   if (sameName.length > 1) {
     const paths = sameName.map((c) => (c.parentId ? `${nameById.get(c.parentId) ?? "?"} › ${c.name}` : `${c.name}（大分類）`));
-    return { error: `有 ${sameName.length} 個分類都叫「${leafName}」（${paths.join("、")}），請改填完整路徑` };
+    return { error: `有 ${sameName.length} 個分類都叫「${leafName}」（${paths.join("、")}），請改填完整路徑；若收入與支出同名，請在第 7 欄「收支類型」填入「收入」或「支出」` };
   }
   return { category: sameName[0] };
 }
@@ -254,17 +259,21 @@ export function parseTransactionsCSV(
   const dataRows = rows.slice(1); // 跳過標題列
   const results: ImportRowResult[] = dataRows.map((cols, idx) => {
     const rowNum = idx + 2;
-    const [dateText, categoryText, amountText, note, breakdownText, accountText] = cols;
+    const [dateText, categoryText, amountText, note, breakdownText, accountText, kindText] = cols;
+    const categoryKind = kindText?.trim();
+    if (categoryKind && categoryKind !== "收入" && categoryKind !== "支出") {
+      return { row: rowNum, ok: false, error: "收支類型只能填「收入」或「支出」" };
+    }
 
     const date = normalizeDateCell(dateText);
     if (!date || !isValidISODate(date)) {
       return { row: rowNum, ok: false, error: "日期格式不正確，需要 YYYY-MM-DD 且是存在的日期" };
     }
     const amount = Number(amountText);
-    if (!amountText || Number.isNaN(amount) || amount <= 0) {
+    if (!amountText || !Number.isFinite(amount) || amount <= 0) {
       return { row: rowNum, ok: false, error: "金額不是有效數字" };
     }
-    const matched = matchCategory(categories, categoryText ?? "");
+    const matched = matchCategory(categoryKind ? categories.filter((c) => c.kind === categoryKind) : categories, categoryText ?? "");
     if ("error" in matched) return { row: rowNum, ok: false, error: matched.error };
     const category = matched.category;
 
@@ -456,10 +465,10 @@ export type CSVTemplateKind = "transactions" | "categories" | "budgets";
 
 const CSV_TEMPLATES: Record<CSVTemplateKind, string[][]> = {
   transactions: [
-    ["日期", "分類", "金額", "備註", "明細", "帳戶"],
-    ["2026-01-05", "早餐", "120", "", "", "現金錢包"],
-    ["2026-01-05", "月票", "1200", "", "", ""],
-    ["2026-01-10", "月薪", "44000", "一月薪資", "本薪:+50000;勞健保:-6000", "銀行帳戶"],
+    ["日期", "分類", "金額", "備註", "明細", "帳戶", "收支類型"],
+    ["2026-01-05", "早餐", "120", "", "", "現金錢包", "支出"],
+    ["2026-01-05", "月票", "1200", "", "", "", "支出"],
+    ["2026-01-10", "月薪", "44000", "一月薪資", "本薪:+50000;勞健保:-6000", "銀行帳戶", "收入"],
   ],
   categories: [
     // 欄位順序跟「匯出分類」產生的檔案完全一致，匯出的檔案才能原樣改一改再匯回去。

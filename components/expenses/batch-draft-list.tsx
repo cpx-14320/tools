@@ -26,9 +26,9 @@ export function BatchDraftList<T>({
       {items.map((item, i) => (
         <div key={i} className="flex flex-col gap-2.5 rounded-2xl border border-[#ECE4FA] p-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs  text-[#9C94C4]">第 {i + 1} 則</span>
+            <span className="text-xs text-[#9C94C4]">第 {i + 1} 則</span>
             {items.length > 1 && (
-              <button type="button" onClick={() => onRemove(i)} className="text-xs  text-[#D1517E]">
+              <button type="button" onClick={() => onRemove(i)} className="text-xs text-[#D1517E]">
                 刪除
               </button>
             )}

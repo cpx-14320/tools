@@ -131,7 +131,7 @@ async function uniqueName(
 /** 哪些集合的「名稱」不能重複——還原時要先檢查、必要時改名。 */
 const NAME_SCOPED: Record<string, (doc: Document, userId: ObjectId) => Document> = {
   "expenses.categories": (doc, userId) => ({ userId, kind: doc.kind, parentId: doc.parentId ?? null }),
-  "expenses.accounts": (doc, userId) => ({ userId }),
+  "expenses.accounts": (_doc, userId) => ({ userId }),
   "expenses.accountTypes": (doc, userId) => ({ userId, kind: doc.kind }),
 };
 

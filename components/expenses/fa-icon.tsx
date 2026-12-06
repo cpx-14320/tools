@@ -13,5 +13,5 @@ export function FaIcon({
   /** 預設讀 globals.css 的 --icon 變數；需要不同顏色（例如按鈕裡的白色）才個別傳入覆蓋。 */
   className?: string;
 }) {
-  return <i aria-hidden="true" className={`fa-solid fa-${icon} ${className}`} style={{ fontSize: size, lineHeight: 1 }} />;
+  return <i aria-hidden="true" className={(`fa-solid fa-${icon} ${className}`).trim()} style={{ fontSize: size, lineHeight: 1 }} />;
 }

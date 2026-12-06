@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Card, CardBody } from "./card";
-import { deltaDirectionColor, spacing, text } from "./theme";
+import { spacing, text } from "./theme";
 import { InlineIcon } from "./icon-avatar";
 
 /** 摘要小標與首頁共用：圖示固定 24px，置於文字左側。 */
@@ -10,20 +10,7 @@ export function KpiLabel({ icon, children }: { icon?: string; children: ReactNod
     <p className={`flex min-w-0 items-center whitespace-nowrap ${spacing.tight} ${text.kpiLabel}`}><InlineIcon icon={icon} className="size-6" />{children}</p>
   ) : <p className={text.kpiLabel}>{children}</p>;
 }
-
-export const KPI_POSITIVE = "#2FAE82";
 export const KPI_NEGATIVE = "#D1517E";
-
-/** 舊版摘要差額同樣沿用上升紅、下降綠的共用方向色。 */
-export function DeltaText({ delta, pct }: { delta: number; pct: number | null }) {
-  if (pct === null) return null;
-  const isUp = delta >= 0;
-  return (
-    <span className="shrink-0 text-xs font-bold tabular-nums" style={{ color: deltaDirectionColor(delta) }}>
-      {isUp ? "▲" : "▼"} {Math.abs(pct).toFixed(0)}%
-    </span>
-  );
-}
 
 /** KPI 卡片：標籤跟漲跌幅同一行（標籤左、漲跌幅右），金額自己獨立一行在下面——
  *  漲跌幅緊貼大數字那排的話，百分比一大（例如 ▲850%）就會跟金額擠在一起、甚至把

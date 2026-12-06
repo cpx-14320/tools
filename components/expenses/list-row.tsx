@@ -7,7 +7,7 @@ import { cardShadow, notebookTheme, text, paperListTitle } from "./theme";
  *  帳戶類型、消費分類這幾頁的清單都是同一個外框，本來每頁各自複製一次這串 class。 */
 export function ListCard({ children, className = "", appearance = "default", embedded = false }: { children: ReactNode; className?: string; appearance?: "default" | "notebook" | "paper"; embedded?: boolean }) {
   return (
-    <div className={`${appearance === "notebook" ? "ex-notebook-category" : appearance === "paper" ? `ex-paper-surface ex-paper-list${embedded ? " ex-paper-list--embedded" : ""}` : `flex flex-col divide-y divide-[#F2EEFA] overflow-hidden rounded-2xl border border-[#ECE4FA] bg-white ${cardShadow}`} ${className}`} style={appearance === "paper" ? notebookTheme : undefined}>
+    <div className={(`${appearance === "notebook" ? "ex-notebook-category" : appearance === "paper" ? `ex-paper-surface ex-paper-list${embedded ? " ex-paper-list--embedded" : ""}` : `flex flex-col divide-y divide-[#F2EEFA] overflow-hidden rounded-2xl border border-[#ECE4FA] bg-white ${cardShadow}`} ${className}`).trim()} style={appearance === "paper" ? notebookTheme : undefined}>
       {children}
     </div>
   );
@@ -46,12 +46,12 @@ export function ListItem({ children, href, onClick, disabled, appearance = "defa
   const content = <>{children}{chevron && <span aria-hidden className={appearance === "paper" ? "ex-notebook-row__chevron text-2xl font-normal" : "shrink-0 text-[#C7BFE6]"}>›</span>}</>;
   if (href) return <Link href={href} className={className}>{content}</Link>;
   if (onClick && trailing) return (
-    <div className={`${className} ex-paper-list__row--actions`}>
+    <div className={(`${className} ex-paper-list__row--actions`).trim()}>
       <button type="button" disabled={disabled} role={role} aria-checked={ariaChecked} onClick={onClick} className="ex-paper-list__main gap-3 disabled:opacity-40">{content}</button>
       {trailing}
     </div>
   );
-  if (onClick) return <button type="button" disabled={disabled} role={role} aria-checked={ariaChecked} onClick={onClick} className={`${className} disabled:opacity-40`}>{content}</button>;
+  if (onClick) return <button type="button" disabled={disabled} role={role} aria-checked={ariaChecked} onClick={onClick} className={(`${className} disabled:opacity-40`).trim()}>{content}</button>;
   return <div className={className}>{content}</div>;
 }
 

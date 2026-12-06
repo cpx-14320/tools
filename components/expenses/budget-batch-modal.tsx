@@ -102,7 +102,7 @@ export function BudgetBatchModal({
             type="button"
             disabled={fillAll.trim() === ""}
             onClick={() => setAmounts(Object.fromEntries(categories.map((c) => [c.id, fillAll.trim()])))}
-            className="shrink-0 rounded-full bg-[#F3EFFC] px-3.5 py-2 text-xs  text-[#9A82C8] disabled:opacity-40"
+            className="shrink-0 rounded-full bg-[#F3EFFC] px-3.5 py-2 text-xs text-[#9A82C8] disabled:opacity-40"
           >
             一次填入
           </button>
