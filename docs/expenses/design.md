@@ -538,6 +538,6 @@ AmountKeypad共用文字標籤補font-medium，期初餘額及其他鍵盤欄位
 
 ### 2026-12-07 養成入口與元件清理
 
-養成場景右側中央使用三顆純圖示按鈕（簽到／商店／背包），圖示沿用原素材，視覺文字隱藏但保留 aria-label／title。按鈕 size-12、圖示48px、gap-2，移除白色背景與背景模糊，場景內 right-3、top-1/2；底部四入口移除，食物列下移並保留底部導覽空間。食物列一次顯示3.5格，以可視寬度扣除三個gap-2後除以3.5，第四格露出一半提示橫向滑動。服裝／背景／狀態統一從背包進入。
+養成食物列上方靠右橫排三顆純圖示按鈕（簽到／商店／背包），圖示沿用原素材，視覺文字隱藏但保留 aria-label／title。按鈕 size-12、圖示48px、gap-2，移除白色背景與背景模糊，入口與食物列共用 absolute inset-x-3 bottom-24 的定位容器、上下 gap-2，保留底部導覽空間。食物列一次顯示4.5格，以可視寬度扣除四個gap-2後除以4.5，第五格露出一半提示橫向滑動。服裝／背景／狀態統一從背包進入。
 
 SegmentedControl 目前只保留 default／modal 兩種實際外觀；已刪除無呼叫端的 notebook／sheet 分支及對應 CSS。資料列、頁首、日期、標籤沿用既有共用元件，不另加覆蓋 CSS。元件頁 styles 中目前 spacingAudit／gapAudit 已按現行 notebook.css 更新；spacingMigrationAudit 是歷史搬移紀錄，兩者不要混看。
