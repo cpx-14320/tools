@@ -53,6 +53,7 @@ function AiKeyModalBody({ open, onClose }: { open: boolean; onClose: () => void 
               取消
             </Button>
             <Button
+              variant="confirm"
               disabled={!canSave}
               onClick={() => {
                 save(draft);

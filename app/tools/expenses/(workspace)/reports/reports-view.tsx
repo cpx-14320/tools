@@ -614,9 +614,8 @@ export function ReportsView({
                       組成的。版面跟支出／收入那張完全一樣（日期一列、底下一份圖示＋名稱＋
                       金額的清單），四個分頁點下去看到的才是同一種東西。 */}
                   {selectedAssetPoint && (
-                    <Card appearance="paper" className="mt-4"><CardBody className="pb-0">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className={text.body}>{periodRangeLabel(selectedAssetPoint)}</p>
+                    <div className="mt-4 flex flex-col gap-2"><p className="text-xs text-[#9C94C4]">{periodRangeLabel(selectedAssetPoint)}</p><Card appearance="paper"><CardBody className="pb-0">
+                      <div className="flex items-center justify-end gap-2">
                         <p
                           className="shrink-0 text-sm font-bold tabular-nums"
                           style={{ color: selectedAssetPoint.value < 0 ? KPI_NEGATIVE : "#4A3B7C" }}
@@ -634,7 +633,7 @@ export function ReportsView({
                           ))}
                         </ListCard>
                       )}
-                    </CardBody></Card>
+                    </CardBody></Card></div>
                   )}
                 </CardBody>
               </Card>
@@ -838,11 +837,10 @@ export function ReportsView({
                   併進「其他」的那份收合版）、跟總計——手機沒辦法 hover 看明細，點開
                   才是唯一能看到完整拆項的地方。 */}
               {(selectedPoint || selectedIncomePoint || selectedExpensePoint) && (
-                <Card appearance="paper" className="mt-4"><CardBody className="pb-0">
+                <div className="mt-4 flex flex-col gap-2"><p className="text-xs text-[#9C94C4]">{periodRangeLabel(selectedPoint ?? selectedIncomePoint ?? selectedExpensePoint!)}</p><Card appearance="paper"><CardBody className="pb-0">
                   {selectedPoint && (
                     <>
-                      <div className="flex items-center justify-between gap-2">
-                        <p className={text.body}>{periodRangeLabel(selectedPoint)}</p>
+                      <div className="flex items-center justify-end gap-2">
                         <p className="shrink-0 text-sm font-bold tabular-nums text-[#4A3B7C]">{formatCurrency(selectedPoint.total)}</p>
                       </div>
                       <ListCard appearance="paper" embedded className="mt-4">
@@ -857,7 +855,6 @@ export function ReportsView({
                     <>
                       {/* 只留日期：右邊原本再寫一次「結餘 NT$ ◯◯」，但長條上方本來就標著
                           那一期的結餘，底下又分「收入」「支出」兩段列出來，同一個數字講三次。 */}
-                      <p className={text.body}>{periodRangeLabel(selectedIncomePoint ?? selectedExpensePoint!)}</p>
                       {selectedIncomePoint && selectedIncomePoint.byCategory.length > 0 && (
                         <div className={DETAIL_LIST}>
                           <p className={text.label}>收入 {formatCurrency(selectedIncomePoint.total)}</p>
@@ -880,7 +877,7 @@ export function ReportsView({
                       )}
                     </>
                   )}
-                </CardBody></Card>
+                </CardBody></Card></div>
               )}
             </CardBody>
           </Card>

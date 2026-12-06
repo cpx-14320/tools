@@ -194,7 +194,7 @@ export function SelectionBar({
             {action.label}
           </button>
         ))}
-        <button type="button" disabled={disabled} onClick={onDelete} className={`text-xs font-bold ${dangerText} disabled:opacity-40`}>
+        <button type="button" disabled={disabled} onClick={onDelete} className={`text-xs ${dangerText} disabled:opacity-40`}>
           {deleteLabel}
         </button>
       </div>

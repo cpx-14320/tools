@@ -32,10 +32,9 @@ function DeltaCell({
   const diff = current - previous;
   if (diff === 0) return null;
   const isUp = diff > 0;
-  // 基準是 0 的時候百分比沒有意義（除以 0），退回顯示金額而不是印出 ∞ 或空白——
-  // 那一格本來就有差額，只是沒辦法用比例表示。
+  // 比較金額為0時不能計算百分比；維持使用者選擇，不混入金額。
   const pct = previous === 0 ? null : (diff / Math.abs(previous)) * 100;
-  const label = mode === "percent" && pct !== null ? `${Math.abs(pct).toFixed(0)}%` : formatCurrency(Math.abs(diff));
+  const label = mode === "percent" ? (pct === null ? "無法計算" : `${Math.abs(pct).toFixed(0)}%`) : formatCurrency(Math.abs(diff));
   return (
     <span className="mt-0.5 block text-[10px]  tabular-nums" style={{ color: deltaDirectionColor(diff) }}>
       {isUp ? "▲" : "▼"} {label}

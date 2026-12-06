@@ -455,3 +455,7 @@ ModalFooter與儲存同列的刪除按鈕沿用Button padding=none，移除HTML�
 
 ### 2026-12-06 計算鍵、徽章與窄螢幕簡化
 金額鍵盤等號以Tailwind bg-[#6F5ED4]取代inline漸層；OptionChip虛線新增字色改#9C94C4。設定頁待確認徽章使用mt-1 px-3 py-1.5。移除記帳本TSX中max-[360px]變體與notebook.css 360px媒體區塊，維持一般版型尺寸；max-w-[360px]彈窗寬度上限並非斷點，保留。
+
+
+### 2026-12-06 彈窗與報表互動修正
+AI金鑰入口改前往設定API Key並加底線，AI解析／寫入與金鑰儲存採confirm純色#6F5ED4。選取列刪除移除font-bold，待確認徽章px-3 py-1 mt-2。共用問號24px、內圖16px。SegmentedControl／ChoiceChip移除文字hover，比較PillButton保留背景hover而不改字色。圖表共用捲動容器補滑鼠拖曳，5px門檻避免誤觸長條選取；觸控原生捲動保留。年度對照百分比遇比較值0改無法計算，不回退金額，顯示方式明確標差額。趨勢點選日期移至明細卡片外、text-xs #9C94C4，與卡片gap-2。紙張上下統一--ex-paper-cap高度，頂部border-image左右固定切片減少紙角變形；孔距88px、起點80px，標籤維持較高層級。定存／對帳因固定小鍵盤與表單空間維持滿版。

@@ -198,7 +198,7 @@ export function AiComposeModal({
             <button type="button" onClick={reset} className="text-xs  text-[#9C94C4]">
               重新輸入
             </button>
-            <Button disabled={busy || pending.length === 0 || unclassified.length > 0} onClick={commit}>
+            <Button variant="confirm" disabled={busy || pending.length === 0 || unclassified.length > 0} onClick={commit}>
               {busy ? "寫入中…" : `寫入 ${pending.length} 筆`}
             </Button>
           </div>
@@ -215,7 +215,7 @@ export function AiComposeModal({
             >
               取消
             </Button>
-            <Button disabled={busy || scanning || input.trim().length === 0} onClick={parse}>
+            <Button variant="confirm" disabled={busy || scanning || input.trim().length === 0} onClick={parse}>
               {busy ? "解析中…" : "解析"}
             </Button>
           </div>
@@ -293,8 +293,8 @@ export function AiComposeModal({
             最多 20 筆。每筆用逗號或換行分開。可用「昨天」或「前天」，未填日期時使用今天。請確認解析出的分類。
           </p>
           {/* 沒金鑰不擋著不讓用——目前本來就是模擬解析。但要讓人找得到設定的地方。 */}
-          <button type="button" onClick={onOpenKeyModal} className="self-start text-xs  text-[#9C94C4]">
-            {hasKey ? "已設定 API Key，點這裡更換" : "目前是模擬解析 · 設定 API Key"}
+          <button type="button" onClick={onOpenKeyModal} className="self-start text-xs text-[#9C94C4] underline underline-offset-2">
+            {hasKey ? "前往設定 API Key" : "目前是模擬解析 · 前往設定 API Key"}
           </button>
         </>
       )}

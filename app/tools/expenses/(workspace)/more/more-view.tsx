@@ -109,7 +109,7 @@ export function MoreView({
                   <span className={`ex-notebook-row__title ${text.rowTitle}`}>{item.label}</span>
                   <span className="ex-notebook-row__description mt-1 text-xs font-normal">{item.desc}</span>
                   {item.href === "/tools/expenses/recurring" && pendingCount > 0 && (
-                    <span className="ex-notebook-count mt-1 px-3 py-1.5 text-xs font-normal ex-notebook-count--notice">{pendingCount} 筆待確認</span>
+                    <span className="ex-notebook-count px-3 py-1 mt-2 text-xs font-normal ex-notebook-count--notice">{pendingCount} 筆待確認</span>
                   )}
                 </span>
                 <span aria-hidden="true" className="ex-notebook-row__chevron text-2xl font-normal">›</span>

@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useRef, type ReactNode } from "react";
 import type { TrendPoint } from "@/lib/expenses/transactions";
 import { categoryColorHex } from "@/lib/expenses/categories";
 import { colors, deltaDirectionColor } from "./theme";
@@ -15,8 +17,32 @@ const MIN_COLUMN_WIDTH = 48;
  *  （不會因為改成 inline 排版就縮成內容寬度）。長條那排跟底下的標籤排在同一個捲動容器
  *  裡，兩排才會一起移動、永遠對齊。 */
 function ChartScroller({ children }: { children: ReactNode }) {
+  const drag = useRef({ pointer: -1, startX: 0, scrollLeft: 0, moved: false });
   return (
-    <div className="no-scrollbar -mx-1 overflow-x-auto px-1">
+    <div className="no-scrollbar -mx-1 cursor-grab overflow-x-auto px-1 select-none active:cursor-grabbing"
+      onPointerDown={(event) => {
+        if (event.pointerType !== "mouse" || event.button !== 0) return;
+        drag.current = { pointer: event.pointerId, startX: event.clientX, scrollLeft: event.currentTarget.scrollLeft, moved: false };
+      }}
+      onPointerMove={(event) => {
+        const state = drag.current;
+        if (state.pointer !== event.pointerId) return;
+        if (event.buttons !== 1) { state.pointer = -1; return; }
+        const distance = event.clientX - state.startX;
+        if (!state.moved && Math.abs(distance) < 5) return;
+        if (!state.moved) event.currentTarget.setPointerCapture(event.pointerId);
+        state.moved = true;
+        event.currentTarget.scrollLeft = state.scrollLeft - distance;
+      }}
+      onPointerUp={() => { drag.current.pointer = -1; }}
+      onPointerCancel={() => { drag.current.pointer = -1; drag.current.moved = false; }}
+      onClickCapture={(event) => {
+        if (!drag.current.moved) return;
+        event.preventDefault();
+        event.stopPropagation();
+        drag.current.moved = false;
+      }}
+    >
       <div className="w-max min-w-full">
         {children}
       </div>

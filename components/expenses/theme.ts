@@ -69,7 +69,8 @@ export const controlSurface = "rounded-full border border-[var(--ex-line,#D5C7ED
 export const segmentedControlSurface = `${controlSurface} min-h-9 p-[3px]`;
 
 /** 與隱碼按鈕相同的滑入效果；停用的按鈕不反白，也可供按鈕連結使用。 */
-export const controlHover = "not-disabled:hover:bg-[#F3EFFC] not-disabled:hover:text-[#9A82C8]";
+export const controlBackgroundHover = "not-disabled:hover:bg-[#F3EFFC]";
+export const controlHover = `${controlBackgroundHover} not-disabled:hover:text-[#9A82C8]`;
 
 /** 字級規範——直接當 className 字串用（比照既有 categoryColorClass 的用法），
  *  避免每個頁面自己決定標題/內文要多大、顏色深淺不一致。 */
@@ -187,7 +188,7 @@ export const notebookTheme = {
 export const modalTabs = {
   surface: "rounded-full bg-[#F3EFFC] p-1",
   active: "bg-white text-[#6F5FD6] shadow-[0_2px_8px_-2px_rgba(111,95,214,0.4)]",
-  inactive: "text-[#9C94C4] hover:text-[#6F5FD6]",
+  inactive: "text-[#9C94C4]",
 } as const;
 
 /** 彈窗選項與使用中標記共用的強調色，與頁面品牌紫分開。 */

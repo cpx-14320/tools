@@ -69,7 +69,7 @@ export function YearPickerModal({
             拿來做決定的數字；「多了 38%」則是在基數差很多的年份之間才看得出意義（今年
             才開始記帳的分類，金額差不大但比例會很誇張）。兩個都留著讓使用者自己選，
             比替他決定一個好。 */}
-        <p className={`mb-2 ${text.label}`}>顯示方式</p>
+        <p className={`mb-2 ${text.label}`}>差額顯示方式</p>
         <SegmentedControl appearance="modal"
           className="self-start"
           value={mode}

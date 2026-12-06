@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes, ComponentPropsWithoutRef, ReactNode } from "react";
 import Link from "next/link";
-import { activeSolid, controlHover, controlSurface, segmentedControlSurface, modalTabs, modalAccent, gradient } from "./theme";
+import { activeSolid, controlHover, controlBackgroundHover, controlSurface, segmentedControlSurface, modalTabs, modalAccent, gradient } from "./theme";
 
 type Variant = "primary" | "confirm" | "secondary" | "ghost" | "dashed";
 
@@ -131,8 +131,8 @@ export function SegmentedControl<T extends string>({
           type="button"
           onClick={() => onChange(o.value)}
           aria-pressed={value === o.value}
-          className={appearance === "modal" ? `${fullWidth ? "flex-1" : ""} rounded-full font-medium transition-colors ${sizeClass} ${value === o.value ? modalTabs.active : modalTabs.inactive}` : appearance === "sheet" ? `min-w-20 rounded-t-xl px-5 py-2 text-sm font-medium transition-colors ${value === o.value ? "bg-[var(--ex-paper-solid,#FCFBFE)] text-[#9A82C8]" : "bg-[#F3EFFC] text-[#9C94C4] hover:text-[#9A82C8]"}` : appearance === "notebook" ? `ex-notebook-tabs__option py-1.75 px-3.25  text-sm font-bold ${value === o.value ? activeSolid : ""}` : `${fullWidth ? "flex-1" : ""} rounded-full  transition-colors ${sizeClass} ${
-            value === o.value ? activeSolid : "text-[#9C94C4] hover:text-[#9A82C8]"
+          className={appearance === "modal" ? `${fullWidth ? "flex-1" : ""} rounded-full font-medium transition-colors ${sizeClass} ${value === o.value ? modalTabs.active : modalTabs.inactive}` : appearance === "sheet" ? `min-w-20 rounded-t-xl px-5 py-2 text-sm font-medium transition-colors ${value === o.value ? "bg-[var(--ex-paper-solid,#FCFBFE)] text-[#9A82C8]" : "bg-[#F3EFFC] text-[#9C94C4]"}` : appearance === "notebook" ? `ex-notebook-tabs__option py-1.75 px-3.25  text-sm font-bold ${value === o.value ? activeSolid : ""}` : `${fullWidth ? "flex-1" : ""} rounded-full  transition-colors ${sizeClass} ${
+            value === o.value ? activeSolid : "text-[#9C94C4]"
           }`}
         >
           {o.label}
@@ -200,7 +200,7 @@ export function ChoiceChip({
       type="button"
       onClick={onClick}
       className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs  tabular-nums transition-colors ${
-        active ? activeSolid : "bg-[#F3EFFC] text-[#9C94C4] hover:text-[#9A82C8]"
+        active ? activeSolid : "bg-[#F3EFFC] text-[#9C94C4]"
       }`}
     >
       {children}
@@ -232,7 +232,7 @@ export function PillButton({
       className={`inline-flex h-9 shrink-0 items-center gap-1 px-3.5 text-xs  transition-colors ${
         active
           ? `rounded-full border border-transparent ${activeSolid}`
-          : `${controlSurface} ${controlHover} text-[#9C94C4]`
+          : `${controlSurface} ${controlBackgroundHover} text-[#9C94C4]`
       } ${className}`}
       {...rest}
     >
