@@ -56,7 +56,7 @@ export function PetModal({
   // expenses-mobile-shell.tsx），transform 會讓它變成底下所有 fixed 子孫的定位基準，
   // 所以直接畫在原地、用 fixed inset-0，量到的就是卡片的框——底部導覽列也是靠同一招。
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center px-5" onClick={onClose}>
+    <div className="ex-modal fixed inset-0 z-50 flex items-center justify-center px-5" onClick={onClose}>
       <div className="absolute inset-0 bg-[#2B1B46]/55" />
       {/* pt-7：標題緞帶是騎在框的上緣上的（絕對定位、往上凸一半），這裡先把整塊往下推，
           不然緞帶會被彈窗容器切掉。 */}
@@ -103,7 +103,7 @@ export function PetModal({
           className="pointer-events-none absolute inset-x-0 top-0 mx-auto grid h-[52px] w-[240px] place-items-center bg-contain bg-center bg-no-repeat"
           style={{ backgroundImage: 'url("/expenses/pet-modal_title.png")' }}
         >
-          <span className="pb-0.5 text-base font-bold text-[#5B3B8C]">{title}</span>
+          <span className="pb-0.5 text-base font-medium text-[#5B3B8C]">{title}</span>
         </div>
 
         {/* 關閉鈕：壓在右上角，跟緞帶同一條水平線。 */}

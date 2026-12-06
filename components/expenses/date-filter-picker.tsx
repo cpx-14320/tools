@@ -6,6 +6,7 @@ import { useDateFilter } from "@/components/expenses/date-filter-context";
 import { DatePickerModal } from "@/components/expenses/date-picker-modal";
 import { DateRangePickerModal } from "@/components/expenses/date-range-picker-modal";
 import { Modal } from "@/components/expenses/modal";
+import { controlHover, controlSurface, modalAccent } from "@/components/expenses/theme";
 import {
   DATE_FILTER_PRESETS,
   applyDateFilterPreset,
@@ -99,11 +100,11 @@ function PeriodNav({
   nextDisabled?: boolean;
 }) {
   const arrowClass =
-    "grid size-6 shrink-0 place-items-center rounded-full text-[#9C94C4] hover:bg-[#F3EFFC] hover:text-[#6F5FD6] disabled:pointer-events-none disabled:text-[#DDD6F3]";
+    `grid size-6 shrink-0 place-items-center rounded-full text-[#9C94C4] ${controlHover} disabled:pointer-events-none disabled:text-[#DDD6F3]`;
   const hasArrows = Boolean(onPrev || onNext);
   return (
     <div
-      className={`flex shrink-0 items-center gap-1 rounded-full border border-[#ECE4FA] bg-white py-1 ${
+      className={`flex shrink-0 items-center gap-1 ${controlSurface} py-1 ${
         hasArrows ? "pl-1 pr-2" : "px-3"
       }`}
     >
@@ -113,11 +114,11 @@ function PeriodNav({
         </button>
       )}
       {onLabelClick ? (
-        <button type="button" onClick={onLabelClick} className="whitespace-nowrap text-sm font-semibold tabular-nums text-[#4A3B7C]">
+        <button type="button" onClick={onLabelClick} className="whitespace-nowrap text-sm font-bold tabular-nums text-[#4A3B7C]">
           {label}
         </button>
       ) : (
-        <span className="whitespace-nowrap text-sm font-semibold tabular-nums text-[#4A3B7C]">{label}</span>
+        <span className="whitespace-nowrap text-sm font-bold tabular-nums text-[#4A3B7C]">{label}</span>
       )}
       {hasArrows && (
         <button
@@ -233,8 +234,8 @@ export function DateFilterPicker({ className = "", actions }: { className?: stri
                 className={`px-4 py-3 text-left ${active ? "bg-[#F9F7FE]" : ""}`}
               >
                 <div className="flex items-center justify-between">
-                  <span className={`text-sm font-medium ${active ? "text-[#6F5FD6]" : "text-[#4A3B7C]"}`}>{opt.label}</span>
-                  {active && <span className="text-xs font-semibold text-[#6F5FD6]">使用中</span>}
+                  <span className={`text-sm font-medium ${active ? modalAccent.text : "text-[#4A3B7C]"}`}>{opt.label}</span>
+                  {active && <span className={`text-xs font-medium ${modalAccent.text}`}>使用中</span>}
                 </div>
               </button>
             );

@@ -3,14 +3,15 @@
 import { useState } from "react";
 import { TOAST, useToast } from "@/components/expenses/toast";
 import { PageHeader } from "@/components/expenses/page-header";
-import { ListRow } from "@/components/expenses/list-row";
+import { ListCard, ListRow } from "@/components/expenses/list-row";
 import { BudgetModal } from "@/components/expenses/budget-modal";
 import { BudgetBatchModal, type BudgetBatchItem } from "@/components/expenses/budget-batch-modal";
+import { NotebookSheet } from "@/components/expenses/notebook";
 import { StickyToolbar } from "@/components/expenses/sticky-toolbar";
 import { SelectionBar, SelectionDot, SelectionToggle, useSelection } from "@/components/expenses/selection-bar";
 import { ConfirmModal } from "@/components/expenses/confirm-modal";
 import { useBusy } from "@/components/expenses/busy";
-import { cardShadow, text } from "@/components/expenses/theme";
+import { dangerText, text, spacing } from "@/components/expenses/theme";
 import { budgetForMonth, isLegacyRule, rulesForCategory, withLegacyCategoryBudgets, type BudgetRuleDTO } from "@/lib/expenses/budgets";
 import { topLevelCategories, categoryColorClass, type CategoryDTO } from "@/lib/expenses/categories";
 import { formatCurrency, formatYearMonth } from "@/lib/format";
@@ -25,7 +26,7 @@ type EditTarget = { category: CategoryDTO; rule?: BudgetRuleDTO };
 
 /** 預算設定頁——列出所有支出分類，每個分類底下直接攤開它設過的幾筆「從某月起多少」。
  *
- *  版面刻意跟「收支分類」那一頁長一樣：主分類一列，它的細項列在同一張卡底下的淡色
+ *  版面使用共用紙張清單：主分類一列，歷史設定以較矮的單列放在同一張卡底下的
  *  區塊裡。那一頁的細項是子分類，這一頁的細項是生效月份，但「點主分類列＝新增一筆、
  *  點細項＝編輯那一筆」的操作是同一套。
  *
@@ -44,6 +45,7 @@ export function BudgetsView({ initialCategories, initialRules }: { initialCatego
   const [editing, setEditing] = useState<EditTarget | null>(null);
   const [batchOpen, setBatchOpen] = useState(false);
   const [clearConfirm, setClearConfirm] = useState(false);
+  const [deleteRule, setDeleteRule] = useState<BudgetRuleDTO | null>(null);
 
   async function handleSave(yearMonth: string, amount: number) {
     if (!editing) return;
@@ -72,10 +74,10 @@ export function BudgetsView({ initialCategories, initialRules }: { initialCatego
   }
 
   async function handleDeleteRule(ruleId: string) {
-    const data: { rules?: BudgetRuleDTO[] } = await fetch(`/api/expenses/budgets?id=${ruleId}`, { method: "DELETE" })
-      .then((res) => res.json())
-      .catch(() => ({}));
-    if (data.rules) setRules(data.rules);
+    const res = await fetch(`/api/expenses/budgets?id=${ruleId}`, { method: "DELETE" });
+    const data: { rules?: BudgetRuleDTO[]; error?: string } = await res.json();
+    if (!res.ok || !data.rules) throw new Error(data.error ?? "刪除預算設定失敗");
+    setRules(data.rules);
     showToast(TOAST.deleted);
   }
 
@@ -145,10 +147,10 @@ export function BudgetsView({ initialCategories, initialRules }: { initialCatego
   const thisMonth = currentYearMonth();
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="ex-notebook-page flex flex-col gap-4">
       {/* 標題跟「選取」排同一列一起釘在頂端（跟帳戶類型、存錢目標那幾頁同一套）：
           分類多的時候要編的那一張卡常常在最下面，勾完之後動作鍵還在最上面。 */}
-      <StickyToolbar>
+      <StickyToolbar appearance="notebook">
         <PageHeader
           flush
           title="預算設定"
@@ -172,70 +174,65 @@ export function BudgetsView({ initialCategories, initialRules }: { initialCatego
         )}
       </StickyToolbar>
 
+      <NotebookSheet>
       {expenseCategories.length === 0 ? (
         <p className={text.faint}>沒有可設定預算的支出分類。先到「收支分類」新增。</p>
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className={`flex flex-col ${spacing.section}`}>
           {expenseCategories.map((c) => {
             const history = rulesForCategory(effectiveRules, c.id);
             const current = budgetForMonth(effectiveRules, c.id, thisMonth);
             return (
-              <div key={c.id} className={`overflow-hidden rounded-2xl border border-[#ECE4FA] bg-white ${cardShadow}`}>
+              <ListCard key={c.id} appearance="paper">
                 <ListRow
+                  appearance="paper"
                   icon={c.icon}
                   iconClassName={categoryColorClass[c.color]}
                   name={c.name}
                   leading={selection.selecting ? <SelectionDot selected={selection.selectedIds.has(c.id)} /> : undefined}
-                  // 右邊是「這個月實際生效的金額」，不是最後一筆設定——最後一筆有可能是
-                  // 設在未來的月份，那筆現在還沒生效。
+                  // 顯示當月生效金額，未來才生效的設定仍保留在下方歷史列。
                   right={
-                    <span className={current && current > 0 ? "tabular-nums text-sm font-semibold text-[#4A3B7C]" : `text-sm ${text.faint}`}>
+                    <span className={current && current > 0 ? "tabular-nums text-sm font-bold text-[#4A3B7C]" : "text-sm " + text.faint}>
                       {current === undefined ? "未設定" : current > 0 ? formatCurrency(current) : "停止設定預算"}
                     </span>
                   }
                   onClick={() => (selection.selecting ? selection.toggle(c.id) : setEditing({ category: c }))}
                 />
-
-                {/* 設過的幾筆直接攤在分類名稱下方，不用點進去才看得到「幾月改成多少」。
-                    排法跟收支分類頁的子項目同一套（淡色區塊＋分隔線）。 */}
                 {history.length > 0 && (
-                  <div className="flex flex-col divide-y divide-[#F2EEFA] border-t border-[#ECE4FA] bg-[#F9F7FE]">
+                  <div className="ex-paper-sublist">
                     {history.map((rule) => {
-                      // 舊版存在分類身上的預算會補成一筆沒有生效月份的虛擬規則，資料庫裡
-                      // 沒有這一筆可以刪或改；設一筆新的就會蓋過它。
                       const legacy = isLegacyRule(rule);
                       return (
-                        <div key={rule.id} className="flex items-center gap-3 px-4 py-3">
-                          {/* 選取模式中這幾列只是資訊：這時候要做的是「挑分類」，讓人點進
-                              單筆編輯會把剛勾好的一批丟在半路（而且下面那顆刪除也跟工具列
-                              上的「清除預算」撞在一起）。 */}
-                          <button
-                            type="button"
-                            disabled={legacy || selection.selecting}
-                            onClick={() => setEditing({ category: c, rule })}
-                            className="flex min-w-0 flex-1 items-center justify-between gap-3 text-left"
-                          >
-                            <span className={text.body}>{legacy ? "改版前的設定" : `${formatYearMonth(rule.effectiveFrom)} 起`}</span>
-                            <span className="shrink-0 tabular-nums text-sm font-medium text-[#4A3B7C]">
-                              {rule.amount > 0 ? formatCurrency(rule.amount) : "停止設定預算"}
+                        <ListRow
+                          key={rule.id}
+                          appearance="paper"
+                          compact
+                          disabled={legacy || selection.selecting}
+                          name={legacy ? "改版前的設定" : formatYearMonth(rule.effectiveFrom) + " 起"}
+                          right={
+                            <span className="flex flex-wrap items-center justify-end gap-2">
+                              <span className="tabular-nums">{rule.amount > 0 ? formatCurrency(rule.amount) : "停止設定預算"}</span>
+                              {legacy && <span className={text.muted}>沿用中</span>}
                             </span>
-                          </button>
-                          {legacy && <span className={`shrink-0 text-xs ${text.faint}`}>沿用中</span>}
-                          {!legacy && !selection.selecting && (
-                            <button type="button" onClick={() => handleDeleteRule(rule.id)} className="shrink-0 text-xs font-medium text-[#D1517E]">
+                          }
+                          onClick={() => setEditing({ category: c, rule })}
+                          trailing={!legacy && !selection.selecting ? (
+                            <button type="button" onClick={() => setDeleteRule(rule)} className={"shrink-0 self-stretch text-xs  " + dangerText}>
                               刪除
                             </button>
-                          )}
-                        </div>
+                          ) : undefined}
+                        />
                       );
                     })}
                   </div>
                 )}
-              </div>
+              </ListCard>
             );
           })}
         </div>
       )}
+
+      </NotebookSheet>
 
       <BudgetModal
         // key 綁在「哪個分類、哪一筆」上，換一個目標再開時彈窗裡的月份跟金額才會是
@@ -262,6 +259,14 @@ export function BudgetsView({ initialCategories, initialRules }: { initialCatego
         currentAmounts={Object.fromEntries(expenseCategories.map((c) => [c.id, budgetForMonth(effectiveRules, c.id, thisMonth)]))}
         onClose={() => setBatchOpen(false)}
         onSave={handleBatchSave}
+      />
+
+      <ConfirmModal
+        open={deleteRule !== null}
+        title="刪除這筆預算設定？"
+        message={deleteRule ? formatYearMonth(deleteRule.effectiveFrom) + " 起的設定將刪除，各月份會依其他既有設定計算預算。消費紀錄會保留。" : ""}
+        onConfirm={async () => { if (deleteRule) await handleDeleteRule(deleteRule.id); }}
+        onClose={() => setDeleteRule(null)}
       />
 
       <ConfirmModal

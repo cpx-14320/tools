@@ -6,7 +6,7 @@ import { useUndoDelete } from "@/components/expenses/use-undo-delete";
 import { PageHeader } from "@/components/expenses/page-header";
 import { FloatingAddButton } from "@/components/expenses/floating-add-button";
 import { SegmentedControl, Badge } from "@/components/expenses/button";
-import { cardShadow, text } from "@/components/expenses/theme";
+import { text, spacing } from "@/components/expenses/theme";
 import { CategoryModal, type CategoryModalDraft } from "@/components/expenses/category-modal";
 import { CategoryBatchModal, type CategoryBatchItem } from "@/components/expenses/category-batch-modal";
 import { AccountPickerModal } from "@/components/expenses/account-picker-modal";
@@ -20,7 +20,8 @@ import { type AccountTypeDTO } from "@/lib/expenses/account-types";
 import { SelectionBar, SelectionDot, SelectionToggle, useSelection } from "@/components/expenses/selection-bar";
 import { SortArrows, SortToggle } from "@/components/expenses/sort-controls";
 import { StickyToolbar } from "@/components/expenses/sticky-toolbar";
-import { ListRow } from "@/components/expenses/list-row";
+import { NotebookSheet } from "@/components/expenses/notebook";
+import { ListCard, ListRow } from "@/components/expenses/list-row";
 import { topLevelCategories, subCategoriesOf, categoryColorClass, isSystemCategory, type CategoryDTO, type CategoryKind } from "@/lib/expenses/categories";
 
 /** 編輯既有分類／子分類用（點清單裡的一列開啟）；新增（不管頂層還是子分類）都走下面的
@@ -343,7 +344,7 @@ export function CategoriesView({
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="ex-notebook-page ex-notebook-categories flex flex-col gap-4">
       {/* 篩選圖示擺在標題右邊，跟明細頁同一顆、同一個位置——兩頁問的是同一件事
           （這份清單現在只看什麼），擺在不同地方會讓人每頁重找一次。
           有設條件時圖示轉紫，一眼看得出清單是被篩過的。 */}
@@ -421,7 +422,7 @@ export function CategoriesView({
               setAccountFilter("");
             }}
             className={`w-full rounded-2xl border px-4 py-3 text-left text-sm transition-colors ${
-              unassignedOnly ? "border-[#6F5FD6] bg-[#F3EFFC] font-medium text-[#6F5FD6]" : "border-[#ECE4FA] bg-white text-[#4A3B7C]"
+              unassignedOnly ? "border-[#9A82C8] bg-[#F3EFFC]  text-[#9A82C8]" : "border-[#ECE4FA] bg-white text-[#4A3B7C]"
             }`}
           >
             顯示不指定的分類
@@ -442,7 +443,7 @@ export function CategoriesView({
                     setUnassignedOnly(false);
                   }}
                   className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
-                    active ? "border-[#6F5FD6] bg-[#F3EFFC] font-medium text-[#6F5FD6]" : "border-[#ECE4FA] bg-white text-[#4A3B7C]"
+                    active ? "border-[#9A82C8] bg-[#F3EFFC]  text-[#9A82C8]" : "border-[#ECE4FA] bg-white text-[#4A3B7C]"
                   }`}
                 >
                   {a.name}
@@ -492,7 +493,7 @@ export function CategoriesView({
 
       {/* 這一列捲動時釘在卡片頂端：清單很長，排序／選取模式的「完成」在最上面，不釘住
           的話滑到底調整完要整頁滑回去才按得到（見 StickyToolbar）。 */}
-      <StickyToolbar>
+      <StickyToolbar appearance="notebook">
         <div className="flex items-center justify-between gap-2">
         <SegmentedControl
           value={kind}
@@ -555,117 +556,125 @@ export function CategoriesView({
       )}
       </StickyToolbar>
 
-      {parents.length === 0 ? (
-        // 篩掉之後變空的，要講清楚是「被篩掉」不是「沒有分類」——不然使用者會以為
-        // 自己的分類不見了（明細頁踩過同一個坑）。
-        <p className={text.faint}>
-          {filterCount > 0 ? "沒有符合篩選條件的分類。" : `還沒有任何${kind}分類，點右下角的＋建立第一個`}
-        </p>
-      ) : (
-        <div className="flex flex-col gap-3">
-          {parents.map((c) => {
-            const subs = subCategoriesOf(categories, c.id);
-            const sortableIndex = sortable.indexOf(c);
-            return (
-              // 排序／選取模式下系統分類整張淡掉：它們位置固定、也刪不掉，淡化是讓人
-              // 一眼看出「這張不用管」，而不是讓他去找為什麼那一列沒有箭頭／沒有勾選圈。
-              <div
-                key={c.id}
-                className={`overflow-hidden rounded-2xl border border-[#ECE4FA] bg-white ${cardShadow} ${
-                  (sorting || selection.selecting) && isSystemCategory(c) ? "opacity-50" : ""
-                }`}
-              >
-                <ListRow
-                  icon={c.icon}
-                  iconClassName={categoryColorClass[c.color]}
-                  name={
-                    isSystemCategory(c) ? (
-                      <span className="flex items-center gap-1.5">
-                        {c.name}
-                        <Badge>系統</Badge>
-                      </span>
-                    ) : (
-                      c.name
-                    )
-                  }
-                  // 排序模式下右邊換成 ↑↓：筆數跟箭頭擠在一起會太滿，而且排序時在意的
-                  // 是順序不是筆數。主分類只在同一個收支分頁裡面移動（parents 已經篩過 kind）。
-                  right={
-                    // 排序模式：能動的顯示 ↑↓，系統分類什麼都不顯示——那個「0 筆紀錄」在
-                    // 這個模式下既不能按也不是重點，留著只是噪音。
-                    sorting ? (
-                      isSystemCategory(c) ? undefined : (
-                        <SortArrows
-                          onUp={() => move(sortable, sortableIndex, -1)}
-                          onDown={() => move(sortable, sortableIndex, 1)}
-                          canUp={sortableIndex > 0}
-                          canDown={sortableIndex < sortable.length - 1}
-                        />
-                      )
-                    ) : (
-                      <span className={text.muted}>{totalCount(c.id)} 筆紀錄</span>
-                    )
-                  }
-                  // 系統分類（未分類、手續費）一律不給勾：它們刪不掉，給打勾圓點只是讓人
-                  // 勾了一輪才在刪除時被打回票（跟 selectableIds、sortable 同一條規則）。
-                  // 連圓點都不畫，而不是畫了點了沒反應——看得到的勾選框按不動更讓人困惑。
-                  leading={selection.selecting && !isSystemCategory(c) ? <SelectionDot selected={selection.selectedIds.has(c.id)} /> : undefined}
-                  onClick={
-                    sorting ? undefined : () => (selection.selecting ? (isSystemCategory(c) ? undefined : selection.toggle(c.id)) : setModal(c))
-                  }
-                />
+      <NotebookSheet>
+        {parents.length === 0 ? (
+          // 篩掉之後變空的，要講清楚是「被篩掉」不是「沒有分類」——不然使用者會以為
+          // 自己的分類不見了（明細頁踩過同一個坑）。
+          <p className={text.faint}>
+            {filterCount > 0 ? "沒有符合篩選條件的分類。" : `還沒有任何${kind}分類，點右下角的＋建立第一個`}
+          </p>
+        ) : (
+          <div className={`flex flex-col ${spacing.section}`}>
+            {parents.map((c) => {
+              const subs = subCategoriesOf(categories, c.id);
+              const sortableIndex = sortable.indexOf(c);
+              return (
+                // 排序／選取模式下系統分類整張淡掉：它們位置固定、也刪不掉，淡化是讓人
+                // 一眼看出「這張不用管」，而不是讓他去找為什麼那一列沒有箭頭／沒有勾選圈。
+                <div key={c.id}>
+                  <ListCard
+                    appearance="paper"
+                    className={`${
+                      (sorting || selection.selecting) && isSystemCategory(c) ? "opacity-50" : ""
+                    }`}
+                  >
+                    <ListRow
+                      appearance="paper"
+                      icon={c.icon}
+                      iconClassName={categoryColorClass[c.color]}
+                      name={
+                        isSystemCategory(c) ? (
+                          <span className="flex items-center gap-1.5">
+                            {c.name}
+                            <Badge>系統</Badge>
+                          </span>
+                        ) : (
+                          c.name
+                        )
+                      }
+                      // 排序模式下右邊換成 ↑↓：筆數跟箭頭擠在一起會太滿，而且排序時在意的
+                      // 是順序不是筆數。主分類只在同一個收支分頁裡面移動（parents 已經篩過 kind）。
+                      right={
+                        // 排序模式：能動的顯示 ↑↓，系統分類什麼都不顯示——那個「0 筆紀錄」在
+                        // 這個模式下既不能按也不是重點，留著只是噪音。
+                        sorting ? (
+                          isSystemCategory(c) ? undefined : (
+                            <SortArrows
+                              onUp={() => move(sortable, sortableIndex, -1)}
+                              onDown={() => move(sortable, sortableIndex, 1)}
+                              canUp={sortableIndex > 0}
+                              canDown={sortableIndex < sortable.length - 1}
+                            />
+                          )
+                        ) : (
+                          <span className={text.muted}>{totalCount(c.id)} 筆紀錄</span>
+                        )
+                      }
+                      // 系統分類（未分類、手續費）一律不給勾：它們刪不掉，給打勾圓點只是讓人
+                      // 勾了一輪才在刪除時被打回票（跟 selectableIds、sortable 同一條規則）。
+                      // 連圓點都不畫，而不是畫了點了沒反應——看得到的勾選框按不動更讓人困惑。
+                      leading={selection.selecting && !isSystemCategory(c) ? <SelectionDot selected={selection.selectedIds.has(c.id)} /> : undefined}
+                      onClick={
+                        sorting ? undefined : () => (selection.selecting ? (isSystemCategory(c) ? undefined : selection.toggle(c.id)) : setModal(c))
+                      }
+                    />
 
-                {subs.length > 0 && (
-                  <div className="flex flex-col divide-y divide-[#F2EEFA] border-t border-[#ECE4FA] bg-[#F9F7FE]">
-                    {subs.map((sub, subIndex) => (
-                      // 選取模式下子分類整列淡掉、點不動：它的勾選狀態完全跟著上面那個
-                      // 主分類（見 selectableIds 的說明），自己不是一個可以單獨勾的對象。
-                      // 淡化跟系統分類同一種處理——讓人一眼看出「這幾列不用管」，而不是
-                      // 去找為什麼點了沒反應。
-                      <div key={sub.id} className={selection.selecting && !isSystemCategory(c) ? "opacity-55" : ""}>
-                        <ListRow
-                          name={sub.name}
-                          // 子項目的 ↑↓ 只在 subs（同一個主分類底下）裡面移動，不會跨到別的分類。
-                          right={
-                            sorting ? (
-                              <SortArrows
-                                onUp={() => move(subs, subIndex, -1)}
-                                onDown={() => move(subs, subIndex, 1)}
-                                canUp={subIndex > 0}
-                                canDown={subIndex < subs.length - 1}
-                              />
-                            ) : (
-                              <span className={text.muted}>{counts[sub.id] ?? 0} 筆</span>
-                            )
-                          }
-                          // 圓點照畫，但顯示的是主分類的狀態：勾了主分類就看得到「底下這幾個
-                          // 也會一起」，不用自己推敲刪除會波及什麼。
-                          leading={
-                            selection.selecting && !isSystemCategory(c) ? <SelectionDot selected={selection.selectedIds.has(c.id)} /> : undefined
-                          }
-                          onClick={sorting || selection.selecting ? undefined : () => setModal(sub)}
-                        />
+                    {subs.length > 0 && (
+                      <div className="ex-paper-sublist ex-paper-sublist--detail">
+                        {subs.map((sub, subIndex) => (
+                          // 選取模式下子分類整列淡掉、點不動：它的勾選狀態完全跟著上面那個
+                          // 主分類（見 selectableIds 的說明），自己不是一個可以單獨勾的對象。
+                          // 淡化跟系統分類同一種處理——讓人一眼看出「這幾列不用管」，而不是
+                          // 去找為什麼點了沒反應。
+                          <div key={sub.id} className={selection.selecting && !isSystemCategory(c) ? "opacity-55" : ""}>
+                            <ListRow
+                              appearance="paper"
+                              compact
+                              name={sub.name}
+                              // 子項目的 ↑↓ 只在 subs（同一個主分類底下）裡面移動，不會跨到別的分類。
+                              right={
+                                sorting ? (
+                                  <SortArrows
+                                    onUp={() => move(subs, subIndex, -1)}
+                                    onDown={() => move(subs, subIndex, 1)}
+                                    canUp={subIndex > 0}
+                                    canDown={subIndex < subs.length - 1}
+                                  />
+                                ) : (
+                                  <span className="tabular-nums">{counts[sub.id] ?? 0} 筆</span>
+                                )
+                              }
+                              // 圓點照畫，但顯示的是主分類的狀態：勾了主分類就看得到「底下這幾個
+                              // 也會一起」，不用自己推敲刪除會波及什麼。
+                              leading={
+                                selection.selecting && !isSystemCategory(c) ? <SelectionDot selected={selection.selectedIds.has(c.id)} /> : undefined
+                              }
+                              onClick={sorting || selection.selecting ? undefined : () => setModal(sub)}
+                            />
+                          </div>
+                        ))}
                       </div>
-                    ))}
-                  </div>
-                )}
+                    )}
 
-                {!selection.selecting && !sorting && (
-                  <div className="border-t border-[#ECE4FA] px-4 py-2">
-                    <button
-                      type="button"
-                      onClick={() => setBatchTarget({ parentId: c.id })}
-                      className="text-xs font-medium text-[#6F5FD6] hover:underline"
-                    >
-                      ＋ 新增子項目
-                    </button>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
+                  </ListCard>
+
+                  {!selection.selecting && !sorting && (
+                    <div className="ex-notebook-category__add mt-3 ml-2">
+                      <button
+                        type="button"
+                        onClick={() => setBatchTarget({ parentId: c.id })}
+                        className="text-xs  text-[#9A82C8] hover:underline"
+                      >
+                        ＋ 新增子項目
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </NotebookSheet>
     </div>
   );
 }

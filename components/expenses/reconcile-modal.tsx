@@ -73,11 +73,11 @@ export function ReconcileModal({
       <div className="rounded-2xl bg-[#F9F7FE] p-4">
         <div className="flex items-center justify-between text-sm">
           <span className={text.muted}>系統算出來的餘額</span>
-          <span className="tabular-nums font-semibold text-[#4A3B7C]">{formatCurrency(currentBalance)}</span>
+          <span className="tabular-nums font-bold text-[#4A3B7C]">{formatCurrency(currentBalance)}</span>
         </div>
         <div className="mt-2 flex items-center justify-between text-sm">
           <span className={text.muted}>你輸入的實際餘額</span>
-          <span className="tabular-nums font-semibold text-[#4A3B7C]">{formatCurrency(Number.isFinite(actual) ? actual : 0)}</span>
+          <span className="tabular-nums font-bold text-[#4A3B7C]">{formatCurrency(Number.isFinite(actual) ? actual : 0)}</span>
         </div>
         <div className="mt-3 border-t border-[#ECE4FA] pt-3 text-sm">
           {adjustment === null ? (
@@ -85,8 +85,8 @@ export function ReconcileModal({
           ) : (
             <p className="text-[#4A3B7C]">
               差額會補成一筆
-              <span className="font-semibold">{adjustment.kind === "收入" ? "收入" : "支出"}</span>
-              <span className="ml-1 font-semibold tabular-nums">{formatCurrency(adjustment.amount)}</span>
+              <span className="font-bold">{adjustment.kind === "收入" ? "收入" : "支出"}</span>
+              <span className="ml-1 font-bold tabular-nums">{formatCurrency(adjustment.amount)}</span>
             </p>
           )}
         </div>
@@ -99,7 +99,7 @@ export function ReconcileModal({
               這筆調整算在哪一類
               <RequiredMark />
             </span>
-            {categoryId && <span className="text-xs font-medium text-[#4A3B7C]">{categoryPath(categories, categoryId)}</span>}
+            {categoryId && <span className="text-xs  text-[#4A3B7C]">{categoryPath(categories, categoryId)}</span>}
           </div>
           <CategoryGridPicker categories={categories} kind={adjustment.kind} value={categoryId} onChange={setCategoryId} />
         </div>

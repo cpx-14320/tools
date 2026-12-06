@@ -1,0 +1,196 @@
+/* 記帳本手帳外觀；紙張背景由 .ex-notebook-skin 啟用，清單可透過元件獨立選用。 */
+.ex-notebook-skin, .ex-paper-skin, .ex-paper-panel { background-color: var(--ex-cover); background-image: var(--ex-bg); background-size: var(--ex-bg-size); color: var(--ex-ink); }
+.ex-notebook-skin main, .ex-paper-skin main { scrollbar-width: thin; scrollbar-color: #bca5da #efe6fa; }
+.ex-settings { min-width: 0; }
+.ex-settings__header { position: relative; z-index: 2; min-height: 116px; isolation: isolate; }
+/* 頁面主標共用首頁的白色文字外框；不設定字級、字重或版面間距。 */
+.ex-page-title-outline { -webkit-text-stroke: var(--ex-title-outline-width, 5px) var(--ex-title-outline-color, #fff); paint-order: stroke fill; filter: var(--ex-title-outline-shadow, drop-shadow(0 3px 1px #a58cc54d)); }
+/* 白色描邊向外延伸，標題容器微調內距以對齊下方內容。 */
+.ex-settings__title { display: flex; align-items: center; gap: 8px; width: fit-content; letter-spacing: .06em; color: var(--ex-title); }
+.ex-settings__hero { position: absolute; z-index: -1; right: -3px; bottom: calc(-1 * var(--ex-header-paper-overlap)); width: 54%; max-width: 205px; height: 120px; background: url("/expenses/setting-hero.png") center bottom / contain no-repeat; pointer-events: none; }
+.ex-settings__header::after { content: ""; position: absolute; bottom: 7px; left: 30px; width: 69px; height: 20px; transform: rotate(-12deg); border: 2px solid #ffffffd9; background-color: #f8d4e8; background-image: repeating-linear-gradient(90deg, transparent 0 8px, #ffffff8a 8px 16px), repeating-linear-gradient(0deg, transparent 0 8px, #ffffff8a 8px 16px); box-shadow: 0 2px 3px #8063a333; }
+
+/* 上／中／下：固定紙角，中段按內容重複，不把整張圖拉高。 */
+.ex-notebook-sheet { position: relative; isolation: isolate; }
+.ex-notebook-sheet::before { content: ""; position: absolute; z-index: -1; inset: 7px -1px -5px 4px; border: 2px solid #b29bdc; border-radius: 18px 12px 18px 10px; background: #d8c9ef; box-shadow: 0 0 0 3px #fff, 0 5px 6px #89709d26; transform: skewY(.65deg); }
+.ex-notebook-sheet__top, .ex-notebook-sheet__bottom { display: block; height: var(--ex-paper-cap); background-size: 100% 100%; background-repeat: no-repeat; }
+.ex-notebook-sheet__top { background-image: var(--ex-paper-top); }
+.ex-notebook-sheet__bottom { background-image: var(--ex-paper-bottom); }
+.ex-notebook-sheet__body { display: flex; flex-direction: column; background-image: var(--ex-paper-middle); background-size: 100% auto; background-repeat: repeat-y; }
+.ex-notebook-sheet__rings { position: absolute; z-index: 2; pointer-events: none; top: 49px; bottom: 23px; left: -3px; width: 18px; background: radial-gradient(ellipse 8px 5px at 9px 7px, #f7f0ff 0 45%, #ab8bd9 48% 72%, white 75% 96%, transparent 100%) 0 0 / 18px 55px repeat-y; }
+.ex-notebook-sheet__indexes { position: absolute; z-index: -1; top: 48px; right: -4px; bottom: 30px; width: 17px; display: flex; flex-direction: column; justify-content: space-around; pointer-events: none; }
+.ex-notebook-sheet__indexes i { height: 40px; background: #c6b0ef; border: 2px solid white; border-radius: 0 6px 6px 0; box-shadow: 1px 2px 2px #8063a333; }
+.ex-notebook-sheet__indexes i:nth-child(2) { background: #ffe1a4; }
+.ex-notebook-sheet__indexes i:nth-child(3) { background: #efb9dc; }
+
+/* 左／中／右：端點不變形，中段可依 HTML 標題寬度延展。 */
+.ex-notebook-section { min-width: 0; }
+.ex-notebook-label { position: relative; z-index: 1; display: flex; width: fit-content; max-width: calc(100% + 9px); margin: 0 0 5px -9px; color: var(--ex-ink); }
+.ex-notebook-label__left, .ex-notebook-label__right { flex: 0 0 var(--ex-label-cap); background-repeat: no-repeat; background-size: 100% 100%; }
+.ex-notebook-label__left { background-image: var(--ex-label-left); }
+.ex-notebook-label__right { background-image: var(--ex-label-right); }
+.ex-notebook-label__middle { min-width: 0; min-height: var(--ex-label-height); display: flex; align-items: center; gap: 6px; padding: 5px 0; background-image: var(--ex-label-middle); background-repeat: repeat-x; background-size: auto 100%; }
+.ex-notebook-label__middle > span:last-child { overflow-wrap: anywhere; }
+.ex-notebook-label .ex-notebook-icon { width: 26px; height: 26px; }
+
+/* 設定分組使用 CSS 直線紙標籤，文字與內容高度自然延伸。 */
+.ex-notebook-label--plain, .ex-settings .ex-notebook-section__heading .ex-notebook-label:not(.ex-notebook-label--bookmark) { max-width: 100%; margin: 0 0 8px; transform: translate(var(--ex-heading-offset-x), var(--ex-heading-offset-y)); border: 1px solid var(--ex-line); background: var(--ex-section-label-bg); box-shadow: 2px 2px 0 var(--ex-line); }
+.ex-notebook-label--plain :is(.ex-notebook-label__left, .ex-notebook-label__right), .ex-settings .ex-notebook-section__heading .ex-notebook-label:not(.ex-notebook-label--bookmark) :is(.ex-notebook-label__left, .ex-notebook-label__right) { display: none; }
+.ex-notebook-label--plain .ex-notebook-label__middle, .ex-settings .ex-notebook-section__heading .ex-notebook-label:not(.ex-notebook-label--bookmark) .ex-notebook-label__middle { min-height: 0; padding: 5px 12px; background-image: none; }
+/* 純 CSS 書籤貼紙：左端平直、右端 V 形內凹剪口，HTML 文字決定寬高。 */
+.ex-notebook-section__heading--bookmark { min-width: 0; }
+.ex-notebook-label--bookmark { isolation: isolate; max-width: 100%; margin: 0 0 8px; transform: translate(var(--ex-heading-offset-x), var(--ex-heading-offset-y)); filter: drop-shadow(2px 2px 0 var(--ex-line)); }
+.ex-notebook-label--bookmark::before, .ex-notebook-label--bookmark::after { content: ""; position: absolute; pointer-events: none; clip-path: polygon(0 0, 100% 0, calc(100% - var(--ex-bookmark-cut)) 50%, 100% 100%, 0 100%); }
+.ex-notebook-label--bookmark::before { z-index: -2; inset: 0; background: var(--ex-line); }
+.ex-notebook-label--bookmark::after { z-index: -1; inset: 1px; background: var(--ex-section-label-bg); }
+.ex-notebook-label--bookmark :is(.ex-notebook-label__left, .ex-notebook-label__right) { display: none; }
+.ex-notebook-label--bookmark .ex-notebook-label__middle { min-height: var(--ex-bookmark-height); padding: var(--ex-bookmark-padding-block) calc(var(--ex-bookmark-padding-inline) + var(--ex-bookmark-cut)) var(--ex-bookmark-padding-block) var(--ex-bookmark-padding-inline); background-image: none; }
+
+.ex-notebook-icon { display: inline-block; width: var(--ex-row-icon); height: var(--ex-row-icon); flex-shrink: 0; background: center / contain no-repeat; }
+.ex-notebook-list { position: relative; display: flex; flex-direction: column; }
+.ex-notebook-list, .ex-paper-surface { min-width: 0; overflow: hidden; border: 1px solid var(--ex-line); border-radius: var(--ex-list-radius); background: var(--ex-paper); box-shadow: var(--ex-list-shadow); }
+.ex-notebook-row { display: flex; width: 100%; min-height: 66px; align-items: center; text-align: left; color: var(--ex-ink); transition: background-color .15s ease; }
+.ex-notebook-list > .ex-notebook-row + .ex-notebook-row { border-top: 1px dashed var(--ex-line); }
+.ex-notebook-row:is(a, button):not(:disabled):hover, .ex-notebook-row:has(input:not(:disabled)):hover { background: var(--ex-hover); }
+.ex-notebook-row:is(a, button):focus-visible, .ex-notebook-row:has(input:focus-visible) { outline: 2px solid var(--ex-brand); outline-offset: -3px; border-radius: 10px; }
+.ex-notebook-row__copy { flex: 1; min-width: 0; }
+.ex-notebook-row__title { display: block; overflow-wrap: anywhere; }
+.ex-notebook-row__description { display: block; color: #9C94C4; overflow-wrap: anywhere; }
+.ex-notebook-row__chevron { flex-shrink: 0; color: #9C94C4; }
+.ex-notebook-count { flex-shrink: 0; border-radius: 999px; background: #e9ddfa; color: var(--ex-brand); white-space: nowrap; }
+.ex-notebook-row__copy > .ex-notebook-count { display: inline-block; }
+.ex-notebook-count--notice { color: #bb4c7b; background: #fce2ef; }
+.ex-notebook-status { flex-shrink: 0; color: var(--ex-muted); white-space: nowrap; }
+.ex-notebook-status--ready { color: #408c7b; }
+.ex-notebook-section--danger .ex-notebook-row__title { color: var(--ex-danger); }
+.ex-notebook-section--danger .ex-notebook-row:hover { background: #fff0f5; }
+.ex-notebook-section--danger .ex-notebook-row { min-height: 60px; }
+
+.ex-mobile-nav { position: relative; display: flex; align-items: center; justify-content: space-around; padding: var(--ex-nav-padding, 8px) var(--ex-nav-padding, 8px) calc(var(--ex-nav-padding, 8px) + env(safe-area-inset-bottom)); border: 0; border-top: var(--ex-nav-line-width, 3px) solid var(--ex-line, #ECE4FA); border-radius: 0 0 18px 18px; background: white; }
+.ex-mobile-nav a { display: flex; min-width: 0; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 0; border: 0; border-radius: 12px; }
+.ex-mobile-nav a:focus-visible { outline: 2px solid var(--ex-brand, #9A82C8); outline-offset: 1px; }
+.ex-notebook-nav { background: #fffcff; box-shadow: 0 0 0 1px #c8b4e6, 0 -3px 14px #8765ac1f; }
+
+/* 子頁沿用共用標題、卡片、分頁和工具列，只切換手帳外觀。 */
+.ex-notebook-page { min-width: 0; }
+/* 字級與字重由共用元件的 Tailwind class 維護，不在此外覆寫 utility。 */
+
+.ex-notebook-page-header { position: relative; display: flex; align-items: center; gap: 8px; min-height: 77px; isolation: isolate; }
+.ex-notebook-page-header > div { min-width: 0; flex: 1; }
+.ex-notebook-page-title { color: var(--ex-title); overflow-wrap: anywhere; }
+.ex-notebook-back { display: grid; flex: 0 0 34px; height: 36px; place-items: center; border: 2px solid white; border-radius: 12px; background: var(--ex-hover); color: var(--ex-brand); box-shadow: 0 0 0 1px var(--ex-line), 0 3px 0 #d5c2eb; }
+.ex-notebook-back:hover { background: white; }
+.ex-notebook-back:focus-visible { outline: 2px solid var(--ex-brand); outline-offset: 3px; }
+.ex-notebook-page-header__art { position: absolute; z-index: -1; bottom: -2px; right: 9px; transform: rotate(10deg); pointer-events: none; }
+.ex-notebook-page-header__art .ex-notebook-icon { width: 34px; height: 34px; }
+
+.ex-notebook-toolbar { transition: background-color .15s ease, box-shadow .15s ease; }
+.ex-notebook-toolbar[data-stuck="true"] { background: var(--ex-sticky); box-shadow: 0 3px 0 var(--ex-line), 0 7px 12px -8px #7e659c4d; }
+.ex-notebook-tabs { display: inline-flex; align-items: stretch; gap: 3px; border: 1px solid var(--ex-line); border-radius: 15px 15px 7px 7px; background: var(--ex-paper); box-shadow: 0 2px 0 #ded1f1; }
+.ex-notebook-tabs--full { display: flex; width: 100%; }
+.ex-notebook-tabs__option { flex: 1; min-width: 0; border: 1px solid transparent; border-radius: 11px 11px 5px 5px; color: var(--ex-muted); white-space: nowrap; transition: background-color .15s ease; }
+.ex-notebook-tabs__option:not([aria-pressed="true"]):hover { background: var(--ex-hover); color: var(--ex-brand); }
+.ex-notebook-tabs__option[aria-pressed="true"] { border-color: white; color: white; box-shadow: 0 0 0 1px #b29bdc, inset 0 0 0 1px #ffffff8a; }
+.ex-notebook-tabs__option:focus-visible { outline: 2px solid var(--ex-brand); outline-offset: 2px; }
+
+.ex-notebook-category { display: flex; min-width: 0; flex-direction: column; }
+.ex-notebook-item { display: flex; width: 100%; min-width: 0; align-items: center; gap: 7px; text-align: left; color: var(--ex-ink); }
+.ex-notebook-item:is(button, a):not(:disabled):hover { background: var(--ex-hover); }
+.ex-notebook-item:is(button, a):focus-visible { outline: 2px solid var(--ex-brand); outline-offset: 2px; border-radius: 10px; }
+.ex-notebook-item__name { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.ex-notebook-item__name .ex-notebook-label { --ex-label-cap: 12px; --ex-label-height: 34px; max-width: calc(100% + 6px); margin: 0 0 0 -6px; }
+.ex-notebook-item__meta { flex-shrink: 0; max-width: 40%; text-align: right; }
+.ex-notebook-item__meta > span { color: var(--ex-muted); }
+.ex-notebook-subitems { position: relative; border: 1px solid var(--ex-line); border-radius: 8px; background: var(--ex-paper); box-shadow: 0 3px 0 #ded1f1; }
+.ex-notebook-subitems > div + div { border-top: 1px dashed var(--ex-line); }
+.ex-notebook-item--nested { gap: 8px; }
+.ex-notebook-item--nested > :nth-child(1):not(.ex-notebook-item__name) { flex-shrink: 0; }
+.ex-notebook-category__add { border-radius: 8px; background: var(--ex-hover); }
+.ex-notebook-category__add button { display: block; width: 100%; text-align: left; }
+
+.ex-notebook-card { min-width: 0; overflow: hidden; border: 1px solid var(--ex-line); border-radius: 12px 20px 12px 10px; background: var(--ex-paper); box-shadow: 0 3px 0 #ded1f1; }
+.ex-notebook-data-controls { display: flex; flex-direction: column; gap: 16px; }
+.ex-notebook-data-kinds { min-width: 0; }
+.ex-notebook-data-kinds > button { min-width: 0; padding-inline: 5px; }
+.ex-notebook-data-panels { display: flex; flex-direction: column; gap: var(--ex-section-gap); }
+.ex-notebook-data .ex-notebook-list > div { min-width: 0; padding: 16px 12px; }
+.ex-notebook-data-dates { display: grid; width: 100%; min-width: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ex-notebook-data-dates label { min-width: 0; }
+.ex-notebook-data-summary { width: 100%; border-top: 1px dashed var(--ex-line); border-bottom: 1px dashed var(--ex-line); }
+.ex-notebook-import-intro { width: 100%; }
+.ex-notebook-import-intro > .ex-notebook-icon { float: right; width: 48px; height: 48px; margin: 0 0 8px 10px; transform: rotate(7deg); }
+.ex-notebook-import-hints { clear: both; display: flex; flex-direction: column; gap: 10px; list-style: decimal; color: var(--ex-muted); }
+.ex-notebook-import-hints li::marker { color: var(--ex-brand); }
+
+
+/* 摘要清單獨立選用手帳列，不啟用頁面背景、裝訂環或標籤。 */
+.ex-paper-kpi { container-type: inline-size; }
+.ex-paper-kpi__value { min-width: 0; overflow-wrap: anywhere; }
+.ex-paper-list { display: flex; flex-direction: column; }
+.ex-paper-list--embedded { margin-inline: calc(-1 * var(--ex-list-padding)); overflow: visible; border: 0; border-top: 1px dashed var(--ex-line); border-radius: 0; background: transparent; box-shadow: none; }
+/* p-4卡片內的清單可選滿版背景，列內補回相同16px，保留內容起點。 */
+.ex-paper-list--embedded.ex-paper-list--flush { margin-inline: calc(-4 * var(--spacing, .25rem)); }
+.ex-paper-list--flush .ex-paper-list__row { padding-inline: calc(4 * var(--spacing, .25rem)); }
+.ex-paper-list > * + * { border-top: 1px dashed var(--ex-line); }
+.ex-paper-list__row { min-width: 0; min-height: var(--ex-list-row-height); }
+.ex-paper-list__row--nested { min-height: 0; background: transparent; }
+.ex-paper-list__meta { min-width: 0; max-width: 75%; flex-shrink: 0; text-align: right; overflow-wrap: anywhere; }
+.ex-paper-list__row--compact { min-height: var(--ex-list-compact-row-height); }
+.ex-paper-list__row--compact .ex-paper-list__main { align-self: stretch; }
+.ex-paper-list__main { display: flex; min-width: 0; flex: 1; align-items: center; text-align: left; }
+.ex-paper-list__row--actions:has(button:not(:disabled)):hover { background: var(--ex-hover); }
+.ex-paper-list__main:focus-visible { outline: 2px solid var(--ex-brand); outline-offset: 4px; border-radius: 4px; }
+.ex-paper-section { display: flex; flex-direction: column; gap: var(--ex-list-padding); border-top: 1px dashed var(--ex-line); }
+.ex-paper-sublist { background: transparent; border-top: 1px dashed var(--ex-line); }
+.ex-paper-sublist > * + * { border-top: 1px dashed var(--ex-line); }
+/* 展開的分類細項：只在主分類組之間分隔，細項用左側連線與緊湊文字。 */
+.ex-paper-sublist--connected { display: flex; flex-direction: column; gap: 8px; margin: 0 var(--ex-list-padding) var(--ex-list-padding) calc(var(--ex-list-padding) + var(--ex-row-icon) / 2 - 1px);  border-top: 0; border-left: 1px solid var(--ex-line); }
+.ex-paper-sublist--connected > * + * { border-top: 0; }
+.ex-paper-sublist--connected .ex-paper-list__row { min-height: 0; }
+/* 分類子項目與報表細項共用文字層級，不改變各自的高度或連線結構。 */
+:is(.ex-paper-sublist--connected, .ex-paper-sublist--detail) .ex-paper-list__meta { color: var(--ex-faint, #9C94C4); }
+.ex-paper-breakdown { border-top: 1px dashed var(--ex-line); background: transparent; }
+.ex-paper-list__title { display: block; min-width: 0; overflow-wrap: anywhere; }
+.ex-paper-list__details { display: flex; min-width: 0; align-items: center; justify-content: space-between; }
+.ex-paper-list__details > .ex-paper-list__title { flex: 1; }
+/* 長帳戶名稱與金額可選上下排列，沿用共用清單及進度列。 */
+.ex-paper-list--stacked .ex-paper-list__details, .ex-paper-list--stacked .ex-paper-list__row--nested { flex-direction: column; align-items: stretch; }
+.ex-paper-list--stacked .ex-paper-list__details > .ex-paper-list__title { flex: none; text-align: right; }
+.ex-paper-list--stacked .ex-paper-list__row--nested > .ex-paper-list__title { text-align: right; }
+.ex-paper-list--stacked :is(.ex-paper-list__amount, .ex-paper-list__meta) { width: 100%; max-width: 100%; text-align: right; }
+.ex-paper-list__amount { flex-shrink: 0; max-width: 75%; text-align: right; color: var(--ex-ink); overflow-wrap: anywhere; }
+.ex-paper-list__summary > div { flex-wrap: wrap; row-gap: 8px; }
+
+@media (max-width: 360px) {
+  .ex-notebook-skin { --ex-row-icon: 34px; --ex-row-gap: 7px; --ex-label-cap: 17px; }
+  .ex-notebook-page-header { gap: 6px; }
+  .ex-notebook-data-dates { grid-template-columns: 1fr; }
+  .ex-notebook-item { gap: 5px; }
+  .ex-notebook-item__meta { max-width: 35%; }
+  .ex-notebook-data .ex-notebook-list > div { padding-inline: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ex-notebook-row { transition: none; }
+  .ex-notebook-toolbar, .ex-notebook-tabs__option { transition: none; }
+}
+
+/* 首頁與設定共用頁首插畫層，日期沿用原控制項，放在標題同列右側。 */
+.ex-home { min-width: 0; }
+.ex-notebook-header--scene { min-height: var(--ex-header-scene-height); }
+.ex-notebook-header--scene::after { z-index: -2; }
+.ex-notebook-header--scene .ex-settings__hero { left: 0; right: auto; width: var(--ex-header-scene-art-width); max-width: none; height: var(--ex-header-scene-art-height); background-size: 100% auto; }
+/* 設定標題與插畫同格靠上對齊；原圖比例決定頁首高度，保留底部疊紙。 */
+.ex-settings > .ex-notebook-header--scene { display: grid; align-items: start; min-height: 0; }
+.ex-settings > .ex-notebook-header--scene .ex-notebook-header__row { grid-area: 1 / 1; }
+.ex-settings > .ex-notebook-header--scene .ex-settings__hero { position: relative; display: block; grid-area: 1 / 1; left: auto; bottom: auto; width: calc(100% + 16px); height: auto; aspect-ratio: var(--ex-settings-scene-ratio); margin: 0 -8px calc(-1 * var(--ex-header-paper-overlap)); }
+.ex-home-header__bubble { position: relative; z-index: 1; width: var(--ex-home-speech-width); margin-top: var(--ex-home-speech-offset); }
+.ex-notebook-header__row { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 12px; }
+.ex-notebook-header__row > .ex-settings__title { flex-shrink: 0; white-space: nowrap; }
+.ex-notebook-header__actions { display: flex; min-width: 0; flex-shrink: 0; }
+.ex-pet-os { pointer-events: none; max-width: var(--ex-bubble-max-width); }
+.ex-pet-os__body { position: relative; width: fit-content; max-width: 100%; border: 1px solid var(--ex-line); border-radius: var(--ex-list-radius); background: var(--ex-paper-solid); box-shadow: 2px 3px 0 #DED1F1; }
+.ex-pet-os__body::after { content: ""; position: absolute; top: 15px; right: -6px; width: 10px; height: 10px; border-top: 1px solid var(--ex-line); border-right: 1px solid var(--ex-line); background: var(--ex-paper-solid); transform: rotate(45deg); }
+.ex-home-header__bubble .ex-pet-os__body::after { right: auto; left: -6px; transform: rotate(225deg); }
+.ex-pet-os__text { color: var(--ex-ink); overflow-wrap: anywhere; transition: opacity 400ms ease; }
+@media (prefers-reduced-motion: reduce) { .ex-pet-os__text { transition: none; } }

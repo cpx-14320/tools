@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Modal } from "./modal";
 import { PillButton } from "./button";
 import { useDateFilter } from "./date-filter-context";
-import { text } from "./theme";
+import { modalAccent, text } from "./theme";
 import { compareDateFilter, compareLabel, shiftYearMonth, type CompareMode } from "@/lib/expenses/date-filter";
 import { OptionChip } from "./button";
 import { DateField } from "./date-field";
@@ -67,8 +67,8 @@ export function ComparePicker({ className = "" }: { className?: string }) {
                 className={`px-4 py-3 text-left ${active ? "bg-[#F9F7FE]" : ""}`}
               >
                 <div className="flex items-center justify-between">
-                  <span className={`text-sm font-medium ${active ? "text-[#6F5FD6]" : "text-[#4A3B7C]"}`}>{opt.label}</span>
-                  {active && <span className="text-xs font-semibold text-[#6F5FD6]">使用中</span>}
+                  <span className={`text-sm font-medium ${active ? modalAccent.text : "text-[#4A3B7C]"}`}>{opt.label}</span>
+                  {active && <span className={`text-xs font-medium ${modalAccent.text}`}>使用中</span>}
                 </div>
                 <p className={`mt-0.5 ${text.faint}`}>{opt.hint}</p>
               </button>
@@ -78,7 +78,7 @@ export function ComparePicker({ className = "" }: { className?: string }) {
 
         {compare.mode === "year" && (
           <div>
-            <p className={`mb-2 ${text.label}`}>基準年</p>
+            <p className={`mb-2 text-xs font-medium ${modalAccent.text}`}>基準年</p>
             {/* 跟「選擇年份」彈窗同一顆 OptionChip、同樣固定六欄：年份都是四位數、寬度
                 一樣，grid 才會每列剛好六個、首尾切齊彈窗左右邊界、中間等距。flex-wrap 是
                 「排得下就繼續排」，最後一列會短一截、左右也切不齊。 */}

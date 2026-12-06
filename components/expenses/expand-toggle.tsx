@@ -26,7 +26,7 @@ export function ExpandToggle({
 }) {
   return (
     <div className="mt-3 flex justify-center">
-      <button type="button" onClick={onToggle} className="text-xs font-medium text-[#6F5FD6]">
+      <button type="button" onClick={onToggle} className="text-xs text-[#9C94C4]">
         {expanded ? "收合" : `${label} (${total})`}
       </button>
     </div>

@@ -62,7 +62,7 @@ export function AccountTypeModal({
     >
       {/* 欄位順序跟消費分類的彈窗一致：類型→名稱→圖示→顏色。 */}
       <Field label="類型">
-        <p className="text-sm font-medium text-[#4A3B7C]">{effectiveKind === "asset" ? "資產" : "負債"}</p>
+        <p className="text-sm  text-[#4A3B7C]">{effectiveKind === "asset" ? "資產" : "負債"}</p>
       </Field>
       <Field label="名稱" required>
         <input value={name} onChange={(e) => setName(e.target.value)} className={fieldInputClass} />

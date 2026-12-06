@@ -51,7 +51,7 @@ function StageNavButton({ label, icon, onClick }: { label: string; icon: string;
       className="flex flex-1 flex-col items-center gap-1 rounded-xl py-1 transition-transform active:scale-95"
     >
       <IconImg src={icon} alt={label} size={60} background={false} />
-      <span className="text-[11px] font-medium text-[#4A3B7C]">{label}</span>
+      <span className="text-[11px]  text-[#4A3B7C]">{label}</span>
     </button>
   );
 }
@@ -349,7 +349,7 @@ export function PetView({ initialPet }: { initialPet: PetState | null }) {
           {/* 等級框吃掉剩下的寬度：經驗條就放在 LV 後面，兩個講的是同一件事（現在幾級、
               離下一級多遠），分成兩塊反而要看兩個地方。 */}
           <div
-            className="flex min-w-0 flex-1 items-center gap-2 text-sm font-extrabold tracking-wide text-white"
+            className="flex min-w-0 flex-1 items-center gap-2 text-sm font-bold tracking-wide text-white"
             style={{ ...pillBackground("pet-level", 0.5), height: HUD_H }}
           >
             {/* 加一層深色陰影：白字壓在粉紅框上對比不夠，陰影一推字就跳出來。 */}
@@ -468,7 +468,7 @@ export function PetView({ initialPet }: { initialPet: PetState | null }) {
                 >
                   <IconImg src={item.image} alt={item.name} size={52} background={false} />
                   {/* 持有數量釘在框的右上角——框裡本來就只有食物圖，數字壓在圖上會糊成一團。 */}
-                  <span className="absolute -right-0.5 -top-0.5 min-w-[18px] rounded-full bg-[#6F5ED4] px-1 text-[10px] font-semibold leading-[18px] text-white tabular-nums">
+                  <span className="absolute -right-0.5 -top-0.5 min-w-[18px] rounded-full bg-[#6F5ED4] px-1 text-[10px] font-bold leading-[18px] text-white tabular-nums">
                     {count}
                   </span>
                 </button>

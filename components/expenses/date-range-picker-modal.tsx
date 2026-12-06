@@ -129,7 +129,7 @@ export function DateRangePickerModal({
                       onClick={() => pickDay(iso)}
                       className={`relative ${
                         inRange && !isStart && !isEnd
-                          ? "mx-auto grid size-9 place-items-center rounded-full text-sm font-medium text-[#4A3B7C] transition-colors"
+                          ? "mx-auto grid size-9 place-items-center rounded-full text-sm  text-[#4A3B7C] transition-colors"
                           : dayButtonClass({ selected: isStart || isEnd, today: iso === todayStr })
                       }`}
                     >

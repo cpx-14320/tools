@@ -54,7 +54,7 @@ export function FloatingSecondaryButton({
       disabled={disabled}
       aria-label={label}
       title={label}
-      className="fixed right-5 z-20 grid size-11 place-items-center rounded-full border border-[#ECE4FA] bg-white text-[#6F5FD6] shadow-[0_8px_20px_-6px_rgba(111,95,214,0.35)] transition-opacity hover:opacity-90 disabled:text-[#C7BFE6] disabled:opacity-60"
+      className="fixed right-5 z-20 grid size-11 place-items-center rounded-full border border-[#ECE4FA] bg-white text-[#9A82C8] shadow-[0_8px_20px_-6px_rgba(154,130,200,0.35)] transition-opacity hover:opacity-90 disabled:text-[#C7BFE6] disabled:opacity-60"
       style={{ bottom: `calc(${FLOATING_BOTTOM} + 2.75rem + 0.75rem)` }}
     >
       {icon}

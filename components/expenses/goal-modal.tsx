@@ -137,7 +137,7 @@ export function GoalModal({
         />
 
         <Field label="進度如何計算" required>
-          <SegmentedControl
+          <SegmentedControl appearance="modal"
             value={bound ? "account" : "manual"}
             onChange={(v) => {
               if (v === "manual") setAccountId(null);

@@ -78,7 +78,7 @@ export function BudgetBatchModal({
       </Field>
 
       <p className={`${text.muted} leading-relaxed`}>
-        從 <span className="font-semibold text-[#4A3B7C]">{formatYearMonth(yearMonth)}</span> 起每個月都用這些金額，直到設下一筆新的為止。
+        從 <span className="font-bold text-[#4A3B7C]">{formatYearMonth(yearMonth)}</span> 起每個月都用這些金額，直到設下一筆新的為止。
         填 0 表示停止設定預算，空著的分類這次不會被改到。
       </p>
 
@@ -100,7 +100,7 @@ export function BudgetBatchModal({
             type="button"
             disabled={fillAll.trim() === ""}
             onClick={() => setAmounts(Object.fromEntries(categories.map((c) => [c.id, fillAll.trim()])))}
-            className="shrink-0 rounded-full bg-[#F3EFFC] px-3.5 py-2 text-xs font-medium text-[#6F5FD6] disabled:opacity-40"
+            className="shrink-0 rounded-full bg-[#F3EFFC] px-3.5 py-2 text-xs  text-[#9A82C8] disabled:opacity-40"
           >
             一次填入
           </button>

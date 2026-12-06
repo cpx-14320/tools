@@ -71,12 +71,12 @@ export function AccountPickerModal({
         type="button"
         onClick={() => choose(account.id)}
         className={`flex w-full items-center gap-3 rounded-2xl border px-3 py-3 text-left transition-colors ${
-          selected ? "border-[#6F5FD6] bg-[#F3EFFC]" : "border-[#ECE4FA] bg-white"
+          selected ? "border-[#9A82C8] bg-[#F3EFFC]" : "border-[#ECE4FA] bg-white"
         }`}
       >
         <IconAvatar icon={type?.icon ?? "❓"} />
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-medium text-[#4A3B7C]">{account.name}</span>
+          <span className="block text-sm  text-[#4A3B7C]">{account.name}</span>
           {showBalance && (
             <span className="block text-xs tabular-nums text-[#9C94C4]">
               {formatCurrency(accountBalance(account, accountTypes, transactions, categories, transfers))}
@@ -84,7 +84,7 @@ export function AccountPickerModal({
           )}
         </span>
         {selected && (
-          <span aria-hidden className="shrink-0 text-[#6F5FD6]">
+          <span aria-hidden className="shrink-0 text-[#9A82C8]">
             ✓
           </span>
         )}
@@ -100,7 +100,7 @@ export function AccountPickerModal({
             type="button"
             onClick={() => choose(undefined)}
             className={`w-full rounded-2xl border px-3 py-3 text-left text-sm ${
-              !value ? "border-[#6F5FD6] bg-[#F3EFFC] font-medium text-[#4A3B7C]" : "border-[#ECE4FA] bg-white text-[#9C94C4]"
+              !value ? "border-[#9A82C8] bg-[#F3EFFC]  text-[#4A3B7C]" : "border-[#ECE4FA] bg-white text-[#9C94C4]"
             }`}
           >
             {unsetLabel}
@@ -109,7 +109,7 @@ export function AccountPickerModal({
 
         {assets.length > 0 && (
           <>
-            <p className="mt-1 px-1 text-xs font-medium text-[#9C94C4]">資產</p>
+            <p className="mt-1 px-1 text-xs  text-[#9C94C4]">資產</p>
             {assets.map((a) => (
               <Row key={a.id} account={a} />
             ))}
@@ -118,7 +118,7 @@ export function AccountPickerModal({
 
         {liabilities.length > 0 && (
           <>
-            <p className="mt-1 px-1 text-xs font-medium text-[#9C94C4]">負債</p>
+            <p className="mt-1 px-1 text-xs  text-[#9C94C4]">負債</p>
             {liabilities.map((a) => (
               <Row key={a.id} account={a} />
             ))}

@@ -1,18 +1,20 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { NotebookSheet, NotebookHeading } from "@/components/expenses/notebook";
 import { PageHeader } from "@/components/expenses/page-header";
 import { StickyToolbar } from "@/components/expenses/sticky-toolbar";
 import { Card, CardBody } from "@/components/expenses/card";
 import { ListProgressRow } from "@/components/expenses/list-progress-row";
-import { IconAvatar } from "@/components/expenses/icon-avatar";
+import { ListCard, ListItem, ListRow } from "@/components/expenses/list-row";
 import { ChoiceChip, SegmentedControl } from "@/components/expenses/button";
 import { DeltaBadge } from "@/components/expenses/delta-badge";
 import { DateFilterPicker } from "@/components/expenses/date-filter-picker";
 import { useDateFilter } from "@/components/expenses/date-filter-context";
 import { ComparePicker } from "@/components/expenses/compare-picker";
-import { text } from "@/components/expenses/theme";
-import { DonutChart, type DonutSlice } from "@/components/expenses/donut-chart";
+import { text, spacing } from "@/components/expenses/theme";
+import { ICON_PATHS } from "@/components/expenses/icon-paths";
+import { DonutChart, REPORT_DONUT_SIZE, REPORT_DONUT_THICKNESS, type DonutSlice } from "@/components/expenses/donut-chart";
 import { TrendBarChart, NetTrendChart, AssetTrendChart, type TrendSeries } from "@/components/expenses/trend-bar-chart";
 import { KpiCard, KPI_NEGATIVE } from "@/components/expenses/kpi-card";
 import { accountBalance, accountsByKind, balanceDelta, netWorth, netWorthAt, sumByAccountType, totalByKind, type AccountDTO } from "@/lib/expenses/accounts";
@@ -34,7 +36,7 @@ import {
   type TrendGranularity,
   type TrendPoint,
 } from "@/lib/expenses/transactions";
-import { compareDateFilter, compareLabel, dateFilterRange } from "@/lib/expenses/date-filter";
+import { compareDateFilter, dateFilterRange } from "@/lib/expenses/date-filter";
 import { ExpandToggle, PREVIEW_COUNT } from "@/components/expenses/expand-toggle";
 import { YearCompareTable, type YearColumn, type YearDeltaMode } from "@/components/expenses/year-compare-table";
 import { YearPickerModal } from "@/components/expenses/year-picker-modal";
@@ -63,12 +65,12 @@ const PERIOD_OPTIONS_BY_GRANULARITY: Record<TrendGranularity, number[]> = {
 
 const GRANULARITY_UNIT: Record<TrendGranularity, string> = { day: "天", week: "週", month: "月", year: "年" };
 
-const OTHER_COLOR = "#B3ABD4";
+const OTHER_COLOR = "#9C94C4";
 
 /** 點開長條後那塊細項清單的外觀，照「分類佔比」那張卡的做法：上面一條分隔線把標頭
  *  （日期＋金額）跟細項隔開，細項之間只靠 gap 分，不再每一列之間畫一條線——那幾列本來
  *  就是同一份清單，列列都有線會比上面的標頭分隔線還搶眼，整塊看起來像表格。 */
-const DETAIL_LIST = "mt-4 flex flex-col gap-3 border-t border-[#F2EEFA] pt-4";
+const DETAIL_LIST = "ex-paper-section mt-4 pt-4";
 const TOP_N = PREVIEW_COUNT;
 
 /** 報表頁。
@@ -248,15 +250,10 @@ export function ReportsView({
       return { year, values: kind === "收入" ? income : expense };
     });
 
-  // 支出變多是壞事（紅），收入／結餘／淨資產變多是好事（綠）。
-  const yearTableGoodWhenUp = kind !== "支出";
 
 
   const range = dateFilterRange(filter);
-  // 徽章後綴要照使用者選的比較基準講，不是照期間單位講：選了「去年同期」卻寫「vs 上期」
-  // 的話，數字其實是跟去年比、字卻說是跟上一期比，兩邊對不起來。帳戶明細頁本來就是用
-  // compareLabel，這裡之前漏掉了。
-  const deltaSuffix = compareLabel(filter, compare);
+  // 漲跌計算沿用選定基準，摘要不顯示比較期間後綴。
   const hasPriorData = (r: ReturnType<typeof dateFilterRange>) => transactionsInDateRange(transactions, r).length > 0;
 
   const { totalIncome, totalExpense, balance, expenseTx, incomeTx } = totalsForRange(transactions, categories, range);
@@ -473,8 +470,8 @@ export function ReportsView({
           一顆自己的基準日選擇器，切到別的分頁就不見了）。
           整列釘在頂端（跟收支分類、明細頁同一顆 StickyToolbar）：這一頁很長（KPI、圓環、
           趨勢、年度對照一路往下），捲到趨勢圖才想換去「收入」的話，本來得整頁滑回最上面。 */}
-      <StickyToolbar>
-      <div className="flex items-center justify-between gap-2">
+      <StickyToolbar appearance="notebook">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <SegmentedControl
           value={kind}
           onChange={(v) => {
@@ -482,11 +479,6 @@ export function ReportsView({
             setExpanded(false);
             setSelectedTrendStart(null);
           }}
-          // self-start：這一組是 inline-flex（寬度跟著文字走，跟消費紀錄頁的支出／收入
-          // 同一種），但 flex 容器預設 align-items: stretch 會把它拉成滿版，看起來像還
-          // 留著 fullWidth。
-          className="self-start"
-          activeTone="solid"
           options={[
             { value: "支出", label: "支出" },
             { value: "收入", label: "收入" },
@@ -498,413 +490,414 @@ export function ReportsView({
       </div>
       </StickyToolbar>
 
-      {kind === "資產" ? (
-        <>
-          {/* 漲跌改用跟支出／收入／結餘同一顆 DeltaBadge（▼ NT$ 133,215（－67.0%）
-              vs 2025 年同期），不是只有百分比的 DeltaText：同一頁四個分頁換來換去，
-              比較資訊的寫法卻兩套，而且只寫百分比看不出差了多少錢、也看不出在跟誰比。
-              兩欄並排的窄卡用 stackHeader，不然長徽章會把標題擠到斷行（同帳戶明細頁）。 */}
-          <div className="flex flex-col gap-3">
-            <KpiCard
-              label="淨資產"
-              value={`${net >= 0 ? "" : "－"}${formatCurrency(Math.abs(net))}`}
-              valueColor={net < 0 ? KPI_NEGATIVE : "#4A3B7C"}
-              delta={netDelta && <DeltaBadge delta={netDelta.delta} pct={netDelta.pct} goodWhenUp suffix={deltaSuffix} className="shrink-0" />}
-            />
-            <div className="grid grid-cols-2 gap-3">
+      <NotebookSheet>
+        {kind === "資產" ? (
+          <>
+            {/* 資產摘要保留金額與比例差額，省略比較期間後綴；兩欄卡片漲跌放於金額下方。 */}
+            <div className={`flex flex-col ${spacing.section}`}>
               <KpiCard
-                label="資產"
-                stackHeader
-                value={formatCurrency(totalAssets)}
-                valueColor="#4A3B7C"
-                delta={
-                  assetsDelta && <DeltaBadge delta={assetsDelta.delta} pct={assetsDelta.pct} goodWhenUp suffix={deltaSuffix} className="shrink-0" />
-                }
+                appearance="paper"
+                label="淨資產"
+                  icon={ICON_PATHS.summaryNetAssets}
+                value={`${net >= 0 ? "" : "－"}${formatCurrency(Math.abs(net))}`}
+                valueColor={net < 0 ? KPI_NEGATIVE : "#4A3B7C"}
+                delta={netDelta && <DeltaBadge delta={netDelta.delta} pct={netDelta.pct} suffix="" className="shrink-0" />}
               />
-              <KpiCard
-                label="負債"
-                stackHeader
-                value={formatCurrency(totalLiabilities)}
-                valueColor="#4A3B7C"
-                delta={
-                  liabilitiesDelta && (
-                    <DeltaBadge delta={liabilitiesDelta.delta} pct={liabilitiesDelta.pct} goodWhenUp={false} suffix={deltaSuffix} className="shrink-0" />
-                  )
-                }
-              />
+              <div className="grid grid-cols-2 gap-3">
+                <KpiCard
+                  appearance="paper"
+                  label="資產"
+                  icon={ICON_PATHS.summaryAssets}
+                  deltaPlacement="belowValue"
+                  value={formatCurrency(totalAssets)}
+                  valueColor="#4A3B7C"
+                  delta={
+                    assetsDelta && <DeltaBadge delta={assetsDelta.delta} pct={assetsDelta.pct} suffix="" className="shrink-0" />
+                  }
+                />
+                <KpiCard
+                  appearance="paper"
+                  label="負債"
+                  icon={ICON_PATHS.summaryLiabilities}
+                  deltaPlacement="belowValue"
+                  value={formatCurrency(totalLiabilities)}
+                  valueColor="#4A3B7C"
+                  delta={
+                    liabilitiesDelta && (
+                      <DeltaBadge delta={liabilitiesDelta.delta} pct={liabilitiesDelta.pct} suffix="" className="shrink-0" />
+                    )
+                  }
+                />
+              </div>
             </div>
-          </div>
 
-          <Card>
-            <CardBody>
-              <p className={text.sectionHeading}>資產配置</p>
-              {assetTypeBreakdown.length === 0 ? (
-                <p className={`mt-3 ${text.muted}`}>還沒有任何資產帳戶。</p>
-              ) : (
-                <div className="mt-4 flex items-center gap-5">
-                  <DonutChart data={assetTypeDonutData} size={120} />
-                  {/* 圖例只有「類型名稱＋佔比」，跟支出分頁的圓餅圖例一字不差——金額跟
-                      增減都在下面那排帳戶列（還有上面的 KPI）看得到，圖例再寫一次只是
-                      把這一小塊擠滿數字。 */}
+            <section className="ex-notebook-section">
+              <NotebookHeading appearance="bookmark">資產配置</NotebookHeading>
+              <Card appearance="paper">
+                <CardBody>
+
+                  {assetTypeBreakdown.length === 0 ? (
+                    <p className={text.muted}>還沒有任何資產帳戶。</p>
+                  ) : (
+                    <div className="flex items-center gap-5">
+                      <DonutChart responsive data={assetTypeDonutData} size={REPORT_DONUT_SIZE} thickness={REPORT_DONUT_THICKNESS} />
+                      {/* 圖例只有「類型名稱＋佔比」，跟支出分頁的圓餅圖例一字不差——金額跟
+                          增減都在下面那排帳戶列（還有上面的 KPI）看得到，圖例再寫一次只是
+                          把這一小塊擠滿數字。 */}
+                      <div className="flex flex-1 flex-col gap-2">
+                        {assetTypeBreakdown.map((row) => (
+                          <div key={row.id} className="flex items-center justify-between text-xs">
+                            <span className="flex items-center gap-1.5 text-[#4A3B7C]">
+                              <span className="size-2.5 shrink-0 rounded-full" style={{ background: row.colorHex }} />
+                              {row.name}
+                            </span>
+                            <span className={`tabular-nums ${text.muted}`}>{row.pct.toFixed(1)}%</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* 圓餅下面列出每個資產帳戶，樣式跟支出分頁的分類清單一樣（ListProgressRow），
+                      差別只在這裡的「佔比」是佔總資產、顏色跟著它所屬的類型。 */}
+                  {assetAccountRows.length > 0 && (
+                    <ListCard appearance="paper" embedded className="mt-5">
+                      {assetAccountRows.map((row) => (
+                        // ListProgressRow 只回傳「圖示＋文字區塊」的片段，外層容器要自己包成
+                        // 一列（跟下面支出分頁的分類列同一種寫法），不然會被攤成直的一條。
+                        <ListItem appearance="paper" key={row.id}>
+                          <ListProgressRow
+                            appearance="paper"
+                            icon={row.icon}
+                            iconClassName={row.iconClassName}
+                            name={row.name}
+                            amount={formatCurrency(row.amount)}
+                            pct={row.pct}
+                            pctLabel={`${row.pct.toFixed(1)}%`}
+                            barColorHex={row.colorHex}
+                          />
+                        </ListItem>
+                      ))}
+                    </ListCard>
+                  )}
+                </CardBody>
+              </Card>
+            </section>
+
+            <section className="ex-notebook-section">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <NotebookHeading appearance="bookmark">趨勢</NotebookHeading>
+                <SegmentedControl value={granularity} onChange={changeGranularity} options={GRANULARITY_OPTIONS} />
+              </div>
+              <Card appearance="paper">
+                <CardBody>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {PERIOD_OPTIONS_BY_GRANULARITY[granularity].map((n) => (
+                      <ChoiceChip key={n} active={periods === n} onClick={() => changePeriods(n)}>
+                        近{n}{GRANULARITY_UNIT[granularity]}
+                      </ChoiceChip>
+                    ))}
+                  </div>
+                  {/* 每一根是「那一期最後一天當時的淨資產」，不是那一期的收支加總——這張圖
+                      回答的是「我的錢有沒有變多」，不是「這個月花了多少」。 */}
+                  <div className="mt-5">
+                    <AssetTrendChart
+                      points={assetTrendPoints}
+                      formatValue={formatCurrency}
+                      selected={selectedTrendStart}
+                      onSelect={(start) => setSelectedTrendStart((cur) => (cur === start ? null : start))}
+                    />
+                  </div>
+
+                  {/* 點長條展開：這一期涵蓋哪幾天、那一天當時的淨資產是由哪幾種資產類型
+                      組成的。版面跟支出／收入那張完全一樣（日期一列、底下一份圖示＋名稱＋
+                      金額的清單），四個分頁點下去看到的才是同一種東西。 */}
+                  {selectedAssetPoint && (
+                    <Card appearance="paper" className="mt-4"><CardBody className="pb-0">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className={text.body}>{periodRangeLabel(selectedAssetPoint)}</p>
+                        <p
+                          className="shrink-0 text-sm font-bold tabular-nums"
+                          style={{ color: selectedAssetPoint.value < 0 ? KPI_NEGATIVE : "#4A3B7C" }}
+                        >
+                          {selectedAssetPoint.value < 0 ? "－" : ""}
+                          {formatCurrency(Math.abs(selectedAssetPoint.value))}
+                        </p>
+                      </div>
+                      {selectedAssetRows.length === 0 ? (
+                        <p className={`${DETAIL_LIST} ${text.muted}`}>那時候還沒有任何資產帳戶。</p>
+                      ) : (
+                        <ListCard appearance="paper" embedded className="mt-4">
+                          {selectedAssetRows.map((r) => (
+                            <ListRow appearance="paper" key={r.id} icon={r.icon} iconClassName={r.colorClass} name={<span className={`min-w-0 flex-1 truncate ${text.body}`}>{r.name}</span>} right={<span className="shrink-0 tabular-nums text-sm  text-[#4A3B7C]">{formatCurrency(r.amount)}</span>} />
+                          ))}
+                        </ListCard>
+                      )}
+                    </CardBody></Card>
+                  )}
+                </CardBody>
+              </Card>
+            </section>
+
+            {/* 年度對照：趨勢圖看走勢，這張表看精確值。擺在趨勢下面是閱讀順序——先看
+                這段期間多少、再看組成、再看走勢，最後才是跨年逐月比對。 */}
+            <YearCompareTable
+              appearance="paper"
+              title="各年月底淨資產"
+              columns={yearColumns}
+              deltaMode={yearDeltaMode}
+              onPickYears={() => setYearPickerOpen(true)}
+            />
+          </>
+        ) : (
+          <>
+
+        {/* 跟「資產」分頁的淨資產卡共用同一顆 KpiCard。本來這裡是手刻的一張卡（CardBody
+            預設 p-4、漲跌徽章排在金額「下面」），資產那頁用的是 KpiCard（p-3、徽章跟小標
+            同一行），兩邊高度差了一截——同一排分頁換來換去，最上面那張卡卻會忽高忽低。 */}
+        <KpiCard
+          appearance="paper"
+          label={kind}
+          icon={kind === "支出" ? ICON_PATHS.summaryExpense : kind === "收入" ? ICON_PATHS.summaryIncome : ICON_PATHS.summaryBalance}
+          value={`${summaryTotal < 0 ? "－" : ""}${formatCurrency(Math.abs(summaryTotal))}`}
+          valueColor={summaryTotal < 0 ? KPI_NEGATIVE : "#4A3B7C"}
+          delta={
+            summaryDelta && (
+              <DeltaBadge delta={summaryDelta.delta} pct={summaryDelta.pct} suffix="" className="shrink-0" />
+            )
+          }
+        />
+
+        {kind === "結餘" && netDonutData.length > 0 && (
+          <section className="ex-notebook-section">
+            <NotebookHeading appearance="bookmark">分類佔比</NotebookHeading>
+            <Card appearance="paper">
+              <CardBody>
+                {/* 標題跟支出／收入那兩頁一致——同樣是一張圓餅加一份組成清單，沒道理在這一頁
+                    改叫「明細」。 */}
+
+                <div className="flex items-center gap-5">
+                  <DonutChart responsive data={netDonutData} size={REPORT_DONUT_SIZE} thickness={REPORT_DONUT_THICKNESS} />
                   <div className="flex flex-1 flex-col gap-2">
-                    {assetTypeBreakdown.map((row) => (
-                      <div key={row.id} className="flex items-center justify-between text-xs">
+                    {netDonutData.map((d) => (
+                      <div key={d.id} className="flex items-center justify-between text-xs">
                         <span className="flex items-center gap-1.5 text-[#4A3B7C]">
-                          <span className="size-2.5 shrink-0 rounded-full" style={{ background: row.colorHex }} />
-                          {row.name}
+                          <span className="size-2.5 shrink-0 rounded-full" style={{ background: d.colorHex }} />
+                          {d.label}
                         </span>
-                        <span className={`tabular-nums ${text.muted}`}>{row.pct.toFixed(1)}%</span>
+                        <span className={`tabular-nums ${text.muted}`}>{((d.amount / netDonutTotal) * 100).toFixed(1)}%</span>
                       </div>
                     ))}
                   </div>
                 </div>
-              )}
-
-              {/* 圓餅下面列出每個資產帳戶，樣式跟支出分頁的分類清單一樣（ListProgressRow），
-                  差別只在這裡的「佔比」是佔總資產、顏色跟著它所屬的類型。 */}
-              {assetAccountRows.length > 0 && (
-                <div className="mt-5 flex flex-col gap-3 border-t border-[#F2EEFA] pt-4">
-                  {assetAccountRows.map((row) => (
-                    // ListProgressRow 只回傳「圖示＋文字區塊」的片段，外層容器要自己包成
-                    // 一列（跟下面支出分頁的分類列同一種寫法），不然會被攤成直的一條。
-                    <div key={row.id} className="flex w-full items-center gap-3">
+                {/* 底下用跟支出／收入兩個分頁一模一樣的那種列（ListProgressRow：圖示＋金額＋
+                    進度條），不再重複寫一次「結餘」——結餘在這一頁最上面的 KPI 已經有了，
+                    同一個數字在同一屏出現兩次只是佔位置。三個分頁的這張卡因此長得一樣：
+                    圓餅 → 比例圖例 → 帶進度條的金額清單。 */}
+                <ListCard appearance="paper" embedded className="mt-5">
+                  {netDonutData.map((d) => (
+                    <ListItem appearance="paper" key={d.id}>
                       <ListProgressRow
-                        icon={row.icon}
-                        iconClassName={row.iconClassName}
-                        name={row.name}
-                        amount={formatCurrency(row.amount)}
-                        pct={row.pct}
-                        pctLabel={`${row.pct.toFixed(1)}%`}
-                        barColorHex={row.colorHex}
+                        appearance="paper"
+                        icon={d.icon}
+                        iconClassName={d.iconClass}
+                        name={d.label}
+                        amount={formatCurrency(d.amount)}
+                        pct={netDonutTotal > 0 ? Math.round((d.amount / netDonutTotal) * 100) : 0}
+                        barColorHex={d.colorHex}
                       />
-                    </div>
+                    </ListItem>
                   ))}
-                </div>
-              )}
-            </CardBody>
-          </Card>
+                </ListCard>
+              </CardBody>
+            </Card>
+          </section>
+        )}
 
-          <Card>
+        {kind !== "結餘" && (
+          <section className="ex-notebook-section">
+            <NotebookHeading appearance="bookmark">分類佔比</NotebookHeading>
+            <Card appearance="paper">
+              <CardBody>
+
+                {breakdown.length === 0 ? (
+                  <p className={text.muted}>這段期間還沒有{kind}紀錄。</p>
+                ) : (
+                  <>
+                    <div className="flex items-center gap-5">
+                      <DonutChart responsive data={donutData} size={REPORT_DONUT_SIZE} thickness={REPORT_DONUT_THICKNESS} />
+                      <div className="flex flex-1 flex-col gap-2">
+                        {donutData.slice(0, TOP_N).map((d) => (
+                          <div key={d.id} className="flex items-center justify-between text-xs">
+                            <span className="flex items-center gap-1.5 text-[#4A3B7C]">
+                              <span className="size-2.5 shrink-0 rounded-full" style={{ background: d.colorHex }} />
+                              {d.label}
+                            </span>
+                            <span className={`tabular-nums ${text.muted}`}>{((d.amount / donutTotal) * 100).toFixed(1)}%</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* 點一列展開它的子分類金額——子分類的花費本來只有「幾筆」看得到，
+                        金額全部被捲進大分類裡，等於拆了子分類也看不出差別。沒有子分類、
+                        也沒有直接記在大分類身上的那種（只有一列）就不給展開，點了也只是
+                        把同一個數字再寫一次。 */}
+                    <ListCard appearance="paper" embedded className="mt-5">
+                      {visibleRows.map((row) => {
+                        const subRows = subcategoryBreakdown(kind === "支出" ? expenseTx : incomeTx, categories, row.id);
+                        const canExpand = subRows.length > 1;
+                        const isExpanded = expandedCategoryId === row.id;
+                        return (
+                          <div key={row.id}>
+                            <ListItem appearance="paper" onClick={canExpand ? () => setExpandedCategoryId(isExpanded ? null : row.id) : undefined}>
+                              <ListProgressRow
+                                appearance="paper"
+                                icon={row.icon}
+                                iconClassName={row.colorClass}
+                                name={
+                                  canExpand ? (
+                                    <span className="flex items-center gap-1">
+                                      {row.name}
+                                      <span aria-hidden className={`text-[10px] text-[#C7BFE6] transition-transform ${isExpanded ? "rotate-180" : ""}`}>
+                                        ▼
+                                      </span>
+                                    </span>
+                                  ) : (
+                                    row.name
+                                  )
+                                }
+                                amount={formatCurrency(row.amount)}
+                                pct={row.pct}
+                                barColorHex={row.colorHex}
+                              />
+                            </ListItem>
+                            {isExpanded && (
+                              // 子分類沿用共用縮排列，以連線與原本的小字呈現層級。
+
+                              <div className="ex-paper-sublist ex-paper-sublist--connected">
+                                {subRows.map((sub) => (
+                                  <ListRow appearance="paper" nested key={sub.id || "self"} name={<span className={`min-w-0 truncate ${sub.id ? "text-[#4A3B7C]" : text.muted}`}>{sub.name}</span>} right={<span className="flex shrink-0 items-center gap-2">
+                                      <span className="tabular-nums  text-[#4A3B7C]">{formatCurrency(sub.amount)}</span>
+                                      <span className={`tabular-nums ${text.faint}`}>{sub.pct}%</span>
+                                    </span>} />
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </ListCard>
+                    {breakdown.length > TOP_N && (
+                      <ExpandToggle expanded={expanded} total={breakdown.length} onToggle={() => setExpanded((v) => !v)} />
+                    )}
+                  </>
+                )}
+              </CardBody>
+            </Card>
+          </section>
+        )}
+
+        <section className="ex-notebook-section">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <NotebookHeading appearance="bookmark">趨勢</NotebookHeading>
+            <SegmentedControl value={granularity} onChange={changeGranularity} options={GRANULARITY_OPTIONS} />
+          </div>
+          <Card appearance="paper">
             <CardBody>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className={text.sectionHeading}>趨勢</p>
-                <SegmentedControl value={granularity} onChange={changeGranularity} options={GRANULARITY_OPTIONS} />
-              </div>
-              <div className="mt-3 flex gap-1.5">
+
+              <div className="flex flex-wrap gap-1.5">
                 {PERIOD_OPTIONS_BY_GRANULARITY[granularity].map((n) => (
                   <ChoiceChip key={n} active={periods === n} onClick={() => changePeriods(n)}>
                     近{n}{GRANULARITY_UNIT[granularity]}
                   </ChoiceChip>
                 ))}
               </div>
-              {/* 每一根是「那一期最後一天當時的淨資產」，不是那一期的收支加總——這張圖
-                  回答的是「我的錢有沒有變多」，不是「這個月花了多少」。 */}
               <div className="mt-5">
-                <AssetTrendChart
-                  points={assetTrendPoints}
-                  formatValue={formatCurrency}
-                  selected={selectedTrendStart}
-                  onSelect={(start) => setSelectedTrendStart((cur) => (cur === start ? null : start))}
-                />
+                {kind === "結餘" ? (
+                  <NetTrendChart
+                    incomePoints={incomeTrendPoints}
+                    expensePoints={expenseTrendPoints}
+                    formatValue={formatCurrency}
+                    selected={selectedTrendStart}
+                    onSelect={(start) => setSelectedTrendStart((cur) => (cur === start ? null : start))}
+                  />
+                ) : (
+                  <TrendBarChart
+                    points={trendPointsWithOther}
+                    series={trendSeries}
+                    formatValue={formatCurrency}
+                    selected={selectedTrendStart}
+                    onSelect={(start) => setSelectedTrendStart((cur) => (cur === start ? null : start))}
+                  />
+                )}
               </div>
 
-              {/* 點長條展開：這一期涵蓋哪幾天、那一天當時的淨資產是由哪幾種資產類型
-                  組成的。版面跟支出／收入那張完全一樣（日期一列、底下一份圖示＋名稱＋
-                  金額的清單），四個分頁點下去看到的才是同一種東西。 */}
-              {selectedAssetPoint && (
-                <div className="mt-4 rounded-2xl border border-[#ECE4FA] bg-white p-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className={text.body}>{periodRangeLabel(selectedAssetPoint)}</p>
-                    <p
-                      className="shrink-0 text-sm font-semibold tabular-nums"
-                      style={{ color: selectedAssetPoint.value < 0 ? KPI_NEGATIVE : "#4A3B7C" }}
-                    >
-                      {selectedAssetPoint.value < 0 ? "－" : ""}
-                      {formatCurrency(Math.abs(selectedAssetPoint.value))}
-                    </p>
-                  </div>
-                  {selectedAssetRows.length === 0 ? (
-                    <p className={`${DETAIL_LIST} ${text.muted}`}>那時候還沒有任何資產帳戶。</p>
-                  ) : (
-                    <div className={DETAIL_LIST}>
-                      {selectedAssetRows.map((r) => (
-                        <div key={r.id} className="flex items-center gap-3">
-                          <IconAvatar icon={r.icon} className={r.colorClass} />
-                          <span className={`min-w-0 flex-1 truncate ${text.body}`}>{r.name}</span>
-                          <span className="shrink-0 tabular-nums text-sm font-medium text-[#4A3B7C]">{formatCurrency(r.amount)}</span>
-                        </div>
-                      ))}
-                    </div>
+              {/* 點長條展開：這一期的年月日範圍、各分類的花費細項（原始分類，不是圖上
+                  併進「其他」的那份收合版）、跟總計——手機沒辦法 hover 看明細，點開
+                  才是唯一能看到完整拆項的地方。 */}
+              {(selectedPoint || selectedIncomePoint || selectedExpensePoint) && (
+                <Card appearance="paper" className="mt-4"><CardBody className="pb-0">
+                  {selectedPoint && (
+                    <>
+                      <div className="flex items-center justify-between gap-2">
+                        <p className={text.body}>{periodRangeLabel(selectedPoint)}</p>
+                        <p className="shrink-0 text-sm font-bold tabular-nums text-[#4A3B7C]">{formatCurrency(selectedPoint.total)}</p>
+                      </div>
+                      <ListCard appearance="paper" embedded className="mt-4">
+                        {categoryRows(selectedPoint).map((r) => (
+                          <ListRow appearance="paper" key={r.id} icon={r.icon} iconClassName={r.colorClass} name={<span className={`min-w-0 flex-1 truncate ${text.body}`}>{r.name}</span>} right={<span className="shrink-0 tabular-nums text-sm  text-[#4A3B7C]">{formatCurrency(r.amount)}</span>} />
+                        ))}
+                      </ListCard>
+                    </>
                   )}
-                </div>
+
+                  {(selectedIncomePoint || selectedExpensePoint) && (
+                    <>
+                      {/* 只留日期：右邊原本再寫一次「結餘 NT$ ◯◯」，但長條上方本來就標著
+                          那一期的結餘，底下又分「收入」「支出」兩段列出來，同一個數字講三次。 */}
+                      <p className={text.body}>{periodRangeLabel(selectedIncomePoint ?? selectedExpensePoint!)}</p>
+                      {selectedIncomePoint && selectedIncomePoint.byCategory.length > 0 && (
+                        <div className={DETAIL_LIST}>
+                          <p className={text.label}>收入 {formatCurrency(selectedIncomePoint.total)}</p>
+                          <ListCard appearance="paper" embedded>
+                            {categoryRows(selectedIncomePoint).map((r) => (
+                              <ListRow appearance="paper" key={r.id} icon={r.icon} iconClassName={r.colorClass} name={<span className={`min-w-0 flex-1 truncate ${text.body}`}>{r.name}</span>} right={<span className="shrink-0 tabular-nums text-sm  text-[#2FAE82]">{formatCurrency(r.amount)}</span>} />
+                            ))}
+                          </ListCard>
+                        </div>
+                      )}
+                      {selectedExpensePoint && selectedExpensePoint.byCategory.length > 0 && (
+                        <div className={DETAIL_LIST}>
+                          <p className={text.label}>支出 {formatCurrency(selectedExpensePoint.total)}</p>
+                          <ListCard appearance="paper" embedded>
+                            {categoryRows(selectedExpensePoint).map((r) => (
+                              <ListRow appearance="paper" key={r.id} icon={r.icon} iconClassName={r.colorClass} name={<span className={`min-w-0 flex-1 truncate ${text.body}`}>{r.name}</span>} right={<span className="shrink-0 tabular-nums text-sm  text-[#D1517E]">{formatCurrency(r.amount)}</span>} />
+                            ))}
+                          </ListCard>
+                        </div>
+                      )}
+                    </>
+                  )}
+                </CardBody></Card>
               )}
             </CardBody>
           </Card>
+        </section>
 
-          {/* 年度對照：趨勢圖看走勢，這張表看精確值。擺在趨勢下面是閱讀順序——先看
-              這段期間多少、再看組成、再看走勢，最後才是跨年逐月比對。 */}
-          <YearCompareTable
-            title="各年月底淨資產"
-            goodWhenUp
-            columns={yearColumns}
-            deltaMode={yearDeltaMode}
-            onPickYears={() => setYearPickerOpen(true)}
-          />
-        </>
-      ) : (
-        <>
-
-      {/* 跟「資產」分頁的淨資產卡共用同一顆 KpiCard。本來這裡是手刻的一張卡（CardBody
-          預設 p-4、漲跌徽章排在金額「下面」），資產那頁用的是 KpiCard（p-3、徽章跟小標
-          同一行），兩邊高度差了一截——同一排分頁換來換去，最上面那張卡卻會忽高忽低。 */}
-      <KpiCard
-        label={kind}
-        value={`${summaryTotal < 0 ? "－" : ""}${formatCurrency(Math.abs(summaryTotal))}`}
-        valueColor={summaryTotal < 0 ? KPI_NEGATIVE : "#4A3B7C"}
-        delta={
-          summaryDelta && (
-            <DeltaBadge delta={summaryDelta.delta} pct={summaryDelta.pct} goodWhenUp={kind !== "支出"} suffix={deltaSuffix} className="shrink-0" />
-          )
-        }
-      />
-
-      {kind === "結餘" && netDonutData.length > 0 && (
-        <Card>
-          <CardBody>
-            {/* 標題跟支出／收入那兩頁一致——同樣是一張圓餅加一份組成清單，沒道理在這一頁
-                改叫「明細」。 */}
-            <p className={text.sectionHeading}>分類佔比</p>
-            <div className="mt-4 flex items-center gap-5">
-              <DonutChart data={netDonutData} size={120} />
-              <div className="flex flex-1 flex-col gap-2">
-                {netDonutData.map((d) => (
-                  <div key={d.id} className="flex items-center justify-between text-xs">
-                    <span className="flex items-center gap-1.5 text-[#4A3B7C]">
-                      <span className="size-2.5 shrink-0 rounded-full" style={{ background: d.colorHex }} />
-                      {d.label}
-                    </span>
-                    <span className={`tabular-nums ${text.muted}`}>{((d.amount / netDonutTotal) * 100).toFixed(1)}%</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            {/* 底下用跟支出／收入兩個分頁一模一樣的那種列（ListProgressRow：圖示＋金額＋
-                進度條），不再重複寫一次「結餘」——結餘在這一頁最上面的 KPI 已經有了，
-                同一個數字在同一屏出現兩次只是佔位置。三個分頁的這張卡因此長得一樣：
-                圓餅 → 比例圖例 → 帶進度條的金額清單。 */}
-            <div className="mt-5 flex flex-col gap-3 border-t border-[#F2EEFA] pt-4">
-              {netDonutData.map((d) => (
-                <div key={d.id} className="flex items-center gap-3">
-                  <ListProgressRow
-                    icon={d.icon}
-                    iconClassName={d.iconClass}
-                    name={d.label}
-                    amount={formatCurrency(d.amount)}
-                    pct={netDonutTotal > 0 ? Math.round((d.amount / netDonutTotal) * 100) : 0}
-                    barColorHex={d.colorHex}
-                  />
-                </div>
-              ))}
-            </div>
-          </CardBody>
-        </Card>
-      )}
-
-      {kind !== "結餘" && (
-        <Card>
-          <CardBody>
-            <p className={text.sectionHeading}>分類佔比</p>
-            {breakdown.length === 0 ? (
-              <p className={`mt-3 ${text.muted}`}>這段期間還沒有{kind}紀錄。</p>
-            ) : (
-              <>
-                <div className="mt-4 flex items-center gap-5">
-                  <DonutChart data={donutData} size={120} />
-                  <div className="flex flex-1 flex-col gap-2">
-                    {donutData.slice(0, TOP_N).map((d) => (
-                      <div key={d.id} className="flex items-center justify-between text-xs">
-                        <span className="flex items-center gap-1.5 text-[#4A3B7C]">
-                          <span className="size-2.5 shrink-0 rounded-full" style={{ background: d.colorHex }} />
-                          {d.label}
-                        </span>
-                        <span className={`tabular-nums ${text.muted}`}>{((d.amount / donutTotal) * 100).toFixed(1)}%</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* 點一列展開它的子分類金額——子分類的花費本來只有「幾筆」看得到，
-                    金額全部被捲進大分類裡，等於拆了子分類也看不出差別。沒有子分類、
-                    也沒有直接記在大分類身上的那種（只有一列）就不給展開，點了也只是
-                    把同一個數字再寫一次。 */}
-                <div className="mt-5 flex flex-col gap-3 border-t border-[#F2EEFA] pt-4">
-                  {visibleRows.map((row) => {
-                    const subRows = subcategoryBreakdown(kind === "支出" ? expenseTx : incomeTx, categories, row.id);
-                    const canExpand = subRows.length > 1;
-                    const isExpanded = expandedCategoryId === row.id;
-                    return (
-                      <div key={row.id}>
-                        <button
-                          type="button"
-                          disabled={!canExpand}
-                          onClick={() => setExpandedCategoryId(isExpanded ? null : row.id)}
-                          className="flex w-full items-center gap-3 text-left"
-                        >
-                          <ListProgressRow
-                            icon={row.icon}
-                            iconClassName={row.colorClass}
-                            name={
-                              canExpand ? (
-                                <span className="flex items-center gap-1">
-                                  {row.name}
-                                  <span aria-hidden className={`text-[10px] text-[#C7BFE6] transition-transform ${isExpanded ? "rotate-180" : ""}`}>
-                                    ▼
-                                  </span>
-                                </span>
-                              ) : (
-                                row.name
-                              )
-                            }
-                            amount={formatCurrency(row.amount)}
-                            pct={row.pct}
-                            barColorHex={row.colorHex}
-                          />
-                        </button>
-                        {isExpanded && (
-                          // 18 + 2（豎線）+ 32 ＝ 52px，剛好等於主分類那一列「圖示 40 ＋
-                          // gap-3 的 12」，子分類的名稱才跟主分類的名稱對齊，而不是對齊圖示。
-                          <div className="ml-[18px] mt-2 flex flex-col gap-2 border-l-2 border-[#ECE4FA] pl-8">
-                            {subRows.map((sub) => (
-                              <div key={sub.id || "self"} className="flex items-center justify-between gap-2 text-xs">
-                                <span className={`min-w-0 truncate ${sub.id ? "text-[#4A3B7C]" : text.muted}`}>{sub.name}</span>
-                                <span className="flex shrink-0 items-center gap-2">
-                                  <span className="tabular-nums font-medium text-[#4A3B7C]">{formatCurrency(sub.amount)}</span>
-                                  <span className={`tabular-nums ${text.faint}`}>{sub.pct}%</span>
-                                </span>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-                {breakdown.length > TOP_N && (
-                  <ExpandToggle expanded={expanded} total={breakdown.length} onToggle={() => setExpanded((v) => !v)} />
-                )}
-              </>
-            )}
-          </CardBody>
-        </Card>
-      )}
-
-      <Card>
-        <CardBody>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className={text.sectionHeading}>趨勢</p>
-            <SegmentedControl value={granularity} onChange={changeGranularity} options={GRANULARITY_OPTIONS} />
-          </div>
-          <div className="mt-3 flex gap-1.5">
-            {PERIOD_OPTIONS_BY_GRANULARITY[granularity].map((n) => (
-              <ChoiceChip key={n} active={periods === n} onClick={() => changePeriods(n)}>
-                近{n}{GRANULARITY_UNIT[granularity]}
-              </ChoiceChip>
-            ))}
-          </div>
-          <div className="mt-5">
-            {kind === "結餘" ? (
-              <NetTrendChart
-                incomePoints={incomeTrendPoints}
-                expensePoints={expenseTrendPoints}
-                formatValue={formatCurrency}
-                selected={selectedTrendStart}
-                onSelect={(start) => setSelectedTrendStart((cur) => (cur === start ? null : start))}
-              />
-            ) : (
-              <TrendBarChart
-                points={trendPointsWithOther}
-                series={trendSeries}
-                formatValue={formatCurrency}
-                selected={selectedTrendStart}
-                onSelect={(start) => setSelectedTrendStart((cur) => (cur === start ? null : start))}
-              />
-            )}
-          </div>
-
-          {/* 點長條展開：這一期的年月日範圍、各分類的花費細項（原始分類，不是圖上
-              併進「其他」的那份收合版）、跟總計——手機沒辦法 hover 看明細，點開
-              才是唯一能看到完整拆項的地方。 */}
-          {(selectedPoint || selectedIncomePoint || selectedExpensePoint) && (
-            <div className="mt-4 rounded-2xl border border-[#ECE4FA] bg-white p-4">
-              {selectedPoint && (
-                <>
-                  <div className="flex items-center justify-between gap-2">
-                    <p className={text.body}>{periodRangeLabel(selectedPoint)}</p>
-                    <p className="shrink-0 text-sm font-semibold tabular-nums text-[#4A3B7C]">{formatCurrency(selectedPoint.total)}</p>
-                  </div>
-                  <div className={DETAIL_LIST}>
-                    {categoryRows(selectedPoint).map((r) => (
-                      <div key={r.id} className="flex items-center gap-3">
-                        <IconAvatar icon={r.icon} className={r.colorClass} />
-                        <span className={`min-w-0 flex-1 truncate ${text.body}`}>{r.name}</span>
-                        <span className="shrink-0 tabular-nums text-sm font-medium text-[#4A3B7C]">{formatCurrency(r.amount)}</span>
-                      </div>
-                    ))}
-                  </div>
-                </>
-              )}
-
-              {(selectedIncomePoint || selectedExpensePoint) && (
-                <>
-                  {/* 只留日期：右邊原本再寫一次「結餘 NT$ ◯◯」，但長條上方本來就標著
-                      那一期的結餘，底下又分「收入」「支出」兩段列出來，同一個數字講三次。 */}
-                  <p className={text.body}>{periodRangeLabel(selectedIncomePoint ?? selectedExpensePoint!)}</p>
-                  {selectedIncomePoint && selectedIncomePoint.byCategory.length > 0 && (
-                    <div className={DETAIL_LIST}>
-                      <p className={text.label}>收入 {formatCurrency(selectedIncomePoint.total)}</p>
-                      <div className="flex flex-col gap-3">
-                        {categoryRows(selectedIncomePoint).map((r) => (
-                          <div key={r.id} className="flex items-center gap-3">
-                            <IconAvatar icon={r.icon} className={r.colorClass} />
-                            <span className={`min-w-0 flex-1 truncate ${text.body}`}>{r.name}</span>
-                            <span className="shrink-0 tabular-nums text-sm font-medium text-[#2FAE82]">{formatCurrency(r.amount)}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                  {selectedExpensePoint && selectedExpensePoint.byCategory.length > 0 && (
-                    <div className={DETAIL_LIST}>
-                      <p className={text.label}>支出 {formatCurrency(selectedExpensePoint.total)}</p>
-                      <div className="flex flex-col gap-3">
-                        {categoryRows(selectedExpensePoint).map((r) => (
-                          <div key={r.id} className="flex items-center gap-3">
-                            <IconAvatar icon={r.icon} className={r.colorClass} />
-                            <span className={`min-w-0 flex-1 truncate ${text.body}`}>{r.name}</span>
-                            <span className="shrink-0 tabular-nums text-sm font-medium text-[#D1517E]">{formatCurrency(r.amount)}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
-          )}
-        </CardBody>
-      </Card>
-
-      {/* 年度對照：趨勢圖看走勢，這張表看精確值。擺在趨勢下面是閱讀順序——先看
-          這段期間多少、再看組成、再看走勢，最後才是跨年逐月比對。 */}
-      <YearCompareTable
-        title={`${kind}年度對照`}
-        goodWhenUp={yearTableGoodWhenUp}
-        columns={yearColumns}
-        deltaMode={yearDeltaMode}
-        onPickYears={() => setYearPickerOpen(true)}
-      />
-        </>
-      )}
+        {/* 年度對照：趨勢圖看走勢，這張表看精確值。擺在趨勢下面是閱讀順序——先看
+            這段期間多少、再看組成、再看走勢，最後才是跨年逐月比對。 */}
+        <YearCompareTable
+          appearance="paper"
+          title={`${kind}年度對照`}
+          columns={yearColumns}
+          deltaMode={yearDeltaMode}
+          onPickYears={() => setYearPickerOpen(true)}
+        />
+          </>
+        )}
+      </NotebookSheet>
     </div>
   );
 }

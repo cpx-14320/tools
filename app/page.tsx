@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "cpx-tools" };
 
 export default function HomePage() {
   return (
-    <SiteShell>
+    <SiteShell appearance="notebook">
       <HubView />
     </SiteShell>
   );

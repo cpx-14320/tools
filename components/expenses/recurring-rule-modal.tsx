@@ -207,7 +207,7 @@ export function RecurringRuleModal({
     >
       {/* 多了「轉帳」這一格：每個月固定從薪轉戶轉一筆去儲蓄帳戶、固定還房貸，這些都是
           排程性的轉帳，本來只能硬記成支出，記了之後那筆錢會被算進每個月的支出統計裡。 */}
-      <SegmentedControl
+      <SegmentedControl appearance="modal"
         className="self-start"
         value={kind}
         onChange={(k) => {
@@ -256,11 +256,11 @@ export function RecurringRuleModal({
       ) : (
         <div>
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-xs font-medium text-[#9C94C4]">
+            <span className="text-xs  text-[#9C94C4]">
               分類
               <RequiredMark />
             </span>
-            {categoryId && <span className="text-xs font-medium text-[#4A3B7C]">{categoryPath(categories, categoryId)}</span>}
+            {categoryId && <span className="text-xs  text-[#4A3B7C]">{categoryPath(categories, categoryId)}</span>}
           </div>
           <CategoryGridPicker
             categories={categories}
@@ -275,7 +275,7 @@ export function RecurringRuleModal({
 
 
       <Field label="頻率">
-        <SegmentedControl className="self-start" value={frequencyUnit} onChange={setFrequencyUnit} options={FREQUENCY_OPTIONS} />
+        <SegmentedControl appearance="modal" className="self-start" value={frequencyUnit} onChange={setFrequencyUnit} options={FREQUENCY_OPTIONS} />
       </Field>
       {/* 間隔跟循環次數兩欄一列：兩個都是「這條規則要重複幾次、隔多久」的數字，並排
           才看得出是一組；各佔一整列會把彈窗拉長到要捲動。標籤縮短成兩個字，不然兩欄

@@ -9,7 +9,7 @@ import { fieldInputClass } from "./modal";
  *  **為什麼不用 placeholder**：HTML 的 `placeholder` 只有 `<input>` 跟 `<textarea>` 有，
  *  `<button>` 沒有這個屬性。這幾欄不能用真的 input——按了要跳彈窗，真的 input 在手機上
  *  會同時叫出系統鍵盤，兩個東西搶同一塊畫面。所以「還沒選」的提示只能自己畫成一段
- *  淡色文字，顏色（#B3ABD4）跟真 input 的 `placeholder:text-[#B3ABD4]` 對齊，看起來
+ *  淡色文字，顏色（#9C94C4）跟真 input 的 `placeholder:text-[#9C94C4]` 對齊，看起來
  *  才是同一種欄位。
  *
  *  本來帳戶選擇（新增交易、分類的預設帳戶、轉帳的轉出/轉入）各自手刻一份一模一樣的
@@ -50,12 +50,12 @@ export function SelectField({
       onClick={onClick}
       disabled={disabled}
       aria-label={ariaLabel}
-      className={`${fieldInputClass} text-left disabled:opacity-60 ${active ? "border-[#6F5FD6] bg-[#F9F7FE]" : ""} ${className}`}
+      className={`${fieldInputClass} text-left disabled:opacity-60 ${active ? "border-[#9A82C8] bg-[#F9F7FE]" : ""} ${className}`}
     >
       {/* block min-h-5：空字串的 placeholder（例如目標金額那一欄刻意不給提示文字）會讓
           行內元素高度變成 0，整顆按鈕比旁邊的輸入框矮一截。固定一行的高度就不會。 */}
       <span className="flex min-h-5 items-center gap-2">
-        <span className={`min-w-0 flex-1 truncate ${hasValue ? "text-[#4A3B7C]" : "text-[#B3ABD4]"}`}>{hasValue ? value : placeholder}</span>
+        <span className={`min-w-0 flex-1 truncate ${hasValue ? "text-[#4A3B7C]" : "text-[#9C94C4]"}`}>{hasValue ? value : placeholder}</span>
         {chevron && (
           <svg aria-hidden viewBox="0 0 16 16" className="size-4 shrink-0 text-[#9C94C4]" fill="none">
             <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />

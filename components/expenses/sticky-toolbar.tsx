@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 /** 捲動時黏在頂端的模式工具列：標題／分頁切換＋排序／選取那一列，以及選取模式下的
  *  「全選／修改帳戶／修改分類／刪除／已選 N 項」那一條。
@@ -28,8 +28,8 @@ import type { ReactNode } from "react";
  *    一個只有一列按鈕的區塊佔掉快一百 px。把 gap 吃掉之後，間距完全由這裡的 `py-3`
  *    決定（上下各 12px），所有用到的頁面一次對齊。
  *
- *  背景用「接近不透明的底色＋backdrop blur」而不是純色：卡片底色是漸層，純色在捲動到
- *  不同位置時會跟背後對不起來，糊一下就看不出接縫。 */
+ *  未釘住時保持透明，釘住後才加上「接近不透明的底色＋backdrop blur」：卡片底色是
+ *  漸層，糊一下可以避免接縫，也不讓捲過去的內容干擾操作。 */
 export function StickyToolbar({
   children,
   /** 釘在白色卡片裡面（帳戶明細頁的「明細」區）而不是頁面上。卡片的底色、內距跟頁面
@@ -40,15 +40,43 @@ export function StickyToolbar({
    *  再 `overflow-hidden`（見 account-detail-view.tsx 的說明），圓角沒人切就得自己留。 */
   inCard = false,
   className = "",
+  appearance = "default",
 }: {
   children: ReactNode;
   inCard?: boolean;
   className?: string;
+  appearance?: "default" | "notebook";
 }) {
+  const toolbar = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const target = toolbar.current;
+    if (!target) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        // 判定線往下 1px：top-0 釘住時，上緣會進入這 1px 的裁切區。
+        // 同時檢查上緣，避免工具列還在畫面下方、尚未完整出現時就誤套背景。
+        target.dataset.stuck = String(
+          entry.rootBounds !== null && entry.boundingClientRect.top < entry.rootBounds.top,
+        );
+      },
+      { root: target.closest("main"), rootMargin: "-1px 0px 0px 0px", threshold: [1] },
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div
-      className={`sticky top-0 z-20 flex flex-col gap-2.5 ${
-        inCard ? "-mx-4 -mt-4 rounded-t-2xl bg-white px-4 pb-3 pt-4" : "-mx-5 -my-4 bg-[#EDE6FB]/95 px-5 py-3 backdrop-blur-sm"
+      ref={toolbar}
+      data-stuck="false"
+      className={`sticky top-0 z-20 flex flex-col gap-2.5 bg-transparent ${
+        appearance === "notebook"
+          ? "ex-notebook-toolbar -m-4 py-3 px-5 max-[360px]:px-3.5"
+          : inCard
+          ? "-mx-4 -mt-4 rounded-t-2xl px-4 pb-3 pt-4 data-[stuck=true]:bg-white"
+          : "-mx-4 -my-4 px-4 py-3 data-[stuck=true]:bg-[#EDE6FB]/95 data-[stuck=true]:backdrop-blur-sm"
       } ${className}`}
     >
       {children}

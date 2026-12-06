@@ -109,7 +109,7 @@ export function Carousel({
               onClick={() => setIndex(i)}
               aria-label={`第 ${i + 1} 張`}
               aria-current={i === safeIndex}
-              className={`h-1.5 rounded-full transition-all ${i === safeIndex ? "w-4 bg-[#6F5FD6]" : "w-1.5 bg-[#D8CFF2]"}`}
+              className={`h-1.5 rounded-full transition-all ${i === safeIndex ? "w-4 bg-[#9A82C8]" : "w-1.5 bg-[#D8CFF2]"}`}
             />
           ))}
         </div>

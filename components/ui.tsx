@@ -1,6 +1,30 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import Link from "next/link";
 
+/** hub 手帳頁的共用頁首與紙張結構，登入註冊、入口與後台皆沿用。 */
+export function NotebookHeader({ title, description }: { title: string; description?: ReactNode }) {
+  return (
+    <header className="hub-notebook-hero">
+      <div>
+        <h1 className="hub-notebook-title">{title}</h1>
+        {description && <p className="hub-notebook-description">{description}</p>}
+      </div>
+    </header>
+  );
+}
+
+export function NotebookSheet({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return (
+    <div className={`hub-notebook-paper ${className}`}>
+      <span aria-hidden="true" className="hub-notebook-paper__top" />
+      <div className="hub-notebook-paper__body">{children}</div>
+      <span aria-hidden="true" className="hub-notebook-paper__bottom" />
+      <span aria-hidden="true" className="hub-notebook-paper__rings" />
+      <span aria-hidden="true" className="hub-notebook-paper__indexes"><i /><i /><i /></span>
+    </div>
+  );
+}
+
 /** 入口頁、登入、註冊、管理後台、無權限畫面共用的一小套元件。
  *
  *  色票走 globals.css 的共用 tokens（--brand／--ink／--muted／--line…），那組值本來就是
@@ -18,9 +42,9 @@ export function FaIcon({ icon, size = 14, className = "" }: { icon: string; size
   return <i aria-hidden="true" className={`fa-solid fa-${icon} ${className}`} style={{ fontSize: size, lineHeight: 1 }} />;
 }
 
-export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
+export function Card({ children, className = "", appearance = "default" }: { children: ReactNode; className?: string; appearance?: "default" | "notebook" }) {
   return (
-    <div className={`overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_6px_20px_-8px_rgba(111,95,214,0.2)] ${className}`}>
+    <div className={`${appearance === "notebook" ? "hub-notebook-card" : "overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_6px_20px_-8px_rgba(111,95,214,0.2)]"} ${className}`}>
       {children}
     </div>
   );
@@ -32,15 +56,15 @@ export function CardBody({ children, className = "" }: { children: ReactNode; cl
 
 /** 一區清單上方那行小標題（「小工具」「帳號」…）。比照記帳本設定頁的分區排法：
  *  小標題 ＋ 一張把同類項目裝在一起的卡片，不要讓所有項目擠成一長條。 */
-export function SectionLabel({ children }: { children: ReactNode }) {
-  return <p className="mb-2 px-1 text-xs font-medium text-muted">{children}</p>;
+export function SectionLabel({ children, appearance = "default" }: { children: ReactNode; appearance?: "default" | "notebook" }) {
+  return <p className={appearance === "notebook" ? "hub-notebook-label" : "mb-2 px-1 text-xs font-medium text-muted"}>{children}</p>;
 }
 
 /** 清單卡片外框——列與列之間一條淡淡的分隔線，整組只有外面一圈圓角。 */
-export function ListCard({ children, className = "" }: { children: ReactNode; className?: string }) {
+export function ListCard({ children, className = "", appearance = "default" }: { children: ReactNode; className?: string; appearance?: "default" | "notebook" }) {
   return (
     <div
-      className={`flex flex-col divide-y divide-[#F2EEFA] overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_6px_20px_-8px_rgba(111,95,214,0.2)] ${className}`}
+      className={`${appearance === "notebook" ? "hub-notebook-card hub-notebook-list" : "flex flex-col divide-y divide-[#F2EEFA] overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_6px_20px_-8px_rgba(111,95,214,0.2)]"} ${className}`}
     >
       {children}
     </div>
@@ -61,6 +85,7 @@ export function ListRow({
   onClick,
   disabled = false,
   className = "",
+  appearance = "default",
 }: {
   /** 圖示本體（<IconTile>、工具插畫的 <img>…），尺寸由呼叫端決定，這裡只負責不被壓縮。 */
   icon?: ReactNode;
@@ -74,14 +99,15 @@ export function ListRow({
   /** 只對 onClick 那種列有意義（連結沒有 disabled 這回事）。 */
   disabled?: boolean;
   className?: string;
+  appearance?: "default" | "notebook";
 }) {
-  const base = `flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors ${className}`;
+  const base = `${appearance === "notebook" ? "hub-notebook-row" : "flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors"} ${className}`;
   const content = (
     <>
       {icon !== undefined && <span className="shrink-0">{icon}</span>}
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-medium text-ink">{title}</span>
-        {desc && <span className="mt-0.5 block text-xs leading-snug text-muted">{desc}</span>}
+        <span className={appearance === "notebook" ? "hub-notebook-row__title" : "block truncate text-sm font-medium text-ink"}>{title}</span>
+        {desc && <span className={appearance === "notebook" ? "hub-notebook-row__description" : "mt-0.5 block text-xs leading-snug text-muted"}>{desc}</span>}
       </span>
       {right !== undefined && <span className="shrink-0">{right}</span>}
       {chevron && (
@@ -130,12 +156,21 @@ export function ToolIcon({
   tile = true,
   /** 沒權限／沒勾選：整顆灰掉。 */
   dim = false,
+  illustrationOnly = false,
+  responsive = false,
 }: {
   tool: { name: string; iconImage?: string; faIcon?: string };
   size?: number;
   tile?: boolean;
   dim?: boolean;
+  /** 插畫單獨呈現，和手帳設定列同一種圖示結構；沒有插畫時沿用原圖示備援。 */
+  illustrationOnly?: boolean;
+  /** 跟隨等寬欄位縮小，保留 size 作為圖示最大尺寸。 */
+  responsive?: boolean;
 }) {
+  if (illustrationOnly && tool.iconImage) {
+    return <span aria-hidden="true" className={`inline-block shrink-0 bg-contain bg-center bg-no-repeat ${dim ? "opacity-45 grayscale" : ""}`} style={{ width: responsive ? "100%" : size, height: responsive ? undefined : size, maxWidth: responsive ? size : undefined, aspectRatio: responsive ? "1" : undefined, backgroundImage: `url("${tool.iconImage}")` }} />;
+  }
   // 幾何完全照記帳本的 IconAvatar（預算支出、資產總表那幾列的圖示就是它）：40px 的
   // 方塊、rounded-xl、內緣留 4px，圖畫在剩下的 32px 裡。那 4px 不是裝飾——插畫檔自己
   // 只留了很窄的透明邊，直接鋪滿色塊的話圖會貼著邊，看起來像被框框夾住。
@@ -144,7 +179,7 @@ export function ToolIcon({
       className={`relative grid shrink-0 place-items-center rounded-xl ${tile ? "bg-brand-soft" : ""} ${
         dim ? "opacity-45 grayscale" : ""
       }`}
-      style={{ width: size, height: size }}
+      style={{ width: responsive ? "100%" : size, height: responsive ? undefined : size, maxWidth: responsive ? size : undefined, aspectRatio: responsive ? "1" : undefined }}
     >
       <FaIcon icon={tool.faIcon ?? "shapes"} size={Math.round(size * 0.42)} className="text-brand" />
       {tool.iconImage && (

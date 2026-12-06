@@ -6,6 +6,9 @@
 
 程式裡的對應實作是 `components/expenses/theme.ts`（token）。
 
+手帳頁使用同檔的 `notebookTheme` 注入共用 CSS 變數；紙張、裝訂環、貼紙與互動造型集中在
+`components/expenses/notebook.css`，維護方式見下方「手帳頁」。
+
 規則只有一條：**畫面上不要再出現 token 以外的新數字、新顏色、新字級。** 需要一個現在沒有的
 樣式時，先問「是不是既有 token 的某一階」，真的沒有才在 `theme.ts` 加一階並寫下理由。
 
@@ -23,16 +26,17 @@
 | --- | --- | --- |
 | `ink` | `#4A3B7C` | 主要文字、標題、欄位值 |
 | `muted` | `#9C94C4` | 次要說明文字、欄位小標 |
-| `faint` | `#B3ABD4` | 更淡的輔助文字（空狀態、載入中、列表附註） |
+| `faint` | `#9C94C4` | 輔助文字（與muted統一色碼） |
 | `border` | `#ECE4FA` | 一般邊框（輸入框、下拉選單、彈窗標題列分隔線） |
 | `borderSoft` | `#F2EEFA` | 卡片內部的淡分隔線 |
 | `surfaceSoft` | `#F3EFFC` | 淡紫底：pill 選單底、hover 底 |
 | `surfaceActive` | `#EFEAFC` | 選中態底色 |
-| `brand` / `brandLight` | `#6F5FD6` / `#8A7CEE` | 品牌紫（主要按鈕漸層的兩端） |
+| `brand` / `brandLight` | `#9A82C8` / `#8A7CEE` | 品牌紫／主要按鈕漸層起點 |
+| `primaryEnd` | `#B38CFF` | 主要按鈕漸層終點 |
 | `positive` / `positiveBg` | `#2FAE82` / `#E3F6EC` | 收入、達成、正向數字 |
 | `negative` / `negativeBg` | `#D1517E` / `#FDEEF0` | 支出、刪除、錯誤 |
 
-主要行動按鈕用 `gradient.primary`（`#8A7CEE → #6F5FD6` 水平漸層）＋ `shadow.cta`。
+主要行動按鈕用 `gradient.primary`（`#8A7CEE → #B38CFF` 水平漸層）＋ `shadow.cta`。
 卡片用 `shadow.card`。
 
 **收入綠、支出紅**——這跟搭乘車的「準時綠／誤點橘」是不同語意，兩邊共用同一組色碼只是巧合，
@@ -52,14 +56,17 @@
 | token | class | 用途 |
 | --- | --- | --- |
 | `text.pageTitle` | `text-xl font-bold` | 頁面主標 |
-| `text.sectionHeading` | `text-sm font-semibold` | 區塊標題 |
-| `text.body` | `text-sm font-medium` | 內文、欄位值 |
-| `text.label` | `text-xs font-medium`（muted 色） | 表單欄位的小標籤（`Field` 元件用） |
+| `text.sectionHeading` | `text-sm font-bold` | 區塊標題 |
+| `text.body` | `text-sm` | 內文、欄位值 |
+| `text.rowTitle` | `text-sm font-medium` | 主資料列名稱及設定入口，#4A3B7C |
+| `text.label` | `text-xs`（muted 色） | 表單欄位的小標籤（`Field` 元件用） |
 | `text.muted` | `text-xs`（muted 色） | 次要說明 |
+| `text.kpiLabel` | `text-sm`（muted 色） | 收入、支出、結餘及資產摘要小標 |
 | `text.faint` | `text-xs`（faint 色） | 空狀態、載入中 |
 | `text.statValue` | `text-lg font-bold tabular-nums` | 統計數字 |
+| `text.summaryValue` | `text-base font-bold tabular-nums` | 首頁收入／支出摘要金額，固定 16px |
 
-`label` 跟 `muted` 同色但**字重不同**，不要混用：前者是「這一欄叫什麼」，後者是「附帶說明」。
+`label`與`muted`目前同色、同為一般字重，保留兩個語意名稱，方便分別維護欄位標籤與附帶說明。
 
 金額一律 `tabular-nums`——等寬數字才會對齊成一直線，一排金額位數不同時才不會看起來歪斜。
 
@@ -82,10 +89,9 @@
 | token | 值 | 什麼時候用 |
 | --- | --- | --- |
 | `unselectedOption` | `opacity-40 hover:opacity-70` | 「一排東西挑一個」裡**沒被選中**的那些（圖示選擇器、格子選擇器）。**一個都還沒選的時候不要套**——整排都是暗的看起來像全部不能點 |
-| `activeSolid` | `bg-[#6F5ED4] text-white` | 「選中／生效中」反白成實心紫底白字（報表頁的支出／收入／淨額／資產分頁、消費紀錄的篩選膠囊） |
+| `activeSolid` | `bg-[#6F5ED4] text-white` | 「選中／生效中」反白成實心紫底白字（消費紀錄的篩選膠囊等實心選中狀態） |
 
-`activeSolid` 的色碼 `#6F5ED4` 跟 `colors.brand` 的 `#6F5FD6` **差一階**，那是歷史造成的：
-以前兩邊各寫一次、同一個 App 裡出現兩種幾乎一樣的紫。現在統一走這個常數，要改選中色改這一處。
+`activeSolid`維持`#6F5ED4`；品牌色依指定改為`#9A82C8`，兩者分別負責選中狀態與一般品牌紫，不互相替換。紙張頁籤的選中外觀以紙底接續內容，使用SegmentedControl的sheet變體。
 
 ## 5. 版面
 
@@ -93,4 +99,335 @@
   的外框數字刻意跟它對齊（`h-dvh`、`sm:h-[850px]`、`max-w-[430px]`、`sm:border-[6px]`），
   所以跳頁時外框不會晃——改任何一邊的數字要兩邊一起改。
 - **骨架（skeleton）已經全部移除**。只有搭乘車還在用。
+- 頁面與首頁面板的左右內容內距統一為 16px；手帳外層與紙張內容在窄螢幕也維持左右 16px。首頁出血容器與一般固定工具列的水平負邊距同步抵銷 16px，滿版養成場景維持原布局。
 - 釘住的工具列一律走 `StickyToolbar`（細節見 [rules.md](rules.md) 的「操作面的規範」）。
+
+## 6. 共用控制項與背景
+
+- 設定手帳頁，以及首頁、帳戶總表、帳戶明細、報表、明細、固定收支與存錢目標頁共用 `notebookTheme` 的背景圖、底色與尺寸變數；首頁透過共用外殼使用同一張背景。其他頁面的漸層仍由 `gradient.page` 管理。
+- `controlSurface` 管理日期膠囊、圖示按鈕與次要按鈕的邊框、白底、圓角；邊框沿用資料列的 `--ex-line`，未啟用手帳的頁面使用相同色碼備援；`controlHover` 管理與隱碼按鈕一致的滑入效果。
+- `StickyToolbar` 未釘住時透明，釘住後才加背景。使用 IntersectionObserver 判定上緣，避免尚在畫面下方時提早套底色。
+
+## 7. 手帳頁（2026-12-01）
+
+設定、收支分類、預算設定、帳戶類型與匯出／匯入資料頁共用 `ex-notebook-skin`；由 `ExpensesMobileShell` 的明確路由清單啟用。
+首頁、帳戶總表、帳戶明細、報表、明細、固定收支與存錢目標透過 `ex-paper-skin` 共用相同背景與手帳元件；其餘路由維持原外觀。工具之間仍不互相匯入色票或樣式元件。
+
+| 維護位置 | 責任 |
+| --- | --- |
+| `theme.ts` 的 `notebookTheme` | 手帳主色、次要文字、紙張底與圖片路徑、固定工具列底色、共用字級與主要尺寸；沿用一般色票的語意色 |
+| `notebook.css` | 紙張堆疊、裝訂環、頁邊索引、標題、清單、卡片、分頁與窄螢幕排列；以 `--ex-*` 變數共用，不用 `!important` |
+| `notebook.tsx` | `NotebookSheet`、`NotebookSection`、`NotebookHeading`、`NotebookLabel`、`NotebookIcon`；圖片負責裝飾，文字都是 HTML |
+| `PageHeader`、`Card`、`ListCard`、`ListRow`、`SegmentedControl`、`StickyToolbar` | 透過 `appearance="notebook"` 選用外觀，沿用同一份操作、彈窗及狀態邏輯；未指定時維持原樣 |
+
+標籤預設使用 `setting-label-left / middle / right.png`：左右固定，中段隨 HTML 文字寬度延伸，也可換行。
+設定頁的分組標題使用 CSS 淡黃色直線紙標籤，不套用飄帶圖片，也不顯示標題前的圖示；文字維持 HTML。首頁、帳戶總表、報表的分組標題透過 `NotebookHeading plain` 選用相同規則，避免每頁各寫一套標題。設定頁頁首僅保留主標題與主視覺插畫。
+紙張使用 `setting-paper-top / middle / bottom.png`：上下固定，中段隨內容高度重複。
+長清單的底層紙張只做垂直傾斜，避免整張旋轉後產生橫向溢出；裝訂環使用 CSS 重複背景，沒有固定數量上限。
+
+分類頁的排序、選取與批次操作共用同一個 `StickyToolbar`，放在紙張外，避免紙張容器限制釘選範圍。
+釘住後使用不透明背景遮擋下方資訊。主分類使用共用紙張ListRow，同列顯示圖示、一般文字分類名稱及右側紀錄筆數；分類色仍是使用者的分類色。子項目僅顯示名稱、筆數與操作，不渲染圖示容器。
+匯入／匯出主模式與資料種類分列，匯入格式提示用 HTML 清單；日期選擇與 CSV 流程仍用原元件。
+
+圖示仍透過 `icon-paths.ts`、預設分類與帳戶素材清單的既有路徑使用。
+設定頁所有資料列圖示（含AI、其他小工具與帳號）共用 `IconAvatar`，40px圓角底框、4px內距及32px背景圖片；使用既有bg-cat-a-bg／text-cat-a-fg不透明淡紫色票。結構維持圖示、`ex-notebook-row__copy`、內層標題與右側操作；頁首插畫及裝飾用NotebookIcon不受影響。
+`account-*`、`expenses-category-*` 與 `setting-*` 功能圖示使用透明紙感插畫；底部導覽維持 `nav-*-handdrawn.png` 路徑。
+僅替換插畫風格與圖檔，不改使用者的分類、帳戶或金額資料。
+
+完整原稿、網站圖、較大圖示、提示詞與檔案校驗紀錄統整在
+`D:\coding-project\記帳本視覺調整\設定頁-手帳實作素材-20261201`。
+
+### 摘要資料列與設定子頁共用
+
+首頁、帳戶總表、報表與明細資料列以 `ListCard`／`ListRow`／`ListProgressRow` 的 `paper` 外觀選用手帳邊框、淡色卡片、虛線分隔、
+滑入與鍵盤聚焦樣式；`ListItem` 共用整列連結／按鈕的間距與互動，空清單沿用相同外框。
+標題與金額同列左右對齊，進度與百分比在下方；最近消費沿用共用交易文字元件。首頁不顯示資料列箭頭。
+元件的 `paper` 選項只負責卡片與資料列，不套入整張紙或額外縮排；背景由外殼分開啟用。既有分類顏色、圖示與原連結保留。
+
+預算設定沿用 `NotebookSheet`，每個分類一張 `ListCard appearance="paper"`；主列透過共用 `ListRow` 顯示圖示、分類名稱與當月生效金額，歷史設定以compact列呈現月份、右側金額及獨立刪除按鈕。帳戶類型使用 `NotebookSection` 分資產／負債及同一套清單列。
+兩頁都使用共用 `StickyToolbar`，工具列在紙張外，選取與排序不因長清單捲動而離開畫面。
+
+首頁、帳戶總表、報表與明細依最新設計共用完整紙張裝飾，沿用使用者已調整的紙張內容左右 16px 內距，窄螢幕也使用相同水平內距，不另外疊加裝飾性縮排。資料列元件只控制本身的外觀，不自動加入整張紙。
+
+### 共用卡片、內嵌清單與紙感背景
+
+`Card` 與 `ListCard` 的 `paper` 外觀共用 `ex-paper-surface`，邊框、背景、圓角及陰影來自同一組變數。
+`KpiCard` 與 `YearCompareTable` 透過同一選項使用共用卡片，年度表格分隔線也採同一套虛線。
+卡片內的 `ListCard` 使用 `embedded`，取消第二層外框並抵銷列內距，保留原內容寬度。
+帳戶子列與報表子分類使用共用 `ListRow` 的縮排；報表展開子項目透過 `ex-paper-sublist--connected` 保留左側連線，文字與金額沿用 12px 的共用說明字級。虛線只分隔不同主分類，不分隔主分類與子項目或子項目彼此；金額、比例與正負色保留。
+
+明細列透過 `ListItem` 的 `trailing` 放置獨立拆帳按鈕，維持主列編輯／選取及右側展開分工，避免巢狀按鈕。
+`TransactionRowLabel` 與 `TransactionBreakdown` 使用同一套紙感文字、分隔線及底色，原拆帳項目與淨額保留。
+報表分頁容器不縮窄文字，空間不足時讓比較按鈕自然換行。
+
+首頁、帳戶總表、報表與明細使用設定頁同一張 `setting-notebook-bg.png`，背景位置、底色與大小由 `notebookTheme` 共用；首頁透過相同外殼背景沿用。
+這些頁面內容以原有 `NotebookSheet` 包含，重用上／中／下紙張、裝訂環與頁邊索引，底部導覽也共用手帳外觀。日期、頁首、浮動操作與原主視覺維持既有功能。
+
+設定頁 `.ex-notebook-list` 與其他頁 `.ex-paper-surface` 直接共用背景、邊框、圓角及陰影規則，使用原有 `--ex-paper` 半透明白色並疊在同一種紙張底上；不再用額外底色模擬紙張。
+列內距與列高使用相同變數。子列及拆帳區塊透出父卡片底色，分隔線、縮排、hover 及語意色保留。
+
+報表分頁／比較、明細選取與批次操作的 `StickyToolbar` 都放在紙張外，維持未釘住透明、釘住後有不透明底色。
+圖表標題與年度表格標題放在卡片外，避免直線標籤被卡片邊界裁切；年度數字與差額、圖例、明細內容及原操作不刪減。
+`KpiCard` 透過共同字級上限及容器寬度調整字體，首頁雙欄金額使用固定 16px 的 `text.summaryValue`，長金額可換行；報表圓餅圖依可用寬度縮放，期間按鈕保持單行文字並由容器換行。
+
+### 固定收支、存錢目標與帳戶明細
+
+三頁沿用相同背景、`NotebookSheet`、`NotebookHeading plain`、卡片及空清單，不新增 CSS 檔案。固定收支待確認清單使用 `ListCard embedded` 與 `ListItem`，保留整列勾選及確認／略過操作；規則卡保留週期、起訖、已入帳期數、進度與目標連動。
+存錢目標以 `ListItem` 共用整張卡的點擊／選取外觀，保留目前及目標金額、剩餘金額、達成比例、帳戶來源、期限與存款步調。金額使用共同容器字級，金額與期數／提示可自然換行。
+
+帳戶明細的餘額摘要與交易清單分別使用紙張區塊，`StickyToolbar` 放在兩張紙之間，篩選、選取及批次操作不受紙張邊界限制，也移除原卡片的強制 overflow 覆寫。日期分組使用 `ListCard`；交易及轉帳使用 `ListItem`，金額與餘額沿用共同附註欄位的寬度規則。
+拆帳展開鈕透過 `trailing` 保持獨立，不放進主按鈕。選取模式的轉帳列維持停用，`ListItem` 統一顯示停用淡化，交易列仍有 checkbox 語意。資料、API、計算與確認流程不變。
+
+首頁預算摘要總額使用既有 `text.sectionHeading` 的 14px，金額保留等寬數字；「剩 N 天」與百分比維持相鄰的同一組，天數依所選月份動態計算。
+
+飲食圖示使用原版中紫色輪廓（抽樣代表色約 #7C45B5）加粗，線寬參考薪資圖示，淡紙感紋理參考 /hub/transit.png。薄白邊與透明留白避免主體變小；網站圖的透明留白固定參考錢包：160px 畫布左右各10px、上下各16px，主體範圍為140×128px；640px 版等倍換算為左右各40px、上下各64px，不再用接近滿版的比例。公開路徑仍為 /expenses/expenses-category-food.png，網站圖保留 160px 透明 PNG；同一素材包同步保存 640px、生成原稿、原版線色參考與生成紀錄，其餘圖示維持原檔。
+
+
+年度對照表的月份欄（含欄名與合計）維持左側固定，使用共用 `colors.surfacePaper`（#FCFBFE）不透明紙底；橫向捲動容器不加額外上邊距、水平內距或負邊距。分類佔比只有可展開的列提供按鈕操作，其餘列以正常顏色呈現靜態資料，不套用停用淡化。
+
+### 首頁手帳頁首
+
+首頁與設定共用 NotebookHeader 的標題、紙膠帶與獨立插畫層。首頁採短版封面，左側透明角色插畫、右側 HTML 對話（尾巴朝左）；標題在上方左側，日期透過共用頁首的 actions 放在「記帳本」標題同列右側，維持原 MonthFilterPicker 外觀及操作。內容沿用外殼左右 16px，不再使用滿版主視覺與向上覆蓋面板。
+對話框以既有 notebook.css 描繪細框、紙底、陰影與朝向角色的尾巴，寬高隨 HTML 文字自然延伸。文字保留每 15 秒停留及 400ms 淡出／淡入，句子與種子仍由原流程提供。
+首頁固定使用 ICON_PATHS.homeHero（/expenses/main-kv-02.png），依指定遊戲角色圖重新生成左側角色、下方延伸至右側的棋盤、書與馬克杯；上方右側留給 HTML 對話框。頁首透過明確堆疊層級讓插畫覆蓋紙張上緣，對話框的高度及與紙張重疊量集中在 notebookTheme。原隨機選圖、掃目錄模組與對應打包追蹤設定移除；對話句子與伺服器種子仍維持原流程。素材、原稿與提示詞同步於原素材包。
+
+
+首頁收入／支出文字前使用 InlineIcon 與 ICON_PATHS 的專用透明紙感圖示（錢袋／購物車），參考設定分組金幣圖的原紫色線條、淡色填色與細紙紋；金額與隱碼沿用原元件。首頁與帳戶頁相似的資料區塊標題列不再使用 mb-2，標籤仍保留共用內建間距；備用骨架的對應標題列同步。
+
+首頁收入／支出摘要圖示透過 InlineIcon 的 size-8 固定 32×32px。摘要的 CardBody 使用共用 padding="compact"，只輸出 p-3，不再同時加入 p-4；其餘卡片保留原預設。窄欄標題列允許隱碼按鈕自然換行靠右，保持圖示尺寸與文字單行。
+
+首頁主視覺的角色／沙發、棋盤、書與馬克杯為三組有透明間距的構圖，棋盤與書不覆蓋角色沙發。網站圖直接保留生成原始解析度，與原稿使用相同 PNG，不另縮小或裁切；顯示高度、寬度與紙張疊層仍由既有 notebookTheme 及 CSS 的100%寬度等比例縮放管理。
+
+首頁主視覺構圖持續保留三組透明間距：左側角色／沙發／貓略為放大，棋盤略向右移並與沙發、書本分開。生成原始 PNG 完整使用，未縮放或裁切；顯示仍由既有共用 CSS 控制。
+
+首頁對話的可用最大寬度由 --ex-home-speech-width（56%）與既有 --ex-bubble-max-width 共同限制；對話本體靠此區域左側，文字較短時尾巴也維持靠近角色，不因靠右縮排而遠離。
+
+首頁、報表摘要與帳戶資產／負債摘要的小標共用 KpiLabel：InlineIcon 固定 32×32px、圖示置左並沿用相同間距。KpiCard 接受 icon，依資料意義使用收支、金幣、資產報表、錢包與信用卡等既有素材；比較徽章與原金額保留。KpiCard 沿用 CardBody compact 內距，避免重複 padding class。
+首頁頁首高度調為 192px、對話上距 24px，縮短標題與角色間留白；角色與對話仍保持各自層次。設定與首頁共用 --ex-header-paper-overlap（24px）及頁首層級，讓角色插畫覆蓋紙張上緣，內容文字仍在下方。
+
+### 32px 摘要專用圖示
+
+首頁、報表與沿用同一摘要路徑的帳戶卡片改用 side-income／expense／balance／assets／liabilities／net-assets.png。六張圖針對 32px 重新設計：單一主體、少量大型辨識特徵、稍粗紫色輪廓，刪除細碎內線與次要裝飾；保留淡紫、粉色與金色紙感色系。透過原 ICON_PATHS 與 KpiLabel／InlineIcon 使用，顯示仍為 32×32px。原設定及分類素材保留，網站新圖使用完整生成原始 PNG，原稿、網站素材、提示詞及實際 32px 預覽同步至原素材包。
+
+小尺寸摘要圖示維持目前 32px 下約 0.9–1px 的輪廓重量，視覺風格以使用者提供的紙感錢包與月曆貼紙為共同參考：略帶手繪變化的紫色輪廓、淡紫／粉色／奶黃色填色、輕微色鉛筆與水彩紙紋、柔和邊緣明暗及細白色裁切邊。六張保留少量大型辨識特徵，不新增星星或細碎裝飾；以同尺寸的更新前後預覽確認線條與主體大小。沿用原 side- 路徑、KpiLabel／InlineIcon 及 32×32px 尺寸，網站使用完整原生透明 PNG。
+
+### 共用分類、帳戶與導覽圖示紙感統一
+
+account-、category-、expenses-、income- 共 79 個圖示路徑沿用目前 side- 紙感貼紙風格：紫色圓潤輪廓、柔和淡色填色、輕水彩／色鉛筆筆觸及細白色裁切邊。保留各圖示的主要辨識造型，簡化細碎內線，依 32px 檢查。nav- 的 5 種導覽圖以 40px 檢查，每種一般／handdrawn 兩個既有檔名同步同一原稿，共 10 個路徑。NavIcon 的既有 NAV_ICON_SIZE 改為 40，資料列 IconAvatar 仍是 40px 容器與 4px 內距，實際圖示維持 32px。公開路徑、資料庫圖示字串、既有共用元件與分類色塊沿用。圖檔完整保留生成原生 PNG，與 side- 同素材包統整原始大圖、網站素材、提示詞及實際尺寸預覽；不另縮小或裁切生產圖檔。
+
+本輪再依使用者回饋逐張檢查實際頁面線寬，使用已確認的 side-assets.png 作共同筆觸基準。以實際 32px／40px 預覽及輪廓距離分析輔助找出偏粗、偏細的項目，重新生成後覆寫同一檔名；網站與素材包只保存每個路徑的確認後成品，不新增多個版本檔名。維持原圖示的辨識造型、柔和填色、紙感與貼紙白邊。
+
+
+### 報表與分類的切換及卡片留白
+
+報表的支出／收入／結餘／資產與收支分類的支出／收入，沿用固定收支頁同一個預設 SegmentedControl，容器及按鈕結構、白底淡紫細框與選中實心紫底白字樣式一致；保留原 StickyToolbar 與切換邏輯。報表卡片由 CardBody 統一四周 16px 內距，分類佔比／資產配置的圓餅圖、空狀態文字及趨勢期間切換列不另加上邊距，圖表與下方清單的內容間距維持。
+
+
+搜尋框、篩選摘要、SelectionBar 的一般與待套用狀態，以及共用輸入／SelectField 欄位，透過 panel 沿用搜尋框的 --ex-list-radius 與 --ex-line。未啟用手帳變數時使用原 16px 圓角與一般邊框色，聚焦邊框維持原品牌紫。篩選摘要左右16px、上下10px，文字、筆數與清除操作保留。
+
+### 設定與小工具圖示依40px統整
+
+setting- 的15張功能圖示依40px顯示重新生成，沿用已確認side-的紙感筆觸、柔和填色、薄白邊與實際頁面線寬；主體維持原辨識造型及足夠透明留白。背景、紙張、三段標籤與角色素材不屬於此輪功能圖示範圍。網站、網站素材與原始大圖依原檔名同步完整原生透明PNG，不另縮小或裁切；同一素材包總覽加入本輪setting與hub圖示、40px預覽及完整提示詞。
+
+
+### 首頁書籤貼紙標籤
+
+首頁收入來源、預算支出、尚未設定預算、存錢目標及最近消費，透過共用 NotebookHeading／NotebookLabel 的 appearance="bookmark" 使用純 CSS 淡黃色書籤貼紙。造型依使用者指定的 `|=<`：左端平直、右端 V 形內凹剪口，細紫線與輕微疊紙陰影。文字保持 HTML，寬高隨內容自然延伸，剪口深度固定；不載入左右中段標籤圖片。高度、剪口與文字內距集中在 notebookTheme 的 --ex-bookmark-*，填色、線色與字重沿用既有變數，樣式放在原 notebook.css。設定、報表、帳戶總表與帳戶明細亦選用同一書籤外觀，其餘頁面沿用原標籤外觀。
+
+
+設定、首頁、報表、帳戶總表與帳戶明細的區塊標題統一由 NotebookHeading → NotebookLabel 產生同一份 HTML／class，NotebookSection 也透過 NotebookHeading 輸出。明確以 appearance="bookmark" 選用，避免依頁面外層 CSS 覆寫不同造型。左側位移集中在 --ex-heading-offset-x／y，沿用設定頁原位移；首頁與帳戶標題列移除額外4px縮排。年度對照的紙張標題同樣套用。帳戶明細的「明細」標籤與資料內容放在同一 NotebookSheet 的 body 內；選取／篩選及批次工具列維持紙張外固定。
+
+
+篩選摘要及SelectionBar的一般／待套用狀態，透過共用panelShadow沿用搜尋框的--ex-list-shadow，陰影強度及色碼由同一變數管理；未啟用手帳變數時不加陰影。原圓角、邊框與左右16px內距保留，一般輸入欄位不額外加上陰影。
+
+
+帳戶類型的資產／負債、存錢目標、固定收支及匯出／匯入資料的區塊標題，同樣使用共用bookmark外觀與左緣位移。NotebookLabel在bookmark模式不渲染標題前圖示；字級及字重一律沿用相同變數，窄螢幕不另外改大。匯入頁的「選擇CSV檔案」也使用NotebookSection，標題位於外框之外。匯出月份欄位沿用原DateField／SelectField及fieldInputClass，移除頁面專屬小字及窄內距；既有360px斷點下日期欄位改為單欄，保持與彈窗相同字級。
+
+
+### 首頁與設定頁共用寬幅主視覺
+
+設定頁改用右側紫髮角色整理帳務與筆電、左側書本馬克杯和月曆文具分組的透明寬幅插畫，沿用首頁紙感、柔和填色與貼紙白邊。`setting-hero.png` 保留1983×793原生透明PNG，不裁切或縮小生產圖檔。兩頁均使用 `NotebookHeader` 的 `scene` 選項及相同HTML結構；插畫容器寬高與頁首高度集中在 `--ex-header-scene-art-width`（100%）、`--ex-header-scene-art-height`（190px）與 `--ex-header-scene-height`（192px），原首頁同值變數改為共用名稱。沿用 `--ex-header-paper-overlap` 的24px疊層與100%寬度等比例顯示。標題、首頁右側日期及輪替對話保持HTML，首頁角色固定與對話邏輯不變。樣式維護在原notebook.css，未新增CSS檔或使用!important。
+
+
+寬幅頁首插畫的背景圖明確使用 `background-size: 100% auto`，與共用100%寬容器一致，高度依原圖比例縮放；紙張上緣疊層及原生PNG不變。
+
+
+### 頁面主標題白色文字外框
+
+PageHeader及NotebookHeader的h1共用ex-page-title-outline，包含報表、明細、帳戶總表、帳戶名稱（如現金錢包）、存錢目標、固定收支及設定相關子頁。首頁既有5px白色描邊、stroke fill繪製順序及淡紫陰影集中在原notebook.css，寬度、顏色與陰影以notebookTheme的--ex-title-outline-width／color／shadow維護；未啟用手帳變數的記帳本頁面沿用相同備援值。只調整文字繪製，不設定字級、字重、顏色、行高、間距或定位；區塊書籤標籤及彈窗標題不受影響。
+
+
+### 分段切換與選取按鈕共用外框
+
+預設SegmentedControl的容器改由segmentedControlSurface維護，直接沿用controlSurface的白底、圓角及1px淡紫邊線（--ex-line，備援#D5C7ED），與SelectionToggle／PillButton的「選取」一致。容器內距由4px減為3px抵銷邊框，預設總高度維持36px，字級及選項間距不變。明細收支、報表主頁籤及趨勢期間、帳戶明細全部／只看轉帳，以及其他使用預設共用元件的切換同步套用；選中狀態一律使用activeSolid（bg-[#6F5ED4] text-white），不再提供activeTone分歧；appearance="notebook"保留手帳形狀與邊線，但選中底色也沿用同一activeSolid，滑入不覆蓋選中底色。
+
+
+所有SegmentedControl選中項目直接使用theme.ts的activeSolid，明細支出／收入、報表主頁籤與趨勢、帳戶明細全部／只看轉帳及手帳模式沿用相同#6F5ED4實心紫底白字。原activeTone選項與各頁重複指定值移除，避免預設白底與頁面紫底分歧；外框白底淡紫細線、尺寸、字級、aria-pressed及資料切換邏輯不變。
+
+
+### 報表漲跌方向及資產長條共用色
+
+報表差額徽章、年度對照與趨勢漲跌統一透過theme.ts的deltaDirectionColor判斷：上升#D1517E紅色、下降#2FAE82綠色，取消依收入／支出好壞反轉的goodWhenUp參數。金額本身的收入、支出及正負語意色保留。結餘趨勢遇負基期以絕對值分母計算，避免上升誤標下降。資產單色長條不論正負值均沿用categoryColorHex.a（#A9A5FF），與結餘收入長條相同色票，維持負值向下及零線計算。資產分頁三張摘要卡保留比較差額與比例，suffix留空，不顯示vs期間；其他分頁保留比較期間說明。
+
+### 預算獨立卡片與緊湊月份列
+
+每個分類保留獨立紙張清單卡片，使用原ListCard／ListRow／ListItem的paper外觀。主列維持66px，歷史月份列使用compact選項，--ex-list-compact-row-height為44px、--ex-list-compact-gap為6px；月份左對齊、金額靠右、刪除為獨立兄弟按鈕，不把按鈕巢狀放入編輯按鈕。原分類色與圖示、當月金額、未設定／停止狀態、所有生效月份及歷史金額、改版前沿用中標記、選取及批次設定保留。月份列單筆刪除需先經既有ConfirmModal確認，失敗保留視窗並回報錯誤。字級沿用共用列，不另新增CSS檔。
+
+
+### 收支分類主列與子項目
+
+收支分類每個主分類沿用ListCard／ListRow的paper結構，圖示、分類名稱、總筆數放在同一列，不使用標籤背景。子項目使用預算設定相同的compact ListRow與ex-paper-sublist，取消圖示縮排；主列66px、子列44px，子項目名稱及筆數沿用報表細項的共用12px／400，名稱為主要文字色、筆數為faint，使用相同透明紙張底與淡紫虛線分隔，不另建分類專用子清單樣式。新增子項目維持原本卡片下方的位置及操作。原系統標記、筆數、分類色、編輯、排序、選取及固定工具列保留；其他文字維持既有共用字級，無新增CSS檔。
+
+
+預算設定、帳戶類型、收支分類與匯出／匯入資料的頁首，沿用固定收支同一個PageHeader預設外觀及flush結構，不再選用notebook標題外觀。主標均為既有text.pageTitle（20px／700）及共用白色描邊；返回設定裝飾及頁首插畫不再由這些標題產生，各頁說明、篩選與選取操作保留。匯入匯出頁外層沿用flex-col gap-4處理區塊間距。說明按鈕直接使用與選擇期間相同的LineIconButton，32px圓形、20px問號SVG及1.8線寬，說明彈窗行為不變。
+
+設定主頁標題直接沿用首頁相同NotebookHeader及ex-settings__title，維持共用32px／800（窄螢幕沿用既有35px）與白色描邊。設定頁首以同一grid格讓標題與插畫靠上對齊，不在標題下方另留視覺間距；插畫仍以原圖2.5比例參與排版，使用--ex-settings-scene-ratio維護，保留100%寬度與24px紙張重疊，首頁場景及其他PageHeader頁面不受影響。
+
+帳戶類型頁不顯示「共N種類型」摘要；PageHeader的actions放置原SortToggle及SelectionToggle，標題與兩個操作維持同列，連同下方選取工具列由既有StickyToolbar固定。排序與選取互斥、字級及按鈕樣式維持共用設定，無新增CSS。
+
+共用PageHeader的標題與說明問號容器統一使用flex items-center gap-2（8px）；所有引用頁面同步套用，問號本身樣式及說明彈窗維持。
+
+PageHeader的標題／問號容器新增共用ex-page-header__heading，以padding: 0 0 0 var(--ex-title-inset, 6px)補償白色文字描邊，視覺上對齊下方內容；保留flex items-center gap-2及原問號樣式。預算歷史列的獨立刪除按鈕移除px-3，金額與刪除間距由共用操作列及主按鈕的gap-3（12px）控制，不另加按鈕水平內距；資料列外側留白、44px高度與刪除確認保留。
+
+固定收支的待確認說明不加mt-1；待確認CardBody沿用p-4並加pb-0，嵌入式資料列以自身內距收尾。待確認與固定規則各自以ex-notebook-section包住標題列及內容，標題列沿用相同flex排列與NotebookHeading，避免紙張body的section-gap被套在規則標題與資料列之間。支出／收入／轉帳及空規則狀態共用此結構，規則卡片內距與資料資訊維持。
+
+紙張內容與資料列表區塊統一16px：notebookTheme的--ex-section-gap由23px改為16px，供NotebookSheet及匯出／匯入區塊共用。首頁、收支分類、預算設定、帳戶類型、帳戶總表、明細及報表原本12px／20px的直向卡片或日期群組清單改用既有spacing.section（gap-4）；專案預設--spacing為0.25rem、根字級16px，因此gap-4實際為16px。卡片內部內容、圖示文字、分隔線及緊湊子列維持原有間距。
+
+存錢目標的「目標進度」標籤與資料卡片改用固定收支相同的ex-notebook-section及標題列結構，使紙張區塊gap不再插入標籤與資料間；標籤下方距離沿用NotebookHeading共用樣式，卡片之間維持gap-4。空清單也放在同一section，保留原文字、進度、帳戶綁定與操作。
+
+PageHeader說明問號直接使用與選擇期間相同的LineIconButton及新增help圖示，沿用controlSurface／controlHover的白底、1px共用--ex-line邊線、預設#9C94C4及滑入淡紫底／#9A82C8；按鈕32px、SVG20px、線寬1.8，保留原說明彈窗操作。
+
+設定功能入口的原圖片路徑維持，圖示外層沿用IconAvatar的grid size-10 shrink-0 place-items-center rounded-xl p-1 text-lg，內層為size-full bg-contain bg-center bg-no-repeat；不另外建立圖示元件或CSS覆蓋。
+
+收支分類子項目使用ex-paper-sublist--detail，與報表分類佔比的connected細項共用同一文字樣式：字級沿用--ex-description-size（12px）、字重400，名稱沿用--ex-ink（#4A3B7C），筆數沿用--ex-faint（colors.faint／#9C94C4）。不套用報表連線縮排，保留分類44px高度、虛線及原操作。所有ListProgressRow的進度列上邊距統一mt-1（4px），適用首頁、帳戶與報表等共用列，原gap-2及進度計算維持。
+
+報表三種趨勢圖（收支堆疊、結餘、資產）的日期標籤維持原10px、#9C94C4及原字重。資產與收支趨勢CardBody不加pb-0，恢復四周16px內距。結餘趨勢點選長條後仍顯示原收入／支出金額小標及分類清單，小標使用text.label，金額來自被選取期間的資料。所有記帳本頁面的導覽列共用ex-mobile-nav，移除上方圓角及虛線偽元素；高度參考菜鳥買菜記，以40px圖示、19.2px文字列、上下8px及3px上邊線組成，365px以下文字列改17.6px。尺寸由--ex-nav-*變數維護，保留安全區底距、紫色色系、原導覽文字字級及圖示／文字的選中狀態；不跨工具import或修改菜鳥買菜記。
+
+帳戶頁資產清單以共用ListCard的ex-paper-list--stacked選項呈現：類型名稱與金額上下排列並靠右，長金額可使用整個內容寬度；旗下帳戶子列同樣名稱／金額各一列靠右。沿用ListProgressRow、ListRow、原圖示、進度條及跳轉，不改其他頁面或負債區塊。轉帳明細每筆金額使用主要文字色#4A3B7C，取代原品牌紫色，保留金額及點選編輯行為。
+
+導覽列選中連結不加背景、邊框或陰影；移除原ex-notebook-nav的aria-current卡片效果，僅以圖示透明度及文字顏色／字重辨識目前頁面。鍵盤focus-visible外框維持可及性。
+
+固定收支待確認的嵌入清單選用ex-paper-list--flush，以Tailwind既有--spacing的4倍抵銷外層CardBody的p-4左右內距，列內水平padding同步補為4倍，保留原圖示／文字起點。hover及分隔線延伸到卡片內緣，由外卡片裁切圓角；一般embedded清單預設不變。列高度、說明、勾選及確認／略過邏輯維持。
+
+
+## 元件對照與樣式盤點頁
+
+新增 /tools/expenses/components 作為獨立、可並排比較的元件展示頁，沿用記帳本登入與工具權限，不放入一般底部導覽列。正式頁面、共用元件與 notebook.css 均不因盤點而重構。預覽直接引用既有共用元件，使用固定展示資料及本頁狀態；16個頁面的代表區塊不等於完整頁面複製，預覽下方列出實際來源檔、直接 JSX 引用與結構摘要，專屬內容另行標示。
+
+盤點快照由 app/tools/expenses/components/audit-data.ts 維護，範圍為16個頁面直接引用的81個共用元件，以及 notebook.css 與 theme.ts 的字級、padding／margin及色碼；新增或調整正式頁面後應同步重新盤點。字級與間距依本機 Tailwind 4.3.3、根字級16px及一般畫面變數換算；窄螢幕、CSS覆蓋與safe-area另列，不把換算候選視為已套用的樣式。色碼定義與直接引用數不等於目前畫面所有巢狀DOM或可見色彩。
+
+分析建議依同用途共用結構、明確變體、分組間距、文字層級、完全相同／近似色與固定／動態樣式分開列出，保留使用者決策；尚未合併色票、移除原CSS或轉換正式頁面的inline style。展示頁自身未新增CSS檔或inline style，共用元件原有的主題變數及動態樣式維持。
+
+來源差異補充：帳戶類型目前以NotebookSection作列表外框並共用ListRow；最近刪除、AI待確認、AI解析明細尚未使用NotebookSheet。對照預覽依是否直接使用NotebookSheet區分紙張與一般卡片外框；代表區塊與實際來源結構摘要分開標示。view分頁、left／right對照及q間距搜尋可保存在網址，不依賴即時互動即可重新取得對照結果。
+
+## 2026-12-05 字級、字重與間距class搬移（目前依據）
+
+notebook.css不再定義font-size、line-height及font-weight，也不再覆寫分類頁的text-xs。字級直接由共用元件Tailwind class負責；使用者已確認15px採text-base（16px）、13px採text-xs（12px）。一般資料列維持text-sm、子列與說明維持text-xs；32px主標採text-3xl、360px以下35px分支採text-4xl；23px採text-2xl、31px返回符號採text-3xl；9／10／11px改用text-xs。摘要金額保留14–18px容器自適應，使用text-[clamp(0.875rem,10cqi,1.125rem)]。27px先保留text-[27px]，它只在收支分類的備用notebook頁首、360px以下分支使用；現行default頁首不觸發。
+
+記帳本範圍移除font-medium，既有600／650／750／800／900粗體統一font-bold（700）；一般文字在需要避免繼承粗體的節點使用font-normal（400）。自訂行高全部移除，不另用leading class保留原值，由各字級class使用Tailwind預設行高；導覽文字亦不保留原19.2px／17.6px行高。
+
+Padding／margin共43筆搬移或去重。外層py-5 px-4、紙張內容px-6、主列p-3、compact列py-0、標題描邊補償pl-1.5、紙張工具列-m-4 py-3 px-5等直接放在既有共用元件；窄螢幕用max-[360px]變體。h1／h2／p已由Tailwind Preflight歸零的margin不另加m-0。保留18筆CSS間距，用於標籤外觀覆寫、embedded／flush出血、安全區、插畫疊紙與資料頁條件選擇器，避免把變數換算為固定px破壞響應或增加無效class。
+
+/tools/expenses/components?view=styles已同步現況快照，顯示本輪字級差異、43筆處理記錄及18筆保留規則；CSS文字宣告盤點為0。沒有新增CSS檔或important，色票、資料結構與操作維持。
+
+### 共用書籤字級與元件庫使用頁面
+
+NotebookLabel的appearance=bookmark統一text-sm font-medium（14px／500），適用首頁最近消費、收入來源與其他共用書籤標籤；plain仍為text-xs font-normal，原預設外觀分支保留。行高使用text-sm預設，不在notebook.css另設字級或行高。樣式分析頁同步標示此後續例外，不再將書籤寫為12px。
+
+元件庫各展示區塊列出正式頁面直接引用的元件名稱、可開啟的頁面連結與來源檔。資料取自原componentAudit／pageAudit；外殼與元件內部的間接引用不假裝為直接頁面引用。導覽列另說明由ExpensesMobileShell套用於全部記帳本工作頁。
+
+日期區塊直接使用MonthFilterPicker與DateFilterPicker：首頁月份獨立，其餘報表、帳戶、帳戶明細與收支明細透過DateFilterContext共用期間，兩者內部共用PeriodNav及controlSurface／controlHover。展示月份使用本頁state，期間選擇器另包獨立DateFilterProvider與Suspense，不影響正式頁面的日期狀態。未新增CSS或改動正式日期元件。
+
+### 主資料列與設定入口標題共用
+
+銀行帳戶、定存、現金錢包等主列名稱，與設定頁收支分類、預算設定等入口標題，統一沿用theme.ts的text.rowTitle：text-sm font-medium text-[#4A3B7C]（14px／500）。ListProgressRow、ListRow、TransactionRowLabel主列及紙張列標題共用此文字角色，paperListTitle集中維護紙張主列與分類／報表細項的例外。分類與報表細項維持12px／400，說明文字維持原字級與一般字重，金額字重不受此標題規則影響。
+
+設定入口原16px／400的ex-notebook-row__title改引用text.rowTitle，包含AI設定、其他工具與帳號區域，不再另寫一套字級或顏色；危險操作既有紅色語意規則保留。元件庫設定預覽、主列示例與字級差異表同步更新。NotebookLabel書籤本身仍維持先前確認的14px／500，與資料列名稱是兩種不同結構。
+
+### 摘要小標放大一級
+
+KpiLabel統一使用text.kpiLabel（text-sm、14px、#9C94C4），取代原text.muted的text-xs／12px。適用首頁收入／支出、報表支出／收入／結餘／淨資產／資產／負債，以及帳戶頁共用摘要；有圖示與無圖示兩種分支一致。原字重、圖示32px、金額字級及比較文字維持，未改動一般說明文字的text.muted。元件庫新增摘要小標與金額實際展示及引用頁面，樣式分析同步列12px→14px差異。
+
+### 2026-12-05 紙張間距、交易副標與報表摘要
+
+NotebookSheet的body直接使用gap-6（24px），移除notebook.css的gap:var(--ex-section-gap)；其他卡片群組與資料頁panels仍沿用各自的16px設定，不一起調大。TransactionRowLabel及ListRow說明文字統一mt-1（4px）；首頁存錢目標的ListProgressRow進度列原已mt-1，不重複加。元件庫樣式頁增加gap-0至gap-8常用對照、實際間距示意、17筆CSS gap／row-gap盤點，以及覆蓋規則檢查。
+
+報表摘要的DeltaBadge均傳suffix空字串，保留升降箭頭、差額、百分比與原上升紅／下降綠；比較計算與ComparePicker選擇基準維持。KpiCard新增deltaPlacement=belowValue，僅報表資產與負債兩張卡選用，將完整升降資訊移到總金額下一行；其他摘要維持原位置。帳戶總表KpiLabel僅顯示淨資產，不加asOf日期，餘額仍按原選定日期計算。
+
+報表各分頁圓餅圖沿用120外徑，thickness統一36，SVG內圈直徑48；無資料圓環亦支援相同厚度。未改色票或資料比例。
+
+CSS去重：移除紙張列標題重複的color，由text.rowTitle負責；移除舊手帳名稱內標籤重複的width:fit-content，由基礎標籤提供。頁首場景、bookmark／plain、connected／stacked／compact、embedded／flush、滑入焦點與窄螢幕均屬必要變體覆蓋，保留並在分析頁列原因。同一規則內沒有重複屬性；未新增CSS檔或important。
+
+### 2026-12-05 色碼與紙張列最新調整
+
+記帳本程式範圍（app/tools/expenses、components/expenses、lib/expenses）將#B3ABD4統一為#9C94C4、#6F5FD6統一為#9A82C8，相應品牌紫陰影RGB亦同步。activeSolid的#6F5ED4保持獨立；不更動Hub、全域色票或PNG像素。colors.faint保留語意名稱，但與muted共用色碼。
+
+ListItem紙張巢狀列以p-0 pl-4提供0 0 0 16px內距，不再套一般p-3、max-[360px]:px-2或connected條件p-0，避免覆寫16px縮排。ListProgressRow名稱／金額容器使用gap-1（4px），移除CSS原8px與stacked的6px覆蓋。預算compact且帶trailing的操作列及內層ex-paper-list__main使用gap-3（12px）；其他compact列維持6px。一般手寫設定列以class沿用--ex-row-gap，不因移除CSS基礎gap失去間距。
+
+ListRow／ListProgressRow新增titleClassName選項；帳戶總表資產的類型與帳戶名稱使用text-sm font-normal text-[#4A3B7C]，保留分列靠右、進度條、金額及所有資訊。負債及其他主列維持原text.rowTitle。帳戶明細的帳戶概況以ex-notebook-section共同包住標籤與卡片，與其他分組結構一致。
+
+匯出／匯入模式沿用與報表相同的SegmentedControl預設外觀，置於NotebookSheet外上方；白底、淡紫細框與圓角容器，選中activeSolid紫底白字。外層gap-4處理間距，不使用-mb-3疊紙或ml-6偏移。資料種類切換留在紙張內。主要匯出／匯入按鈕使用彈窗確認的共用Button，移除專用ex-notebook-action外框，次要操作保留語意。
+
+報表點選趨勢長條後的兩種明細卡（資產、收支／結餘）僅CardBody追加pb-0，得到p-4 pb-0；趨勢圖本身保持p-4。元件庫補紙張頁籤展示，趨勢展示同步點選明細；樣式快照更新為18筆CSS padding／margin、17筆gap宣告、52種CSS／主題色。notebook.css文字屬性仍為0；未新增CSS檔或important。
+
+### 2026-12-05 主要按鈕漸層與彈窗頁籤
+
+主要按鈕的gradient.primary統一為linear-gradient(90deg, #8A7CEE, #B38CFF)，相當於rgb(138,124,238)至rgb(179,140,255)。終點色由colors.primaryEnd獨立維護，品牌紫#9A82C8不變；共用Button、ButtonLink及沿用此漸層的主要操作同步套用。
+
+彈窗內的SegmentedControl明確指定appearance=modal，容器使用bg-[#F3EFFC] p-1、選中按鈕bg-white text-[#6F5FD6]與0 2px 8px -2px rgba(111,95,214,.4)陰影，未選中text-[#9C94C4]、hover:text-[#6F5FD6]，按鈕字重font-medium。外觀集中在theme.ts的modalTabs；帳戶、分類、批次、目標、固定收支、交易（含日期及拆項）、年度對照等彈窗沿用同一變體。養成商店／背包PetTabs亦轉用此共用變體，保留等寬及窄版內距。彈窗外所有原default／notebook／sheet頁籤外觀維持，不新增CSS檔、不以CSS跨層覆蓋。元件庫展示彈窗同步提供可操作的頁籤範例。
+
+### 2026-12-05 淨資產條與趨勢間距、橫向捲動
+
+帳戶總表的淨資產進度條一般色改為bg-[#A9A5FF]，負值警示紅及百分比計算保留。報表兩個趨勢標題列（資產、收支／結餘）新增mb-3（12px），與日／週／月／年切換同列，僅增加此列到下方卡片的距離。元件庫報表預覽同步。
+
+TrendBarChart、NetTrendChart及AssetTrendChart原已共用ChartScroller的overflow-x-auto及no-scrollbar；沿用既有全域隱藏捲軸規則，保留左右滑動與長條／日期一起捲動，不重複加CSS或改成overflow-hidden。內層固定max-content寬度由inline style轉為w-max min-w-full，保留每期48px下限與原圖表高度、日期及點擊明細。
+
+### 2026-12-05 下方導覽列文字
+
+ExpensesMobileNav所有標籤統一text-xs font-semibold（600），選中text-[#665098]、未選中text-[#9C94C4]。移除notebook.css原一般／手帳／aria-current的四層文字顏色規則，避免覆蓋Tailwind。保留圖示選中辨識、aria-current與原導覽列高度、背景、鍵盤焦點外框。元件庫導覽展示與色票盤點同步。
+
+### 2026-12-05 清單勾選色
+
+共用SelectionDot已勾選狀態的背景沿用activeSolid（bg-[#6F5ED4] text-white），邊框同步border-[#6F5ED4]。未勾選白底與原細框、20px尺寸、白色勾號及整列點擊邏輯不變。各頁既有SelectionDot引用同步生效；不改品牌色、一般選項膠囊或其他按鈕。元件庫「清單空狀態與選取列」新增未勾選／已勾選對照並列出共用元件的使用頁面。
+
+### 2026-12-05 趨勢期間按鈕內距
+
+報表「近3月／近6月／近12月／近24月」等共用ChoiceChip，垂直內距由py-1改為py-1.5（上下各6px），左右px-3與字級、色彩、選中及切換行為維持。此元件正式使用處僅報表的資產及收支／結餘趨勢，日／週／月／年對應的其他期數亦同步；其他按鈕不受影響。元件庫新增可切換的期間按鈕展示與引用頁面。
+
+### 2026-12-05 設定資料列說明間距
+
+設定頁MoreView及共用AiSettingsSection的ex-notebook-row__description使用mt-1 text-xs font-normal，讓主標題與說明間隔4px；保留待確認數量徽章既有獨立間距。元件庫設定頁預覽同步。未改其他頁面、列內距、字級或說明色。
+
+### 2026-12-06 彈窗標題與強調色、待確認操作及百分比
+
+共用Modal與PetModal標題改font-medium，並以ex-modal標示作用域。text.label及text.sectionHeading增加[.ex-modal_&]:font-medium，涵蓋分類等共用Field欄位、獨立小標及說明分組；頁面外原字重保留。掃統一發票、語音輸入、養成彈窗的說明分組／商品名稱與日期選擇器年月／星期標題採500；金額、警示及確認按鈕不跟著改。所有變更以Tailwind class處理，不新增CSS或important。
+
+比較基準與日期範圍彈窗的選項名稱（上一期、去年同期、今日、昨日、本週等）採font-medium；選中名稱及使用中標記改用modalAccent.text（#6F5FD6），基準年標題亦同。共用OptionChip的選中背景／邊框改為modalAccent.solid（#6F5FD6白字），適用基準年與其他彈窗選項；頁面tabs及SelectionDot的#6F5ED4維持。月曆今日／本月提示亦沿用彈窗強調色。
+
+固定收支待確認的全部略過／全部確認（含勾選後的筆數文字）都使用bg-white py-1.5，保留左右12px、原文字色及原操作。帳戶總表淨資產百分比固定text-xs text-[#9C94C4]，移除粗體與正負條件色，金額及進度條不受影響。元件庫日期展示加入真正的ComparePicker並使用獨立日期狀態，樣式盤點同步。
+
+### 2026-12-06 清除條件按鈕內距
+
+共用Button將外觀與VARIANT_PADDING分開，新增padding=none供無內距文字操作使用。ModalFooter的secondary（清除條件）選用此設定，HTML不再輸出px-4 py-2，不以p-0疊加覆蓋。其他Button與ButtonLink沿用原內距；元件庫補上相同清除條件展示。
+
+### 2026-12-06 對話、輔助文字與圓餅圖
+
+首頁PetOsBubble文字改text-sm（14px），原字重及輪替／淡入淡出行為保留；ex-pet-os__body::after的top改15px。帳戶明細「核對餘額／欠款」文字改#9C94C4。首頁四處查看全部、共用ExpandToggle的顯示全部／收合，以及YearCompareTable的選擇年份改#9C94C4。ex-notebook-row__description與ex-notebook-row__chevron依指定在原CSS使用color:#9C94C4；不全域修改--ex-muted或其他品牌色。
+
+報表支出／收入、結餘與資產共用REPORT_DONUT_SIZE=120、REPORT_DONUT_THICKNESS=36，SVG內圈直徑48px（原結餘與資產為36px）；響應式比例、資料、色彩及外徑保持。一般DonutChart預設值仍保留供其他用途，元件展示引用相同報表常數。
+
+### 2026-12-06 色碼來源與頁面對照
+
+/tools/expenses/components?view=styles將原定義色票擴充為ColorUsage：126個靜態色碼依紫、粉、紅、黃橙棕、綠、藍青、白灰透明共7組排列，並可依頁面、直接寫入／僅定義、色系及關鍵字篩選。每筆列出頁面連結、直接或共用／條件來源，以及檔案行號、樣式用途；來源展開分開列出主題定義與CSS候選。色塊以完整Tailwind class展示，透明色疊在深淺底比較，不新增inline style。
+
+產生器scripts/expenses-color-audit.mts沿16個頁面引用宣告、共用元件與外殼追蹤；靜態掃描不執行UI資料流程。排除註解、展示頁、圖片像素及外部套件；RGB/RGBA與短HEX正規化，透明度保留。同色系僅供比較，不自動合併。CSS以可達class推估來源，可能包含未同時成立的hover／停用／彈窗／資料及響應分支，並非computed style或實際可見頁面驗證。主題物件注入不將全部定義顏色算成每頁使用；動態自訂色與匯入可能有漏項。重新盤點指令：npx tsx scripts/expenses-color-audit.mts，輸出color-usage-data.ts；原padding／margin、gap及字級盤點維持。
+
+### 2026-12-06 最新素材包整理
+
+最新版入口維持D:/coding-project/記帳本視覺調整/設定頁-手帳實作素材-20261201，開啟最新版素材總覽.html；網站素材保存117個圖示檔名（112種圖、5個導覽別名）、2張角色主視覺與11份背景／紙張／標籤基礎素材。原始大圖保存完整原生PNG，5份最新版生成紀錄集中在生成紀錄/最新版；背景、標籤及紙張高解析切片來源另存原始大圖/基礎素材來源，風格參考另存風格參考。最新版素材清單.json列每檔SHA-256、原生尺寸、網站路徑與紀錄。
+
+162份舊版（640px衍生圖、早期導覽、停用角色輪替稿、階段預覽與歷史生成／驗證紀錄）移到同根目錄待確認刪除/20261206，保留原相對路徑；移動清單.json可查原路徑、現位置、SHA-256與原因。本輪沒有刪除檔案，517份原檔均逐一驗證仍存在且內容不變；網站public/expenses與public/hub共204份檔案完整未變。早期完整設計稿、背景提案與其他養成素材不屬於本次過期圖示清理範圍，本輪未移動或刪除。
+
+### 2026-12-06 彈窗刪除與紅色表示法
+
+ModalFooter與儲存同列的刪除按鈕沿用Button padding=none，移除HTML中的px-4 py-2；紅色、刪除前確認與原按鈕排列保持。已查記帳本原始碼中沒有rgb(209,81,126)的直接色碼，dangerText、colors.negative與KPI_NEGATIVE均為#D1517E。瀏覽器可能把HEX的style屬性序列化成等值RGB，這是瀏覽器表示方式，不是另一套色票。後續樣式微調以型別／lint及針對性檢查為主，不每次執行資料功能回歸測試。

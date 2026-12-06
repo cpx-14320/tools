@@ -56,7 +56,7 @@ export function AiDraftList({
                       {item.categoryId ? (
                         categoryPath(categories, item.categoryId)
                       ) : (
-                        <span className="font-medium text-[#E0A33E]">{hint ? `${hint.name} › 點一下選子項目` : "尚未分類，點一下補上"}</span>
+                        <span className=" text-[#E0A33E]">{hint ? `${hint.name} › 點一下選子項目` : "尚未分類，點一下補上"}</span>
                       )}
                       <span className={`ml-1.5 ${text.faint}`}>{formatDate(item.date)}</span>
                     </>
@@ -71,11 +71,11 @@ export function AiDraftList({
                 />
               )}
             </button>
-            <span className={`shrink-0 tabular-nums text-sm font-semibold ${isIncome ? "text-[#2FAE82]" : "text-[#4A3B7C]"}`}>
+            <span className={`shrink-0 tabular-nums text-sm font-bold ${isIncome ? "text-[#2FAE82]" : "text-[#4A3B7C]"}`}>
               {isIncome ? "＋" : "－"}
               {formatCurrency(item.amount)}
             </span>
-            <button type="button" onClick={() => onSkip(item)} className="shrink-0 text-xs font-medium text-[#9C94C4]">
+            <button type="button" onClick={() => onSkip(item)} className="shrink-0 text-xs  text-[#9C94C4]">
               略過
             </button>
           </div>
@@ -95,7 +95,7 @@ function TransactionRowLabelFallback({ title, date }: { title: string; date: str
       title={title}
       subtitle={
         <>
-          <span className="font-medium text-[#E0A33E]">尚未分類，點一下補上</span>
+          <span className=" text-[#E0A33E]">尚未分類，點一下補上</span>
           <span className={`ml-1.5 ${text.faint}`}>{date}</span>
         </>
       }

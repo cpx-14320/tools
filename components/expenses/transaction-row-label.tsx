@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { IconAvatar } from "./icon-avatar";
-import { text } from "./theme";
+import { text, paperListTitle } from "./theme";
 
 /** 交易列的「圖示＋標題＋副標」文字區塊——首頁最近消費（標題＝備註/分類名稱，副標＝
  *  日期）、消費紀錄列表、帳戶明細列表（標題＝備註/分類名稱，副標＝分類路徑）都是同一套
@@ -16,19 +16,21 @@ export function TransactionRowLabel({
   iconClassName,
   title,
   subtitle,
+  appearance = "default",
 }: {
   icon: string;
   /** IconAvatar 的底色/字色 class（例如 categoryColorClass[color]）；不傳就用預設淡紫底。 */
   iconClassName?: string;
   title: ReactNode;
   subtitle: ReactNode;
+  appearance?: "default" | "paper";
 }) {
   return (
     <>
       <IconAvatar icon={icon} className={iconClassName} />
       <div className="min-w-0 flex-1">
-        <p className={`truncate ${text.body}`}>{title}</p>
-        <p className={`truncate ${text.muted}`}>{subtitle}</p>
+        <p className={appearance === "paper" ? paperListTitle : `truncate ${text.rowTitle}`}>{title}</p>
+        <p className={appearance === "paper" ? "ex-notebook-row__description mt-1 text-xs font-normal" : `mt-1 truncate ${text.muted}`}>{subtitle}</p>
       </div>
     </>
   );

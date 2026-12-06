@@ -52,7 +52,7 @@ function Arrow({ dir, onClick, disabled }: { dir: "up" | "down"; onClick: () => 
       disabled={disabled}
       aria-label={dir === "up" ? "往上移一格" : "往下移一格"}
       className={`grid size-8 place-items-center rounded-full transition-colors ${
-        disabled ? "text-[#DCD5F0]" : "text-[#6F5FD6] hover:bg-[#F3EFFC]"
+        disabled ? "text-[#DCD5F0]" : "text-[#9A82C8] hover:bg-[#F3EFFC]"
       }`}
     >
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-4">

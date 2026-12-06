@@ -1,7 +1,8 @@
 "use client";
 
+import { NotebookHeading } from "./notebook";
 import { Card, CardBody } from "./card";
-import { text } from "./theme";
+import { colors, deltaDirectionColor, text } from "./theme";
 import { formatCurrency } from "@/lib/format";
 
 /** 一欄＝一個年份，values 是 1～12 月的數字；null 代表那個月還沒到，表格上留空白
@@ -13,9 +14,6 @@ export interface YearColumn {
 
 const MONTH_LABELS = Array.from({ length: 12 }, (_, i) => `${i + 1}月`);
 
-const UP_GOOD = "#2FAE82";
-const UP_BAD = "#D1517E";
-
 /** 差額要寫成金額還是百分比。由 YearPickerModal 決定（見 YearDeltaMode）。 */
 export type YearDeltaMode = "amount" | "percent";
 
@@ -23,12 +21,10 @@ export type YearDeltaMode = "amount" | "percent";
 function DeltaCell({
   current,
   previous,
-  goodWhenUp,
   mode,
 }: {
   current: number | null;
   previous: number | null;
-  goodWhenUp: boolean;
   mode: YearDeltaMode;
 }) {
   // 任一邊沒資料就不比：拿「還沒到的月份」當 0 去比，會算出一個看起來很嚇人的跌幅。
@@ -41,7 +37,7 @@ function DeltaCell({
   const pct = previous === 0 ? null : (diff / Math.abs(previous)) * 100;
   const label = mode === "percent" && pct !== null ? `${Math.abs(pct).toFixed(0)}%` : formatCurrency(Math.abs(diff));
   return (
-    <span className="mt-0.5 block text-[10px] font-medium tabular-nums" style={{ color: isUp === goodWhenUp ? UP_GOOD : UP_BAD }}>
+    <span className="mt-0.5 block text-[10px]  tabular-nums" style={{ color: deltaDirectionColor(diff) }}>
       {isUp ? "▲" : "▼"} {label}
     </span>
   );
@@ -62,51 +58,53 @@ function DeltaCell({
  *  年份一多就左右捲（月份那一欄 sticky 釘在左邊，捲到第四個年份還知道自己在看幾月）。 */
 export function YearCompareTable({
   title,
-  goodWhenUp,
   columns,
   deltaMode,
   onPickYears,
+  appearance = "default",
 }: {
   title: string;
-  /** 數字變大算好事還是壞事——支出變多是壞事（紅），收入／結餘／淨資產變多是好事（綠）。 */
-  goodWhenUp: boolean;
   /** 第一欄是基準年，後面才是比較年（差額都是跟第一欄比）。 */
   columns: YearColumn[];
   /** 差額寫成金額還是百分比。 */
   deltaMode: YearDeltaMode;
   onPickYears: () => void;
+  appearance?: "default" | "paper";
 }) {
   const cellClass = "whitespace-nowrap px-3 py-2 text-right align-top text-xs tabular-nums text-[#4A3B7C]";
   const totals = columns.map((c) => (c.values.some((v) => v !== null) ? c.values.reduce((sum: number, v) => sum + (v ?? 0), 0) : null));
 
-  return (
-    <Card>
+  const header = (
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      {appearance === "paper" ? <NotebookHeading appearance="bookmark">{title}</NotebookHeading> : <p className={text.sectionHeading}>{title}</p>}
+      <button type="button" onClick={onPickYears} className="text-xs text-[#9C94C4]">
+        選擇年份
+      </button>
+    </div>
+  );
+  const body = (
+    <Card appearance={appearance}>
       <CardBody>
         {/* 看哪個指標由頁面最上面那排分頁決定，這裡不再重複一組——同一頁兩組做同一件事
             的切換，只會讓人猜它們是不是各管各的。
             年份收進彈窗裡挑：攤在這裡的話，資料累積幾年之後這一排就會折成兩三排，
             把表格整個推下去（見 YearPickerModal）。 */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className={text.sectionHeading}>{title}</p>
-          <button type="button" onClick={onPickYears} className="text-xs font-medium text-[#6F5FD6]">
-            選擇年份
-          </button>
-        </div>
+        {appearance !== "paper" && header}
 
         {columns.length === 0 ? (
           <p className={`mt-4 ${text.muted}`}>還沒有可以比較的年份。</p>
         ) : (
-          <div className="-mx-4 mt-4 overflow-x-auto px-4">
+          <div className="overflow-x-auto">
             <table className="w-full min-w-max border-collapse">
               <thead>
-                <tr className="border-b border-[#F2EEFA]">
+                <tr className={appearance === "paper" ? "border-b border-dashed border-[var(--ex-line)]" : "border-b border-[#F2EEFA]"}>
                   {/* sticky：年份多到要捲時，月份這一欄要釘住，不然捲到右邊就不知道
-                      自己在看第幾個月。bg 要補上，不然捲過去的數字會透出來疊在上面。 */}
-                  <th className="sticky left-0 z-10 bg-white px-1 py-2 text-left text-xs font-medium text-[#9C94C4]">月份</th>
+                      自己在看第幾個月；不透明紙底遮住從下方捲過的數字。 */}
+                  <th style={{ backgroundColor: colors.surfacePaper }} className="sticky left-0 z-10 px-1 py-2 text-left text-xs  text-[#9C94C4]">月份</th>
                   {/* 第一欄就是基準年，標題不再另外寫「基準」兩個字：那是在選擇年份的
                       彈窗裡決定的，使用者剛設完就知道；每次看表都被提醒一次反而是雜訊。 */}
                   {columns.map((c) => (
-                    <th key={c.year} className="whitespace-nowrap px-3 py-2 text-right text-xs font-semibold tabular-nums text-[#4A3B7C]">
+                    <th key={c.year} className="whitespace-nowrap px-3 py-2 text-right text-xs font-bold tabular-nums text-[#4A3B7C]">
                       {c.year}
                     </th>
                   ))}
@@ -114,8 +112,8 @@ export function YearCompareTable({
               </thead>
               <tbody>
                 {MONTH_LABELS.map((label, i) => (
-                  <tr key={label} className="border-b border-[#F2EEFA]">
-                    <th className="sticky left-0 z-10 bg-white px-1 py-2 text-left align-top text-xs font-normal text-[#9C94C4]">{label}</th>
+                  <tr key={label} className={appearance === "paper" ? "border-b border-dashed border-[var(--ex-line)]" : "border-b border-[#F2EEFA]"}>
+                    <th style={{ backgroundColor: colors.surfacePaper }} className="sticky left-0 z-10 px-1 py-2 text-left align-top text-xs font-normal text-[#9C94C4]">{label}</th>
                     {columns.map((c, col) => {
                       const v = c.values[i];
                       return (
@@ -126,7 +124,7 @@ export function YearCompareTable({
                           ) : (
                             <>
                               {formatCurrency(v)}
-                              <DeltaCell current={v} previous={col > 0 ? columns[0].values[i] : null} goodWhenUp={goodWhenUp} mode={deltaMode} />
+                              <DeltaCell current={v} previous={col > 0 ? columns[0].values[i] : null} mode={deltaMode} />
                             </>
                           )}
                         </td>
@@ -137,9 +135,9 @@ export function YearCompareTable({
                 {/* 合計這一列跟上面十二個月之間拉開一點（pt-4），看得出它是結論不是第十三
                     個月；底下不用留白，卡片自己的 padding 就到了。 */}
                 <tr>
-                  <th className="sticky left-0 z-10 bg-white px-1 pb-0 pt-4 text-left align-top text-xs font-medium text-[#4A3B7C]">合計</th>
+                  <th style={{ backgroundColor: colors.surfacePaper }} className="sticky left-0 z-10 px-1 pb-0 pt-4 text-left align-top text-xs  text-[#4A3B7C]">合計</th>
                   {totals.map((t, col) => (
-                    <td key={columns[col].year} className={`${cellClass} px-3 pb-0 pt-4 font-semibold`}>
+                    <td key={columns[col].year} className={`${cellClass} px-3 pb-0 pt-4 font-bold`}>
                       {t === null ? (
                         <span className="text-[#DDD6F3]">—</span>
                       ) : (
@@ -150,7 +148,7 @@ export function YearCompareTable({
                           <DeltaCell
                             current={columns[col].values.every((v) => v !== null) ? t : null}
                             previous={col > 0 && columns[0].values.every((v) => v !== null) ? totals[0] : null}
-                            goodWhenUp={goodWhenUp}
+
                             mode={deltaMode}
                           />
                         </>
@@ -165,4 +163,5 @@ export function YearCompareTable({
       </CardBody>
     </Card>
   );
+  return appearance === "paper" ? <section className="ex-notebook-section">{header}{body}</section> : body;
 }

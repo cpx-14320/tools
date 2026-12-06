@@ -232,7 +232,7 @@ export function TransactionModal({
         />
       }
     >
-      <SegmentedControl
+      <SegmentedControl appearance="modal"
         className="self-start"
         value={kind}
         onChange={(k) => {
@@ -247,11 +247,11 @@ export function TransactionModal({
 
       <div>
         <div className="mb-2 flex items-center justify-between">
-          <span className="text-xs font-medium text-[#9C94C4]">
+          <span className="text-xs  text-[#9C94C4]">
             分類
             <RequiredMark />
           </span>
-          {categoryId && <span className="text-xs font-medium text-[#4A3B7C]">{categoryPath(categories, categoryId)}</span>}
+          {categoryId && <span className="text-xs  text-[#4A3B7C]">{categoryPath(categories, categoryId)}</span>}
         </div>
         {/* 只有這一塊自己捲動——分類一多，捲的是這個格子區塊，不是整個彈窗（彈窗本身的
             標題／底部按鈕已經固定不動，見 modal.tsx）。 */}
@@ -272,7 +272,7 @@ export function TransactionModal({
           <DateField value={date} onChange={setDate} className="min-w-0 flex-1" />
           {/* 直接用 SegmentedControl（跟收支類型同一個元件）：value 傳目前的日期，挑了
               更早的日期時兩顆都不會亮，剛好就是「今天／昨天都不是」該有的樣子。 */}
-          <SegmentedControl
+          <SegmentedControl appearance="modal"
             className="shrink-0"
             value={date}
             onChange={setDate}
@@ -298,7 +298,7 @@ export function TransactionModal({
         <div className="flex flex-col gap-2.5">
           <div className="flex items-center justify-between">
             <span className={text.label}>明細</span>
-            <span className="text-sm font-semibold tabular-nums text-[#4A3B7C]">淨額 {formatCurrency(breakdownTotal)}</span>
+            <span className="text-sm font-bold tabular-nums text-[#4A3B7C]">淨額 {formatCurrency(breakdownTotal)}</span>
           </div>
           {breakdown.map((item, i) => (
             <div key={i} className="flex flex-col gap-2 rounded-2xl border border-[#ECE4FA] p-3">
@@ -311,12 +311,12 @@ export function TransactionModal({
                   placeholder="例如：底薪"
                   className={`${fieldInputClass} flex-1`}
                 />
-                <button type="button" onClick={() => removeBreakdownItem(i)} className="shrink-0 text-xs font-medium text-[#D1517E]">
+                <button type="button" onClick={() => removeBreakdownItem(i)} className="shrink-0 text-xs  text-[#D1517E]">
                   刪除
                 </button>
               </div>
               <div className="flex items-center gap-2">
-                <SegmentedControl
+                <SegmentedControl appearance="modal"
                   value={item.kind}
                   onChange={(v: BreakdownKind) => updateBreakdownItem(i, { kind: v })}
                   options={[
@@ -330,13 +330,13 @@ export function TransactionModal({
                   type="button"
                   onClick={() => focusBreakdownAmount(i)}
                   className={`${fieldInputClass} flex-1 text-left tabular-nums ${
-                    activeBreakdownIndex === i ? "border-[#6F5FD6] bg-[#F9F7FE]" : ""
+                    activeBreakdownIndex === i ? "border-[#9A82C8] bg-[#F9F7FE]" : ""
                   }`}
                 >
                   {/* 還沒輸入時就先顯示 NT$ 0，不寫「點這裡用下方鍵盤輸入」——這一欄長得
                       就是金額欄，淡色的 NT$ 0 已經看得出是還沒填的狀態，而且數字的位置、
                       寬度跟填完之後一致，不會在打第一個數字時整列跳動。 */}
-                  <span className={item.amount ? "text-[#4A3B7C]" : "text-[#B3ABD4]"}>
+                  <span className={item.amount ? "text-[#4A3B7C]" : "text-[#9C94C4]"}>
                     {formatCurrency(item.amount || 0)}
                   </span>
                 </button>
@@ -351,7 +351,7 @@ export function TransactionModal({
                 setScratchExpr("");
                 setTarget({ kind: "breakdown", index: breakdown.length });
               }}
-              className="rounded-xl border border-dashed border-[#C7BFE6] px-4 py-2 text-xs font-medium text-[#6F5FD6]"
+              className="rounded-xl border border-dashed border-[#C7BFE6] px-4 py-2 text-xs  text-[#9A82C8]"
             >
               ＋ 新增明細項目
             </button>
@@ -361,7 +361,7 @@ export function TransactionModal({
                 setBreakdown([]);
                 setTarget({ kind: "amount" });
               }}
-              className="text-xs font-medium text-[#9C94C4] hover:text-[#D1517E]"
+              className="text-xs  text-[#9C94C4] hover:text-[#D1517E]"
             >
               移除全部明細
             </button>
@@ -388,7 +388,7 @@ export function TransactionModal({
               setScratchExpr(seeded ? String(seeded) : "");
               setTarget({ kind: "breakdown", index: 0 });
             }}
-            className="self-start text-xs font-medium text-[#6F5FD6] hover:underline"
+            className="self-start text-xs  text-[#9A82C8] hover:underline"
           >
             ＋ 新增明細
           </button>

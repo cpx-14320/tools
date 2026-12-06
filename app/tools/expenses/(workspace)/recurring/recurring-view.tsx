@@ -8,10 +8,12 @@ import { PageHeader } from "@/components/expenses/page-header";
 import { FloatingAddButton } from "@/components/expenses/floating-add-button";
 import { Badge, SegmentedControl } from "@/components/expenses/button";
 import { LineIconButton } from "@/components/expenses/line-icon-button";
+import { NotebookSheet, NotebookHeading } from "@/components/expenses/notebook";
+import { ListCard, ListItem, EmptyListCard } from "@/components/expenses/list-row";
 import { Card, CardBody } from "@/components/expenses/card";
 import { IconAvatar } from "@/components/expenses/icon-avatar";
 import { ProgressBar } from "@/components/expenses/progress-bar";
-import { text } from "@/components/expenses/theme";
+import { text, paperListTitle } from "@/components/expenses/theme";
 import { RecurringRuleModal, type RecurringRuleModalDraft, type RecurringRuleKind } from "@/components/expenses/recurring-rule-modal";
 import { ICON_PATHS } from "@/components/expenses/icon-paths";
 import { ConfirmModal } from "@/components/expenses/confirm-modal";
@@ -272,27 +274,27 @@ export function RecurringView({
       <FloatingAddButton onClick={() => setModal({ mode: "create" })} label="新增固定收支" />
 
       {/* 整塊釘在卡片頂端（含選取工具列），理由見 StickyToolbar。 */}
-      <StickyToolbar>
-      <div className="flex items-center justify-between gap-2">
-        <SegmentedControl
-          value={kind}
-          onChange={setKind}
-          options={[
-            { value: "支出", label: "支出" },
-            { value: "收入", label: "收入" },
-            { value: "轉帳", label: "轉帳" },
-          ]}
-        />
-        <SelectionToggle selecting={selection.selecting} onToggle={selection.toggleMode} />
-      </div>
-      {selection.selecting && (
-        <SelectionBar
-          count={selection.selectedIds.size}
-          total={selection.total}
-          onToggleAll={selection.toggleAll}
-          onDelete={() => setDeleteConfirm([...selection.selectedIds])}
-        />
-      )}
+      <StickyToolbar appearance="notebook">
+        <div className="flex items-center justify-between gap-2">
+          <SegmentedControl
+            value={kind}
+            onChange={setKind}
+            options={[
+              { value: "支出", label: "支出" },
+              { value: "收入", label: "收入" },
+              { value: "轉帳", label: "轉帳" },
+            ]}
+          />
+          <SelectionToggle selecting={selection.selecting} onToggle={selection.toggleMode} />
+        </div>
+        {selection.selecting && (
+          <SelectionBar
+            count={selection.selectedIds.size}
+            total={selection.total}
+            onToggleAll={selection.toggleAll}
+            onDelete={() => setDeleteConfirm([...selection.selectedIds])}
+          />
+        )}
       </StickyToolbar>
 
       <RecurringRuleModal
@@ -306,16 +308,16 @@ export function RecurringView({
         initial={
           modal?.mode === "edit"
             ? {
-                categoryId: modal.rule.categoryId,
-                transfer: modal.rule.transfer,
-                amount: modal.rule.amount,
-                note: modal.rule.note,
-                frequencyUnit: modal.rule.frequencyUnit,
-                interval: modal.rule.interval,
-                startDate: modal.rule.startDate,
-                cycleCount: modal.rule.cycleCount,
-                linkedGoalId: modal.rule.linkedGoalId,
-              }
+              categoryId: modal.rule.categoryId,
+              transfer: modal.rule.transfer,
+              amount: modal.rule.amount,
+              note: modal.rule.note,
+              frequencyUnit: modal.rule.frequencyUnit,
+              interval: modal.rule.interval,
+              startDate: modal.rule.startDate,
+              cycleCount: modal.rule.cycleCount,
+              linkedGoalId: modal.rule.linkedGoalId,
+            }
             : undefined
         }
         confirmedDates={
@@ -336,24 +338,24 @@ export function RecurringView({
       />
 
 
-      {/* 待確認：到期但還沒入帳的那幾期。排在清單最上面，而且跟著支出／收入分頁一起篩
-          ——本來是刻意不分頁的（「現在要你處理的事」不該被藏起來），但那造成切到收入時
-          上面列著電話費、下面的清單卻空了，看起來像資料不見了。現在整頁講的是同一種
-          收支，兩邊才對得起來；另一邊有待確認的話，切過去就看得到。 */}
-      {visiblePending.length > 0 && !selection.selecting && (
-        <Card>
-          <CardBody>
-            <div className="flex items-center justify-between gap-2">
-              <p className={text.sectionHeading}>待確認 {visiblePending.length} 筆</p>
+      <NotebookSheet>
+        {/* 待確認：到期但還沒入帳的那幾期。排在清單最上面，而且跟著支出／收入分頁一起篩
+            ——本來是刻意不分頁的（「現在要你處理的事」不該被藏起來），但那造成切到收入時
+            上面列著電話費、下面的清單卻空了，看起來像資料不見了。現在整頁講的是同一種
+            收支，兩邊才對得起來；另一邊有待確認的話，切過去就看得到。 */}
+        {visiblePending.length > 0 && !selection.selecting && (
+          <section className="ex-notebook-section">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <NotebookHeading appearance="bookmark">待確認 {visiblePending.length} 筆</NotebookHeading>
               {/* 上面這兩顆是唯一的操作入口：沒勾任何一列就處理全部，勾了就只處理勾起來
-                  的那幾筆（按鈕文字跟著變）。每一列原本各有一組「略過／確認」，一列兩顆
-                  小按鈕在手機上很容易按錯，而且十幾列就等於畫面上有二三十顆按鈕。 */}
+                    的那幾筆（按鈕文字跟著變）。每一列原本各有一組「略過／確認」，一列兩顆
+                    小按鈕在手機上很容易按錯，而且十幾列就等於畫面上有二三十顆按鈕。 */}
               <span className="flex shrink-0 items-center gap-1">
                 <button
                   type="button"
                   disabled={busy.size > 0}
                   onClick={() => resolvePending("skip", targetPending())}
-                  className="rounded-full px-3 py-1 text-xs font-medium text-[#9C94C4] disabled:opacity-50"
+                  className="rounded-full bg-white px-3 py-1.5 text-xs text-[#9C94C4] disabled:opacity-50"
                 >
                   {pendingSelected.size > 0 ? `略過 ${pendingSelected.size} 筆` : "全部略過"}
                 </button>
@@ -361,178 +363,186 @@ export function RecurringView({
                   type="button"
                   disabled={busy.size > 0}
                   onClick={() => resolvePending("confirm", targetPending())}
-                  className="rounded-full bg-[#F3EFFC] px-3 py-1 text-xs font-medium text-[#6F5FD6] disabled:opacity-50"
+                  className="rounded-full bg-white px-3 py-1.5 text-xs text-[#9A82C8] disabled:opacity-50"
                 >
                   {pendingSelected.size > 0 ? `確認 ${pendingSelected.size} 筆` : "全部確認"}
                 </button>
               </span>
             </div>
-            <p className={`mt-1 ${text.muted}`}>
-              {pendingSelected.size > 0
-                ? "只會處理勾起來的那幾筆。"
-                : "確認後才會寫進消費紀錄。"}
-            </p>
+            <Card appearance="paper">
+              <CardBody className="pb-0">
+                <p className={text.muted}>
+                  {pendingSelected.size > 0
+                    ? "只會處理勾起來的那幾筆。"
+                    : "確認後才會寫進消費紀錄。"}
+                </p>
 
-            <div className="mt-3 flex flex-col divide-y divide-[#F2EEFA] overflow-hidden rounded-2xl border border-[#ECE4FA]">
-              {shownPending.map((p) => {
-                const row = describeRow(p);
-                const key = `${p.ruleId}|${p.date}`;
-                const isBusy = busy.has(key);
+                <ListCard appearance="paper" embedded className="ex-paper-list--flush mt-3">
+                  {shownPending.map((p) => {
+                    const row = describeRow(p);
+                    const key = `${p.ruleId}|${p.date}`;
+                    const isBusy = busy.has(key);
+                    return (
+                      // 整列就是勾選目標（跟明細頁的多選同一種操作方式）：圓點只有 20px，
+                      // 做成唯一可點的區域在手機上很容易點歪。
+                      <ListItem
+                        appearance="paper"
+                        key={key}
+                        role="checkbox"
+                        aria-checked={pendingSelected.has(key)}
+                        disabled={isBusy}
+                        onClick={() => togglePending(key)}
+                      >
+                        <SelectionDot selected={pendingSelected.has(key)} />
+                        <IconAvatar icon={row.icon} className={row.colorClass} />
+                        <div className="min-w-0 flex-1">
+                          <p className={paperListTitle}>{p.note || row.name}</p>
+                          <p className="ex-notebook-row__description text-xs font-normal break-words">
+                            {formatDate(p.date)}
+                            {/* 有備註時方向會被備註蓋掉，補在日期旁邊——不然看不出這期要從哪個
+                              戶頭轉到哪個戶頭。手續費也一起講，那是會被扣掉的錢。 */}
+                            {p.transfer && p.note ? ` · ${row.name}` : ""}
+                            {p.transfer?.fee ? ` · 手續費 ${formatCurrency(p.transfer.fee)}` : ""}
+                          </p>
+                        </div>
+                        <span className={`shrink-0 tabular-nums text-sm font-bold ${row.income ? "text-[#2FAE82]" : "text-[#4A3B7C]"}`}>
+                          {row.sign}
+                          {formatCurrency(p.amount)}
+                        </span>
+                      </ListItem>
+                    );
+                  })}
+                </ListCard>
+
+                {visiblePending.length > PREVIEW_COUNT && (
+                  <ExpandToggle
+                    expanded={pendingExpanded}
+                    total={visiblePending.length}
+                    onToggle={() => setPendingExpanded((v) => !v)}
+                  />
+                )}
+              </CardBody>
+            </Card>
+          </section>
+        )}
+
+        <section className="ex-notebook-section">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <NotebookHeading appearance="bookmark">固定{kind}規則</NotebookHeading>
+          </div>
+          {visibleRules.length === 0 ? (
+            <EmptyListCard appearance="paper">還沒有任何固定{kind}，點右下角的＋新增第一筆</EmptyListCard>
+          ) : (
+            <div className="flex flex-col gap-4">
+              {visibleRules.map((rule) => {
+                const row = describeRow(rule);
+                const linkedGoal = rule.linkedGoalId ? goals.find((g) => g.id === rule.linkedGoalId) : undefined;
+                // 轉帳規則入帳成的是轉帳、不是交易，所以要從 transfers 那邊比對已入帳的期數
+                // （不然每一條轉帳規則的進度都會停在 0）。
+                const confirmedByDate = rule.transfer
+                  ? new Map(transfers.filter((t) => t.sourceRuleId === rule.id).map((t) => [t.date, t.id] as const))
+                  : new Map(transactions.filter((t) => t.sourceRuleId === rule.id).map((t) => [t.date, t.id] as const));
+                const statuses = occurrenceStatuses(rule, confirmedByDate, today);
+                const confirmedCount = statuses.filter((s) => s.confirmed).length;
+                const endDate = ruleEndDate(rule);
+                const finished = isRuleFinished(rule, today);
+
                 return (
-                  // 整列就是勾選目標（跟明細頁的多選同一種操作方式）：圓點只有 20px，
-                  // 做成唯一可點的區域在手機上很容易點歪。
-                  <button
-                    key={key}
-                    type="button"
-                    role="checkbox"
-                    aria-checked={pendingSelected.has(key)}
-                    disabled={isBusy}
-                    onClick={() => togglePending(key)}
-                    className="flex w-full items-center gap-3 px-4 py-3 text-left disabled:opacity-50 active:bg-[#F3EFFC]"
-                  >
-                    <SelectionDot selected={pendingSelected.has(key)} />
-                    <IconAvatar icon={row.icon} className={row.colorClass} />
-                    <div className="min-w-0 flex-1">
-                      <p className={`truncate ${text.body}`}>{p.note || row.name}</p>
-                      <p className={text.muted}>
-                        {formatDate(p.date)}
-                        {/* 有備註時方向會被備註蓋掉，補在日期旁邊——不然看不出這期要從哪個
-                            戶頭轉到哪個戶頭。手續費也一起講，那是會被扣掉的錢。 */}
-                        {p.transfer && p.note ? ` · ${row.name}` : ""}
-                        {p.transfer?.fee ? ` · 手續費 ${formatCurrency(p.transfer.fee)}` : ""}
+                  <Card appearance="paper" key={rule.id}>
+                    <CardBody className="ex-paper-kpi">
+                      {/* 左圖右文：圖示固定在左邊，標題／金額／週期說明／進度／下次入帳全部都在
+                          右邊這一欄裡，文字左緣才會通通對齊。金額跟標題擺在同一列（不是跟整個
+                          文字區塊並排），下面那行「每月・無限期循環・起訖」就能吃滿整欄寬度、
+                          不會被金額擠到換行。 */}
+                      {/* 版面比照存錢目標那張卡：圖示＋名稱／說明垂直置中一排，鉛筆吊在右上角，
+                          底下才是金額與進度。原本是「名稱可以點＝編輯」，看不出來可以改，所以
+                          改成跟存錢目標一樣掛一顆明確的鉛筆。 */}
+                      <div className="flex items-center gap-3">
+                        {/* 選取模式下勾選圓點是「加在圖示前面」，不是把圖示換掉——圖示是這一列
+                            用來認人的東西（房租、電話費、轉帳各有各的圖），換成一顆圓點之後
+                            整排卡片只剩文字，要勾哪幾條得一行一行讀。跟明細、分類那幾頁的
+                            選取模式同一個排法（圓點 ＋ 原本的圖示）。 */}
+                        {selection.selecting && (
+                          <button type="button" onClick={() => selection.toggle(rule.id)} className="shrink-0">
+                            <SelectionDot selected={selection.selectedIds.has(rule.id)} />
+                          </button>
+                        )}
+                        <IconAvatar icon={row.icon} className={row.colorClass} />
+
+                        <div className="min-w-0 flex-1">
+                          <div className="flex min-w-0 flex-wrap items-center gap-2">
+                            <span className={text.sectionHeading}>{row.name}</span>
+                            {!rule.active && <Badge>已暫停</Badge>}
+                            {rule.active && finished && <Badge tone="positive">已完成</Badge>}
+                          </div>
+                          {rule.note && <p className={`mt-0.5 truncate ${text.muted}`}>{rule.note}</p>}
+                        </div>
+
+                        {/* 鉛筆＝編輯、暫停／恢復＝停掉或重啟這條規則，兩顆同一種風格排在右上角。
+                            原本「暫停」是卡片最下面一顆文字鈕，跟上面的編輯入口離很遠。 */}
+                        {!selection.selecting && (
+                          <span className="flex shrink-0 items-center gap-1 self-start">
+                            {/* 線條風格（LineIconButton），跟首頁的眼睛、日期旁邊的日曆同一組：
+                                Font Awesome 的實心圖縮到 13px 會又黑又重，在一張以文字為主的
+                                卡片右上角比卡片本身還搶眼。 */}
+                            <LineIconButton
+                              icon="pen"
+                              aria-label={`編輯${row.name}`}
+                              onClick={() => setModal({ mode: "edit", rule })}
+                            />
+                            <LineIconButton
+                              icon={rule.active ? "pause" : "play"}
+                              aria-label={rule.active ? `暫停${row.name}` : `恢復${row.name}`}
+                              onClick={() => handleToggleActive(rule)}
+                            />
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="mt-2 flex flex-wrap items-end justify-between gap-2">
+                        <p className="ex-paper-kpi__value text-[clamp(0.875rem,10cqi,1.125rem)] font-bold tabular-nums">
+                          {/* 轉帳規則不帶正負號（describeRow 的 sign 是空字串）：錢只是從
+                              一個戶頭搬到另一個，標上「－」會讓人以為那個月多花了這筆。 */}
+                          {row.sign}
+                          {formatCurrency(rule.amount)}
+                          <span className="ml-1 text-sm font-normal text-[#9C94C4]">／期</span>
+                          {/* 手續費才是真的花掉的錢，補在金額後面——卡片上看不到的話，使用者
+                              會以為這條規則每期只動 5,000。 */}
+                          {rule.transfer?.fee ? (
+                            <span className="ml-1 text-sm font-normal text-[#9C94C4]">＋手續費 {formatCurrency(rule.transfer.fee)}</span>
+                          ) : null}
+                        </p>
+                        {/* 期數後面補上頻率單位（期（月）／期（2 週）），原本那行獨立的
+                            「每月・循環 24 期・起～訖」就不用了——同樣的資訊攤成一整行、
+                            而且太長還會被截斷，最重要的結束日正好被切掉。 */}
+                        <p className={text.muted}>
+                          {rule.cycleCount
+                            ? `已入帳 ${confirmedCount} / ${rule.cycleCount} 期（${frequencyUnitLabel(rule)}）`
+                            : `已入帳 ${confirmedCount} 期（${frequencyUnitLabel(rule)}）`}
+                        </p>
+                      </div>
+                      {rule.cycleCount ? (
+                        <div className="mt-2">
+                          <ProgressBar pct={(confirmedCount / rule.cycleCount) * 100} tone={finished ? "positive" : "brand"} />
+                        </div>
+                      ) : null}
+
+                      {linkedGoal && <p className={`mt-2 ${text.muted}`}>🎯 同時存入「{linkedGoal.name}」</p>}
+                      {/* 這一塊從「下次預計入帳」換成整條規則的起訖區間：下次入帳日是算得出來
+                          的細節，真正會想確認的是「這筆扣到什麼時候為止」。靠右對齊，跟上面
+                          那行期數同一個右邊界。 */}
+                      <p className={`mt-1 text-right ${text.muted}`}>
+                        {formatDate(rule.startDate)} ～ {endDate ? formatDate(endDate) : "無限期"}
                       </p>
-                    </div>
-                    <span className={`shrink-0 tabular-nums text-sm font-semibold ${row.income ? "text-[#2FAE82]" : "text-[#4A3B7C]"}`}>
-                      {row.sign}
-                      {formatCurrency(p.amount)}
-                    </span>
-                  </button>
+
+                    </CardBody>
+                  </Card>
                 );
               })}
             </div>
-
-            {visiblePending.length > PREVIEW_COUNT && (
-              <ExpandToggle
-                expanded={pendingExpanded}
-                total={visiblePending.length}
-                onToggle={() => setPendingExpanded((v) => !v)}
-              />
-            )}
-          </CardBody>
-        </Card>
-      )}
-
-      {visibleRules.length === 0 ? (
-        <p className={text.faint}>還沒有任何固定{kind}，點右下角的＋新增第一筆</p>
-      ) : (
-        <div className="flex flex-col gap-4">
-          {visibleRules.map((rule) => {
-            const row = describeRow(rule);
-            const linkedGoal = rule.linkedGoalId ? goals.find((g) => g.id === rule.linkedGoalId) : undefined;
-            // 轉帳規則入帳成的是轉帳、不是交易，所以要從 transfers 那邊比對已入帳的期數
-            // （不然每一條轉帳規則的進度都會停在 0）。
-            const confirmedByDate = rule.transfer
-              ? new Map(transfers.filter((t) => t.sourceRuleId === rule.id).map((t) => [t.date, t.id] as const))
-              : new Map(transactions.filter((t) => t.sourceRuleId === rule.id).map((t) => [t.date, t.id] as const));
-            const statuses = occurrenceStatuses(rule, confirmedByDate, today);
-            const confirmedCount = statuses.filter((s) => s.confirmed).length;
-            const endDate = ruleEndDate(rule);
-            const finished = isRuleFinished(rule, today);
-
-            return (
-              <Card key={rule.id}>
-                <CardBody>
-                  {/* 左圖右文：圖示固定在左邊，標題／金額／週期說明／進度／下次入帳全部都在
-                      右邊這一欄裡，文字左緣才會通通對齊。金額跟標題擺在同一列（不是跟整個
-                      文字區塊並排），下面那行「每月・無限期循環・起訖」就能吃滿整欄寬度、
-                      不會被金額擠到換行。 */}
-                  {/* 版面比照存錢目標那張卡：圖示＋名稱／說明垂直置中一排，鉛筆吊在右上角，
-                      底下才是金額與進度。原本是「名稱可以點＝編輯」，看不出來可以改，所以
-                      改成跟存錢目標一樣掛一顆明確的鉛筆。 */}
-                  <div className="flex items-center gap-3">
-                    {/* 選取模式下勾選圓點是「加在圖示前面」，不是把圖示換掉——圖示是這一列
-                        用來認人的東西（房租、電話費、轉帳各有各的圖），換成一顆圓點之後
-                        整排卡片只剩文字，要勾哪幾條得一行一行讀。跟明細、分類那幾頁的
-                        選取模式同一個排法（圓點 ＋ 原本的圖示）。 */}
-                    {selection.selecting && (
-                      <button type="button" onClick={() => selection.toggle(rule.id)} className="shrink-0">
-                        <SelectionDot selected={selection.selectedIds.has(rule.id)} />
-                      </button>
-                    )}
-                    <IconAvatar icon={row.icon} className={row.colorClass} />
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex min-w-0 flex-wrap items-center gap-2">
-                        <span className={text.sectionHeading}>{row.name}</span>
-                        {!rule.active && <Badge>已暫停</Badge>}
-                        {rule.active && finished && <Badge tone="positive">已完成</Badge>}
-                      </div>
-                      {rule.note && <p className={`mt-0.5 truncate ${text.muted}`}>{rule.note}</p>}
-                    </div>
-
-                    {/* 鉛筆＝編輯、暫停／恢復＝停掉或重啟這條規則，兩顆同一種風格排在右上角。
-                        原本「暫停」是卡片最下面一顆文字鈕，跟上面的編輯入口離很遠。 */}
-                    {!selection.selecting && (
-                      <span className="flex shrink-0 items-center gap-1 self-start">
-                        {/* 線條風格（LineIconButton），跟首頁的眼睛、日期旁邊的日曆同一組：
-                            Font Awesome 的實心圖縮到 13px 會又黑又重，在一張以文字為主的
-                            卡片右上角比卡片本身還搶眼。 */}
-                        <LineIconButton
-                          icon="pen"
-                          aria-label={`編輯${row.name}`}
-                          onClick={() => setModal({ mode: "edit", rule })}
-                        />
-                        <LineIconButton
-                          icon={rule.active ? "pause" : "play"}
-                          aria-label={rule.active ? `暫停${row.name}` : `恢復${row.name}`}
-                          onClick={() => handleToggleActive(rule)}
-                        />
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="mt-2 flex items-end justify-between">
-                    <p className={text.statValue}>
-                      {/* 轉帳規則不帶正負號（describeRow 的 sign 是空字串）：錢只是從
-                          一個戶頭搬到另一個，標上「－」會讓人以為那個月多花了這筆。 */}
-                      {row.sign}
-                      {formatCurrency(rule.amount)}
-                      <span className="ml-1 text-sm font-normal text-[#9C94C4]">／期</span>
-                      {/* 手續費才是真的花掉的錢，補在金額後面——卡片上看不到的話，使用者
-                          會以為這條規則每期只動 5,000。 */}
-                      {rule.transfer?.fee ? (
-                        <span className="ml-1 text-sm font-normal text-[#9C94C4]">＋手續費 {formatCurrency(rule.transfer.fee)}</span>
-                      ) : null}
-                    </p>
-                    {/* 期數後面補上頻率單位（期（月）／期（2 週）），原本那行獨立的
-                        「每月・循環 24 期・起～訖」就不用了——同樣的資訊攤成一整行、
-                        而且太長還會被截斷，最重要的結束日正好被切掉。 */}
-                    <p className={text.muted}>
-                      {rule.cycleCount
-                        ? `已入帳 ${confirmedCount} / ${rule.cycleCount} 期（${frequencyUnitLabel(rule)}）`
-                        : `已入帳 ${confirmedCount} 期（${frequencyUnitLabel(rule)}）`}
-                    </p>
-                  </div>
-                  {rule.cycleCount ? (
-                    <div className="mt-2">
-                      <ProgressBar pct={(confirmedCount / rule.cycleCount) * 100} tone={finished ? "positive" : "brand"} />
-                    </div>
-                  ) : null}
-
-                  {linkedGoal && <p className={`mt-2 ${text.muted}`}>🎯 同時存入「{linkedGoal.name}」</p>}
-                  {/* 這一塊從「下次預計入帳」換成整條規則的起訖區間：下次入帳日是算得出來
-                      的細節，真正會想確認的是「這筆扣到什麼時候為止」。靠右對齊，跟上面
-                      那行期數同一個右邊界。 */}
-                  <p className={`mt-1 text-right ${text.muted}`}>
-                    {formatDate(rule.startDate)} ～ {endDate ? formatDate(endDate) : "無限期"}
-                  </p>
-
-                </CardBody>
-              </Card>
-            );
-          })}
-        </div>
-      )}
+          )}
+        </section>
+      </NotebookSheet>
     </div>
   );
 }

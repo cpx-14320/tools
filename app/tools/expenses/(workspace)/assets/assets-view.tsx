@@ -1,12 +1,12 @@
 "use client";
 
 import { Fragment, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useBusy } from "@/components/expenses/busy";
+import { NotebookSheet, NotebookHeading } from "@/components/expenses/notebook";
 import { PageHeader } from "@/components/expenses/page-header";
 import { FloatingAddButton, FloatingSecondaryButton } from "@/components/expenses/floating-add-button";
-import { EmptyListCard, ListCard, ListRow } from "@/components/expenses/list-row";
+import { EmptyListCard, ListCard, ListItem, ListRow } from "@/components/expenses/list-row";
 import { ListProgressRow } from "@/components/expenses/list-progress-row";
 import { TransactionRowLabel } from "@/components/expenses/transaction-row-label";
 import { ExpandToggle, PREVIEW_COUNT } from "@/components/expenses/expand-toggle";
@@ -15,8 +15,8 @@ import { ICON_PATHS } from "@/components/expenses/icon-paths";
 import { Card, CardBody } from "@/components/expenses/card";
 import { DateFilterPicker } from "@/components/expenses/date-filter-picker";
 import { useDateFilter } from "@/components/expenses/date-filter-context";
-import { KpiCard, KPI_NEGATIVE } from "@/components/expenses/kpi-card";
-import { text } from "@/components/expenses/theme";
+import { KpiCard, KpiLabel, KPI_NEGATIVE } from "@/components/expenses/kpi-card";
+import { text, spacing } from "@/components/expenses/theme";
 import { TOAST, useToast } from "@/components/expenses/toast";
 import { useUndoDelete } from "@/components/expenses/use-undo-delete";
 import { AccountModal, type AccountModalDraft } from "@/components/expenses/account-modal";
@@ -27,7 +27,7 @@ import { categoryFillClass, type CategoryDTO } from "@/lib/expenses/categories";
 import { dateFilterRange, groupByDate, limitDateGroups, shiftMonths } from "@/lib/expenses/date-filter";
 import { type TransactionDTO } from "@/lib/expenses/transactions";
 import { type TransferDTO } from "@/lib/expenses/transfers";
-import { formatCurrency, formatDate, formatDateWithWeekday } from "@/lib/format";
+import { formatCurrency, formatDateWithWeekday } from "@/lib/format";
 
 /** 資產總表。五份資料都是 page.tsx 在伺服器上一次讀好傳進來的，所以沒有「載入中」這個
  *  狀態，也不需要骨架：第一次畫出來就是有資料的畫面。 */
@@ -208,10 +208,8 @@ export function AssetsView({
     if (groups.length === 0) return null;
     return (
       <div>
-        <div className="mb-2 px-1">
-          <p className={text.sectionHeading}>{title}</p>
-        </div>
-        <ListCard>
+        <NotebookHeading appearance="bookmark">{title}</NotebookHeading>
+        <ListCard appearance="paper" className={kind === "asset" ? "ex-paper-list--stacked" : ""}>
           {groups.map(({ type, accounts: typeAccounts, amount, total, pct }) => {
             // 一個類型底下只有一個帳戶、而且名字跟類型一樣（「銀行帳戶」類型底下就一個
             // 叫「銀行帳戶」的帳戶，這是最常見的情況）時不列子項目——同一個名字、同一個
@@ -219,16 +217,18 @@ export function AssetsView({
             // 帳戶的明細。
             const soloAccount = typeAccounts.length === 1 && typeAccounts[0].name === type.name ? typeAccounts[0] : null;
             const row = (
-              <div className="flex w-full items-center gap-3 px-4 py-3.5">
+
                 <ListProgressRow
+                  appearance="paper"
                   icon={type.icon}
                   iconClassName={accountTypeColorClass(accountTypes, type.id)}
                   name={type.name}
+                  titleClassName={kind === "asset" ? "text-sm font-normal text-[#4A3B7C]" : undefined}
                   amount={`${formatCurrency(amount)} / ${formatCurrency(total)}`}
                   pct={pct}
                   barColorClass={categoryFillClass[type.color]}
                 />
-              </div>
+
             );
             // Fragment 是透明的，所以類型列跟它底下的帳戶列都是 ListCard 的直接子節點
             // ——分隔線（divide-y 走 `> * + *`）才會每一列都畫到。
@@ -237,20 +237,22 @@ export function AssetsView({
                 {/* 有列出子帳戶時，類型這一列本身不能點：類型的名稱／圖示／顏色一律在
                     「設定 › 帳戶類型」改，這一頁只負責看數字，能點的是底下那幾個帳戶。 */}
                 {soloAccount ? (
-                  <Link href={`/tools/expenses/assets/${soloAccount.id}`} className="block">
+                  <ListItem appearance="paper" href={`/tools/expenses/assets/${soloAccount.id}`}>
                     {row}
-                  </Link>
+                  </ListItem>
                 ) : (
                   <>
-                    {row}
+                    <ListItem appearance="paper">{row}</ListItem>
                     {typeAccounts.map((a) => (
                       <ListRow
+                        appearance="paper"
                         key={a.id}
                         nested
                         href={`/tools/expenses/assets/${a.id}`}
                         name={a.name}
+                        titleClassName={kind === "asset" ? "text-sm font-normal text-[#4A3B7C]" : undefined}
                         right={
-                          <span className={`tabular-nums font-semibold ${kind === "liability" ? "text-[#D1517E]" : "text-[#4A3B7C]"}`}>
+                          <span className={`tabular-nums font-bold ${kind === "liability" ? "text-[#D1517E]" : "text-[#4A3B7C]"}`}>
                             {kind === "liability" ? "－" : ""}
                             {formatCurrency(balanceOf(a))}
                           </span>
@@ -326,119 +328,117 @@ export function AssetsView({
         onDelete={handleDeleteTransfer}
       />
 
-      {accounts.length > 0 && (
-        <div className="flex flex-col gap-3">
-          <Card>
-            <CardBody>
-              <p className={text.muted}>{formatDate(asOf)} 淨資產</p>
-              <div className="mt-0.5 flex items-end justify-between">
-                <p className={text.statValue}>
-                  {net < 0 ? "－" : ""}
-                  {formatCurrency(Math.abs(net))}
-                </p>
-                <span className={`text-xs font-semibold ${net < 0 ? "text-[#D1517E]" : "text-[#4A3B7C]"}`}>{netPct}%</span>
-              </div>
-              {/* 條子走「淨資產佔資產多少」：愈滿代表欠得愈少。 */}
-              <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#F3EFFC]">
-                <div
-                  className={`h-full rounded-full ${net < 0 ? "bg-[#D1517E]" : "bg-[#6F5FD6]"}`}
-                  style={{ width: `${Math.min(100, Math.max(netPct, 0))}%` }}
-                />
-              </div>
-            </CardBody>
-          </Card>
-          <div className="grid grid-cols-2 gap-3">
-            <KpiCard label="資產" value={formatCurrency(totalAssets)} valueColor="#4A3B7C" />
-            <KpiCard label="負債" value={formatCurrency(totalLiabilities)} valueColor={totalLiabilities > 0 ? KPI_NEGATIVE : "#4A3B7C"} />
+      <NotebookSheet>
+        {accounts.length > 0 && (
+          <div className={`flex flex-col ${spacing.section}`}>
+            <Card appearance="paper">
+              <CardBody>
+                <KpiLabel icon={ICON_PATHS.summaryNetAssets}>淨資產</KpiLabel>
+                <div className="mt-0.5 flex items-end justify-between">
+                  <p className={text.statValue}>
+                    {net < 0 ? "－" : ""}
+                    {formatCurrency(Math.abs(net))}
+                  </p>
+                  <span className="text-xs text-[#9C94C4]">{netPct}%</span>
+                </div>
+                {/* 條子走「淨資產佔資產多少」：愈滿代表欠得愈少。 */}
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#F3EFFC]">
+                  <div
+                    className={`h-full rounded-full ${net < 0 ? "bg-[#D1517E]" : "bg-[#A9A5FF]"}`}
+                    style={{ width: `${Math.min(100, Math.max(netPct, 0))}%` }}
+                  />
+                </div>
+              </CardBody>
+            </Card>
+            <div className="grid grid-cols-2 gap-3">
+              <KpiCard appearance="paper" label="資產" icon={ICON_PATHS.summaryAssets} value={formatCurrency(totalAssets)} valueColor="#4A3B7C" />
+              <KpiCard appearance="paper" label="負債" icon={ICON_PATHS.summaryLiabilities} value={formatCurrency(totalLiabilities)} valueColor={totalLiabilities > 0 ? KPI_NEGATIVE : "#4A3B7C"} />
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {accounts.length === 0 ? (
-        <p className={text.faint}>還沒有任何帳戶，點右下角的＋新增第一個</p>
-      ) : (
-        // 依「帳戶類型」分組：每個類型一列（金額＋佔同類型總額的進度條，本來在設定頁的
-        // 帳戶類型那一頁），它底下的帳戶列在同一張卡裡。這樣「這類資產佔我多少」跟
-        // 「這類底下是哪幾個戶頭」在同一個畫面上看得到，不用在兩頁之間來回對照。
-        <div className="flex flex-col gap-5">
-          {section("資產", "asset")}
-          {section("負債", "liability")}
+        {accounts.length === 0 ? (
+          <p className={text.faint}>還沒有任何帳戶，點右下角的＋新增第一個</p>
+        ) : (
+          // 依「帳戶類型」分組：每個類型一列（金額＋佔同類型總額的進度條，本來在設定頁的
+          // 帳戶類型那一頁），它底下的帳戶列在同一張卡裡。這樣「這類資產佔我多少」跟
+          // 「這類底下是哪幾個戶頭」在同一個畫面上看得到，不用在兩頁之間來回對照。
+          <div className={`flex flex-col ${spacing.section}`}>
+            {section("資產", "asset")}
+            {section("負債", "liability")}
 
-          {/* 轉帳明細擺在資產／負債底下：上面兩段是「現在有多少」，這一段是「錢最近在
-              哪兩個帳戶之間搬」，看完結論才看動作。版面刻意跟首頁的「最近消費」一模
-              一樣（日期小標＋當天小計、底下一張卡列那天幾筆、超過五筆收起來），兩個
-              地方都是「依日期排的流水明細」，不要有兩套長相。 */}
-          <div>
-            {/* 右邊原本掛著一顆 disabled 的「查看更多」占位：這一區只看得到近一個月，
-                再舊的轉帳目前只能進個別帳戶的明細慢慢翻，去處還沒決定。但灰字看起來
-                就是一個連結，使用者會一直點、一直沒反應。既然還沒有去處，就先整顆拿掉
-                ——之後真的做了再加回來。 */}
-            <div className="mb-2 flex items-center justify-between gap-2 px-1">
-              <p className={text.sectionHeading}>轉帳明細</p>
-              {/* 只有真的存在對不到帳戶的轉帳時才長出來。點了就不看日期範圍、整份找。 */}
-              {orphanTransfers.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setOrphanOnly((v) => !v)}
-                  className={`shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
-                    orphanOnly ? "border-[#D1517E] bg-[#FDEEF0] text-[#D1517E]" : "border-[#ECE4FA] bg-white text-[#9C94C4]"
-                  }`}
-                >
-                  缺少轉出或轉入帳戶（{orphanTransfers.length} 筆）
-                </button>
+            {/* 轉帳明細擺在資產／負債底下：上面兩段是「現在有多少」，這一段是「錢最近在
+                哪兩個帳戶之間搬」，看完結論才看動作。版面刻意跟首頁的「最近消費」一模
+                一樣（日期小標＋當天小計、底下一張卡列那天幾筆、超過五筆收起來），兩個
+                地方都是「依日期排的流水明細」，不要有兩套長相。 */}
+            <div>
+              {/* 右邊原本掛著一顆 disabled 的「查看更多」占位：這一區只看得到近一個月，
+                  再舊的轉帳目前只能進個別帳戶的明細慢慢翻，去處還沒決定。但灰字看起來
+                  就是一個連結，使用者會一直點、一直沒反應。既然還沒有去處，就先整顆拿掉
+                  ——之後真的做了再加回來。 */}
+              <div className="flex items-center justify-between gap-2">
+                <NotebookHeading appearance="bookmark">轉帳明細</NotebookHeading>
+                {/* 只有真的存在對不到帳戶的轉帳時才長出來。點了就不看日期範圍、整份找。 */}
+                {orphanTransfers.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setOrphanOnly((v) => !v)}
+                    className={`shrink-0 rounded-full border px-3 py-1 text-xs  transition-colors ${
+                      orphanOnly ? "border-[#D1517E] bg-[#FDEEF0] text-[#D1517E]" : "border-[#ECE4FA] bg-white text-[#9C94C4]"
+                    }`}
+                  >
+                    缺少轉出或轉入帳戶（{orphanTransfers.length} 筆）
+                  </button>
+                )}
+              </div>
+              {transferGroups.length === 0 ? (
+                <EmptyListCard appearance="paper">{orphanOnly ? "沒有對不到帳戶的轉帳。" : "還沒有任何轉帳紀錄，點右下角的圖示新增"}</EmptyListCard>
+              ) : (
+                <>
+                  <div className={`flex flex-col ${spacing.section}`}>
+                    {visibleTransferGroups.map(([date, items]) => (
+                      <div key={date}>
+                        <div className="mb-1.5 flex items-baseline justify-between gap-2 px-1">
+                          <p className={` ${text.muted}`}>{formatDateWithWeekday(date)}</p>
+                          <p className={` tabular-nums ${text.muted}`}>{formatCurrency(transferDayTotals.get(date) ?? 0)}</p>
+                        </div>
+                        <ListCard appearance="paper">
+                          {items.map((t) => (
+                            // 點一列就開轉帳彈窗改那一筆——轉帳沒有自己的明細頁（欄位就那四個）。
+                            <ListItem appearance="paper" key={t.id} onClick={() => setTransferEdit(t)}>
+                              {/* 標題是備註（沒寫就「轉帳」兩個字）、副標是「從哪 → 到哪」，
+                                  跟帳戶明細頁那一列同一種分工（標題是這筆是什麼、副標是它
+                                  歸在哪裡）。這一頁不限定單一帳戶，所以副標兩邊都寫出來。 */}
+                              <TransactionRowLabel
+                                appearance="paper"
+                                icon={ICON_PATHS.accountTransfer}
+                                title={t.note || "轉帳"}
+                                subtitle={`${accountNameOf(t.fromAccountId)} → ${accountNameOf(t.toAccountId)}`}
+                              />
+                              {/* 金額不帶正負號：轉帳對一邊是減、對另一邊是加，整體沒有增減，
+                                  掛個「－」會讓人以為錢變少了。顏色用品牌紫跟支出的深紫、
+                                  收入的綠分開。 */}
+                              <span className="shrink-0 tabular-nums font-bold text-[#4A3B7C]">{formatCurrency(t.amount)}</span>
+                            </ListItem>
+                          ))}
+                        </ListCard>
+                      </div>
+                    ))}
+                  </div>
+                  {transferCount > PREVIEW_COUNT && (
+                    <ExpandToggle
+                      expanded={transfersExpanded}
+                      total={transferCount}
+                      onToggle={() => setTransfersExpanded((v) => !v)}
+                      label="顯示近一個月"
+                    />
+                  )}
+                </>
               )}
             </div>
-            {transferGroups.length === 0 ? (
-              <EmptyListCard>{orphanOnly ? "沒有對不到帳戶的轉帳。" : "還沒有任何轉帳紀錄，點右下角的圖示新增"}</EmptyListCard>
-            ) : (
-              <>
-                <div className="flex flex-col gap-5">
-                  {visibleTransferGroups.map(([date, items]) => (
-                    <div key={date}>
-                      <div className="mb-1.5 flex items-baseline justify-between gap-2 px-1">
-                        <p className={`font-medium ${text.muted}`}>{formatDateWithWeekday(date)}</p>
-                        <p className={`font-medium tabular-nums ${text.muted}`}>{formatCurrency(transferDayTotals.get(date) ?? 0)}</p>
-                      </div>
-                      <ListCard>
-                        {items.map((t) => (
-                          // 點一列就開轉帳彈窗改那一筆——轉帳沒有自己的明細頁（欄位就那四個）。
-                          <button
-                            key={t.id}
-                            type="button"
-                            onClick={() => setTransferEdit(t)}
-                            className="flex w-full items-center gap-3 px-4 py-3 text-left"
-                          >
-                            {/* 標題是備註（沒寫就「轉帳」兩個字）、副標是「從哪 → 到哪」，
-                                跟帳戶明細頁那一列同一種分工（標題是這筆是什麼、副標是它
-                                歸在哪裡）。這一頁不限定單一帳戶，所以副標兩邊都寫出來。 */}
-                            <TransactionRowLabel
-                              icon={ICON_PATHS.accountTransfer}
-                              title={t.note || "轉帳"}
-                              subtitle={`${accountNameOf(t.fromAccountId)} → ${accountNameOf(t.toAccountId)}`}
-                            />
-                            {/* 金額不帶正負號：轉帳對一邊是減、對另一邊是加，整體沒有增減，
-                                掛個「－」會讓人以為錢變少了。顏色用品牌紫跟支出的深紫、
-                                收入的綠分開。 */}
-                            <span className="shrink-0 tabular-nums font-semibold text-[#6F5FD6]">{formatCurrency(t.amount)}</span>
-                          </button>
-                        ))}
-                      </ListCard>
-                    </div>
-                  ))}
-                </div>
-                {transferCount > PREVIEW_COUNT && (
-                  <ExpandToggle
-                    expanded={transfersExpanded}
-                    total={transferCount}
-                    onToggle={() => setTransfersExpanded((v) => !v)}
-                    label="顯示近一個月"
-                  />
-                )}
-              </>
-            )}
           </div>
-        </div>
-      )}
+        )}
+      </NotebookSheet>
     </div>
   );
 }

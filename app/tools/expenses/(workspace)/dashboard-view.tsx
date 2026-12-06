@@ -5,17 +5,19 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ConfirmModal } from "@/components/expenses/confirm-modal";
 import { MonthFilterPicker } from "@/components/expenses/date-filter-picker";
-import { EmptyListCard, ListCard, ListRow } from "@/components/expenses/list-row";
+import { EmptyListCard, ListCard, ListItem, ListRow } from "@/components/expenses/list-row";
 import { Card, CardBody } from "@/components/expenses/card";
 import { FloatingAddButton } from "@/components/expenses/floating-add-button";
-import { PageHeader } from "@/components/expenses/page-header";
+import { NotebookHeader, NotebookSheet, NotebookHeading } from "@/components/expenses/notebook";
 import { PetOsBubble } from "@/components/expenses/pet-os-bubble";
 import { AiEntryButton } from "@/components/expenses/ai/ai-entry-button";
 import { ExpandToggle, PREVIEW_COUNT } from "@/components/expenses/expand-toggle";
 import { HiddenAmountsToggle, useHiddenAmounts } from "@/components/expenses/hidden-amounts";
 import { ListProgressRow } from "@/components/expenses/list-progress-row";
 import { TransactionModal, type TransactionModalDraft } from "@/components/expenses/transaction-modal";
-import { gradient, text } from "@/components/expenses/theme";
+import { text, spacing } from "@/components/expenses/theme";
+import { KpiLabel } from "@/components/expenses/kpi-card";
+import { ICON_PATHS } from "@/components/expenses/icon-paths";
 import { TOAST, useToast } from "@/components/expenses/toast";
 import { dateFilterRange, defaultDateFilter, groupByDate, limitDateGroups, referenceYearMonth, shiftDays } from "@/lib/expenses/date-filter";
 import { TransactionRowLabel } from "@/components/expenses/transaction-row-label";
@@ -37,38 +39,14 @@ import { goalProgress, type SavingsGoalDTO } from "@/lib/expenses/goals";
 import { petOsLines } from "@/lib/expenses/pet-os";
 import { formatCurrency, formatDateWithWeekday } from "@/lib/format";
 
-/** 首頁的主視覺＋底下那張蓋上來的白色內容面板，比照搭乘車首頁的版型
- *  （app/tools/transit/home-view.tsx）。
- *
- *  外層的負邊距是為了掙脫外殼給每一頁的留白（ExpensesMobileShell 的 px-5 pt-6 pb-6）——
- *  主視覺要滿版出血，不能縮在左右各 20px 的內容欄裡。白色面板的 -mt-16 讓它往上蓋住
- *  主視覺的下緣，圓角才會壓在圖片上；pb 留到導覽列以下，不然捲到底會露出外殼的紫色漸層。 */
-function HeroShell({ children, overlay, image }: { children: ReactNode; overlay: ReactNode; image: string }) {
+/** 首頁與設定共用短版手帳頁首，使用固定插畫並保留原本的對話切換。 */
+function HeroShell({ children, lines, actions }: { children: ReactNode; lines: string[]; actions: ReactNode }) {
   return (
-    <div className="-mx-5 -mb-24 -mt-6 flex flex-1 flex-col">
-      <div className="relative h-80 w-full shrink-0 overflow-hidden bg-[#EDE6FB]">
-        {/* 本地插畫、尺寸固定，不需要 next/image 的動態最佳化（搭乘車的 ImageSlot 同樣是
-            直接用 <img>）。底色先鋪著，圖還沒載完時不會是一片白。
-            哪一張由伺服器隨機挑（見 lib/expenses/hero-images.server.ts）；一張都沒掃到
-            就只留底色，不要畫一個破圖出來。 */}
-        {image && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={image} alt="記帳插畫" className="h-full w-full object-cover" />
-        )}
-        {/* 選日期跟比較基準疊在圖上（絕對定位），不佔內容面板的高度——這兩個控制項一年
-            到頭都在那裡，擺進白色面板裡等於每次進首頁都先看到兩列控制項才看到數字。 */}
-        {overlay}
-      </div>
-      {/* 面板的底色跟外殼是同一條漸層（gradient.page），不是白的：從首頁往下捲、再切到
-          明細或報表頁時，底色是連起來的同一片，不會白底、紫底跳來跳去。
-          不能改成透明直接透出外殼的漸層：這張面板是跟著內容捲動的，而且它的任務
-          就是把主視覺的下緣蓋住（-mt-16 配圓角），透明的話插畫會從圓角裡透出來。 */}
-      <div
-        className="relative z-10 -mt-16 flex-1 rounded-t-[2rem] px-5 pb-28 pt-5 shadow-[0_-8px_24px_-8px_rgba(111,95,214,0.2)]"
-        style={{ background: gradient.page }}
-      >
-        {children}
-      </div>
+    <div className="ex-home">
+      <NotebookHeader scene title="記帳本" image={ICON_PATHS.homeHero} actions={actions} className="ex-home-header">
+        <PetOsBubble lines={lines} className="ex-home-header__bubble ml-auto" />
+      </NotebookHeader>
+      {children}
     </div>
   );
 }
@@ -89,7 +67,6 @@ export function DashboardView({
   budgetRules,
   goals,
   osSeed,
-  heroImage,
   aiEnabled,
   showDemoDataNotice,
 }: {
@@ -109,8 +86,6 @@ export function DashboardView({
   showDemoDataNotice: boolean;
   /** 主視覺對話框抽句子用的亂數種子，由 page.tsx 在伺服器產生（見 pet-os.ts）。 */
   osSeed: number;
-  /** 伺服器挑好的主視覺圖路徑（見 lib/expenses/hero-images.server.ts）。 */
-  heroImage: string;
   /** 要不要顯示 AI 記帳的入口。伺服器決定（見 lib/expenses/settings.server.ts），
    *  關著的話那顆鈕跟它底下的彈窗完全不會出現，手動記帳不受影響。 */
   aiEnabled: boolean;
@@ -227,25 +202,13 @@ export function DashboardView({
   const budgetDetailQuery = `kind=支出&month=${budgetYearMonth}`;
   const incomeDetailQuery = `kind=收入&month=${budgetYearMonth}`;
 
-  // 主視覺上只有日期（左上角）。首頁是「這個月的現況」，不是拿來做期間比較的地方——
-  // 「跟誰比」那組設定收斂到報表頁，四個分頁共用一顆就夠了。
-  // 角色的消費心理 OS：依近 7 日的收支狀況挑句子，每 5 秒淡出淡入換一句（見 pet-os.ts）。
-  // 句子本身不帶數字——數字底下的卡片已經寫得很清楚了，上面這一句是要講出使用者心裡
-  // 那句話。這一段不會因為上方的月份選擇而變：它看的永遠是「最近七天」，跟你正在翻
-  // 哪一個月無關。
+  // 對話永遠依最近七天的收支挑選，與下方正在瀏覽的月份無關。
+  // 由伺服器提供 seed，維持每十五秒淡出、換句與淡入的原流程。
   const osLines = petOsLines(transactions, categories, budgetRules, todayISO, osSeed);
 
-  // 主視覺上只剩對話框：水平置中、尾巴朝下，正好落在角色頭頂上方。日期搬進底下的
-  // 白色面板了（見下面的 PageHeader），整片圖讓給角色。
-  const heroOverlay = (
-    <div className="absolute inset-x-5 top-5">
-      <PetOsBubble lines={osLines} />
-    </div>
-  );
-
   return (
-    <HeroShell overlay={heroOverlay} image={heroImage}>
-      <div className="flex flex-col gap-5">
+    <HeroShell lines={osLines} actions={<MonthFilterPicker filter={filter} onChange={setFilter} />}>
+      <div className={`flex flex-col ${spacing.section}`}>
 
       {/* key 跟著開關變動＝每次打開都重新掛載一個乾淨的彈窗：不這樣做的話，上一筆填過的
           金額、分類會原封不動留著，使用者得自己一個一個清掉才能記下一筆。其他頁面的
@@ -298,19 +261,6 @@ export function DashboardView({
 
           眼睛各一顆、就放在金額右邊，兩邊各自記各自的狀態。金額那一行用 min-h 卡住高度：
           遮起來時星號的字級比數字小，沒卡住的話按一下卡片會抽動一下。 */}
-      {/* 日期是「範圍控制項」——它宣告底下的數字是哪一段期間的，所以必須出現在它管的
-          東西前面。它管的是這張收支卡**跟**底下的預算卡（兩邊共用 budgetYearMonth），
-          所以不能塞進收支卡裡面：那樣看起來只管那一張，預算卡就不知道在講哪個月。
-
-          排法跟報表／資產／明細三頁的 PageHeader 一致（標題左、日期右），切換頁面時
-          日期永遠在同一個位置。首頁本來沒有標題，右對齊會讓這一列左半邊空一大片、
-          膠囊像個漂浮的按鈕，補上標題正好把這一列補齊。
-
-          標題不講月份：旁邊那顆膠囊已經寫著是哪一期，而且期間可以切到上個月、近三個月，
-          固定寫「本月」只會跟膠囊互相矛盾。
-
-          這一列只放日期，不放那兩顆眼睛：眼睛遮的是各自那一欄的數字，跟期間不是同一
-          種東西，混在一起會讓人以為眼睛是全域開關。 */}
       {/* 新帳號第一次看到的畫面是系統鋪好的示範資料（見 presets.server.ts），不講清楚的話
           使用者會對著一堆自己沒記過的消費紀錄滿頭問號。只在「鋪過示範資料、還沒清過、
           也還沒自己記過帳」三個條件同時成立時出現（shouldShowDemoDataNotice），使用者
@@ -328,294 +278,300 @@ export function DashboardView({
         onClose={() => setDemoNoticeOpen(false)}
       />
 
-      <PageHeader flush title="記帳本" actions={<MonthFilterPicker filter={filter} onChange={setFilter} />} />
+      <NotebookSheet>
 
-      <Card>
-        <CardBody className="grid grid-cols-2 gap-3 p-3">
-          {[
-            { label: "收入", total: totalIncome, state: income, divider: false },
-            { label: "支出", total: totalExpense, state: expense, divider: true },
-          ].map(({ label, total, state, divider }) => (
-            <div key={label} className={divider ? "border-l border-[#F2EEFA] pl-3" : undefined}>
-              {/* 眼睛跟「收入」「支出」排同一列、靠右：下面那一行整條都留給數字，
-                  六、七位數的金額不再被按鈕擠成刪節號。眼睛跟標題都是「這一欄是什麼」
-                  的註解，擺在同一列也比跟數字擺一起合理。 */}
-              <div className="flex min-h-6 items-center justify-between gap-1">
-                <p className={text.muted}>{label}</p>
-                <HiddenAmountsToggle hidden={state.hidden} onToggle={state.toggle} />
+        <Card appearance="paper">
+          <CardBody padding="compact" className="grid grid-cols-2 gap-3">
+            {[
+              { label: "收入", total: totalIncome, state: income, divider: false, icon: ICON_PATHS.summaryIncome },
+              { label: "支出", total: totalExpense, state: expense, divider: true, icon: ICON_PATHS.summaryExpense },
+            ].map(({ label, total, state, divider, icon }) => (
+              <div key={label} className={divider ? "ex-paper-kpi border-l border-dashed border-[var(--ex-line)] pl-1.5" : "ex-paper-kpi"}>
+                {/* 眼睛跟「收入」「支出」排同一列、靠右：下面那一行整條都留給數字，
+                    六、七位數的金額不再被按鈕擠成刪節號。眼睛跟標題都是「這一欄是什麼」
+                    的註解，擺在同一列也比跟數字擺一起合理。 */}
+                <div className="flex min-h-8 flex-wrap items-center justify-between gap-1 [&>button]:ml-auto">
+                  <KpiLabel icon={icon}>{label}</KpiLabel>
+                  <HiddenAmountsToggle hidden={state.hidden} onToggle={state.toggle} />
+                </div>
+                {/* 數字本身可以點，帶同一個月份進到消費紀錄的對應分頁。 */}
+                <Link
+                  href={`/tools/expenses/transactions?kind=${label}&month=${budgetYearMonth}`}
+                  className={`block break-words ${text.summaryValue}`}
+                >
+                  {state.mask(formatCurrency(total))}
+                </Link>
               </div>
-              {/* 數字本身可以點，帶同一個月份進到消費紀錄的對應分頁。 */}
-              <Link
-                href={`/tools/expenses/transactions?kind=${label}&month=${budgetYearMonth}`}
-                className="block truncate text-lg font-bold tabular-nums text-[#4A3B7C]"
-              >
-                {state.mask(formatCurrency(total))}
+            ))}
+          </CardBody>
+        </Card>
+
+        {/* 收入來源擺在支出上方：先知道「這個月進來多少、從哪來」，再往下看花到哪去。
+            每一列都可以點，帶著同一個月份導到消費紀錄的收入分頁並篩好那個分類——
+            收入這邊本來沒有任何入口可以點進明細。 */}
+        <div>
+            <div className="flex items-center justify-between">
+              <NotebookHeading appearance="bookmark">收入來源</NotebookHeading>
+              <Link href={`/tools/expenses/transactions?${incomeDetailQuery}`} className="text-xs  text-[#9C94C4]">
+                查看全部
               </Link>
             </div>
-          ))}
-        </CardBody>
-      </Card>
+            {incomeRows.length === 0 ? (
+              <EmptyListCard appearance="paper" />
+            ) : (
+            <ListCard appearance="paper">
+              {(incomeRowsExpanded ? incomeRows : incomeRows.slice(0, SUMMARY_LIMIT)).map((row) => (
+                <ListItem
+                  key={row.id}
+                  href={`/tools/expenses/transactions?${incomeDetailQuery}&category=${row.id}`}
+                  appearance="paper"
+                >
+                  <ListProgressRow
+                    appearance="paper"
+                    icon={row.icon}
+                    iconClassName={categoryColorClass[row.color]}
+                    name={row.name}
+                    amount={income.mask(formatCurrency(row.amount))}
+                    pct={row.pct}
+                    barColorClass={categoryFillClass[row.color]}
+                  />
+                </ListItem>
+              ))}
+            </ListCard>
+            )}
+            {incomeRows.length > SUMMARY_LIMIT && (
+              <ExpandToggle expanded={incomeRowsExpanded} total={incomeRows.length} onToggle={() => setIncomeRowsExpanded((v) => !v)} />
+            )}
+        </div>
 
-      {/* 收入來源擺在支出上方：先知道「這個月進來多少、從哪來」，再往下看花到哪去。
-          每一列都可以點，帶著同一個月份導到消費紀錄的收入分頁並篩好那個分類——
-          收入這邊本來沒有任何入口可以點進明細。 */}
-      <div>
-          <div className="mb-2 flex items-center justify-between px-1">
-            <p className={text.sectionHeading}>收入來源</p>
-            <Link href={`/tools/expenses/transactions?${incomeDetailQuery}`} className="text-xs font-medium text-[#6F5FD6]">
+        {/* 小標在白框外面、清單在框裡——跟資產總表的「資產」區塊同一種結構。 */}
+        <div>
+          <div className="flex items-center justify-between">
+            <NotebookHeading appearance="bookmark">預算支出</NotebookHeading>
+            <Link href={`/tools/expenses/transactions?${budgetDetailQuery}`} className="text-xs  text-[#9C94C4]">
               查看全部
             </Link>
           </div>
-          {incomeRows.length === 0 ? (
-            <EmptyListCard />
+          {budgetedRows.length === 0 ? (
+            // 一個預算都沒編的時候不要畫「NT$ 0 / NT$ 0　剩 26 天　0%」：那一行每一個數字
+            // 都是真的（沒有分母所以是 0），但擺在一起看起來像「這個月還沒開始花」，而底下
+            // 「尚未設定預算」那張卡明明列著花掉的錢。沒有分母就不要畫分母，直接講要做什麼。
+            <EmptyListCard appearance="paper">先替常花的分類訂個上限吧！到「設定 › 預算設定」開始。</EmptyListCard>
           ) : (
-          <ListCard>
-            {(incomeRowsExpanded ? incomeRows : incomeRows.slice(0, SUMMARY_LIMIT)).map((row) => (
-              <Link
-                key={row.id}
-                href={`/tools/expenses/transactions?${incomeDetailQuery}&category=${row.id}`}
-                className="flex w-full items-center gap-3 px-4 py-3.5 text-left"
-              >
-                <ListProgressRow
-                  icon={row.icon}
-                  iconClassName={categoryColorClass[row.color]}
-                  name={row.name}
-                  amount={income.mask(formatCurrency(row.amount))}
-                  pct={row.pct}
-                  barColorClass={categoryFillClass[row.color]}
-                />
-              </Link>
-            ))}
-          </ListCard>
-          )}
-          {incomeRows.length > SUMMARY_LIMIT && (
-            <ExpandToggle expanded={incomeRowsExpanded} total={incomeRows.length} onToggle={() => setIncomeRowsExpanded((v) => !v)} />
-          )}
-      </div>
-
-      {/* 小標在白框外面、清單在框裡——跟資產總表的「資產」區塊同一種結構。 */}
-      <div>
-        <div className="mb-2 flex items-center justify-between px-1">
-          <p className={text.sectionHeading}>預算支出</p>
-          <Link href={`/tools/expenses/transactions?${budgetDetailQuery}`} className="text-xs font-medium text-[#6F5FD6]">
-            查看全部
-          </Link>
-        </div>
-        {budgetedRows.length === 0 ? (
-          // 一個預算都沒編的時候不要畫「NT$ 0 / NT$ 0　剩 26 天　0%」：那一行每一個數字
-          // 都是真的（沒有分母所以是 0），但擺在一起看起來像「這個月還沒開始花」，而底下
-          // 「尚未設定預算」那張卡明明列著花掉的錢。沒有分母就不要畫分母，直接講要做什麼。
-          <EmptyListCard>先替常花的分類訂個上限吧！到「設定 › 預算設定」開始。</EmptyListCard>
-        ) : (
-          <ListCard>
-            <div className="px-4 py-3.5">
-              {/* items-center：金額、剩餘天數、百分比三個字級不一樣（lg／11px／xs），
-                  靠底部對齊的話小字會沉下去，看起來沒對齊。 */}
-              <div className="flex items-center justify-between gap-2">
-                <p className={text.statValue}>
-                  {expense.hidden ? (
-                    expense.mask("")
-                  ) : (
-                    <>
-                      {formatCurrency(budget.totalSpent)}
-                      <span className="ml-1 text-sm font-normal text-[#9C94C4]">/ {formatCurrency(budget.totalBudget)}</span>
-                    </>
-                  )}
-                </p>
-                {/* 超支與否用小標籤講清楚，旁邊再附「這個月還剩幾天」——只看百分比的話，
-                    不知道是「才過幾天就用掉八成」還是「月底了剛好用到八成」。 */}
-                <span className="flex shrink-0 items-center gap-1.5">
-                  {budget.totalSpent > budget.totalBudget && (
-                    <span className="rounded-full bg-[#FDEEF0] px-2 py-0.5 text-[11px] font-semibold text-[#D1517E]">已超支</span>
-                  )}
-                  {budgetDaysLeft > 0 && (
-                    <span className="rounded-full bg-[#F3EFFC] px-2 py-0.5 text-[11px] font-medium tabular-nums text-[#6F5FD6]">
-                      剩 {budgetDaysLeft} 天
-                    </span>
-                  )}
-                  <span className={`text-xs font-semibold ${budget.pct > 100 ? "text-[#D1517E]" : "text-[#4A3B7C]"}`}>{budget.pct}%</span>
-                </span>
+            <ListCard appearance="paper">
+              <div className="ex-paper-list__summary p-3">
+                {/* items-center：金額、剩餘天數、百分比三個字級不一樣（14px／11px／xs），
+                    靠底部對齊的話小字會沉下去，看起來沒對齊。 */}
+                <div className="flex items-center justify-between gap-2">
+                  <p className={`${text.sectionHeading} tabular-nums`}>
+                    {expense.hidden ? (
+                      expense.mask("")
+                    ) : (
+                      <>
+                        {formatCurrency(budget.totalSpent)}
+                        <span className="ml-1 text-sm font-normal text-[#9C94C4]">/ {formatCurrency(budget.totalBudget)}</span>
+                      </>
+                    )}
+                  </p>
+                  {/* 超支與否用小標籤講清楚，旁邊再附「這個月還剩幾天」——只看百分比的話，
+                      不知道是「才過幾天就用掉八成」還是「月底了剛好用到八成」。 */}
+                  <span className="flex shrink-0 items-center gap-1.5">
+                    {budget.totalSpent > budget.totalBudget && (
+                      <span className="rounded-full bg-[#FDEEF0] px-2 py-0.5 text-[11px] font-bold text-[#D1517E]">已超支</span>
+                    )}
+                    {budgetDaysLeft > 0 && (
+                      <span className="rounded-full bg-[#F3EFFC] px-2 py-0.5 text-[11px]  tabular-nums text-[#9A82C8]">
+                        剩 {budgetDaysLeft} 天
+                      </span>
+                    )}
+                    <span className={`text-xs font-bold ${budget.pct > 100 ? "text-[#D1517E]" : "text-[#4A3B7C]"}`}>{budget.pct}%</span>
+                  </span>
+                </div>
               </div>
-            </div>
-            {/* 每一列都可以點，直接跳到紀錄頁、而且已經幫你篩好那個分類的明細。
-                這張卡裡的分類一定有預算，所以一律畫「花了多少／預算多少」的進度條。 */}
-            {(expenseRowsExpanded ? budgetedRows : budgetedRows.slice(0, SUMMARY_LIMIT)).map((row) => (
-              <Link
-                key={row.category.id}
-                href={`/tools/expenses/transactions?${budgetDetailQuery}&category=${row.category.id}`}
-                className="flex w-full items-center gap-3 px-4 py-3.5 text-left"
-              >
-                <ListProgressRow
-                  icon={row.category.icon}
-                  iconClassName={categoryColorClass[row.category.color]}
-                  name={row.category.name}
-                  amount={expense.mask(`${formatCurrency(row.budget!.spent)} / ${formatCurrency(row.budget!.budgetAmount)}`)}
-                  pct={row.budget!.pct}
-                  pctLabel={<span className={row.budget!.pct > 100 ? "text-[#D1517E]" : undefined}>{row.budget!.pct}%</span>}
-                  barColorClass={row.budget!.pct > 100 ? "bg-[#D1517E]" : categoryFillClass[row.category.color]}
-                />
-              </Link>
-            ))}
-          </ListCard>
-        )}
-        {budgetedRows.length > SUMMARY_LIMIT && (
-          <ExpandToggle
-            expanded={expenseRowsExpanded}
-            total={budgetedRows.length}
-            onToggle={() => setExpenseRowsExpanded((v) => !v)}
-          />
-        )}
-      </div>
-
-      {/* 沒編預算、這個月有花到錢的分類。獨立一張卡，不混進上面那張——理由見上面
-          budgetedRows／unbudgetedRows 那段註解。標題已經把「尚未設定預算」講完了，
-          所以列上只報金額，不再掛一個貼在金額旁邊的「未設定」小字（那個小字黏在數字
-          後面，看起來像在描述那筆金額，而不是在講預算狀態）。
-          沒有分母所以不畫進度條——硬畫一條空的反而像是用了 0%。 */}
-      {unbudgetedRows.length > 0 && (
-        <div>
-          <div className="mb-2 flex items-center justify-between px-1">
-            <p className={text.sectionHeading}>尚未設定預算</p>
-            <Link href="/tools/expenses/budgets" className="text-xs font-medium text-[#6F5FD6]">
-              去設定
-            </Link>
-          </div>
-          <ListCard>
-            {(unbudgetedRowsExpanded ? unbudgetedRows : unbudgetedRows.slice(0, SUMMARY_LIMIT)).map((row) => (
-              <ListRow
-                key={row.category.id}
-                href={`/tools/expenses/transactions?${budgetDetailQuery}&category=${row.category.id}`}
-                icon={row.category.icon}
-                iconClassName={categoryColorClass[row.category.color]}
-                name={row.category.name}
-                right={
-                  <span className="text-sm tabular-nums font-semibold text-[#4A3B7C]">{expense.mask(formatCurrency(row.spent))}</span>
-                }
-              />
-            ))}
-          </ListCard>
-          {unbudgetedRows.length > SUMMARY_LIMIT && (
+              {/* 每一列都可以點，直接跳到紀錄頁、而且已經幫你篩好那個分類的明細。
+                  這張卡裡的分類一定有預算，所以一律畫「花了多少／預算多少」的進度條。 */}
+              {(expenseRowsExpanded ? budgetedRows : budgetedRows.slice(0, SUMMARY_LIMIT)).map((row) => (
+                <ListItem
+                  key={row.category.id}
+                  href={`/tools/expenses/transactions?${budgetDetailQuery}&category=${row.category.id}`}
+                  appearance="paper"
+                >
+                  <ListProgressRow
+                    appearance="paper"
+                    icon={row.category.icon}
+                    iconClassName={categoryColorClass[row.category.color]}
+                    name={row.category.name}
+                    amount={expense.mask(`${formatCurrency(row.budget!.spent)} / ${formatCurrency(row.budget!.budgetAmount)}`)}
+                    pct={row.budget!.pct}
+                    pctLabel={<span className={row.budget!.pct > 100 ? "text-[#D1517E]" : undefined}>{row.budget!.pct}%</span>}
+                    barColorClass={row.budget!.pct > 100 ? "bg-[#D1517E]" : categoryFillClass[row.category.color]}
+                  />
+                </ListItem>
+              ))}
+            </ListCard>
+          )}
+          {budgetedRows.length > SUMMARY_LIMIT && (
             <ExpandToggle
-              expanded={unbudgetedRowsExpanded}
-              total={unbudgetedRows.length}
-              onToggle={() => setUnbudgetedRowsExpanded((v) => !v)}
+              expanded={expenseRowsExpanded}
+              total={budgetedRows.length}
+              onToggle={() => setExpenseRowsExpanded((v) => !v)}
             />
           )}
         </div>
-      )}
 
-      {/* 存錢目標：樣式照抄上面「預算支出」那一區（小標在框外、清單在框裡、每一列都是
-          一條進度條，查看全部／收合用同一套 ExpandToggle＋PREVIEW_COUNT）。
-          **一個目標都還沒設定就整區不出現**，不留 EmptyListCard——首頁本來就是摘要頁，
-          不該為了一個使用者可能完全用不到的功能常駐一塊「還沒有任何資料」。設定頁的
-          「存錢目標」本身仍然看得到入口，只是首頁不多佔一塊版面提醒一個空的東西。
-          點一列直接帶到設定頁並打開那一筆的編輯彈窗（?edit=id，見 goals-view.tsx 用
-          useSearchParams 接手），不是只連到清單頁要使用者自己再找一次。 */}
-      {goals.length > 0 && (
+        {/* 沒編預算、這個月有花到錢的分類。獨立一張卡，不混進上面那張——理由見上面
+            budgetedRows／unbudgetedRows 那段註解。標題已經把「尚未設定預算」講完了，
+            所以列上只報金額，不再掛一個貼在金額旁邊的「未設定」小字（那個小字黏在數字
+            後面，看起來像在描述那筆金額，而不是在講預算狀態）。
+            沒有分母所以不畫進度條——硬畫一條空的反而像是用了 0%。 */}
+        {unbudgetedRows.length > 0 && (
+          <div>
+            <div className="flex items-center justify-between">
+              <NotebookHeading appearance="bookmark">尚未設定預算</NotebookHeading>
+              <Link href="/tools/expenses/budgets" className="text-xs  text-[#9A82C8]">
+                去設定
+              </Link>
+            </div>
+            <ListCard appearance="paper">
+              {(unbudgetedRowsExpanded ? unbudgetedRows : unbudgetedRows.slice(0, SUMMARY_LIMIT)).map((row) => (
+                <ListRow
+                  appearance="paper"
+                  key={row.category.id}
+                  href={`/tools/expenses/transactions?${budgetDetailQuery}&category=${row.category.id}`}
+                  icon={row.category.icon}
+                  iconClassName={categoryColorClass[row.category.color]}
+                  name={row.category.name}
+                  right={
+                    <span className="text-sm tabular-nums font-bold text-[#4A3B7C]">{expense.mask(formatCurrency(row.spent))}</span>
+                  }
+                />
+              ))}
+            </ListCard>
+            {unbudgetedRows.length > SUMMARY_LIMIT && (
+              <ExpandToggle
+                expanded={unbudgetedRowsExpanded}
+                total={unbudgetedRows.length}
+                onToggle={() => setUnbudgetedRowsExpanded((v) => !v)}
+              />
+            )}
+          </div>
+        )}
+
+        {/* 存錢目標：樣式照抄上面「預算支出」那一區（小標在框外、清單在框裡、每一列都是
+            一條進度條，查看全部／收合用同一套 ExpandToggle＋PREVIEW_COUNT）。
+            **一個目標都還沒設定就整區不出現**，不留 EmptyListCard——首頁本來就是摘要頁，
+            不該為了一個使用者可能完全用不到的功能常駐一塊「還沒有任何資料」。設定頁的
+            「存錢目標」本身仍然看得到入口，只是首頁不多佔一塊版面提醒一個空的東西。
+            點一列直接帶到設定頁並打開那一筆的編輯彈窗（?edit=id，見 goals-view.tsx 用
+            useSearchParams 接手），不是只連到清單頁要使用者自己再找一次。 */}
+        {goals.length > 0 && (
+          <div>
+            <div className="flex items-center justify-between">
+              <NotebookHeading appearance="bookmark">存錢目標</NotebookHeading>
+              <Link href="/tools/expenses/goals" className="text-xs  text-[#9C94C4]">
+                查看全部
+              </Link>
+            </div>
+            <ListCard appearance="paper">
+              {(goalsExpanded ? goals : goals.slice(0, SUMMARY_LIMIT)).map((goal) => {
+                const { pct, achieved } = goalProgress(goal);
+                return (
+                  <ListItem
+                    key={goal.id}
+                    href={`/tools/expenses/goals?edit=${goal.id}`}
+                    appearance="paper"
+                  >
+                    <ListProgressRow
+                      appearance="paper"
+                    icon={goal.icon}
+                      name={goal.name}
+                      amount={`${formatCurrency(goal.currentAmount)} / ${formatCurrency(goal.targetAmount)}`}
+                      pct={pct}
+                      pctLabel={achieved ? <span className="text-[#2FAE82]">已達成</span> : `${pct}%`}
+                      // 顏色跟設定頁存錢目標卡同一套（ProgressBar 的 brand／positive 兩色）：
+                      // 目標沒有分類那種「使用者自選色票」的欄位，固定用這兩色就好。
+                      barColorClass={achieved ? "bg-[#6FD9A8]" : "bg-[#A9A5FF]"}
+                    />
+                  </ListItem>
+                );
+              })}
+            </ListCard>
+            {goals.length > SUMMARY_LIMIT && (
+              <ExpandToggle expanded={goalsExpanded} total={goals.length} onToggle={() => setGoalsExpanded((v) => !v)} />
+            )}
+          </div>
+        )}
+
         <div>
-          <div className="mb-2 flex items-center justify-between px-1">
-            <p className={text.sectionHeading}>存錢目標</p>
-            <Link href="/tools/expenses/goals" className="text-xs font-medium text-[#6F5FD6]">
+          <div className="flex items-center justify-between">
+            <NotebookHeading appearance="bookmark">最近消費</NotebookHeading>
+            {/* 「查看全部」帶的是現在看的那個月，跟上面兩區一致。這一區的內容允許跨月
+                （見上面 recentEnd 的說明），但「全部」指的是這個月的全部。 */}
+            <Link href={`/tools/expenses/transactions?${budgetDetailQuery}`} className="text-xs  text-[#9C94C4]">
               查看全部
             </Link>
           </div>
-          <ListCard>
-            {(goalsExpanded ? goals : goals.slice(0, SUMMARY_LIMIT)).map((goal) => {
-              const { pct, achieved } = goalProgress(goal);
-              return (
-                <Link
-                  key={goal.id}
-                  href={`/tools/expenses/goals?edit=${goal.id}`}
-                  className="flex w-full items-center gap-3 px-4 py-3.5 text-left"
-                >
-                  <ListProgressRow
-                    icon={goal.icon}
-                    name={goal.name}
-                    amount={`${formatCurrency(goal.currentAmount)} / ${formatCurrency(goal.targetAmount)}`}
-                    pct={pct}
-                    pctLabel={achieved ? <span className="text-[#2FAE82]">已達成</span> : `${pct}%`}
-                    // 顏色跟設定頁存錢目標卡同一套（ProgressBar 的 brand／positive 兩色）：
-                    // 目標沒有分類那種「使用者自選色票」的欄位，固定用這兩色就好。
-                    barColorClass={achieved ? "bg-[#6FD9A8]" : "bg-[#A9A5FF]"}
-                  />
-                </Link>
-              );
-            })}
-          </ListCard>
-          {goals.length > SUMMARY_LIMIT && (
-            <ExpandToggle expanded={goalsExpanded} total={goals.length} onToggle={() => setGoalsExpanded((v) => !v)} />
-          )}
-        </div>
-      )}
-
-      <div>
-        <div className="mb-2 flex items-center justify-between px-1">
-          <p className={text.sectionHeading}>最近消費</p>
-          {/* 「查看全部」帶的是現在看的那個月，跟上面兩區一致。這一區的內容允許跨月
-              （見上面 recentEnd 的說明），但「全部」指的是這個月的全部。 */}
-          <Link href={`/tools/expenses/transactions?${budgetDetailQuery}`} className="text-xs font-medium text-[#6F5FD6]">
-            查看全部
-          </Link>
-        </div>
-        {recentGroups.length === 0 ? (
-          <EmptyListCard />
-        ) : (
-          // 版面跟「查看全部」進去的消費紀錄頁一樣：日期當小標、右邊掛當天小計，底下才是
-          // 那一天的明細（標題是備註/分類、副標是分類路徑）。
-          //
-          // 收合連結刻意放在 gap-5 那層的外面，跟上面「本月預算支出」一樣直接接在清單
-          // 後面：擺進 gap-5 裡面的話它會同時吃到容器的 20px 間距跟自己的 mt-3，離清單
-          // 比預算支出那顆遠一截，同一頁兩個一樣的連結卻有兩種間距。
-          <>
-            <div className="flex flex-col gap-5">
-              {visibleRecentGroups.map(([date, items]) => (
-                <div key={date}>
-                  <div className="mb-1.5 flex items-baseline justify-between gap-2 px-1">
-                    <p className={`font-medium ${text.muted}`}>{formatDateWithWeekday(date)}</p>
-                    <p className={`font-medium tabular-nums ${text.muted}`}>
-                      {expense.hidden ? expense.mask("") : `－${formatCurrency(recentDayTotals.get(date) ?? 0)}`}
-                    </p>
+          {recentGroups.length === 0 ? (
+            <EmptyListCard appearance="paper" />
+          ) : (
+            // 版面跟「查看全部」進去的消費紀錄頁一樣：日期當小標、右邊掛當天小計，底下才是
+            // 那一天的明細（標題是備註/分類、副標是分類路徑）。
+            //
+            // 收合連結刻意放在共用區塊間距那層的外面，跟上面「本月預算支出」一樣直接接在清單
+            // 後面：擺進同一層的話它會同時吃到容器的 16px 間距跟自己的 mt-3，離清單
+            // 比預算支出那顆遠一截，同一頁兩個一樣的連結卻有兩種間距。
+            <>
+              <div className={`flex flex-col ${spacing.section}`}>
+                {visibleRecentGroups.map(([date, items]) => (
+                  <div key={date}>
+                    <div className="mb-1.5 flex items-baseline justify-between gap-2 px-1">
+                      <p className={text.dateLabel}>{formatDateWithWeekday(date)}</p>
+                      <p className={` tabular-nums ${text.muted}`}>
+                        {expense.hidden ? expense.mask("") : `－${formatCurrency(recentDayTotals.get(date) ?? 0)}`}
+                      </p>
+                    </div>
+                    <ListCard appearance="paper">
+                      {items.map((t) => {
+                        // 子分類沿用大分類的圖示與顏色：「下午茶」顯示的是「餐飲」那顆。
+                        const cat = displayCategoryOf(categories, t.categoryId);
+                        return (
+                          // 整列帶的是**這一筆自己的月份**，不是上面「查看全部」那個月：
+                          // 這一區會同時出現 11 月跟 10 月的紀錄（跨月界，見 recentEnd），
+                          // 點 10/30 那一筆卻跳到 11 月的清單，等於找不到剛剛點的東西。
+                          <ListItem
+                            key={t.id}
+                            href={`/tools/expenses/transactions?kind=支出&month=${t.date.slice(0, 7)}`}
+                            appearance="paper"
+                          >
+                            <TransactionRowLabel
+                              appearance="paper"
+                              icon={cat?.icon ?? "🏷️"}
+                              iconClassName={cat ? categoryColorClass[cat.color] : undefined}
+                              title={transactionDisplayName(t, categories)}
+                              subtitle={categoryPath(categories, t.categoryId)}
+                            />
+                            <span className="shrink-0 tabular-nums font-bold text-[#4A3B7C]">
+                              {expense.hidden ? expense.mask("") : `－${formatCurrency(t.amount)}`}
+                            </span>
+                          </ListItem>
+                        );
+                      })}
+                    </ListCard>
                   </div>
-                  <ListCard>
-                    {items.map((t) => {
-                      // 子分類沿用大分類的圖示與顏色：「下午茶」顯示的是「餐飲」那顆。
-                      const cat = displayCategoryOf(categories, t.categoryId);
-                      return (
-                        // 整列帶的是**這一筆自己的月份**，不是上面「查看全部」那個月：
-                        // 這一區會同時出現 11 月跟 10 月的紀錄（跨月界，見 recentEnd），
-                        // 點 10/30 那一筆卻跳到 11 月的清單，等於找不到剛剛點的東西。
-                        <Link
-                          key={t.id}
-                          href={`/tools/expenses/transactions?kind=支出&month=${t.date.slice(0, 7)}`}
-                          className="flex w-full items-center gap-3 px-4 py-3 text-left"
-                        >
-                          <TransactionRowLabel
-                            icon={cat?.icon ?? "🏷️"}
-                            iconClassName={cat ? categoryColorClass[cat.color] : undefined}
-                            title={transactionDisplayName(t, categories)}
-                            subtitle={categoryPath(categories, t.categoryId)}
-                          />
-                          <span className="shrink-0 tabular-nums font-semibold text-[#4A3B7C]">
-                            {expense.hidden ? expense.mask("") : `－${formatCurrency(t.amount)}`}
-                          </span>
-                        </Link>
-                      );
-                    })}
-                  </ListCard>
-                </div>
-              ))}
-            </div>
-            {recentCount > PREVIEW_COUNT && (
-              <ExpandToggle
-                expanded={recentExpanded}
-                total={recentCount}
-                onToggle={() => setRecentExpanded((v) => !v)}
-                label="顯示近七日"
-              />
-            )}
-          </>
-        )}
-        </div>
+                ))}
+              </div>
+              {recentCount > PREVIEW_COUNT && (
+                <ExpandToggle
+                  expanded={recentExpanded}
+                  total={recentCount}
+                  onToggle={() => setRecentExpanded((v) => !v)}
+                  label="顯示近七日"
+                />
+              )}
+            </>
+          )}
+          </div>
+      </NotebookSheet>
       </div>
     </HeroShell>
   );

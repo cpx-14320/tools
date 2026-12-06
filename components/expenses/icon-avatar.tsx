@@ -4,7 +4,7 @@ import { isIconPath } from "@/lib/expenses/presets";
  *
  *    清單列   IconAvatar（這個檔案）     40px 色塊＋4px 內距，圖畫在 32px
  *    彈窗挑圖 PickerIcon（這個檔案）     跟著格子寬度縮放的正方形
- *    底部導覽 NavIcon（nav-icon.tsx）    32px，另外一組尺寸
+ *    底部導覽 NavIcon（nav-icon.tsx）    40px，另外一組尺寸
  *    行內小圖 InlineIcon（這個檔案）     接在一行文字旁邊，跟著字級走
  *
  *  養成頁（pet-*.tsx）不在這四種裡：那一頁是一整張遊戲畫面，星星幣、餵食鍵、入口鈕
@@ -31,9 +31,8 @@ import { isIconPath } from "@/lib/expenses/presets";
 export function IconAvatar({
   icon,
   className,
-  /** 不要色塊，只畫圖（設定頁那幾排功能入口：圖本身已經是有造型的插畫，再墊一層淡紫
-   *  方塊等於把它關進一個跟內容無關的框裡）。尺寸、內距仍然跟有色塊的一樣，所以同一份
-   *  清單裡兩種列的文字起點對得齊。 */
+  /** 選用純圖示、不畫色塊；尺寸及內距仍與一般列表一致。
+   *  設定頁功能入口沿用預設色塊模式，與其他資料列共用相同結構。 */
   plain = false,
 }: {
   icon: string;

@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "註冊" };
 
 export default function RegisterPage() {
   return (
-    <SiteShell>
+    <SiteShell appearance="notebook">
       <RegisterView />
     </SiteShell>
   );

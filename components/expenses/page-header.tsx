@@ -3,6 +3,9 @@
 import { useState, type ReactNode } from "react";
 import { Modal } from "./modal";
 import { text } from "./theme";
+import { LineIconButton } from "./line-icon-button";
+import Link from "next/link";
+import { NotebookIcon } from "./notebook";
 
 export function PageHeader({
   title,
@@ -10,6 +13,8 @@ export function PageHeader({
   help,
   actions,
   flush = false,
+  appearance = "default",
+  icon,
 }: {
   title: string;
   /** 多半是一句說明文字；帳戶明細頁要在這裡放「圖示＋類型名稱」，所以也吃 JSX。
@@ -23,6 +28,9 @@ export function PageHeader({
    *  但報表頁的最外層是 flex flex-col gap-4，兩個加起來變成 28px，標題跟下面那排分頁
    *  中間空一大截。那種頁面傳 flush，間距交給外層的 gap 統一控制。 */
   flush?: boolean;
+  /** 手帳頁共用標題與返回設定入口；說明彈窗維持同一份。 */
+  appearance?: "default" | "notebook";
+  icon?: string;
 }) {
   const [helpOpen, setHelpOpen] = useState(false);
 
@@ -31,24 +39,24 @@ export function PageHeader({
   return (
     // 左邊只有一行標題時跟右邊的控制項垂直置中（首頁、明細、報表那種「標題＋日期膠囊」
     // 的排法）；有 description 時左邊是兩行，改成靠上對齊，不然膠囊會掉到兩行的中間。
-    <div className={`flex flex-wrap justify-between gap-3 ${description ? "items-start" : "items-center"} ${flush ? "" : "mb-3"}`}>
+    <div className={appearance === "notebook" ? "ex-notebook-page-header pt-1 px-1.75 pb-4.5 max-[360px]:px-0.75" : `flex flex-wrap justify-between gap-3 ${description ? "items-start" : "items-center"} ${flush ? "" : "mb-3"}`}>
+      {appearance === "notebook" && <Link href="/tools/expenses/more" className="ex-notebook-back text-3xl font-normal" aria-label="返回設定">‹</Link>}
       <div>
-        <div className="flex items-center gap-1.5">
-          <h1 className={text.pageTitle}>{title}</h1>
+        <div className="ex-page-header__heading pl-1.5 flex items-center gap-2">
+          <h1 className={`ex-page-title-outline ${appearance === "notebook" ? "ex-notebook-page-title text-3xl font-bold [.ex-notebook-data_&]:text-2xl [.ex-notebook-data_&]:max-[360px]:text-xl [.ex-notebook-categories_&]:max-[360px]:text-[27px]" : text.pageTitle}`}>{title}</h1>
           {help && (
-            <button
-              type="button"
+            <LineIconButton
+              icon="help"
               onClick={() => setHelpOpen(true)}
               aria-label={`${title}的說明`}
-              className="grid size-5 shrink-0 place-items-center rounded-full bg-[#F3EFFC] text-[11px] font-bold text-[#6F5FD6] transition-colors hover:bg-[#EFEAFC]"
-            >
-              ?
-            </button>
+              title={`${title}的說明`}
+            />
           )}
         </div>
         {description && <p className={`mt-1 ${text.muted}`}>{description}</p>}
       </div>
       {actions}
+      {appearance === "notebook" && icon && <span className="ex-notebook-page-header__art"><NotebookIcon src={icon} /></span>}
 
       {help && (
         <Modal open={helpOpen} onClose={() => setHelpOpen(false)} title={title}>

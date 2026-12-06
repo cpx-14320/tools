@@ -18,6 +18,7 @@
 import type { ReactNode } from "react";
 import { Card, CardBody } from "./card";
 import { EmptyListCard, ListCard } from "./list-row";
+import { controlSurface } from "./theme";
 
 /** 載入中的骨架元件庫。
  *
@@ -94,7 +95,7 @@ export function ListCardSkeleton({ count, progress = false }: { count: number; p
  *  123×34 ＝ pl-1(4) + 箭頭 24 + gap(4) + 日期 53 + gap(4) + 箭頭 24 + pr-2(8) + 框線 2。 */
 export function DatePillSkeleton() {
   return (
-    <div className="flex shrink-0 items-center gap-1 rounded-full border border-[#ECE4FA] bg-white py-1 pl-1 pr-2">
+    <div className={`flex shrink-0 items-center gap-1 ${controlSurface} py-1 pl-1 pr-2`}>
       <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full text-[#DDD6F3]">
         ‹
       </span>
@@ -108,13 +109,13 @@ export function DatePillSkeleton() {
 
 /** 日期膠囊旁邊那幾顆 32px 圓形圖示鈕的骨架（日曆、篩選、鉛筆…）。
  *
- *  跟日期膠囊同一套做法：外框（那顆淡紫圓底）是真的，只有裡面的圖示換成灰塊。整顆塗成
+ *  跟日期膠囊同一套做法：外框與白底是真的，只有裡面的圖示換成灰塊。整顆塗成
  *  灰色的話，日期是白底帶框、旁邊卻是一坨實心灰，同一列兩種調性。 */
 export function IconButtonSkeleton({ count = 1 }: { count?: number }) {
   return (
     <>
       {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="grid size-8 shrink-0 place-items-center rounded-full bg-[#F3EFFC]">
+        <div key={i} className={`grid size-8 shrink-0 place-items-center ${controlSurface}`}>
           <span className={`size-4 animate-pulse rounded ${SKELETON_BG}`} />
         </div>
       ))}
@@ -203,7 +204,7 @@ export function SectionSkeleton({
 /** 區塊小標那一列：左邊標題、右邊可選的「查看全部」。高度照真的來（text-sm ＝ 20px）。 */
 function SectionHeadingSkeleton({ action = true }: { action?: boolean }) {
   return (
-    <div className="mb-2 flex h-5 items-center justify-between px-1">
+    <div className="flex h-5 items-center justify-between px-1">
       <SkeletonBar width={96} height={14} />
       {/* 小標右邊沒有「查看全部」那種連結的區塊傳 action={false}——留一條假的灰條
           在那裡，資料回來時那個位置會空掉，看起來像東西載失敗了。 */}

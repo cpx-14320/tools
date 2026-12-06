@@ -24,10 +24,13 @@ export function SiteShell({
   back,
   /** 頁首右邊的小字，用來說明現在在哪一頁（搭配 back 用）。 */
   title,
+  appearance = "default",
 }: {
   children: ReactNode;
   back?: { href: string; label: string };
   title?: string;
+  /** 入口、登入註冊與後台明確選用手帳外觀，其他呼叫端保留預設版型。 */
+  appearance?: "default" | "notebook";
 }) {
   return (
     // 這一層是整個視窗的底色；卡片本身是固定高度，視窗更高時下面不要露出 body 的白。
@@ -36,10 +39,10 @@ export function SiteShell({
         // h-dvh（不是 min-h-screen）＋ max-h-dvh：卡片要有確定的高度，裡面的 main 才能
         // 自己捲動，而不是把卡片撐到比螢幕高；筆電（高度 < 850px）時也不會長到畫面外。
         // 理由跟記帳本／搭乘車外殼那兩份註解一樣，這裡比照辦理。
-        className="relative flex h-dvh max-h-dvh w-full max-w-[430px] flex-col overflow-hidden sm:h-[850px] sm:rounded-[2.25rem] sm:border-[6px] sm:border-white sm:shadow-2xl"
-        style={{ background: "linear-gradient(180deg, #EDE6FB 0%, #F3E7F3 45%, #E7DEF9 100%)", transform: "translateZ(0)" }}
+        className={`relative flex h-dvh max-h-dvh sm:max-h-[calc(100dvh-3rem)] w-full max-w-[430px] flex-col overflow-hidden sm:h-[850px] sm:rounded-[2.25rem] sm:border-[6px] sm:border-white sm:shadow-2xl ${appearance === "notebook" ? "hub-notebook-shell" : ""}`}
+        style={{ background: appearance === "notebook" ? undefined : "linear-gradient(180deg, #EDE6FB 0%, #F3E7F3 45%, #E7DEF9 100%)", transform: "translateZ(0)" }}
       >
-        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-white/70 bg-white/70 px-5 py-3 backdrop-blur-sm">
+        {appearance !== "notebook" && <header className="flex shrink-0 items-center justify-between gap-3 border-b border-white/70 bg-white/70 px-5 py-3 backdrop-blur-sm">
           {back ? (
             <Link
               href={back.href}
@@ -55,11 +58,11 @@ export function SiteShell({
             </Link>
           )}
           {title && <span className="truncate text-xs font-semibold text-muted">{title}</span>}
-        </header>
+        </header>}
 
         {/* min-h-full：內容不夠長時也撐滿捲動區，底下才不會露出外殼的紫色漸層。 */}
         <main className="min-h-0 flex-1 overflow-y-auto">
-          <div className="flex min-h-full flex-col px-5 pb-8 pt-5">{children}</div>
+          <div className={appearance === "notebook" ? "hub-notebook-content" : "flex min-h-full flex-col px-5 pb-8 pt-5"}>{children}</div>
         </main>
       </div>
     </div>

@@ -196,7 +196,7 @@ export function TrashView({ initialItems }: { initialItems: TrashItemDTO[] }) {
           <div className="flex flex-col gap-4">
             {[...groups.entries()].map(([date, dayItems]) => (
               <div key={date}>
-                <p className={`mb-1.5 px-1 font-medium ${text.muted}`}>{formatDateWithWeekday(date)}</p>
+                <p className={`mb-1.5 px-1  ${text.muted}`}>{formatDateWithWeekday(date)}</p>
                 <ListCard>
                   {dayItems.map((item) => {
                     const isEntry = trashGroupOf(item.kind) === "entry";
@@ -238,7 +238,7 @@ export function TrashView({ initialItems }: { initialItems: TrashItemDTO[] }) {
                             }
                           />
                           {hasAmount && (
-                            <span className="shrink-0 tabular-nums font-semibold text-[#4A3B7C]">{formatCurrency(amount)}</span>
+                            <span className="shrink-0 tabular-nums font-bold text-[#4A3B7C]">{formatCurrency(amount)}</span>
                           )}
                         </button>
                       );

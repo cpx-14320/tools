@@ -101,7 +101,7 @@ export function CategoryColorPicker({ value, onChange }: { value: CategoryColor;
             type="button"
             aria-label={`顏色 ${c}`}
             onClick={() => onChange(c)}
-            className={`size-8 rounded-full ${categoryFillClass[c]} ${value === c ? "ring-2 ring-[#6F5FD6] ring-offset-2" : ""}`}
+            className={`size-8 rounded-full ${categoryFillClass[c]} ${value === c ? "ring-2 ring-[#9A82C8] ring-offset-2" : ""}`}
           />
         ))}
       </div>

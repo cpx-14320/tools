@@ -118,7 +118,7 @@ export function PetShopModal({
                 <IconImg src={selectedItem.image} alt={selectedItem.name} size={36} />
               )}
               <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-bold text-[#5B3B8C]">{selectedItem.name}</p>
+                <p className="truncate text-xs font-medium text-[#5B3B8C]">{selectedItem.name}</p>
                 {/* 買好幾份時顯示的是總價——單價寫在商品格子上，這裡要回答的是「這次要花多少」。 */}
                 <p className={petTileNoteClass}>{totalPrice === 0 ? "免費" : <StarAmount amount={totalPrice} />}</p>
               </div>

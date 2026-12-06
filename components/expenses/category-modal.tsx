@@ -92,7 +92,7 @@ export function CategoryModal({
           留著那兩個選擇器只是讓人選了卻不會生效。 */}
       {!isSubcategory && (
         <Field label="收支類型">
-          <SegmentedControl
+          <SegmentedControl appearance="modal"
             className="self-start"
             value={kind}
             onChange={setKind}

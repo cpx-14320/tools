@@ -131,7 +131,7 @@ export function CategoryBatchModal({
                 顏色則是子分類也能選，跟編輯分類彈窗的欄位保持一致。 */}
             {!isSubcategory && !lockedKind && (
               <Field label="收支類型">
-                <SegmentedControl
+                <SegmentedControl appearance="modal"
                   className="self-start"
                   value={item.kind}
                   onChange={(kind) => updateItem(i, { kind })}

@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Switch } from "../button";
-import { IconAvatar } from "../icon-avatar";
-import { ICON_PATHS } from "../icon-paths";
-import { ListCard } from "../list-row";
 import { text } from "../theme";
+import { Switch } from "../button";
+import { ICON_PATHS } from "../icon-paths";
+import { NotebookSection } from "../notebook";
+import { IconAvatar } from "../icon-avatar";
 import { useToast } from "../toast";
 import { AiKeyModal } from "./ai-key-modal";
 import { maskKey, useAiKey } from "./use-ai-key";
@@ -50,49 +50,37 @@ export function AiSettingsSection({
   }
 
   return (
-    <div>
-      <p className={`mb-2 px-1 ${text.label}`}>AI 記帳</p>
-      {/* 三列收在同一張卡裡（跟首頁「預算支出」那張一樣：同一塊卡片裡是同一件事的幾個
-          面向）。本來開關是一張卡、金鑰跟待確認另外一張，中間隔一段距離，看起來像兩個
-          不相干的設定。
-          第一列的排版跟上面那幾組功能入口一模一樣（36px 圖示＋標題／說明），差別只在
-          最右邊：那幾組是「點進去」的 ›，這一列是「開或關」的滑動開關。整列都是
-          <label>，點文字也能切換。
-          關掉的時候後面兩列不顯示——沒開這個功能的人，金鑰跟待確認都用不到。 */}
-      <ListCard>
-        <label className="flex items-center gap-3 px-4 py-3.5">
-          <IconAvatar icon={ICON_PATHS.settingAi} plain />
-          <span className="min-w-0 flex-1">
-            <span className={`block ${text.body}`}>顯示 AI 記帳入口</span>
-            <span className={`block ${text.muted}`}>在首頁與明細顯示 AI 記帳入口。解析結果會先列入待確認。</span>
+    <>
+      <NotebookSection appearance="bookmark" title="AI 記帳">
+        <label className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3 max-[360px]:px-2">
+          <IconAvatar className="bg-cat-a-bg text-cat-a-fg" icon={ICON_PATHS.settingAi} />
+          <span className="ex-notebook-row__copy">
+            <span className={`ex-notebook-row__title ${text.rowTitle}`}>顯示 AI 記帳入口</span>
+            <span className="ex-notebook-row__description mt-1 text-xs font-normal">在首頁與明細顯示入口，解析後先列入待確認</span>
           </span>
           <Switch checked={enabled} onChange={toggle} label="顯示 AI 記帳入口" />
         </label>
-
         {enabled && (
-          <button type="button" onClick={() => setKeyOpen(true)} className="flex w-full items-center gap-3 px-4 py-3.5 text-left active:bg-[#F3EFFC]">
-            {/* 只留標題跟右邊的狀態，下面不再掛一行小字：解釋「金鑰存在哪、怎麼用」
-                的地方是點進去的彈窗，在清單上重複一次只是把這一區變長。 */}
-            <IconAvatar icon={ICON_PATHS.aiKey} plain />
-            <span className={`min-w-0 flex-1 ${text.body}`}>OpenAI API Key</span>
-            <span className={`shrink-0 ${text.muted}`}>{hasKey ? maskKey(key) : "尚未設定"}</span>
-            <span className={text.faint}>›</span>
+          <button type="button" onClick={() => setKeyOpen(true)} className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3 max-[360px]:px-2">
+            <IconAvatar className="bg-cat-a-bg text-cat-a-fg" icon={ICON_PATHS.aiKey} />
+            <span className="ex-notebook-row__copy">
+              <span className={`ex-notebook-row__title ${text.rowTitle}`}>API 金鑰</span>
+              <span className="ex-notebook-row__description mt-1 text-xs font-normal">{hasKey ? `OpenAI · ${maskKey(key)}` : "OpenAI API Key"}</span>
+            </span>
+            <span className={`ex-notebook-status text-xs font-normal${hasKey ? " ex-notebook-status--ready" : ""}`}>{hasKey ? "已設定" : "尚未設定"}</span>
+            <span aria-hidden="true" className="ex-notebook-row__chevron text-2xl font-normal">›</span>
           </button>
         )}
-
-        {/* 跟上面幾組功能入口一樣是 <Link>：右邊那個 › 代表會換頁，而它現在真的會
-            （/more/ai-drafts）。本來是開彈窗，點進去還要再疊第二層彈窗處理單一批次。 */}
         {enabled && draftCount > 0 && (
-          <Link href="/tools/expenses/more/ai-drafts" className="flex w-full items-center gap-3 px-4 py-3.5 text-left active:bg-[#F3EFFC]">
-            <IconAvatar icon={ICON_PATHS.aiDrafts} plain />
-            <span className={`min-w-0 flex-1 ${text.body}`}>待確認的解析結果</span>
-            <span className="shrink-0 rounded-full bg-[#F3EFFC] px-2 py-0.5 text-xs font-semibold tabular-nums text-[#6F5FD6]">{draftCount}</span>
-            <span className={text.faint}>›</span>
+          <Link href="/tools/expenses/more/ai-drafts" className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3 max-[360px]:px-2">
+            <IconAvatar className="bg-cat-a-bg text-cat-a-fg" icon={ICON_PATHS.aiDrafts} />
+            <span className={`ex-notebook-row__copy ex-notebook-row__title ${text.rowTitle}`}>待確認的解析結果</span>
+            <span className="ex-notebook-count py-0.75 px-1.75 max-[360px]:px-1.25 [.ex-notebook-row__copy_>_&]:mt-1.5 text-xs font-normal">{draftCount}</span>
+            <span aria-hidden="true" className="ex-notebook-row__chevron text-2xl font-normal">›</span>
           </Link>
         )}
-      </ListCard>
-
+      </NotebookSection>
       <AiKeyModal open={keyOpen} onClose={() => setKeyOpen(false)} />
-    </div>
+    </>
   );
 }

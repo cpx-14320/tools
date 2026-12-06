@@ -25,7 +25,7 @@ function StageCell({ src, col, row, label }: { src: string; col: number; row: nu
         className="size-14 bg-no-repeat"
         style={{ backgroundImage: `url("${src}")`, backgroundSize: `${SPRITE_COLS * 100}% ${SPRITE_ROWS * 100}%`, backgroundPosition: `${x}% ${y}%` }}
       />
-      <span className="text-[11px] font-bold text-[#5B3B8C]">{label}</span>
+      <span className="text-[11px] font-medium text-[#5B3B8C]">{label}</span>
     </div>
   );
 }
@@ -37,7 +37,7 @@ function HelpRow({ icon, title, children }: { icon: string; title: string; child
     <div className="flex items-center gap-3 rounded-2xl border-2 border-[#C9A8E8] bg-white/70 px-3 py-2.5">
       <span aria-hidden className="size-9 shrink-0 bg-contain bg-center bg-no-repeat" style={{ backgroundImage: `url("${icon}")` }} />
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-bold text-[#5B3B8C]">{title}</span>
+        <span className="block text-sm font-medium text-[#5B3B8C]">{title}</span>
         <span className="block text-[11px] leading-relaxed text-[#7A5CAE]">{children}</span>
       </span>
     </div>

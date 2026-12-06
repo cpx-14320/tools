@@ -39,27 +39,11 @@ export function PetOsBubble({ lines, className = "" }: { lines: string[]; classN
   if (lines.length === 0) return null;
 
   return (
-    // 整顆框在主視覺裡水平置中，但**框裡的字靠左**：句子換到第二行時，置中會讓兩行
-    // 的左緣對不齊，讀起來像標語不像在講話。
-    <div className={`pointer-events-none mx-auto w-fit max-w-[260px] ${className}`}>
-      <div className="relative rounded-2xl bg-white px-3.5 py-2.5 shadow-[0_4px_16px_-4px_rgba(74,59,124,0.35)]">
-        <p
-          // leading-snug（1.375）而不是 leading-relaxed（1.625）：行高的「半行距」會平均加
-          // 在整塊文字的上下兩端，1.625 時上下各多出 4.4px，跟 10px 的 padding 疊起來變成
-          // 14.4px，比左右的 14px padding 還厚一點，整塊字看起來就浮在框中間偏上。中文字
-          // 的墨水本來就落在 em 框偏上的位置，這個誤差會被放大成「上下不一樣」。
-          //
-          // 不用 line-height: normal（Tailwind 寫成 leading-[normal]）是因為那個值由字體
-          // 的 ascent/descent 決定，換一套字體就變；而且兩行時行間會太擠。1.375 是「外緣
-          // 貼合、行間還讀得開」的折衷，而且是固定比例，跨字體結果一致。
-          className="text-[13px] font-medium leading-snug text-[#4A3B7C] transition-opacity duration-[400ms]"
-          style={{ opacity: visible ? 1 : 0 }}
-        >
+    <div className={`ex-pet-os ${className}`}>
+      <div className="ex-pet-os__body py-2.5 px-3">
+        <p className="ex-pet-os__text text-sm font-normal" style={{ opacity: visible ? 1 : 0 }}>
           {lines[index]}
         </p>
-        {/* 對話框的小尾巴。框置中之後尾巴也擺中間，正好落在角色頭頂上方。用一個旋轉
-            45 度的方塊接在底緣，跟框同一個底色才看不出接縫。 */}
-        <span className="absolute -bottom-1 left-1/2 size-3 -translate-x-1/2 rotate-45 rounded-[3px] bg-white" />
       </div>
     </div>
   );

@@ -75,8 +75,8 @@ export function OptionGrid({
             onClick={lead.onClick}
             className={`flex w-full flex-col items-center gap-1 transition-opacity ${lead.active ? "" : unselectedOption}`}
           >
-            <IconAvatar icon={lead.icon} className="bg-[#F3EFFC] text-[#6F5FD6]" />
-            <span className="line-clamp-1 w-full text-center text-[11px] font-medium text-[#6F5FD6]">{lead.name}</span>
+            <IconAvatar icon={lead.icon} className="bg-[#F3EFFC] text-[#9A82C8]" />
+            <span className="line-clamp-1 w-full text-center text-[11px]  text-[#9A82C8]">{lead.name}</span>
           </button>
         </div>
       )}
@@ -92,7 +92,7 @@ export function OptionGrid({
               className={`flex w-full flex-col items-center gap-1 transition-opacity ${active ? "" : unselectedOption}`}
             >
               <IconAvatar icon={option.icon} className={option.colorClass ?? "bg-[#F3EFFC]"} />
-              <span className={`line-clamp-1 w-full text-center text-[11px] ${active ? "font-semibold text-[#6F5FD6]" : "font-medium text-[#4A3B7C]"}`}>
+              <span className={`line-clamp-1 w-full text-center text-[11px] ${active ? "font-bold text-[#9A82C8]" : " text-[#4A3B7C]"}`}>
                 {option.name}
               </span>
             </button>

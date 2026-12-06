@@ -11,13 +11,17 @@ export interface DonutSlice {
   colorHex: string;
 }
 
-export function DonutChart({ data, size = 140, thickness = 42 }: { data: DonutSlice[]; size?: number; thickness?: number }) {
+/** 報表120px圓餅共用36px環寬，內圈48px；其他尺寸可自行指定。 */
+export const REPORT_DONUT_SIZE = 120;
+export const REPORT_DONUT_THICKNESS = 36;
+
+export function DonutChart({ data, size = 140, thickness = 42, responsive = false }: { data: DonutSlice[]; size?: number; thickness?: number; responsive?: boolean }) {
   const total = data.reduce((sum, d) => sum + d.amount, 0);
   const radius = (size - thickness) / 2;
 
   if (total <= 0) {
     return (
-      <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} role="img" aria-label="目前沒有資料">
+      <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} style={responsive ? { width: `min(${size}px, var(--ex-chart-share, 40%))`, height: "auto", flexShrink: 0 } : undefined} role="img" aria-label="目前沒有資料">
         <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="#F3EFFC" strokeWidth={thickness} />
       </svg>
     );
@@ -33,7 +37,7 @@ export function DonutChart({ data, size = 140, thickness = 42 }: { data: DonutSl
   }, []);
 
   return (
-    <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} role="img" aria-label="分類佔比圖">
+    <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} style={responsive ? { width: `min(${size}px, var(--ex-chart-share, 40%))`, height: "auto", flexShrink: 0 } : undefined} role="img" aria-label="分類佔比圖">
       <g transform={`rotate(-90 ${size / 2} ${size / 2})`}>
         {segments.map(({ slice, pct, offset }) => (
           <circle

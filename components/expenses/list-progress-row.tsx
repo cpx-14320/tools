@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { IconAvatar } from "./icon-avatar";
-import { text } from "./theme";
+import { text, paperListTitle } from "./theme";
 
 /** 「圖示在左、上排名稱+金額、下排進度條+百分比」這套列的共用內容——資產總表的資產
  *  列表、報表的明細、總覽的本月預算／消費分類佔比都是同一種列，拆出來共用一份，不要
@@ -11,16 +11,19 @@ export function ListProgressRow({
   icon,
   iconClassName,
   name,
+  titleClassName,
   amount,
   pct,
   pctLabel,
   barColorHex,
   barColorClass,
+  appearance = "default",
 }: {
   icon: string;
   /** IconAvatar 的底色/字色 class（例如 categoryColorClass[color]）；不傳就用預設淡紫底。 */
   iconClassName?: string;
   name: ReactNode;
+  titleClassName?: string;
   /** 右上角金額——字串或自訂 JSX（例如「已花 / 預算」這種組合文字）。 */
   amount: ReactNode;
   /** 進度條寬度百分比，會自動夾在 0–100 之間，超過 100 的實際數字只影響 pctLabel 不影響條寬。 */
@@ -31,6 +34,7 @@ export function ListProgressRow({
    *  barColorClass 用 Tailwind class（分類固定的 categoryFillClass，或超支時蓋成紅色）。 */
   barColorHex?: string;
   barColorClass?: string;
+  appearance?: "default" | "paper";
 }) {
   const clampedPct = Math.min(100, Math.max(pct, 0));
   return (
@@ -39,11 +43,11 @@ export function ListProgressRow({
       <div className="min-w-0 flex-1">
         {/* name 跟 amount 同一列並排——name 要有 min-w-0 才能在 flex 裡被截斷，不然名稱
             一長（例如帳戶名稱）就會把這一列撐開或擠成兩行，不會乖乖顯示「…」省略。 */}
-        <div className="flex items-center justify-between gap-2 text-sm">
-          <span className={`min-w-0 flex-1 truncate ${text.body}`}>{name}</span>
-          <span className="shrink-0 tabular-nums font-semibold text-[#4A3B7C]">{amount}</span>
+        <div className={appearance === "paper" ? "ex-paper-list__details gap-1" : "flex items-center justify-between gap-2 text-sm"}>
+          <span className={appearance === "paper" ? titleClassName ? `ex-paper-list__title ${titleClassName}` : paperListTitle : `min-w-0 flex-1 truncate ${text.rowTitle}`}>{name}</span>
+          <span className={appearance === "paper" ? "ex-paper-list__amount text-sm font-bold tabular-nums" : "shrink-0 tabular-nums font-bold text-[#4A3B7C]"}>{amount}</span>
         </div>
-        <div className="mt-1.5 flex items-center gap-2">
+        <div className="mt-1 flex items-center gap-2">
           <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#F3EFFC]">
             <div
               className={`h-full rounded-full ${barColorClass ?? ""}`}

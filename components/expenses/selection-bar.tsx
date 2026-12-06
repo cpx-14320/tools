@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { PillButton } from "./button";
-import { dangerText, panel } from "./theme";
+import { activeSolid, dangerText, panel, panelShadow } from "./theme";
 
 /** 多選模式的狀態——分類、帳戶類型、存錢目標、固定收支、明細這幾個清單頁本來各自寫一份
  *  一模一樣的 `selecting` / `selectedIds` / `toggleSelected` / 清空邏輯，收斂成這一個 hook。
@@ -134,11 +134,11 @@ export function SelectionBar({
 
   if (pending) {
     return (
-      <div className={`flex items-center justify-between gap-3 px-4 py-2 ${panel}`}>
+      <div className={`flex items-center justify-between gap-3 px-4 py-2 ${panel} ${panelShadow}`}>
         {/* 左邊「要套用什麼」，全選先收起來——這一刻該做的是確認或取消，再讓人去改選了
             哪些項目，等於邀請使用者在送出前一刻又動一次範圍。 */}
         <div className="flex min-w-0 items-center gap-2">
-          <span className="truncate text-xs font-medium text-[#4A3B7C]">{pending.summary}</span>
+          <span className="truncate text-xs  text-[#4A3B7C]">{pending.summary}</span>
           <span className="shrink-0 text-xs text-[#9C94C4]">
             已選 {count} {unit}
           </span>
@@ -150,7 +150,7 @@ export function SelectionBar({
               一樣的字做不同範圍的事（一個丟掉這次挑的目標、一個丟掉整批勾選），使用者
               只能靠位置猜。這顆做的是「回去重挑一個」，就寫重選；「取消」在整個記帳本裡
               固定只代表一件事：離開選取模式。 */}
-          <button type="button" disabled={pending.busy} onClick={pending.onCancel} className="text-xs font-medium text-[#9C94C4] disabled:opacity-40">
+          <button type="button" disabled={pending.busy} onClick={pending.onCancel} className="text-xs  text-[#9C94C4] disabled:opacity-40">
             重選
           </button>
           <button
@@ -158,7 +158,7 @@ export function SelectionBar({
             disabled={disabled || pending.busy}
             onClick={pending.onConfirm}
             // 唯一會動到資料的那一顆，所以是整條列上最實心的樣式（實心紫底）。
-            className="rounded-full bg-[#6F5FD6] px-3.5 py-1 text-xs font-semibold text-white disabled:opacity-40"
+            className="rounded-full bg-[#9A82C8] px-3.5 py-1 text-xs font-bold text-white disabled:opacity-40"
           >
             {pending.confirmLabel ?? "完成"}
           </button>
@@ -170,10 +170,10 @@ export function SelectionBar({
   return (
     // 白底＋淡紫邊框，跟清單卡片同一種底色。本來整條是淡紫底（#F3EFFC），在同樣是淡紫
     // 的頁面背景上看起來像一塊暈開的色塊，而且它壓在白色清單卡上方時又變成第三種底色。
-    <div className={`flex items-center justify-between gap-3 px-4 py-2 ${panel}`}>
+    <div className={`flex items-center justify-between gap-3 px-4 py-2 ${panel} ${panelShadow}`}>
       {/* 全選跟數量擺一起：兩個都在講「選了哪些」。數量用淡字當註腳，全選才是可以按的。 */}
       <div className="flex min-w-0 items-center gap-2">
-        <button type="button" onClick={onToggleAll} className="shrink-0 text-xs font-medium text-[#6F5FD6]">
+        <button type="button" onClick={onToggleAll} className="shrink-0 text-xs  text-[#9A82C8]">
           {allSelected ? "取消全選" : "全選"}
         </button>
         <span className="truncate text-xs text-[#9C94C4]">
@@ -189,12 +189,12 @@ export function SelectionBar({
             onClick={action.onClick}
             // 改資料的動作用淡紫膠囊（跟固定收支待確認的「確認」同一顆），刪除維持純紅字
             // 不加底——同樣是按鈕，但一個是補資料、一個是不可逆，不該長得一樣重。
-            className="rounded-full bg-[#F3EFFC] px-3 py-1 text-xs font-medium text-[#6F5FD6] disabled:opacity-40"
+            className="rounded-full bg-[#F3EFFC] px-3 py-1 text-xs  text-[#9A82C8] disabled:opacity-40"
           >
             {action.label}
           </button>
         ))}
-        <button type="button" disabled={disabled} onClick={onDelete} className={`text-xs font-semibold ${dangerText} disabled:opacity-40`}>
+        <button type="button" disabled={disabled} onClick={onDelete} className={`text-xs font-bold ${dangerText} disabled:opacity-40`}>
           {deleteLabel}
         </button>
       </div>
@@ -213,7 +213,7 @@ export function SelectionDot({ selected }: { selected: boolean }) {
     <span
       aria-hidden
       className={`grid size-5 shrink-0 place-items-center rounded-full border text-xs ${
-        selected ? "border-[#6F5FD6] bg-[#6F5FD6] text-white" : "border-[#C7BFE6] bg-white"
+        selected ? `border-[#6F5ED4] ${activeSolid}` : "border-[#C7BFE6] bg-white"
       }`}
     >
       {selected ? "✓" : ""}

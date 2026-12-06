@@ -4,15 +4,16 @@ import { useState } from "react";
 import { TOAST, useToast } from "@/components/expenses/toast";
 import { useUndoDelete } from "@/components/expenses/use-undo-delete";
 import { PageHeader } from "@/components/expenses/page-header";
+import { NotebookSheet, NotebookSection } from "@/components/expenses/notebook";
 import { StickyToolbar } from "@/components/expenses/sticky-toolbar";
 import { FloatingAddButton } from "@/components/expenses/floating-add-button";
-import { text } from "@/components/expenses/theme";
+import { text, spacing } from "@/components/expenses/theme";
 import { AccountTypeModal, type AccountTypeModalDraft } from "@/components/expenses/account-type-modal";
 import { AccountTypeBatchModal, type AccountTypeBatchItem } from "@/components/expenses/account-type-batch-modal";
 import { ConfirmModal } from "@/components/expenses/confirm-modal";
 import { SelectionBar, SelectionDot, SelectionToggle, useSelection } from "@/components/expenses/selection-bar";
 import { SortArrows, SortToggle } from "@/components/expenses/sort-controls";
-import { ListCard, ListRow } from "@/components/expenses/list-row";
+import { ListRow } from "@/components/expenses/list-row";
 import { useBusy } from "@/components/expenses/busy";
 import { TRASH_RESTORE_NOTE } from "@/lib/expenses/trash";
 import { accountTypesByKind, type AccountTypeDTO } from "@/lib/expenses/account-types";
@@ -177,14 +178,13 @@ export function AccountTypesView({
   function section(title: string, types: AccountTypeDTO[]) {
     if (types.length === 0) return null;
     return (
-      <div>
-        <p className={`mb-2 px-1 ${text.sectionHeading}`}>{title}</p>
+      <NotebookSection appearance="bookmark" title={title}>
         {/* 只有圖示跟名稱，右邊不掛任何數字：這一頁是管理類型本身（名稱、圖示、顏色、
             資產還是負債），那是跟月份無關的定義。「這個類型有多少錢、佔多少比例」是
             分析，在帳戶總表看（那裡有月份、佔比進度條，還連著底下是哪幾個帳戶）。 */}
-        <ListCard>
           {types.map((t, i) => (
             <ListRow
+              appearance="paper"
               key={t.id}
               icon={t.icon}
               iconClassName={categoryColorClass[t.color]}
@@ -204,27 +204,18 @@ export function AccountTypesView({
               onClick={sorting ? undefined : () => (selection.selecting ? selection.toggle(t.id) : setModal(t))}
             />
           ))}
-        </ListCard>
-      </div>
+      </NotebookSection>
     );
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* 標題跟排序／選取排同一列，整塊一起釘在卡片頂端（見 StickyToolbar）。
-          分成「標題一列、按鈕一列」的話，按鈕那列左邊整片空著，還白白多佔一列高度——
-          這一頁右邊只有兩顆按鈕，併成一列剛好。
-          新增搬到右下角的浮動按鈕（跟首頁新增交易同一招）：按鈕一多擠一列在手機上會
-          換行成兩排，很難看也很難點。常見類型現在是第一次進記帳本時就自動建好的
-          （見 lib/expenses/presets.server.ts），不再需要套用按鈕。 */}
-      <StickyToolbar>
+    <div className="ex-notebook-page flex flex-col gap-4">
+      {/* 標題與排序／選取共用同一列，捲動時一起固定。 */}
+      <StickyToolbar appearance="notebook">
         <PageHeader
           flush
           title="帳戶類型"
-          // 這一頁現在是從「設定」進來的，標題列不再掛「返回資產總表」那顆箭頭——
-          // 指回一個不是上一頁的地方只會讓人迷路，要回去按瀏覽器/系統的返回就好。
           actions={
-            // 排序跟選取兩個模式互斥，開一個就把另一個關掉。
             <div className="flex shrink-0 items-center gap-2">
               <SortToggle
                 sorting={sorting}
@@ -288,14 +279,16 @@ export function AccountTypesView({
       />
 
 
-      {accountTypes.length === 0 ? (
-        <p className={text.faint}>還沒有任何帳戶類型，點右下角的＋新增</p>
-      ) : (
-        <div className="flex flex-col gap-5">
-          {section("資產", assetTypes)}
-          {section("負債", liabilityTypes)}
-        </div>
-      )}
+      <NotebookSheet>
+        {accountTypes.length === 0 ? (
+          <p className={text.faint}>還沒有任何帳戶類型，點右下角的＋新增</p>
+        ) : (
+          <div className={`flex flex-col ${spacing.section}`}>
+            {section("資產", assetTypes)}
+            {section("負債", liabilityTypes)}
+          </div>
+        )}
+      </NotebookSheet>
     </div>
   );
 }

@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 // 記帳本自己的一份色票／字級規範，比照「搭乘車」工具實際用的色碼跟排版比例抽出來的——
 // 搭乘車本身沒有共用 tokens 檔（刻意逐檔內嵌，不跨頁面 import 常數，見 home-view.tsx 的
 // 說明），所以這裡另外為記帳本建一份，不是從搭乘車那邊 import。
@@ -7,33 +9,34 @@
 export const colors = {
   ink: "#4A3B7C", // 主要文字／標題
   muted: "#9C94C4", // 次要說明文字
-  faint: "#B3ABD4", // 更淡的輔助文字（空狀態、載入中）
+  faint: "#9C94C4", // 輔助文字（與次要說明統一色碼）
   border: "#ECE4FA", // 一般邊框
   borderSoft: "#F2EEFA", // 卡片內部分隔線
+  surfacePaper: "#FCFBFE", // 年度對照固定月份欄與手帳對話框的不透明紙底
   surfaceSoft: "#F3EFFC", // 淡紫底（pill 選單底、hover 底）
   surfaceActive: "#EFEAFC", // 選中態底色
-  brand: "#6F5FD6", // 品牌紫
-  brandLight: "#8A7CEE", // 品牌紫漸層亮端
+  brand: "#9A82C8", // 品牌紫
+  brandLight: "#8A7CEE", // 主要按鈕漸層起點
+  primaryEnd: "#B38CFF", // 儲存／確認等主要按鈕漸層終點
   positive: "#2FAE82",
   positiveBg: "#E3F6EC",
   negative: "#D1517E",
   negativeBg: "#FDEEF0",
 } as const;
 
+/** 漲跌方向統一上升紅、下降綠；金額本身的收入／支出語意色維持原規則。 */
+export function deltaDirectionColor(delta: number): string {
+  return delta > 0 ? colors.negative : delta < 0 ? colors.positive : colors.muted;
+}
+
 export const gradient = {
-  primary: `linear-gradient(90deg, ${colors.brandLight}, ${colors.brand})`,
-  /** 頁面底色。手機外殼（ExpensesMobileShell）跟首頁主視覺下面那張面板
-   *  （HeroShell）共用同一條：首頁往下捲、切到明細頁，底色是連起來的同一片，
-   *  不是「首頁白的、其他頁紫的」兩種背景。兩邊各寫一次的話，改色永遠會漏掉一邊。
-   *
-   *  搭乘車（transit-mobile-shell.tsx）跟入口頁（site-shell.tsx）的外殼是從同一組色碼
-   *  走出來的，現在第一個色停已經不一樣（那兩邊還是 #EDE6FB）——這份 tokens 只給記帳本
-   *  用（見檔案開頭），其他工具要跟著換就各自改自己那一行。 */
-  page: "linear-gradient(180deg, #F9F4FA 0%, #F3E7F3 45%, #E7DEF9 100%)",
+  primary: `linear-gradient(90deg, ${colors.brandLight}, ${colors.primaryEnd})`,
+  /** 尚未選用手帳背景的頁面底色；紙感頁面的背景由 notebookTheme 共用。 */
+  page: "linear-gradient(180deg, #F9F4FA 0%, #F3E7F3 45%, #F3EEFF 100%)",
 };
 
 export const shadow = {
-  cta: "0 8px 20px -6px rgba(111,95,214,0.6)",
+  cta: "0 8px 20px -6px rgba(154,130,200,0.6)",
 };
 
 /** 浮在頁面底上的白色區塊都用這一顆淡紫陰影：Card（首頁的收支卡、報表頁每一區、
@@ -45,30 +48,52 @@ export const shadow = {
  *
  *  寫成完整的 class 字串而不是色碼常數：Tailwind 是掃原始碼找 class 名稱的，
  *  拼出來的名字掃不到。同 unselectedOption／activeSolid 的做法。 */
-export const cardShadow = "shadow-[0_6px_20px_-8px_rgba(111,95,214,0.2)]";
+export const cardShadow = "shadow-[0_6px_20px_-8px_rgba(154,130,200,0.2)]";
 
 /** 「刪除」「清除」這種會把東西拿掉的文字按鈕的顏色——跟 colors.negative 同一顆珊瑚紅，
  *  這是 class 版。選取列的「刪除／清除預算」跟明細頁篩選列的「清除」是同一種動作，
  *  不該一個紅的、一個紫的。 */
 export const dangerText = "text-[#D1517E]";
 
-/** 頁面上「白底、淡紫細框、rounded-2xl」的區塊外觀——選取列、明細頁的搜尋欄都是這一種。
- *  （清單跟卡片不走這條，它們有自己的元件：ListCard／Card，其中的外觀跟這裡一致。）
- *  圓角要改就改這一行，不要讓搜尋欄是膠囊、選取列是圓角方塊這種兩種說法。 */
-export const panel = "rounded-2xl border border-[#ECE4FA] bg-white";
+/** 搜尋、篩選摘要、選取列與欄位共用紙張的圓角及細框變數；未啟用手帳時沿用原外觀。 */
+export const panel = "rounded-[var(--ex-list-radius,1rem)] border border-[var(--ex-line,#ECE4FA)] bg-white";
+
+/** 篩選摘要與選取工具列沿用搜尋框的紙張陰影，不改變一般輸入欄位。 */
+export const panelShadow = "shadow-[var(--ex-list-shadow,none)]";
+
+/** 日期膠囊、圖示按鈕與次要操作共用的外觀：圓角、手帳資料列細框、白底。
+ *  尺寸與內距由各元件決定，調整邊框或背景只需要改這一處。 */
+export const controlSurface = "rounded-full border border-[var(--ex-line,#D5C7ED)] bg-white";
+
+/** 分段切換沿用選取按鈕的白底與1px細框；內距由4px扣除邊框，維持36px總高度。 */
+export const segmentedControlSurface = `${controlSurface} min-h-9 p-[3px]`;
+
+/** 與隱碼按鈕相同的滑入效果；停用的按鈕不反白，也可供按鈕連結使用。 */
+export const controlHover = "not-disabled:hover:bg-[#F3EFFC] not-disabled:hover:text-[#9A82C8]";
 
 /** 字級規範——直接當 className 字串用（比照既有 categoryColorClass 的用法），
  *  避免每個頁面自己決定標題/內文要多大、顏色深淺不一致。 */
 export const text = {
   pageTitle: "text-xl font-bold text-[#4A3B7C]",
-  sectionHeading: "text-sm font-semibold text-[#4A3B7C]",
-  body: "text-sm font-medium text-[#4A3B7C]",
-  /** 表單欄位的小標籤（Field 元件用）——跟 muted 同色但字重不同，不要混用。 */
-  label: "text-xs font-medium text-[#9C94C4]",
+  sectionHeading: "text-sm font-bold [.ex-modal_&]:font-medium text-[#4A3B7C]",
+  body: "text-sm  text-[#4A3B7C]",
+  /** 主資料列名稱，例如銀行帳戶、定存、現金錢包。 */
+  rowTitle: "text-sm font-medium text-[#4A3B7C]",
+  /** 表單欄位小標籤；彈窗內採500，頁面外維持原字重。 */
+  label: "text-xs [.ex-modal_&]:font-medium text-[#9C94C4]",
   muted: "text-xs text-[#9C94C4]",
-  faint: "text-xs text-[#B3ABD4]",
+  /** 收支、結餘、資產等摘要小標：比說明文字大一級。 */
+  kpiLabel: "text-sm text-[#9C94C4]",
+  /** 首頁最近消費日期使用的文字樣式。 */
+  dateLabel: "text-xs  text-[#9C94C4]",
+  faint: "text-xs text-[#9C94C4]",
   statValue: "text-lg font-bold tabular-nums text-[#4A3B7C]",
+  /** 首頁收入／支出摘要的固定 16px 金額，保留完整數字與換行。 */
+  summaryValue: "text-base font-bold tabular-nums text-[#4A3B7C]",
 } as const;
+
+/** 紙張主資料列共用字級與字重；分類／報表細項維持一般字重。 */
+export const paperListTitle = `ex-paper-list__title ${text.rowTitle} [.ex-paper-sublist--connected_&]:text-xs [.ex-paper-sublist--detail_&]:text-xs [.ex-paper-sublist--connected_&]:font-normal [.ex-paper-sublist--detail_&]:font-normal`;
 
 /** 「這個選項沒被選中」的統一表現：選到的那個保持原樣，其他的淡掉成灰灰的一片。
  *
@@ -79,7 +104,7 @@ export const unselectedOption = "opacity-40 hover:opacity-70";
 
 /** 「選中／生效中」反白成實心紫底白字。報表頁的支出／收入／淨額／資產分頁、消費紀錄的
  *  篩選膠囊都是同一種狀態，共用這一組 class——以前兩邊各寫一次、色碼還差一階
- *  （#6F5FD6 vs #6F5ED4），同一個 App 裡出現兩種幾乎一樣的紫。要改選中色改這裡一處。 */
+ *  （#9A82C8 vs #6F5ED4），同一個 App 裡出現兩種幾乎一樣的紫。要改選中色改這裡一處。 */
 export const activeSolid = "bg-[#6F5ED4] text-white";
 
 /** 間距規範——卡片/區塊/欄位之間統一用這幾階，不要每個頁面自己湊 gap-3／gap-4／gap-5。
@@ -92,4 +117,81 @@ export const spacing = {
   field: "gap-4",
   section: "gap-4",
   page: "gap-4",
+} as const;
+
+/** 手帳頁共用色票與尺寸。紙張／貼紙的造型規則集中在 notebook.css，
+ *  外殼一次注入這組 CSS 變數，設定、分類、資料頁一起使用。 */
+export const notebookTheme = {
+  "--ex-bg": 'url("/expenses/setting-notebook-bg.png")',
+  "--ex-cover": "#EFE5FB",
+  "--ex-bg-size": "430px auto",
+  "--ex-paper-top": 'url("/expenses/setting-paper-top.png")',
+  "--ex-paper-middle": 'url("/expenses/setting-paper-middle.png")',
+  "--ex-paper-bottom": 'url("/expenses/setting-paper-bottom.png")',
+  "--ex-label-left": 'url("/expenses/setting-label-left.png")',
+  "--ex-label-middle": 'url("/expenses/setting-label-middle.png")',
+  "--ex-label-right": 'url("/expenses/setting-label-right.png")',
+  "--ex-chart-share": "40%",
+  "--ex-ink": colors.ink,
+  "--ex-muted": "#82729E",
+  "--ex-faint": colors.faint,
+  "--ex-brand": colors.brand,
+  "--ex-line": "#D5C7ED",
+  "--ex-hover": colors.surfaceSoft,
+  "--ex-danger": colors.negative,
+  "--ex-paper": "#FFFFFFA6",
+  "--ex-paper-solid": colors.surfacePaper,
+  "--ex-header-scene-height": "192px",
+  "--ex-header-scene-art-height": "190px",
+  "--ex-header-scene-art-width": "100%",
+  "--ex-settings-scene-ratio": "2.5",
+  "--ex-home-speech-width": "56%",
+  "--ex-home-speech-offset": "24px",
+  "--ex-header-paper-overlap": "24px",
+  "--ex-bubble-max-width": "260px",
+  "--ex-sticky": "#F5EFFF",
+  "--ex-title": "#665098",
+  "--ex-title-outline-width": "5px",
+  "--ex-title-inset": "6px",
+  "--ex-title-outline-color": "#FFFFFF",
+  "--ex-title-outline-shadow": "drop-shadow(0 3px 1px #a58cc54d)",
+  "--ex-row-icon": "40px",
+  // 導覽高度參考菜鳥買菜記：40px圖示、導覽文字列高度、上下8px及3px上邊線。
+  "--ex-nav-padding": "8px",
+  "--ex-nav-line-width": "3px",
+  // 摘要清單與入口工具列表對齊的圓角、間距、陰影，供一般背景頁選用。
+  "--ex-list-radius": "12px 13px 14px 12px",
+  "--ex-list-gap": "9px",
+  "--ex-list-padding": "12px",
+  "--ex-list-row-height": "66px",
+  "--ex-list-compact-row-height": "44px",
+  "--ex-list-compact-gap": "6px",
+  "--ex-detail-gap": "16px",
+  "--ex-list-shadow": "0 3px 0 #DED1F1, 0 7px 14px -9px #7E659C4D",
+  "--ex-row-gap": "9px",
+  "--ex-section-gap": "16px",
+  "--ex-label-cap": "20px",
+  "--ex-label-height": "38px",
+  "--ex-paper-cap": "24px",
+  "--ex-section-label-bg": "#FBF3DE",
+  // 首頁書籤標籤：固定剪口深度，文字區隨內容延伸。
+  "--ex-heading-offset-x": "-20px",
+  "--ex-heading-offset-y": "-2px",
+  "--ex-bookmark-height": "30px",
+  "--ex-bookmark-cut": "10px",
+  "--ex-bookmark-padding-inline": "12px",
+  "--ex-bookmark-padding-block": "5px",
+} as CSSProperties;
+
+/** 彈窗頁籤專用外觀；頁面上的實心選中狀態仍沿用activeSolid。 */
+export const modalTabs = {
+  surface: "rounded-full bg-[#F3EFFC] p-1",
+  active: "bg-white text-[#6F5FD6] shadow-[0_2px_8px_-2px_rgba(111,95,214,0.4)]",
+  inactive: "text-[#9C94C4] hover:text-[#6F5FD6]",
+} as const;
+
+/** 彈窗選項與使用中標記共用的強調色，與頁面品牌紫分開。 */
+export const modalAccent = {
+  text: "text-[#6F5FD6]",
+  solid: "border-[#6F5FD6] bg-[#6F5FD6] text-white",
 } as const;

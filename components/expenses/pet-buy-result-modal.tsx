@@ -45,7 +45,7 @@ export function PetBuyResultModal({
         ) : (
           <IconImg src={item.image} alt={item.name} size={64} />
         )}
-        <p className="text-sm font-bold text-[#5B3B8C]">
+        <p className="text-sm font-medium text-[#5B3B8C]">
           {item.name}
           {isFood && qty > 1 && <span className="tabular-nums"> ×{qty}</span>}
         </p>

@@ -1,14 +1,21 @@
 import type { ButtonHTMLAttributes, ComponentPropsWithoutRef, ReactNode } from "react";
 import Link from "next/link";
-import { activeSolid, gradient } from "./theme";
+import { activeSolid, controlHover, controlSurface, segmentedControlSurface, modalTabs, modalAccent, gradient } from "./theme";
 
 type Variant = "primary" | "secondary" | "ghost" | "dashed";
 
 const VARIANT_CLASS: Record<Variant, string> = {
-  primary: "rounded-full px-5 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_-6px_rgba(111,95,214,0.6)]",
-  secondary: "rounded-full border border-[#ECE4FA] bg-white px-5 py-2.5 text-sm font-semibold text-[#6F5FD6] hover:bg-[#F3EFFC]",
-  ghost: "rounded-full px-4 py-2 text-sm font-medium text-[#9C94C4] hover:text-[#6F5FD6]",
-  dashed: "rounded-xl border border-dashed border-[#C7BFE6] px-4 py-2.5 text-sm font-medium text-[#6F5FD6]",
+  primary: "rounded-full text-sm font-bold text-white shadow-[0_8px_20px_-6px_rgba(154,130,200,0.6)]",
+  secondary: `${controlSurface} ${controlHover} text-sm font-bold text-[#9A82C8]`,
+  ghost: "rounded-full text-sm  text-[#9C94C4] hover:text-[#9A82C8]",
+  dashed: "rounded-xl border border-dashed border-[#C7BFE6] text-sm  text-[#9A82C8]",
+};
+
+const VARIANT_PADDING: Record<Variant, string> = {
+  primary: "px-5 py-2.5",
+  secondary: "px-5 py-2.5",
+  ghost: "px-4 py-2",
+  dashed: "px-4 py-2.5",
 };
 
 /** 記帳本共用按鈕，四種樣式比照搭乘車：primary＝漸層實心（送出/確認），
@@ -20,17 +27,20 @@ export function Button({
   variant = "primary",
   className = "",
   type = "button",
+  padding = "default",
   style,
   ...rest
 }: {
   children: ReactNode;
   variant?: Variant;
+  /** 無內距文字操作，例如彈窗清除條件。 */
+  padding?: "default" | "none";
   className?: string;
 } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className" | "children">) {
   return (
     <button
       type={type}
-      className={`inline-flex items-center justify-center gap-1.5 transition-colors active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none ${VARIANT_CLASS[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 transition-colors active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none ${VARIANT_CLASS[variant]} ${padding === "none" ? "" : VARIANT_PADDING[variant]} ${className}`}
       style={variant === "primary" ? { background: gradient.primary, ...style } : style}
       {...rest}
     >
@@ -55,7 +65,7 @@ export function ButtonLink({
   return (
     <Link
       href={href}
-      className={`inline-flex items-center justify-center gap-1.5 transition-colors active:scale-[0.97] ${VARIANT_CLASS[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 transition-colors active:scale-[0.97] ${VARIANT_CLASS[variant]} ${VARIANT_PADDING[variant]} ${className}`}
       style={variant === "primary" ? { background: gradient.primary } : undefined}
     >
       {children}
@@ -72,12 +82,12 @@ type BadgeTone = "positive" | "negative" | "neutral";
 const BADGE_TONE_CLASS: Record<BadgeTone, string> = {
   positive: "bg-[#E3F6EC] text-[#2FAE82]",
   negative: "bg-[#FDEEF0] text-[#D1517E]",
-  neutral: "bg-[#F3EFFC] text-[#6F5FD6]",
+  neutral: "bg-[#F3EFFC] text-[#9A82C8]",
 };
 
 export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: BadgeTone }) {
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${BADGE_TONE_CLASS[tone]}`}>{children}</span>
+    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs  ${BADGE_TONE_CLASS[tone]}`}>{children}</span>
   );
 }
 
@@ -86,8 +96,9 @@ export interface SegmentOption<T extends string> {
   label: string;
 }
 
-/** 分頁式切換（支出/收入、加項/扣項、vs上月/vs去年同月/自訂…），比照搭乘車的 pill 選單：
- *  淡紫底容器＋選中項目變白底紫字＋陰影，取代各頁面原本各自手刻的同一套按鈕。 */
+/** 分頁式切換（支出/收入、加項/扣項、vs上月/vs去年同月/自訂…）：
+ *  頁面外框與選取按鈕共用白底及淡紫細框，選中項目使用activeSolid實心紫底白字。
+ *  彈窗使用appearance="modal"，沿用modalTabs淡紫底、白底選中與陰影。 */
 export function SegmentedControl<T extends string>({
   options,
   value,
@@ -95,7 +106,7 @@ export function SegmentedControl<T extends string>({
   className = "",
   fullWidth = false,
   size = "sm",
-  activeTone = "white",
+  appearance = "default",
 }: {
   options: SegmentOption<T>[];
   value: T;
@@ -107,22 +118,19 @@ export function SegmentedControl<T extends string>({
    *  "lg"（報表頁那組主分頁），但那組已經改回預設尺寸跟消費紀錄頁對齊，沒人用了就拿掉
    *  ——留著一個沒有呼叫端的尺寸，下次有人要調大小時會先猜錯該改哪裡。 */
   size?: "xs" | "sm";
-  /** 選中那一格的長相。"white"＝白底紫字加陰影（預設，給擠在一列裡的小切換用，實心紫
-   *  在那種尺寸下太搶眼）；"solid"＝實心紫底白字（報表頁那排主分頁，它是整頁的主要
-   *  切換，要一眼看出現在在哪一頁）。兩種都走共用的 activeSolid／同一組色票。 */
-  activeTone?: "white" | "solid";
+  appearance?: "default" | "notebook" | "sheet" | "modal";
 }) {
   const sizeClass = size === "xs" ? "px-2.5 py-1.5 text-xs" : "px-3.5 py-1.5 text-xs";
-  const activeClass = activeTone === "solid" ? activeSolid : "bg-white text-[#6F5FD6] shadow-[0_2px_8px_-2px_rgba(111,95,214,0.4)]";
   return (
-    <div className={`${fullWidth ? "flex" : "inline-flex"} items-center gap-0.5 rounded-full bg-[#F3EFFC] p-1 ${className}`}>
+    <div className={appearance === "modal" ? `${fullWidth ? "flex" : "inline-flex"} items-center gap-0.5 ${modalTabs.surface} ${className}` : appearance === "sheet" ? `inline-flex items-stretch gap-1 ${className}` : appearance === "notebook" ? `ex-notebook-tabs p-0.75 ${fullWidth ? "ex-notebook-tabs--full" : ""} ${className}` : `${fullWidth ? "flex" : "inline-flex"} items-center gap-0.5 ${segmentedControlSurface} ${className}`}>
       {options.map((o) => (
         <button
           key={o.value}
           type="button"
           onClick={() => onChange(o.value)}
-          className={`${fullWidth ? "flex-1" : ""} rounded-full font-medium transition-colors ${sizeClass} ${
-            value === o.value ? activeClass : "text-[#9C94C4] hover:text-[#6F5FD6]"
+          aria-pressed={value === o.value}
+          className={appearance === "modal" ? `${fullWidth ? "flex-1" : ""} rounded-full font-medium transition-colors ${sizeClass} ${value === o.value ? modalTabs.active : modalTabs.inactive}` : appearance === "sheet" ? `min-w-20 rounded-t-xl px-5 py-2 text-sm font-medium transition-colors ${value === o.value ? "bg-[var(--ex-paper-solid,#FCFBFE)] text-[#9A82C8]" : "bg-[#F3EFFC] text-[#9C94C4] hover:text-[#9A82C8]"}` : appearance === "notebook" ? `ex-notebook-tabs__option py-1.75 px-3.25 max-[360px]:px-2.5 text-sm font-bold ${value === o.value ? activeSolid : ""}` : `${fullWidth ? "flex-1" : ""} rounded-full  transition-colors ${sizeClass} ${
+            value === o.value ? activeSolid : "text-[#9C94C4] hover:text-[#9A82C8]"
           }`}
         >
           {o.label}
@@ -134,7 +142,7 @@ export function SegmentedControl<T extends string>({
 
 /** 「一排裡挑一個」的小膠囊——報表的近 3／6／12／24 月、年度對照的年份都是同一種。
  *
- *  本來三個地方各自手刻一次同樣的 class，而且其中兩處的選中色還停在舊的 #6F5FD6，
+ *  本來三個地方各自手刻一次同樣的 class，而且其中兩處的選中色還停在舊的 #9A82C8，
  *  跟其他「選中」狀態（分頁、篩選膠囊、月曆選到的那天）用的 activeSolid #6F5ED4 差一階
  *  ——同一頁兩種紫，看得出來但說不上哪裡怪。收斂成這一顆之後只有一個色。 */
 /** 有外框的選項膠囊——新增收支紀錄彈窗裡「項目」那一排（子分類）、報表選擇年份彈窗
@@ -165,9 +173,9 @@ export function OptionChip({
       // 放在 grid 裡時會被欄寬撐滿（年份那兩排），同一顆兩種排法都對得齊。
       className={`flex items-center justify-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium tabular-nums transition-colors ${
         dashed
-          ? "border-dashed border-[#C7BFE6] text-[#6F5FD6]"
+          ? "border-dashed border-[#C7BFE6] text-[#9A82C8]"
           : active
-            ? "border-[#6F5FD6] bg-[#6F5FD6] text-white"
+            ? modalAccent.solid
             : "border-[#ECE4FA] bg-white text-[#4A3B7C]"
       }`}
     >
@@ -189,8 +197,8 @@ export function ChoiceChip({
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-full px-3 py-1 text-xs font-medium tabular-nums transition-colors ${
-        active ? activeSolid : "bg-[#F3EFFC] text-[#9C94C4] hover:text-[#6F5FD6]"
+      className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs  tabular-nums transition-colors ${
+        active ? activeSolid : "bg-[#F3EFFC] text-[#9C94C4] hover:text-[#9A82C8]"
       }`}
     >
       {children}
@@ -200,8 +208,8 @@ export function ChoiceChip({
 
 /** 跟 SegmentedControl（size="sm"）等高（36px）的獨立膠囊按鈕——要跟分頁切換並排在
  *  同一列時用（消費紀錄的「篩選」、比較基準、分類頁的「選取」…）。SegmentedControl 是
- *  「一定會有一個選中」的互斥切換，這個則是單獨一顆可開可關的按鈕，兩者外觀一致、
- *  高度一致，並排起來才不會一高一低。 */
+ *  「一定會有一個選中」的互斥切換，這個則是單獨一顆可開可關的按鈕。
+ *  未選中時與日期膠囊共用白底淡紫細框，選中時維持實心紫底。 */
 export function PillButton({
   children,
   onClick,
@@ -219,8 +227,10 @@ export function PillButton({
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex h-9 shrink-0 items-center gap-1 rounded-full px-3.5 text-xs font-medium transition-colors ${
-        active ? activeSolid : "bg-[#F3EFFC] text-[#9C94C4] hover:text-[#6F5FD6]"
+      className={`inline-flex h-9 shrink-0 items-center gap-1 px-3.5 text-xs  transition-colors ${
+        active
+          ? `rounded-full border border-transparent ${activeSolid}`
+          : `${controlSurface} ${controlHover} text-[#9C94C4]`
       } ${className}`}
       {...rest}
     >
@@ -256,7 +266,7 @@ export function Switch({
       />
       <span
         aria-hidden
-        className="pointer-events-none block h-6 w-11 rounded-full bg-[#DDD5F3] transition-colors peer-checked:bg-[#6F5ED4] peer-focus-visible:ring-2 peer-focus-visible:ring-[#6F5FD6] peer-focus-visible:ring-offset-2"
+        className="pointer-events-none block h-6 w-11 rounded-full bg-[#DDD5F3] transition-colors peer-checked:bg-[#6F5ED4] peer-focus-visible:ring-2 peer-focus-visible:ring-[#9A82C8] peer-focus-visible:ring-offset-2"
       />
       <span
         aria-hidden

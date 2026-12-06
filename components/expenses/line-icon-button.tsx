@@ -1,9 +1,10 @@
 "use client";
 
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import { controlHover, controlSurface } from "./theme";
 
 /** 線條風格的圓形圖示按鈕——跟首頁那顆「遮金額」的眼睛（hidden-amounts.tsx）同一組視覺：
- *  size-8 的圓、平常是淡紫灰的線條、hover 才浮出淡紫底。
+ *  size-8 的圓、淡紫灰線條，外框與白底沿用日期膠囊的 controlSurface。
  *
  *  跟 icon-button.tsx 的 IconButton 是兩種東西，不要混用：
  *  - IconButton 走 Font Awesome 的 `fa-solid`（實心），字型本身沒有線條版可以選，所以
@@ -20,6 +21,13 @@ const LINE_ICONS: Record<string, ReactNode> = {
     <>
       <rect x="3.2" y="5" width="17.6" height="15.5" rx="3.2" />
       <path d="M8 3v4M16 3v4M3.2 9.8h17.6" />
+    </>
+  ),
+  /** 說明問號：不加內圈，直接沿用共用按鈕外框與1.8線寬。 */
+  help: (
+    <>
+      <path d="M8.7 8.4a3.4 3.4 0 0 1 6.6 1.1c0 2.3-3.3 2.7-3.3 5" />
+      <path d="M12 18h.01" />
     </>
   ),
   /** 漏斗：上寬下窄收到中線（x=12），再掛一截手把。 */
@@ -67,20 +75,17 @@ export function LineIconButton({
   ...rest
 }: {
   icon: LineIconName;
-  /** 這顆按鈕代表的東西正在生效（例如篩選有設條件）——線條轉紫、底色常亮，就是
-   *  hover 的那個樣子固定住，不用另外發明一種「開著」的配色。 */
+  /** 這顆按鈕代表的東西正在生效（例如篩選有設條件）——線條維持紫色。 */
   active?: boolean;
   className?: string;
 } & Omit<ComponentPropsWithoutRef<"button">, "className">) {
   return (
     <button
       type="button"
-      // 平常就有淡紫底（bg-[#F3EFFC]，跟多選工具列、pill 選單同一個底色）：這顆鈕原本
-      // 只有線條、沒有底，擺在日期膠囊旁邊看起來像漂在那裡、不像一顆可以按的東西。
-      // disabled 的那一組：線條淡到跟邊框同一階，而且不要再有 hover 的變紫——不壓掉的話
-      // 按不動的鈕摸上去照樣會亮，看起來像沒反應的 bug。
-      className={`grid size-8 shrink-0 place-items-center rounded-full bg-[#F3EFFC] transition-colors hover:text-[#6F5FD6] disabled:text-[#C7BFE6] disabled:hover:text-[#C7BFE6] ${
-        active ? "text-[#6F5FD6]" : "text-[#9C94C4]"
+      // 與日期膠囊共用白底與淡紫細框，尺寸仍由這顆圖示按鈕自己決定。
+      // controlHover 排除 disabled，停用時只保留淡色線條。
+      className={`grid size-8 shrink-0 place-items-center ${controlSurface} ${controlHover} transition-colors disabled:text-[#C7BFE6] ${
+        active ? "text-[#9A82C8]" : "text-[#9C94C4]"
       } ${className}`}
       {...rest}
     >

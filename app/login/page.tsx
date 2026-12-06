@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "登入" };
 
 export default function LoginPage() {
   return (
-    <SiteShell>
+    <SiteShell appearance="notebook">
       <LoginView />
     </SiteShell>
   );

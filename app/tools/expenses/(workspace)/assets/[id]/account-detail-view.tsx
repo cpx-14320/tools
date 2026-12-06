@@ -9,6 +9,8 @@ import { PageHeader } from "@/components/expenses/page-header";
 import { LineIconButton } from "@/components/expenses/line-icon-button";
 import { SegmentedControl } from "@/components/expenses/button";
 import { BackLink } from "@/components/expenses/back-link";
+import { NotebookSheet, NotebookHeading } from "@/components/expenses/notebook";
+import { ListCard, ListItem, EmptyListCard } from "@/components/expenses/list-row";
 import { Card, CardBody } from "@/components/expenses/card";
 import { IconAvatar } from "@/components/expenses/icon-avatar";
 import { TransactionRowLabel } from "@/components/expenses/transaction-row-label";
@@ -454,35 +456,40 @@ export function AccountDetailView({
         onDelete={handleTransferDelete}
       />
 
-      <Card>
-        <CardBody className="py-3.5">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className={text.muted}>目前{kind === "liability" ? "欠款" : "餘額"}</p>
-              <p className={`mt-0.5 text-lg font-bold tabular-nums ${kind === "liability" ? "text-[#D1517E]" : "text-[#4A3B7C]"}`}>
-                {formatCurrency(currentBalance)}
-              </p>
+      <NotebookSheet>
+        <section className="ex-notebook-section">
+        <div className="flex items-center justify-between"><NotebookHeading appearance="bookmark">帳戶概況</NotebookHeading></div>
+        <Card appearance="paper">
+          <CardBody className="ex-paper-kpi py-3.5">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <p className={text.muted}>目前{kind === "liability" ? "欠款" : "餘額"}</p>
+                <p className={`ex-paper-kpi__value text-[clamp(0.875rem,10cqi,1.125rem)] mt-0.5 font-bold tabular-nums ${kind === "liability" ? "text-[#D1517E]" : "text-[#4A3B7C]"}`}>
+                  {formatCurrency(currentBalance)}
+                </p>
+              </div>
+              <IconAvatar icon={type?.icon ?? "❓"} className={type ? categoryColorClass[type.color] : undefined} />
             </div>
-            <IconAvatar icon={type?.icon ?? "❓"} className={type ? categoryColorClass[type.color] : undefined} />
-          </div>
-          {/* 餘額是從交易即時加總出來的，漏記一筆就會跟實際差一輩子——對帳讓使用者輸入
+            {/* 餘額是從交易即時加總出來的，漏記一筆就會跟實際差一輩子——對帳讓使用者輸入
               真正的餘額，差額補成一筆調整交易，不用回頭翻整份紀錄找是哪裡少記。 */}
-          {/* 這段期間進出多少——一行講完，取代原本三張 KPI 卡。說「進／出」而不是
+            {/* 這段期間進出多少——一行講完，取代原本三張 KPI 卡。說「進／出」而不是
               「收入／支出」：轉帳也算在裡面，它既不是收入也不是支出，但確實是錢進出
               這個戶頭。 */}
-          <p className={`mt-2 ${text.muted}`}>
-            期間進帳 <span className="font-medium tabular-nums text-[#2FAE82]">{formatCurrency(periodIn)}</span>／出帳{" "}
-            <span className="font-medium tabular-nums text-[#D1517E]">{formatCurrency(periodOut)}</span>（含轉帳）
-          </p>
-          <button
-            type="button"
-            onClick={() => setReconcileOpen(true)}
-            className="mt-3 w-full rounded-xl border border-[#ECE4FA] py-2 text-xs font-medium text-[#6F5FD6]"
-          >
-            核對{kind === "liability" ? "欠款" : "餘額"}
-          </button>
-        </CardBody>
-      </Card>
+            <p className={`mt-2 ${text.muted}`}>
+              期間進帳 <span className=" tabular-nums text-[#2FAE82]">{formatCurrency(periodIn)}</span>／出帳{" "}
+              <span className=" tabular-nums text-[#D1517E]">{formatCurrency(periodOut)}</span>（含轉帳）
+            </p>
+            <button
+              type="button"
+              onClick={() => setReconcileOpen(true)}
+              className="mt-3 w-full rounded-xl border border-[#ECE4FA] py-2 text-xs text-[#9C94C4]"
+            >
+              核對{kind === "liability" ? "欠款" : "餘額"}
+            </button>
+          </CardBody>
+        </Card>
+        </section>
+      </NotebookSheet>
 
       <ReconcileModal
         key={reconcileOpen ? `reconcile-${currentBalance}` : "reconcile-closed"}
@@ -496,171 +503,153 @@ export function AccountDetailView({
         onSave={handleReconcile}
       />
 
-      {/* overflow-visible：Card 預設 overflow-hidden（切圓角用），但那會讓裡面的
-          `position: sticky` 失效——瀏覽器改成以這張卡當捲動參考，而卡片自己不捲動，
-          底下那條工具列就只是停在原地跟著內容捲走。這一頁的明細動輒上百列，工具列
-          釘不住等於勾到最後一筆就按不到「刪除」。卡片的圓角改由工具列自己的
-          rounded-t-2xl 接住（見 StickyToolbar 的 inCard）。 */}
-      <Card className="overflow-visible!">
-        <CardBody>
-          {/* 這一頁的重點就是明細，所以篩選直接放在標題旁邊——轉帳混在支出收入裡不好找，
-              而且這一頁本來就是最常拿來核對轉帳的地方。 */}
-          {/* 釘在卡片頂端（含底下的選取工具列）。這裡在白色卡片裡面，所以走 StickyToolbar
-              的 inCard 版本：底色、左右外距都照卡片來（頁面層級那一套是紫底、20px 留白，
-              放進 p-4 的卡片裡會凸出去）。 */}
-          <StickyToolbar inCard>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className={text.sectionHeading}>明細</p>
-            <div className="flex items-center gap-2">
-              {/* 「選取」放在分頁切換的**左邊**：只看轉帳時一筆都選不到，那顆按鈕會整個
+      {/* 篩選與選取放在紙張外，長明細捲動時維持固定。 */}
+      <StickyToolbar appearance="notebook">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <div className="flex items-center gap-2">
+            {/* 「選取」放在分頁切換的**左邊**：只看轉帳時一筆都選不到，那顆按鈕會整個
                   收起來（擺一顆按了只會得到空工具列的按鈕，比沒有更讓人困惑）——擺右邊的話
                   它一消失，右邊的「全部／只看轉帳」就會往右滑一截，使用者剛點完的那顆
                   在手指底下跑掉。放左邊，消失的是最左邊那格，分頁本身的位置不會動。 */}
-              {!transfersOnly && <SelectionToggle selecting={selection.selecting} onToggle={selection.toggleMode} />}
-              <SegmentedControl
-                value={transfersOnly ? "transfer" : "all"}
-                onChange={(v) => setTransfersOnly(v === "transfer")}
-                activeTone="solid"
-                options={[
-                  { value: "all", label: "全部" },
-                  { value: "transfer", label: "只看轉帳" },
-                ]}
-              />
-            </div>
-          </div>
-
-          {selection.selecting && (
-            <SelectionBar
-              count={selection.selectedIds.size}
-              total={selection.total}
-              actions={bulkEdit.actions}
-              pending={bulkEdit.pending}
-              onToggleAll={selection.toggleAll}
-              onDelete={() => setBulkDeleteConfirm([...selection.selectedIds])}
+            {!transfersOnly && <SelectionToggle selecting={selection.selecting} onToggle={selection.toggleMode} />}
+            <SegmentedControl
+              value={transfersOnly ? "transfer" : "all"}
+              onChange={(v) => setTransfersOnly(v === "transfer")}
+              options={[
+                { value: "all", label: "全部" },
+                { value: "transfer", label: "只看轉帳" },
+              ]}
             />
-          )}
-          </StickyToolbar>
-          {visibleEntries.length === 0 ? (
-            <p className={`mt-3 ${text.muted}`}>
-              {transfersOnly ? "這段期間這個帳戶沒有轉帳紀錄。" : "這段期間這個帳戶還沒有掛任何交易或轉帳。"}
-            </p>
-          ) : (
-            <div className="mt-3 flex flex-col gap-4">
-              {[...groups.entries()].map(([date, items]) => (
-                <div key={date}>
-                  {/* 日期標頭比照首頁「最近消費」跟消費紀錄頁：日期帶星期幾、右邊掛當天
+          </div>
+        </div>
+
+        {selection.selecting && (
+          <SelectionBar
+            count={selection.selectedIds.size}
+            total={selection.total}
+            actions={bulkEdit.actions}
+            pending={bulkEdit.pending}
+            onToggleAll={selection.toggleAll}
+            onDelete={() => setBulkDeleteConfirm([...selection.selectedIds])}
+          />
+        )}
+      </StickyToolbar>
+      <NotebookSheet>
+        <section className="ex-notebook-section">
+          <NotebookHeading appearance="bookmark">明細</NotebookHeading>
+        {visibleEntries.length === 0 ? (
+          <EmptyListCard appearance="paper">
+            {transfersOnly ? "這段期間這個帳戶沒有轉帳紀錄。" : "這段期間這個帳戶還沒有掛任何交易或轉帳。"}
+          </EmptyListCard>
+        ) : (
+          <div className="flex flex-col gap-4">
+            {[...groups.entries()].map(([date, items]) => (
+              <div key={date}>
+                {/* 日期標頭比照首頁「最近消費」跟消費紀錄頁：日期帶星期幾、右邊掛當天
                       小計。這一頁的明細混了支出、收入跟轉帳，所以小計是「這一天這個帳戶
                       淨進出多少」，正負號跟底下每一列一致（見 dayNet）。 */}
-                  <div className="mb-1.5 flex items-baseline justify-between gap-2 px-1">
-                    <p className={`font-medium ${text.muted}`}>{formatDateWithWeekday(date)}</p>
-                    {/* 跟左邊的日期同一個字級字色——當天小計是標頭資訊，不跟下面每一列的
+                <div className="mb-1.5 flex items-baseline justify-between gap-2 px-1">
+                  <p className={` ${text.muted}`}>{formatDateWithWeekday(date)}</p>
+                  {/* 跟左邊的日期同一個字級字色——當天小計是標頭資訊，不跟下面每一列的
                         金額搶眼睛。 */}
-                    <p className={`font-medium tabular-nums ${text.muted}`}>
-                      {dayNet(items) >= 0 ? "＋" : "－"}
-                      {formatCurrency(Math.abs(dayNet(items)))}
-                    </p>
-                  </div>
-                  <div className="flex flex-col divide-y divide-[#F2EEFA] overflow-hidden rounded-2xl border border-[#ECE4FA]">
-                    {items.map((e) => {
-                      if (e.kind === "tx") {
-                        const t = e.tx;
-                        const category = categoryById(categories, t.categoryId);
-                        const isIncome = category?.kind === "收入";
-                        const breakdown = t.breakdown ?? [];
-                        const expanded = expandedIds.has(t.id);
-                        // 這一頁本身就是這個帳戶的明細，不用再標帳戶名稱——只標「這筆
-                        // 記完之後」這個帳戶變成多少。
-                        const balanceAfter = accountBalances.get(`tx:${t.id}`);
-                        return (
-                          <div key={t.id}>
-                            <div className="flex w-full items-center gap-1 px-3 py-3">
-                              {/* 選取模式時整一列就是一個勾選目標（圓點只是指示器，點它
-                                  本身沒有事件）——跟明細頁同一個做法。 */}
-                              <button
-                                type="button"
-                                role={selection.selecting ? "checkbox" : undefined}
-                                aria-checked={selection.selecting ? selection.selectedIds.has(t.id) : undefined}
-                                onClick={() => (selection.selecting ? selection.toggle(t.id) : setTxModal({ mode: "edit", transaction: t }))}
-                                className="flex min-w-0 flex-1 items-center gap-3 text-left"
-                              >
-                                {selection.selecting && <SelectionDot selected={selection.selectedIds.has(t.id)} />}
-                                <TransactionRowLabel
-                                  icon={category?.icon ?? ""}
-                                  iconClassName={category ? categoryColorClass[category.color] : undefined}
-                                  title={transactionDisplayName(t, categories)}
-                                  subtitle={categoryPath(categories, t.categoryId)}
-                                />
-                                <div className="flex shrink-0 flex-col items-end">
-                                  <span className={`tabular-nums font-semibold text-[#4A3B7C] ${isIncome ? "text-[#2FAE82]" : ""}`}>
-                                    {isIncome ? "＋" : "－"}
-                                    {formatCurrency(t.amount)}
-                                  </span>
-                                  {balanceAfter !== undefined && <span className={`mt-0.5 tabular-nums ${text.faint}`}>餘額 {formatCurrency(balanceAfter)}</span>}
-                                </div>
-                              </button>
-                              {/* 選取模式時不顯示展開箭頭：正在挑要改哪幾筆的時候不會想
-                                  展開看拆帳明細，留著它等於在勾選範圍右邊挖一個點不到的洞。 */}
-                              {!selection.selecting && breakdown.length > 0 && (
-                                <BreakdownToggle expanded={expanded} onClick={() => toggleExpanded(t.id)} />
-                              )}
-                            </div>
-                            {!selection.selecting && expanded && breakdown.length > 0 && <TransactionBreakdown items={breakdown} />}
-                          </div>
-                        );
-                      }
-
-                      const transfer = e.transfer;
-                      const isOutgoing = transfer.fromAccountId === account.id;
-                      const otherAccount = accounts.find((a) => a.id === (isOutgoing ? transfer.toAccountId : transfer.fromAccountId));
-                      const transferBalanceAfter = accountBalances.get(`transfer:${transfer.id}`);
+                  <p className={` tabular-nums ${text.muted}`}>
+                    {dayNet(items) >= 0 ? "＋" : "－"}
+                    {formatCurrency(Math.abs(dayNet(items)))}
+                  </p>
+                </div>
+                <ListCard appearance="paper">
+                  {items.map((e) => {
+                    if (e.kind === "tx") {
+                      const t = e.tx;
+                      const category = categoryById(categories, t.categoryId);
+                      const isIncome = category?.kind === "收入";
+                      const breakdown = t.breakdown ?? [];
+                      const expanded = expandedIds.has(t.id);
+                      // 這一頁本身就是這個帳戶的明細，不用再標帳戶名稱——只標「這筆
+                      // 記完之後」這個帳戶變成多少。
+                      const balanceAfter = accountBalances.get(`tx:${t.id}`);
                       return (
-                        // 轉帳列跟支出／收入列的區隔只靠標題前面那個「轉帳」標籤跟金額的
-                        // 顏色——左邊的豎條跟整列的淡紫底拿掉了，它們在一條依日期排的流水
-                        // 裡太重，每隔幾列就橫插一條色帶，反而是色帶在搶視線而不是內容。
-                        <button
-                          key={transfer.id}
-                          type="button"
-                          disabled={selection.selecting}
-                          onClick={() => setTransferModal(transfer)}
-                          // 選取模式下轉帳列選不到（沒有分類、帳戶也不是同一個意思），
-                          // 淡掉表示「這幾列現在不參與」，而不是讓它看起來點了沒反應。
-                          className={`flex w-full items-center gap-3 px-3 py-3 text-left ${selection.selecting ? "opacity-40" : ""}`}
-                        >
-                          {/* 標題放備註、副標放「轉到／來自 哪個帳戶」——跟上面的交易列
+                        <div key={t.id}>
+                          <ListItem
+                            appearance="paper"
+                            role={selection.selecting ? "checkbox" : undefined}
+                            aria-checked={selection.selecting ? selection.selectedIds.has(t.id) : undefined}
+                            onClick={() => (selection.selecting ? selection.toggle(t.id) : setTxModal({ mode: "edit", transaction: t }))}
+                            trailing={!selection.selecting && breakdown.length > 0 ? <BreakdownToggle expanded={expanded} onClick={() => toggleExpanded(t.id)} /> : undefined}
+                          >
+                            {selection.selecting && <SelectionDot selected={selection.selectedIds.has(t.id)} />}
+                            <TransactionRowLabel
+                              appearance="paper"
+                              icon={category?.icon ?? ""}
+                              iconClassName={category ? categoryColorClass[category.color] : undefined}
+                              title={transactionDisplayName(t, categories)}
+                              subtitle={categoryPath(categories, t.categoryId)}
+                            />
+                            <div className="ex-paper-list__meta text-sm [.ex-paper-sublist--connected_&]:text-xs [.ex-paper-sublist--detail_&]:text-xs flex flex-col items-end">
+                              <span className={`tabular-nums font-bold text-[#4A3B7C] ${isIncome ? "text-[#2FAE82]" : ""}`}>
+                                {isIncome ? "＋" : "－"}
+                                {formatCurrency(t.amount)}
+                              </span>
+                              {balanceAfter !== undefined && <span className={`mt-0.5 tabular-nums ${text.faint}`}>餘額 {formatCurrency(balanceAfter)}</span>}
+                            </div>
+                          </ListItem>
+                          {!selection.selecting && expanded && breakdown.length > 0 && <TransactionBreakdown appearance="paper" items={breakdown} />}
+                        </div>
+                      );
+                    }
+
+                    const transfer = e.transfer;
+                    const isOutgoing = transfer.fromAccountId === account.id;
+                    const otherAccount = accounts.find((a) => a.id === (isOutgoing ? transfer.toAccountId : transfer.fromAccountId));
+                    const transferBalanceAfter = accountBalances.get(`transfer:${transfer.id}`);
+                    return (
+                      // 轉帳列跟支出／收入列的區隔只靠標題前面那個「轉帳」標籤跟金額的
+                      // 顏色——左邊的豎條跟整列的淡紫底拿掉了，它們在一條依日期排的流水
+                      // 裡太重，每隔幾列就橫插一條色帶，反而是色帶在搶視線而不是內容。
+                      <ListItem
+                        appearance="paper"
+                        key={transfer.id}
+                        disabled={selection.selecting}
+                        onClick={() => setTransferModal(transfer)}
+                      // 選取模式下轉帳列選不到（沒有分類、帳戶也不是同一個意思），
+                      // 淡掉表示「這幾列現在不參與」，而不是讓它看起來點了沒反應。
+                      >
+                        {/* 標題放備註、副標放「轉到／來自 哪個帳戶」——跟上面的交易列
                               一致（標題是這筆是什麼、副標是它歸在哪裡）。沒寫備註的話
                               標題就只剩那顆膠囊，不用再補「轉帳」兩個字跟它重複。 */}
-                          <TransactionRowLabel
-                            icon={ICON_PATHS.accountTransfer}
-                            title={
-                              <span className="flex items-center gap-1.5">
-                                {/* 純文字標籤，沒有底色也沒有圓角——字級字重跟旁邊的標題
+                        <TransactionRowLabel
+                          appearance="paper"
+                          icon={ICON_PATHS.accountTransfer}
+                          title={
+                            <span className="flex items-center gap-1.5">
+                              {/* 純文字標籤，沒有底色也沒有圓角——字級字重跟旁邊的標題
                                     一樣（text-sm font-medium，見 TransactionRowLabel），
                                     只有顏色不同。膠囊那種實心小方塊在一列裡太像一顆按鈕。 */}
-                                <span className="shrink-0 text-[#6F5FD6]">轉帳</span>
-                                {transfer.note && <span className="min-w-0 truncate">{transfer.note}</span>}
-                              </span>
-                            }
-                            subtitle={`${isOutgoing ? "轉到" : "來自"} ${otherAccount?.name ?? "（未知帳戶）"}`}
-                          />
-                          <div className="flex shrink-0 flex-col items-end">
-                            <span className="tabular-nums font-semibold text-[#6F5FD6]">
-                              {isOutgoing ? "－" : "＋"}
-                              {formatCurrency(transfer.amount)}
+                              <span className="shrink-0 text-[#9A82C8]">轉帳</span>
+                              {transfer.note && <span className="min-w-0 truncate">{transfer.note}</span>}
                             </span>
-                            {transferBalanceAfter !== undefined && (
-                              <span className={`mt-0.5 tabular-nums ${text.faint}`}>餘額 {formatCurrency(transferBalanceAfter)}</span>
-                            )}
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </CardBody>
-      </Card>
+                          }
+                          subtitle={`${isOutgoing ? "轉到" : "來自"} ${otherAccount?.name ?? "（未知帳戶）"}`}
+                        />
+                        <div className="ex-paper-list__meta text-sm [.ex-paper-sublist--connected_&]:text-xs [.ex-paper-sublist--detail_&]:text-xs flex flex-col items-end">
+                          <span className="tabular-nums font-bold text-[#9A82C8]">
+                            {isOutgoing ? "－" : "＋"}
+                            {formatCurrency(transfer.amount)}
+                          </span>
+                          {transferBalanceAfter !== undefined && (
+                            <span className={`mt-0.5 tabular-nums ${text.faint}`}>餘額 {formatCurrency(transferBalanceAfter)}</span>
+                          )}
+                        </div>
+                      </ListItem>
+                    );
+                  })}
+                </ListCard>
+              </div>
+            ))}
+          </div>
+        )}
+        </section>
+      </NotebookSheet>
     </div>
   );
 }

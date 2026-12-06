@@ -4,16 +4,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth-provider";
-import { FaIcon } from "@/components/expenses/fa-icon";
-import { IconAvatar } from "@/components/expenses/icon-avatar";
 import { ICON_PATHS } from "@/components/expenses/icon-paths";
 import { ConfirmModal } from "@/components/expenses/confirm-modal";
-import { Badge } from "@/components/expenses/button";
-import { ListCard } from "@/components/expenses/list-row";
-import { PageHeader } from "@/components/expenses/page-header";
-import { cardShadow, text } from "@/components/expenses/theme";
 import { TOOLS_REGISTRY } from "@/lib/tools-registry";
 import { AiSettingsSection } from "@/components/expenses/ai/ai-settings-section";
+import { IconAvatar } from "@/components/expenses/icon-avatar";
+import { text } from "@/components/expenses/theme";
+import { NotebookHeader, NotebookSection, NotebookSheet } from "@/components/expenses/notebook";
 
 interface SettingItem {
   href: string;
@@ -40,12 +37,6 @@ const GROUPS: { heading: string; items: SettingItem[] }[] = [
     items: [
       { href: "/tools/expenses/goals", label: "存錢目標", desc: "設定目標、追蹤進度", icon: ICON_PATHS.settingGoals },
       { href: "/tools/expenses/recurring", label: "固定收支", desc: "設定重複收支或轉帳，到期後再確認入帳", icon: ICON_PATHS.settingRecurring },
-    ],
-  },
-  {
-    heading: "匯出／匯入紀錄",
-    items: [
-      { href: "/tools/expenses/more/data", label: "匯出／匯入資料", desc: "消費紀錄、分類、預算設定的 CSV", icon: ICON_PATHS.settingExport },
     ],
   },
 ];
@@ -104,128 +95,91 @@ export function MoreView({
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <PageHeader flush title="設定" />
+    <div className="ex-settings">
+      <NotebookHeader scene title="設定" />
 
-      <div className="flex flex-col gap-5">
+      <NotebookSheet>
         {GROUPS.map((group) => (
-          <div key={group.heading}>
-            <p className={`mb-2 px-1 ${text.label}`}>{group.heading}</p>
-            <ListCard>
-              {group.items.map((item) => (
-                <Link key={item.href} href={item.href} className="flex items-center gap-3 px-4 py-3.5 active:bg-[#F3EFFC]">
-                  {/* 跟明細、存錢目標那些清單列用同一個元件（尺寸統一收在 IconAvatar 裡），
-                      只是 plain：不墊底色方塊，圖直接放在白底上（圖本身是去背的）。 */}
-                  <IconAvatar icon={item.icon} plain />
-                  <span className="min-w-0 flex-1">
-                    <span className={`block ${text.body}`}>{item.label}</span>
-                    <span className={`block ${text.muted}`}>{item.desc}</span>
-                  </span>
+          <NotebookSection appearance="bookmark" key={group.heading} title={group.heading}>
+            {group.items.map((item) => (
+              <Link key={item.href} href={item.href} className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3 max-[360px]:px-2">
+                <IconAvatar className="bg-cat-a-bg text-cat-a-fg" icon={item.icon} />
+                <span className="ex-notebook-row__copy">
+                  <span className={`ex-notebook-row__title ${text.rowTitle}`}>{item.label}</span>
+                  <span className="ex-notebook-row__description mt-1 text-xs font-normal">{item.desc}</span>
                   {item.href === "/tools/expenses/recurring" && pendingCount > 0 && (
-                    <Badge tone="negative">{pendingCount} 筆待確認</Badge>
+                    <span className="ex-notebook-count py-0.75 px-1.75 max-[360px]:px-1.25 [.ex-notebook-row__copy_>_&]:mt-1.5 text-xs font-normal ex-notebook-count--notice">{pendingCount} 筆待確認</span>
                   )}
-                  <span aria-hidden className="text-[#C7BFE6]">
-                    ›
-                  </span>
-                </Link>
-              ))}
-            </ListCard>
-          </div>
+                </span>
+                <span aria-hidden="true" className="ex-notebook-row__chevron text-2xl font-normal">›</span>
+              </Link>
+            ))}
+          </NotebookSection>
         ))}
 
-        {/* AI 記帳：緊接在上面那幾組功能入口後面——它是一個可以開關的附加功能，跟那幾組
-            「記帳本的設定」是同一層；放到帳號／清除資料後面會像是系統層級的東西。 */}
         <AiSettingsSection initialEnabled={aiEnabled} draftCount={aiDraftCount} />
 
-        {/* 最近刪除接在記帳本自己的設定後面、「其他小工具」之前：它講的還是這個工具裡的
-            資料，跟「跳去別的工具」不是同一件事。垃圾桶是空的時候整區不顯示，不要讓一個
-            平常用不到的東西天天佔版面。 */}
-        {trashCount > 0 && (
-          <div>
-            <p className={`mb-2 px-1 ${text.label}`}>最近刪除</p>
-            <ListCard>
-              {/* 跟上面那幾組功能入口一樣是 <Link>（圖示＋標題／說明＋›），只是右邊多一個
-                  件數。本來這一列是開彈窗的 <button>，右邊卻掛著代表「會換頁」的 ›——
-                  同一張卡裡兩種行為卻同一種長相。 */}
-              <Link href="/tools/expenses/more/trash" className="flex w-full items-center gap-3 px-4 py-3.5 text-left active:bg-[#F3EFFC]">
-                <IconAvatar icon={ICON_PATHS.settingTrash} plain />
-                <span className="min-w-0 flex-1">
-                  <span className={`block ${text.body}`}>已刪除的項目</span>
-                  <span className={`block ${text.muted}`}>還原誤刪的紀錄，或永久清掉</span>
-                </span>
-                <span className="shrink-0 rounded-full bg-[#F3EFFC] px-2 py-0.5 text-xs font-semibold tabular-nums text-[#6F5FD6]">
-                  {trashCount}
-                </span>
-                <span className={text.faint}>›</span>
-              </Link>
-            </ListCard>
-          </div>
-        )}
-
-        {/* 其他小工具——比照搭乘車設定頁同名區塊：列出這個帳號有權限、而且不是現在這個
-            工具的項目，點了直接跳過去。清單是 TOOLS_REGISTRY（純靜態資料），不用另外打 API。
-            擺在整頁最後面那幾區之前：上面全部都是「記帳本自己的設定」，這一塊是離開
-            記帳本去別的工具，夾在中間會把同一類的設定切成兩半。 */}
-        {otherTools.length > 0 && (
-          <div>
-            <p className={`mb-2 px-1 ${text.label}`}>其他小工具</p>
-            <ListCard>
-              {otherTools.map((tool) => (
-                <Link key={tool.toolId} href={tool.href} className="flex items-center gap-3 px-4 py-3.5 active:bg-[#F3EFFC]">
-                  {/* 跟上面「分類、預算與帳戶」那幾列同一種長相：IconAvatar plain 的幾何
-                      （40px、rounded-xl、內緣 4px），**沒有底色方塊**——圖本身是去背的，
-                      墊一層淡紫只會讓這一區跟同一頁其他列長得不一樣。
-                      線條圖示墊在底下是給「路徑先填好、圖還沒補上」的工具用的：CSS
-                      background 404 時什麼都不畫、露出底下那顆，不像 <img> 會留一個破圖。 */}
-                  <span className="relative grid size-10 shrink-0 place-items-center rounded-xl">
-                    <FaIcon icon={tool.faIcon ?? "shapes"} size={16} className="text-[#6F5FD6]" />
-                    {tool.iconImage && (
-                      <span
-                        aria-hidden
-                        className="absolute inset-1 bg-contain bg-center bg-no-repeat"
-                        style={{ backgroundImage: `url("${tool.iconImage}")` }}
-                      />
-                    )}
-                  </span>
-                  <span className={`min-w-0 flex-1 ${text.body}`}>{tool.name}</span>
-                  <span aria-hidden className="text-[#C7BFE6]">
-                    ›
-                  </span>
-                </Link>
-              ))}
-            </ListCard>
-          </div>
-        )}
-
-        <div>
-          <p className={`mb-2 px-1 ${text.label}`}>帳號</p>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className={`w-full rounded-2xl border border-[#ECE4FA] bg-white px-4 py-3 text-center text-sm font-medium text-[#4A3B7C] ${cardShadow}`}
-          >
-            登出
-          </button>
-        </div>
-
-        {/* 清除資料沒有還原機制，所以獨立成一區、文字用警示色，而且兩顆都要打字確認過
-            才會真的送出（見 ConfirmModal 的 requireText）。 */}
-        <div>
-          <p className={`mb-2 px-1 ${text.label}`}>清除資料</p>
-          <ListCard>
-            <button type="button" onClick={() => setResetScope("records")} className="px-4 py-3.5 text-left active:bg-[#FDEEF0]">
-              <span className="block text-sm font-medium text-[#D1517E]">清除所有交易與轉帳</span>
-              <span className={`block ${text.muted}`}>只刪交易與轉帳，分類、帳戶、目標都保留</span>
-            </button>
-            <button type="button" onClick={() => setResetScope("all")} className="px-4 py-3.5 text-left active:bg-[#FDEEF0]">
-              <span className="block text-sm font-medium text-[#D1517E]">清除全部資料</span>
-              <span className={`block ${text.muted}`}>
-                連自己加的分類、帳戶、類型、目標、固定收支、預算一起清空（預設的不會刪）。養成進度預設保留，可以在確認時一併清除
+        <NotebookSection appearance="bookmark" title="資料管理">
+          <Link href="/tools/expenses/more/data" className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3 max-[360px]:px-2">
+            <IconAvatar className="bg-cat-a-bg text-cat-a-fg" icon={ICON_PATHS.settingExport} />
+            <span className="ex-notebook-row__copy">
+              <span className={`ex-notebook-row__title ${text.rowTitle}`}>匯出／匯入資料</span>
+              <span className="ex-notebook-row__description mt-1 text-xs font-normal">消費紀錄、分類、預算設定的 CSV</span>
+            </span>
+            <span aria-hidden="true" className="ex-notebook-row__chevron text-2xl font-normal">›</span>
+          </Link>
+          {trashCount > 0 && (
+            <Link href="/tools/expenses/more/trash" className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3 max-[360px]:px-2">
+              <IconAvatar className="bg-cat-a-bg text-cat-a-fg" icon={ICON_PATHS.settingTrash} />
+              <span className="ex-notebook-row__copy">
+                <span className={`ex-notebook-row__title ${text.rowTitle}`}>最近刪除</span>
+                <span className="ex-notebook-row__description mt-1 text-xs font-normal">還原誤刪的紀錄，或永久清掉</span>
               </span>
-            </button>
-          </ListCard>
-        </div>
-      </div>
+              <span className="ex-notebook-count py-0.75 px-1.75 max-[360px]:px-1.25 [.ex-notebook-row__copy_>_&]:mt-1.5 text-xs font-normal">{trashCount}</span>
+              <span aria-hidden="true" className="ex-notebook-row__chevron text-2xl font-normal">›</span>
+            </Link>
+          )}
+        </NotebookSection>
+
+        {otherTools.length > 0 && (
+          <NotebookSection appearance="bookmark" title="其他小工具">
+            {otherTools.map((tool) => (
+              <Link key={tool.toolId} href={tool.href} className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3 max-[360px]:px-2">
+                <IconAvatar className="bg-cat-a-bg text-cat-a-fg" icon={tool.iconImage ?? ICON_PATHS.navSettings} />
+                <span className="ex-notebook-row__copy">
+                  <span className={`ex-notebook-row__title ${text.rowTitle}`}>{tool.name}</span>
+                </span>
+                <span aria-hidden="true" className="ex-notebook-row__chevron text-2xl font-normal">›</span>
+              </Link>
+            ))}
+          </NotebookSection>
+        )}
+
+        <NotebookSection appearance="bookmark" title="帳號">
+          <button type="button" onClick={handleLogout} className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3 max-[360px]:px-2">
+            <IconAvatar className="bg-cat-a-bg text-cat-a-fg" icon={ICON_PATHS.settingLogout} />
+            <span className="ex-notebook-row__copy">
+              <span className={`ex-notebook-row__title ${text.rowTitle}`}>登出</span>
+            </span>
+            <span aria-hidden="true" className="ex-notebook-row__chevron text-2xl font-normal">›</span>
+          </button>
+        </NotebookSection>
+
+        <NotebookSection appearance="bookmark" title="清除資料" danger>
+          <button type="button" onClick={() => setResetScope("records")} className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3 max-[360px]:px-2">
+            <span className="ex-notebook-row__copy">
+              <span className={`ex-notebook-row__title ${text.rowTitle}`}>清除所有交易與轉帳</span>
+              <span className="ex-notebook-row__description mt-1 text-xs font-normal">只刪交易與轉帳，分類、帳戶、目標都保留</span>
+            </span>
+          </button>
+          <button type="button" onClick={() => setResetScope("all")} className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3 max-[360px]:px-2">
+            <span className="ex-notebook-row__copy">
+              <span className={`ex-notebook-row__title ${text.rowTitle}`}>清除全部資料</span>
+              <span className="ex-notebook-row__description mt-1 text-xs font-normal">清除自訂分類、帳戶、類型、目標、固定收支與預算。系統預設資料保留；養成進度預設保留，可於確認時一併清除。</span>
+            </span>
+          </button>
+        </NotebookSection>
+      </NotebookSheet>
 
       <ConfirmModal
         open={resetScope !== null}

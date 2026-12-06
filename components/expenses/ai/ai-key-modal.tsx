@@ -39,7 +39,7 @@ function AiKeyModalBody({ open, onClose }: { open: boolean; onClose: () => void 
                 clear();
                 setDraft("");
               }}
-              className="text-xs font-medium text-[#D1517E]"
+              className="text-xs  text-[#D1517E]"
             >
               清除金鑰
             </button>
@@ -84,7 +84,7 @@ function AiKeyModalBody({ open, onClose }: { open: boolean; onClose: () => void 
             spellCheck={false}
             className={`${fieldInputClass} min-w-0 flex-1 font-mono`}
           />
-          <button type="button" onClick={() => setReveal((v) => !v)} className="shrink-0 text-xs font-medium text-[#6F5FD6]">
+          <button type="button" onClick={() => setReveal((v) => !v)} className="shrink-0 text-xs  text-[#9A82C8]">
             {reveal ? "隱藏" : "顯示"}
           </button>
         </div>
@@ -92,13 +92,13 @@ function AiKeyModalBody({ open, onClose }: { open: boolean; onClose: () => void 
 
       <ul className={`flex list-disc flex-col gap-1.5 pl-4 ${text.faint} leading-relaxed`}>
         <li>
-          金鑰只存在<span className="font-semibold text-[#4A3B7C]">這台裝置的瀏覽器</span>
+          金鑰只存在<span className="font-bold text-[#4A3B7C]">這台裝置的瀏覽器</span>
           ，每次用到 AI 時才隨請求送出，伺服器不會留。換裝置或清掉瀏覽器資料要重貼一次。
         </li>
         <li>費用直接算在你自己的 OpenAI 帳戶上，這個工具不會另外收費。</li>
         <li>
           還沒有金鑰？到{" "}
-          <a href="https://platform.openai.com/api-keys" target="_blank" rel="noreferrer" className="font-medium text-[#6F5FD6] underline">
+          <a href="https://platform.openai.com/api-keys" target="_blank" rel="noreferrer" className=" text-[#9A82C8] underline">
             OpenAI API Keys
           </a>{" "}
           建立一組，記得確認帳戶還有可用額度。
@@ -108,7 +108,7 @@ function AiKeyModalBody({ open, onClose }: { open: boolean; onClose: () => void 
 
       {/* 現在還沒接真模型，講清楚比讓人貼了金鑰之後才發現沒用好。 */}
       <p className={`rounded-2xl bg-[#F9F7FE] px-4 py-3 ${text.muted} leading-relaxed`}>
-        目前還在接模型，先用<span className="font-semibold text-[#4A3B7C]">模擬解析</span>
+        目前還在接模型，先用<span className="font-bold text-[#4A3B7C]">模擬解析</span>
         跑整套流程——不用貼金鑰也能直接試，解析出來的結果一樣會進待確認區。
       </p>
     </Modal>

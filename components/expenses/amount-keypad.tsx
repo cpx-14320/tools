@@ -52,8 +52,8 @@ function KeyButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`grid h-12 place-items-center rounded-2xl text-lg font-semibold transition-colors disabled:opacity-40 ${
-        tone === "eq" ? "text-white" : tone === "op" ? "bg-[#F3EFFC] text-[#6F5FD6]" : "border border-[#ECE4FA] bg-white text-[#4A3B7C]"
+      className={`grid h-12 place-items-center rounded-2xl text-lg font-bold transition-colors disabled:opacity-40 ${
+        tone === "eq" ? "text-white" : tone === "op" ? "bg-[#F3EFFC] text-[#9A82C8]" : "border border-[#ECE4FA] bg-white text-[#4A3B7C]"
       }`}
       style={tone === "eq" ? { background: gradient.primary } : undefined}
     >
@@ -120,7 +120,7 @@ export function AmountKeypad({
   return (
     <div>
       {label && (
-        <p className="mb-1 truncate text-xs font-medium text-[#9C94C4]">
+        <p className="mb-1 truncate text-xs  text-[#9C94C4]">
           {label}
           {required && <RequiredMark />}
         </p>
@@ -136,7 +136,7 @@ export function AmountKeypad({
           )}
           <span className="truncate text-3xl font-bold tabular-nums text-[#4A3B7C]">{expr || "0"}</span>
         </span>
-        <button type="button" onClick={pressBackspace} aria-label="刪除一位數" className="shrink-0 text-lg text-[#9C94C4] hover:text-[#6F5FD6]">
+        <button type="button" onClick={pressBackspace} aria-label="刪除一位數" className="shrink-0 text-lg text-[#9C94C4] hover:text-[#9A82C8]">
           ⌫
         </button>
       </div>

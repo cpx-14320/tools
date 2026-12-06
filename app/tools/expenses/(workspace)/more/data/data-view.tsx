@@ -5,6 +5,8 @@ import { Card, CardBody } from "@/components/expenses/card";
 import { Button, ButtonLink, SegmentedControl } from "@/components/expenses/button";
 import { PageHeader } from "@/components/expenses/page-header";
 import { DateField } from "@/components/expenses/date-field";
+import { NotebookSheet, NotebookSection, NotebookIcon } from "@/components/expenses/notebook";
+import { ICON_PATHS } from "@/components/expenses/icon-paths";
 import { text } from "@/components/expenses/theme";
 import {
   transactionsToCSV,
@@ -119,8 +121,9 @@ export function DataView({
   const [categories, setCategories] = useState<CategoryDTO[]>(initialCategories);
 
   return (
-    <div>
+    <div className="ex-notebook-page ex-notebook-data flex flex-col gap-4">
       <PageHeader
+        flush
         title="匯出／匯入資料"
         help={
           <>
@@ -144,13 +147,13 @@ export function DataView({
 
             <p className={text.sectionHeading}>重複匯入會怎樣</p>
             <p className={`${text.muted} leading-relaxed`}>
-              <span className="font-semibold text-[#4A3B7C]">消費紀錄</span>：日期、分類、金額、備註、明細、帳戶全都一樣的會被當成已經有了，自動略過，所以同一份檔案重匯兩次不會變成兩筆。
+              <span className="font-bold text-[#4A3B7C]">消費紀錄</span>：日期、分類、金額、備註、明細、帳戶全都一樣的會被當成已經有了，自動略過，所以同一份檔案重匯兩次不會變成兩筆。
             </p>
             <p className={`${text.muted} leading-relaxed`}>
-              <span className="font-semibold text-[#4A3B7C]">收支分類</span>：同名的分類會跳過不建。
+              <span className="font-bold text-[#4A3B7C]">收支分類</span>：同名的分類會跳過不建。
             </p>
             <p className={`${text.muted} leading-relaxed`}>
-              <span className="font-semibold text-[#4A3B7C]">預算設定</span>：同一個「分類＋生效月份」是覆蓋舊的，不會變成兩筆。
+              <span className="font-bold text-[#4A3B7C]">預算設定</span>：同一個「分類＋生效月份」是覆蓋舊的，不會變成兩筆。
             </p>
 
             <p className={`${text.faint} leading-relaxed`}>
@@ -160,23 +163,19 @@ export function DataView({
         }
       />
 
-      {/* 跟報表頁的「支出／收入／結餘／資產」同一顆 SegmentedControl、同一種排法
-          （分頁靠左、附帶的另一組選項靠右，同一列）：這一頁本來是「匯出／匯入」一整排
-          滿版膠囊、底下再疊一排外框膠囊選資料種類，兩層一上一下，比報表頁多佔一截高度，
-          樣式也跟記帳本其他分頁切換對不起來。併成一列之後「匯出／匯入」在左（這一頁的
-          主要模式），「資料種類」在右，跟報表頁「分頁在左、跟誰比在右」同一個分法。
-          兩組都用 size="xs"：兩組加起來要擠進同一列，預設尺寸的左右內距會讓六個字的
-          「消費紀錄」那組在手機寬度上跟左邊擠在一起。 */}
-      <div className="mb-4 flex items-center justify-between gap-2">
-        <SegmentedControl size="xs" activeTone="solid" value={mode} onChange={setMode} options={MODES} />
-        <SegmentedControl size="xs" activeTone="solid" value={kind} onChange={setKind} options={KINDS} />
-      </div>
+      <SegmentedControl className="self-start" value={mode} onChange={setMode} options={MODES} />
+      <NotebookSheet>
+        {/* 資料種類維持紙張內，主模式沿用頁面共用膠囊切換，放在紙張上方。 */}
+        <div className="ex-notebook-data-controls">
+          <SegmentedControl className="ex-notebook-data-kinds" fullWidth size="xs" value={kind} onChange={setKind} options={KINDS} />
+        </div>
 
-      {mode === "export" ? (
-        <ExportPanel kind={kind} categories={categories} accounts={accounts} transactions={transactions} budgetRules={budgetRules} />
-      ) : (
-        <ImportPanel key={kind} kind={kind} categories={categories} accounts={accounts} onCategoriesChange={setCategories} />
-      )}
+        {mode === "export" ? (
+          <ExportPanel kind={kind} categories={categories} accounts={accounts} transactions={transactions} budgetRules={budgetRules} />
+        ) : (
+          <ImportPanel key={kind} kind={kind} categories={categories} accounts={accounts} onCategoriesChange={setCategories} />
+        )}
+      </NotebookSheet>
     </div>
   );
 }
@@ -248,56 +247,42 @@ function ExportPanel({
   const count = kind === "transactions" ? rows.length : kind === "categories" ? categories.length : budgetRules.length;
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* 完整備份：三份檔案一次下載，省得自己切三次分頁、也不會漏掉其中一份。
-          一次觸發多個下載，瀏覽器可能會問「是否允許下載多個檔案」，這是正常的。 */}
-      <Card>
-        <CardBody className="flex flex-col items-start gap-3">
-          <div>
-            <p className={text.body}>完整備份</p>
-            <p className={`mt-0.5 ${text.faint}`}>一次下載收支分類、預算設定、全部消費紀錄共 3 個檔案</p>
-          </div>
-          {/* items-start＋按鈕自己的 inline-flex：不加的話 flex 直欄的 stretch 會把按鈕
-              拉成整張卡片的寬度，一顆只有六個字的按鈕佔滿一整列看起來像一塊色條。 */}
-          <Button onClick={handleFullBackup}>下載完整備份</Button>
-        </CardBody>
-      </Card>
-
-      <Card>
+    <div className="ex-notebook-data-panels">
+      <NotebookSection appearance="bookmark" title={kind === "transactions" ? "選擇匯出期間" : "匯出資料"} icon={ICON_PATHS.settingCategories}>
         <CardBody className="flex flex-col items-start gap-4">
           {kind === "transactions" && (
-            <div className="grid w-full grid-cols-2 gap-3">
+            <div className="ex-notebook-data-dates">
               <label className="flex flex-col gap-1.5">
-                <span className={`font-medium ${text.muted}`}>起始月份</span>
+                <span className={` ${text.muted}`}>起始月份</span>
                 <DateField value={start} onChange={setStartOverride} granularity="month" />
               </label>
               <label className="flex flex-col gap-1.5">
-                <span className={`font-medium ${text.muted}`}>結束月份</span>
+                <span className={` ${text.muted}`}>結束月份</span>
                 <DateField value={end} onChange={setEndOverride} granularity="month" />
               </label>
             </div>
           )}
 
-          <div className="w-full rounded-xl bg-[#F9F7FE] p-4">
+          <div className="ex-notebook-data-summary py-3.5">
             {kind === "transactions" && (
               <>
                 <p className={text.muted}>
                   {rangeStart} ～ {rangeEnd}
                 </p>
                 <p className="mt-1 text-sm text-[#4A3B7C]">
-                  共 <span className="font-semibold tabular-nums">{rows.length}</span> 筆，合計{" "}
-                  <span className="font-semibold tabular-nums">{formatCurrency(total)}</span>
+                  共 <span className="font-bold tabular-nums">{rows.length}</span> 筆，合計{" "}
+                  <span className="font-bold tabular-nums">{formatCurrency(total)}</span>
                 </p>
               </>
             )}
             {kind === "categories" && (
               <p className="text-sm text-[#4A3B7C]">
-                共 <span className="font-semibold tabular-nums">{categories.length}</span> 個分類（含子項目）
+                共 <span className="font-bold tabular-nums">{categories.length}</span> 個分類（含子項目）
               </p>
             )}
             {kind === "budgets" && (
               <p className="text-sm text-[#4A3B7C]">
-                共 <span className="font-semibold tabular-nums">{budgetRules.length}</span> 筆預算調整紀錄
+                共 <span className="font-bold tabular-nums">{budgetRules.length}</span> 筆預算調整紀錄
               </p>
             )}
             <p className={`mt-1 ${text.faint}`}>{FIELD_HINT[kind]}</p>
@@ -308,7 +293,20 @@ function ExportPanel({
           </Button>
           {count === 0 && <p className={text.muted}>目前沒有可以匯出的資料</p>}
         </CardBody>
-      </Card>
+      </NotebookSection>
+
+      {/* 完整備份：三份檔案一次下載，省得自己切三次分頁、也不會漏掉其中一份。
+          一次觸發多個下載，瀏覽器可能會問「是否允許下載多個檔案」，這是正常的。 */}
+      <NotebookSection appearance="bookmark" title="完整備份" icon={ICON_PATHS.settingExport}>
+        <CardBody className="flex flex-col items-start gap-3">
+          <div>
+            <p className={`mt-0.5 ${text.faint}`}>一次下載收支分類、預算設定、全部消費紀錄共 3 個檔案</p>
+          </div>
+          {/* items-start＋按鈕自己的 inline-flex：不加的話 flex 直欄的 stretch 會把按鈕
+              拉成整張卡片的寬度，一顆只有六個字的按鈕佔滿一整列看起來像一塊色條。 */}
+          <Button onClick={handleFullBackup}>下載完整備份</Button>
+        </CardBody>
+      </NotebookSection>
     </div>
   );
 }
@@ -475,21 +473,21 @@ function ImportPanel({
   if (stage === "preview") {
     return (
       <div className="flex flex-col gap-4">
-        <Card>
+        <Card appearance="notebook">
           <CardBody>
             <p className={`truncate ${text.body}`}>{fileName}</p>
             <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
               <p className="text-[#4A3B7C]">
-                可匯入 <span className="font-semibold text-[#2FAE82]">{validCount}</span> {unitLabel}
+                可匯入 <span className="font-bold text-[#2FAE82]">{validCount}</span> {unitLabel}
               </p>
               {skipped.length > 0 && (
                 <p className="text-[#4A3B7C]">
-                  已經有了 <span className="font-semibold text-[#9C94C4]">{skipped.length}</span> 列
+                  已經有了 <span className="font-bold text-[#9C94C4]">{skipped.length}</span> 列
                 </p>
               )}
               {problems.length > 0 && (
                 <p className="text-[#4A3B7C]">
-                  有問題 <span className="font-semibold text-[#D1517E]">{problems.length}</span> 列
+                  有問題 <span className="font-bold text-[#D1517E]">{problems.length}</span> 列
                 </p>
               )}
             </div>
@@ -497,13 +495,13 @@ function ImportPanel({
         </Card>
 
         {problems.length > 0 && (
-          <Card>
+          <Card appearance="notebook">
             <CardBody>
-              <p className="text-sm font-semibold text-[#D1517E]">以下列無法匯入。請依各列提示修正檔案後重試。</p>
+              <p className="text-sm font-bold text-[#D1517E]">以下列無法匯入。請依各列提示修正檔案後重試。</p>
               <ul className="mt-2 flex flex-col divide-y divide-[#F2EEFA]">
                 {problems.map((r) => (
                   <li key={r.row} className="py-2 text-sm text-[#4A3B7C]">
-                    <span className="font-medium">第 {r.row} 列</span>
+                    <span className="">第 {r.row} 列</span>
                     <span className={text.muted}>　{r.error}</span>
                   </li>
                 ))}
@@ -515,7 +513,7 @@ function ImportPanel({
         {/* 已經有的那些另外列一張淡色的卡，不用紅字——這是正常結果，不是要使用者處理
             的問題。列數多的時候只給總數，不用把一整排「已經有了」攤開佔滿畫面。 */}
         {skipped.length > 0 && (
-          <Card>
+          <Card appearance="notebook">
             <CardBody>
               <p className={text.body}>有 {skipped.length} 列系統裡已經有了，會自動略過</p>
               <p className={`mt-1 ${text.faint}`}>{skipped.slice(0, 8).map((r) => r.error).join("、")}{skipped.length > 8 ? " …" : ""}</p>
@@ -523,7 +521,7 @@ function ImportPanel({
           </Card>
         )}
 
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           <Button variant="secondary" onClick={reset}>
             重新選擇
           </Button>
@@ -537,13 +535,13 @@ function ImportPanel({
 
   if (stage === "done") {
     return (
-      <Card>
+      <Card appearance="notebook">
         <CardBody className="flex flex-col items-start gap-3">
           <p className={text.body}>
             已匯入 {importedCount} {unitLabel}
           </p>
           {duplicateCount > 0 && <p className={text.faint}>其中 {duplicateCount} 筆與現有紀錄完全相同，已自動略過</p>}
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             <Button variant="secondary" onClick={reset}>
               再匯入一次
             </Button>
@@ -555,23 +553,23 @@ function ImportPanel({
   }
 
   return (
-    <Card>
+    <NotebookSection appearance="bookmark" title="選擇 CSV 檔案">
       {/* items-start＋靠左：這張卡是「準備要做一件事」的說明，不是成果頁。置中又配
           一顆大圖示會讓它看起來像空狀態插圖，而且說明文字一置中就很難掃讀。 */}
       <CardBody className="flex flex-col items-start gap-4">
-        <div>
-          <p className={text.body}>選擇 CSV 檔案</p>
-          <div className={`mt-1 flex flex-col gap-0.5 ${text.faint}`}>
+        <div className="ex-notebook-import-intro">
+          <NotebookIcon src={ICON_PATHS.settingImport} />
+          <ol className="ex-notebook-import-hints mt-4 pl-4.5 text-xs [&>li::marker]:font-bold">
             {FORMAT_HINT[kind].map((line) => (
-              <p key={line}>{line}</p>
+              <li key={line}>{line}</li>
             ))}
-          </div>
+          </ol>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-3">
           <Button onClick={() => fileRef.current?.click()}>選擇檔案</Button>
           {/* 還沒有任何資料時，先下載範本在試算表裡排好再匯入，比在手機上一個一個
               點彈窗建立快得多；範本裡的範例列可以直接改成自己的資料。 */}
-          <button type="button" onClick={handleDownloadTemplate} className="text-xs font-medium text-[#6F5FD6] hover:underline">
+          <button type="button" onClick={handleDownloadTemplate} className="text-xs  text-[#9A82C8] hover:underline">
             下載範本 CSV
           </button>
         </div>
@@ -587,6 +585,6 @@ function ImportPanel({
         />
         {parseError && <p className="text-sm text-[#D1517E]">{parseError}</p>}
       </CardBody>
-    </Card>
+    </NotebookSection>
   );
 }

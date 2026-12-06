@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { activeSolid } from "./theme";
+import { activeSolid, modalAccent } from "./theme";
 
 /** 日期選擇器共用的那一套月曆零件——單日選擇（DatePickerModal）跟區間選擇
  *  （DateRangePickerModal）本來各自複製了一份一模一樣的常數、日期算式、年份格、
@@ -97,7 +97,7 @@ export function MonthGrid({
   return (
     <>
       <div className="flex w-full items-center justify-center gap-1.5">
-        <button type="button" onClick={onSelectYear} className="rounded-full px-3 py-1 text-base font-semibold text-[#4A3B7C] hover:bg-[#EFEAFC]">
+        <button type="button" onClick={onSelectYear} className="rounded-full px-3 py-1 text-base font-medium text-[#4A3B7C] hover:bg-[#EFEAFC]">
           {year} ▾
         </button>
       </div>
@@ -112,7 +112,7 @@ export function MonthGrid({
               type="button"
               onClick={() => onSelectMonth(m)}
               className={`rounded-xl py-2.5 text-sm font-medium transition-colors ${
-                isSelected ? activeSolid : isCurrent ? "bg-[#EFEAFC] text-[#6F5FD6]" : "text-[#4A3B7C] hover:bg-[#EFEAFC]"
+                isSelected ? activeSolid : isCurrent ? `bg-[#EFEAFC] ${modalAccent.text}` : "text-[#4A3B7C] hover:bg-[#EFEAFC]"
               }`}
             >
               {label}
@@ -148,27 +148,27 @@ export function CalendarHeader({
         type="button"
         onClick={onPrev}
         aria-label="上個月"
-        className="grid size-8 shrink-0 place-items-center rounded-full text-[#6F5FD6] hover:bg-[#F3EFFC]"
+        className="grid size-8 shrink-0 place-items-center rounded-full text-[#9A82C8] hover:bg-[#F3EFFC]"
       >
         ‹
       </button>
       <div className="flex items-center gap-1">
-        <button type="button" onClick={onSelectYear} className="rounded-full px-2 py-1 text-base font-semibold text-[#4A3B7C] hover:bg-[#EFEAFC]">
+        <button type="button" onClick={onSelectYear} className="rounded-full px-2 py-1 text-base font-medium text-[#4A3B7C] hover:bg-[#EFEAFC]">
           {year}年
         </button>
         {onSelectMonth ? (
-          <button type="button" onClick={onSelectMonth} className="rounded-full px-2 py-1 text-base font-semibold text-[#4A3B7C] hover:bg-[#EFEAFC]">
+          <button type="button" onClick={onSelectMonth} className="rounded-full px-2 py-1 text-base font-medium text-[#4A3B7C] hover:bg-[#EFEAFC]">
             {month}月
           </button>
         ) : (
-          <span className="text-base font-semibold text-[#4A3B7C]">{month}月</span>
+          <span className="text-base font-medium text-[#4A3B7C]">{month}月</span>
         )}
       </div>
       <button
         type="button"
         onClick={onNext}
         aria-label="下個月"
-        className="grid size-8 shrink-0 place-items-center rounded-full text-[#6F5FD6] hover:bg-[#F3EFFC]"
+        className="grid size-8 shrink-0 place-items-center rounded-full text-[#9A82C8] hover:bg-[#F3EFFC]"
       >
         ›
       </button>
@@ -182,7 +182,7 @@ export function CalendarGrid({ year, month, renderDay }: { year: number; month: 
   return (
     <div className="grid w-full grid-cols-7 gap-y-1.5">
       {WEEKDAYS.map((w) => (
-        <span key={w} className="text-center text-xs font-medium text-[#B3ABD4]">
+        <span key={w} className="text-center text-xs font-medium text-[#9C94C4]">
           {w}
         </span>
       ))}
@@ -196,7 +196,7 @@ export function CalendarGrid({ year, month, renderDay }: { year: number; month: 
 /** 共用的「一天」圓鈕樣式——選中紫底白字（跟報表分頁、篩選膠囊同一個 activeSolid）、
  *  今天淡紫底紫字、其他則是一般字色。 */
 export function dayButtonClass({ selected, today }: { selected: boolean; today: boolean }): string {
-  return `mx-auto grid size-9 place-items-center rounded-full text-sm font-medium transition-colors ${
-    selected ? activeSolid : today ? "bg-[#EFEAFC] text-[#6F5FD6]" : "text-[#4A3B7C] hover:bg-[#EFEAFC]"
+  return `mx-auto grid size-9 place-items-center rounded-full text-sm  transition-colors ${
+    selected ? activeSolid : today ? `bg-[#EFEAFC] ${modalAccent.text}` : "text-[#4A3B7C] hover:bg-[#EFEAFC]"
   }`;
 }

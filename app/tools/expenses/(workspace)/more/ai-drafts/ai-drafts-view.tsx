@@ -129,7 +129,7 @@ export function AiDraftsView({ initialDrafts }: { initialDrafts: AiDraftDTO[] })
                     </span>
                   </span>
                   {unclassifiedItems(d).length > 0 && (
-                    <span className="shrink-0 rounded-full bg-[#FDF4E7] px-2 py-0.5 text-xs font-semibold text-[#9A7430]">待分類</span>
+                    <span className="shrink-0 rounded-full bg-[#FDF4E7] px-2 py-0.5 text-xs font-bold text-[#9A7430]">待分類</span>
                   )}
                   <span className={text.faint}>›</span>
                 </Link>

@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
-import { Badge, Button, ButtonLink, Card, CardBody, FaIcon, PageHeader, SectionLabel, ToolIcon } from "@/components/ui";
+import { Badge, Button, ButtonLink, Card, CardBody, FaIcon, NotebookHeader, NotebookSheet, SectionLabel, ToolIcon } from "@/components/ui";
+import { HubNotebookToolbar } from "@/components/hub-notebook-toolbar";
 import { TOOLS_REGISTRY } from "@/lib/tools-registry";
 import { GamebundleAccessCard } from "./gamebundle-access-card";
 
@@ -18,7 +19,7 @@ interface AdminUser {
  *
  *  **不用表格**：原本是一張 min-w-[520px] 的表，在 430px 的 App 外框裡只能橫向捲動
  *  （要勾第二個工具得先把表格往左推，而且欄位標題在最上面，捲下去就看不出那一欄是哪個
- *  工具）。每個工具一顆帶名字的膠囊，不管多窄都看得懂自己在勾什麼，工具變多也只是換行。
+ *  工具）。每個工具以彩色／灰階插畫呈現，名稱保留在提示與無障礙標籤，工具變多時自然換行。
  *
  *  **刪除走批次選取**：原本是每張卡右上角一顆垃圾桶、點了當場展開確認。要刪三個帳號就
  *  得重複三次「點垃圾桶 → 確認」，而且每一次都是一個無法復原的動作分開問。改成跟記帳本
@@ -34,6 +35,7 @@ export function AdminView() {
   const { user: me } = useAuth();
   const [users, setUsers] = useState<AdminUser[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
   // 畫面底部那則會自己消失的提示（存檔失敗、刪完幾個…）。
   const [notice, setNotice] = useState<{ text: string; tone: "ok" | "error" } | null>(null);
   // 哪些使用者的工具清單正在打 API 存檔，存檔中要把對應的膠囊 disable 掉，
@@ -105,7 +107,11 @@ export function AdminView() {
 
   const deletable = (users ?? []).filter((u) => u.id !== me?.id);
   const selected = deletable.filter((u) => selectedIds.has(u.id));
-  const allSelected = deletable.length > 0 && selected.length === deletable.length;
+  const search = query.trim().toLowerCase();
+  const visibleUsers = (users ?? []).filter((u) => `${u.name} ${u.username}`.toLowerCase().includes(search));
+  const visibleDeletable = visibleUsers.filter((u) => u.id !== me?.id);
+  const allSelected = visibleDeletable.length > 0 && visibleDeletable.every((u) => selectedIds.has(u.id));
+  const hiddenSelectedCount = selected.filter((u) => !visibleUsers.some((visible) => visible.id === u.id)).length;
 
   function toggleSelected(id: string) {
     setSelectedIds((prev) => {
@@ -152,163 +158,168 @@ export function AdminView() {
   return (
     // 選取模式時底部多一條操作列（fixed、不佔版面），所以內容要多留一截，
     // 不然最後一張卡會被蓋住。
-    <div className={`flex flex-1 flex-col gap-4 ${selecting ? "pb-20" : ""}`}>
-      <PageHeader title="管理後台" description="管理每個帳號能用哪些工具，或是刪除已註冊的帳號。" />
+    <div className={`hub-admin ${selecting ? "pb-20" : ""}`}>
+      <NotebookHeader title="管理後台" />
+      <NotebookSheet>
 
-      {/* 兩個數字擺在最上面：進這一頁最先想知道的就是「現在有幾個人」。 */}
-      {users && (
-        <div className="flex gap-2">
-          {[
-            { label: "已註冊帳號", value: users.length },
-            { label: "其中管理者", value: adminCount },
-          ].map((stat) => (
-            <div key={stat.label} className="flex-1 rounded-2xl border border-line bg-surface px-4 py-3">
-              <p className="text-xs text-muted">{stat.label}</p>
-              <p className="mt-0.5 text-xl font-bold tabular-nums text-ink">{stat.value}</p>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {loadError && (
-        <p className="flex items-center gap-2 rounded-xl bg-negative-soft px-3 py-2.5 text-xs font-medium text-negative">
-          <FaIcon icon="circle-exclamation" />
-          {loadError}
-        </p>
-      )}
-
-      {/* 聚會遊戲室的入口管制：這張卡管的是「還沒有帳號的人進不進得來」，
-          跟下面那一堆「這個帳號能用哪些工具」是兩件事，所以分開放。 */}
-      <GamebundleAccessCard />
-
-      {!users ? (
-        <Card>
-          <CardBody className="py-6 text-center text-xs text-muted">載入中…</CardBody>
-        </Card>
-      ) : (
-        <div>
-          <div className="mb-2 flex items-center justify-between gap-2 px-1">
-            <SectionLabel>帳號與工具權限</SectionLabel>
-            {/* 只有自己一個帳號時不給「選取」：唯一能選的對象是自己，而自己不能刪。 */}
-            {deletable.length > 0 && (
-              <button
-                type="button"
-                onClick={() => (selecting ? leaveSelecting() : setSelecting(true))}
-                className="-mt-2 shrink-0 rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-brand transition-colors hover:bg-surface-2"
-              >
-                {selecting ? "取消選取" : "選取"}
-              </button>
-            )}
+        {/* 兩個數字擺在最上面：進這一頁最先想知道的就是「現在有幾個人」。 */}
+        {users && (
+          <div className="hub-admin-stats">
+            {[
+              { label: "已註冊帳號", value: users.length },
+              { label: "其中管理者", value: adminCount },
+            ].map((stat) => (
+              <Card appearance="notebook" key={stat.label} className="hub-admin-stat">
+                <p className="text-xs text-muted">{stat.label}</p>
+                <p className="mt-0.5 text-xl font-bold tabular-nums text-ink">{stat.value}</p>
+              </Card>
+            ))}
           </div>
+        )}
 
-          <div className="flex flex-col gap-3">
-            {users.map((u) => {
-              const isSelf = u.id === me?.id;
-              const saving = savingIds.has(u.id);
-              const picked = selectedIds.has(u.id);
-              return (
-                <Card key={u.id} className={picked ? "border-brand" : ""}>
-                  <div className="flex items-center gap-3 px-4 py-3.5">
-                    {/* 選取模式時整列（頭像那一行）都是選取鈕，不是只有左邊那個小圈圈
-                        ——圈圈只有 24px，手指按不準。自己那一列不能刪，所以不給圈圈。 */}
-                    {selecting && !isSelf && (
-                      <span
-                        aria-hidden
-                        className={`grid size-6 shrink-0 place-items-center rounded-full border transition-colors ${
-                          picked ? "border-brand bg-brand text-white" : "border-line bg-surface text-transparent"
-                        }`}
-                      >
-                        <FaIcon icon="check" size={10} />
-                      </span>
-                    )}
-                    {!selecting && (
-                      // 沒有頭像圖，用名字的第一個字墊著。[...name] 而不是 slice(0,1)：
-                      // 中文、表情符號在 UTF-16 裡是兩個碼元，slice 會切出半個字。
-                      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-base font-bold text-brand">
-                        {[...u.name][0] ?? "?"}
-                      </span>
-                    )}
-                    {selecting && !isSelf ? (
-                      <button type="button" onClick={() => toggleSelected(u.id)} className="min-w-0 flex-1 text-left">
-                        <UserLabel user={u} />
-                      </button>
-                    ) : (
-                      <span className="min-w-0 flex-1">
-                        <UserLabel user={u} />
-                      </span>
-                    )}
-                    {/* 不能刪自己目前登入的帳號——與其放一顆按不動的刪除鍵，不如直接說
-                        這一列就是你自己。 */}
-                    {isSelf && <Badge tone="neutral">登入中</Badge>}
-                  </div>
+        {loadError && (
+          <p className="flex items-center gap-2 rounded-xl bg-negative-soft px-3 py-2.5 text-xs font-medium text-negative">
+            <FaIcon icon="circle-exclamation" />
+            {loadError}
+          </p>
+        )}
 
-                  <div className="border-t border-[#F2EEFA] px-4 py-3">
-                    <p className="mb-2 text-xs font-medium text-muted">
-                      可用工具
-                      {saving && <span className="ml-1.5 text-brand">儲存中…</span>}
-                    </p>
-                    {/* 只有圖示、不寫工具名：五個工具排成一列膠囊時，名字加起來會換成
-                        三行，整張卡大半都是重複的字。圖示本身就認得出是哪個工具，滑過去
-                        還有 title 可以確認。
-                        **名字沒有消失，只是不用看的**：每一顆的 aria-label 都是
-                        「<名字> 的 <工具> 權限」，讀螢幕軟體念得出來。 */}
-                    <div className="flex flex-wrap gap-2">
-                      {TOOLS_REGISTRY.map((tool) => {
-                        const on = u.tools.includes(tool.toolId);
-                        return (
-                          <label
-                            key={tool.toolId}
-                            title={`${tool.name}${on ? "（已開通）" : ""}`}
-                            className={`relative grid size-12 cursor-pointer place-items-center rounded-2xl border-2 transition-colors focus-within:ring-2 focus-within:ring-brand/40 ${
-                              on ? "border-brand bg-brand-soft" : "border-line bg-surface"
-                            } ${saving ? "pointer-events-none opacity-50" : ""}`}
-                          >
-                            {/* 底下是一顆真的勾選框（sr-only，看不到但還在），鍵盤、讀螢幕
-                                軟體、表單語意全部照原生的來，不是系統預設的藍色方框。 */}
-                            <input
-                              type="checkbox"
-                              checked={on}
-                              disabled={saving}
-                              onChange={() => toggleTool(u, tool.toolId)}
-                              aria-label={`${u.name} 的${tool.name}權限`}
-                              className="sr-only"
-                            />
-                            <ToolIcon tool={tool} size={40} tile={false} dim={!on} />
-                            {/* 右上角的勾：沒開通的那幾顆是灰階＋淡框，但「灰一點」在一排
-                                圖示裡不夠明確，開通的那幾顆補一個明確的記號。 */}
-                            {on && (
-                              <span aria-hidden className="absolute -right-1.5 -top-1.5 grid size-4 place-items-center rounded-full bg-brand text-white">
-                                <FaIcon icon="check" size={8} />
-                              </span>
-                            )}
-                          </label>
-                        );
-                      })}
+        {!users ? (
+          <Card appearance="notebook">
+            <CardBody className="py-6 text-center text-xs text-muted">載入中…</CardBody>
+          </Card>
+        ) : (
+          <section className="hub-admin-account-section" aria-label="帳號與工具權限">
+            <HubNotebookToolbar>
+              <div className="hub-admin-list-heading">
+                <SectionLabel appearance="notebook">帳號與工具權限</SectionLabel>
+                {/* 只有自己一個帳號時不給「選取」：唯一能選的對象是自己，而自己不能刪。 */}
+                {deletable.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => (selecting ? leaveSelecting() : setSelecting(true))}
+                    className="hub-admin-select-toggle"
+                  >
+                    {selecting ? "取消選取" : "選取"}
+                  </button>
+                )}
+              </div>
+              <label className="hub-admin-search">
+                <span className="sr-only">搜尋帳號</span>
+                <input type="search" className="hub-auth-input" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="搜尋名稱或帳號" />
+              </label>
+              {query && <p className="hub-notebook-row__description">顯示 {visibleUsers.length} / {users.length} 個帳號</p>}
+              {selecting && hiddenSelectedCount > 0 && <p className="hub-notebook-row__description">已選項目中有 {hiddenSelectedCount} 個不在目前搜尋結果</p>}
+            </HubNotebookToolbar>
+
+            {visibleUsers.length === 0 && <Card appearance="notebook"><CardBody className="text-sm text-muted">沒有符合搜尋條件的帳號。</CardBody></Card>}
+
+            <div className="flex flex-col gap-3">
+              {visibleUsers.map((u) => {
+                const isSelf = u.id === me?.id;
+                const saving = savingIds.has(u.id);
+                const picked = selectedIds.has(u.id);
+                return (
+                  <Card appearance="notebook" key={u.id} className={`hub-admin-user${picked ? " hub-admin-user--selected" : ""}`}>
+                    <div className="hub-admin-user__head">
+                      {/* 選取模式時整列（頭像那一行）都是選取鈕，不是只有左邊那個小圈圈
+                          ——圈圈只有 24px，手指按不準。自己那一列不能刪，所以不給圈圈。 */}
+                      {selecting && !isSelf && (
+                        <span
+                          aria-hidden
+                          className={`grid size-6 shrink-0 place-items-center rounded-full border transition-colors ${
+                            picked ? "border-brand bg-brand text-white" : "border-line bg-surface text-transparent"
+                          }`}
+                        >
+                          <FaIcon icon="check" size={10} />
+                        </span>
+                      )}
+                      {!selecting && (
+                        // 沒有頭像圖，用名字的第一個字墊著。[...name] 而不是 slice(0,1)：
+                        // 中文、表情符號在 UTF-16 裡是兩個碼元，slice 會切出半個字。
+                        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-base font-bold text-brand">
+                          {[...u.name][0] ?? "?"}
+                        </span>
+                      )}
+                      {selecting && !isSelf ? (
+                        <button type="button" aria-label={`選取 ${u.name}`} aria-pressed={picked} onClick={() => toggleSelected(u.id)} className="min-w-0 flex-1 text-left">
+                          <UserLabel user={u} />
+                        </button>
+                      ) : (
+                        <span className="min-w-0 flex-1">
+                          <UserLabel user={u} />
+                        </span>
+                      )}
+                      {/* 不能刪自己目前登入的帳號——與其放一顆按不動的刪除鍵，不如直接說
+                          這一列就是你自己。 */}
+                      {isSelf && <Badge tone="neutral">登入中</Badge>}
                     </div>
-                  </div>
-                </Card>
-              );
-            })}
-          </div>
-        </div>
-      )}
 
-      {/* 清單可能很長，捲到底的人不一定會想到往上找頁首那顆返回鍵——結尾再給一個出口，
-          不要讓這一頁變成死路。 */}
-      <div className="mt-auto flex justify-center pt-4">
-        <ButtonLink href="/" variant="secondary">
-          <FaIcon icon="chevron-left" size={11} />
-          回到工具列表
-        </ButtonLink>
-      </div>
+                    <div className="hub-admin-user__tools">
+                      <p className="mb-2 text-xs font-medium text-muted">
+                        可用工具
+                        {saving && <span className="ml-1.5 text-brand">儲存中…</span>}
+                      </p>
+                      {/* 只顯示工具插畫，以彩色／灰階呈現權限狀態；名稱保留在提示與原生勾選框。 */}
+                      <div className="hub-admin-permissions">
+                        {TOOLS_REGISTRY.map((tool) => {
+                          const on = u.tools.includes(tool.toolId);
+                          return (
+                            <label
+                              key={tool.toolId}
+                              title={`${tool.name}（${on ? "已啟用" : "未啟用"}）`}
+                              className={`hub-admin-permission${saving ? " pointer-events-none opacity-50" : ""}`}
+                            >
+                              {/* 底下是一顆真的勾選框（sr-only，看不到但還在），鍵盤、讀螢幕
+                                  軟體、表單語意全部照原生的來，不是系統預設的藍色方框。 */}
+                              <input
+                                type="checkbox"
+                                checked={on}
+                                disabled={saving}
+                                onChange={() => toggleTool(u, tool.toolId)}
+                                aria-label={`${u.name} 的${tool.name}權限`}
+                                className="sr-only"
+                              />
+                              <ToolIcon tool={tool} size={40} tile={false} illustrationOnly responsive dim={!on} />
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* 入口管制與帳號權限分開，放在主要帳號操作之後。 */}
+        <GamebundleAccessCard />
+
+        {/* 清單可能很長，捲到底的人不一定會想到往上找頁首那顆返回鍵——結尾再給一個出口，
+            不要讓這一頁變成死路。 */}
+        <div className="mt-auto flex justify-center pt-4">
+          <ButtonLink href="/" variant="secondary">
+            <FaIcon icon="chevron-left" size={11} />
+            回到工具列表
+          </ButtonLink>
+        </div>
+      </NotebookSheet>
 
       {/* 底下這幾塊都是 fixed——外殼那張卡片有 transform，所以 fixed 是貼著卡片邊界，
           不是整個瀏覽器視窗（跟記帳本底部導覽列同一招，見 expenses-mobile-nav.tsx）。 */}
       {selecting && (
-        <div className="fixed inset-x-0 bottom-0 z-20 flex items-center gap-2 border-t border-line bg-white/95 px-5 py-3 backdrop-blur-sm">
+        <div className="hub-admin-selection-bar">
           <span className="flex-1 text-xs font-medium text-muted tabular-nums">已選 {selected.length} 個帳號</span>
-          <Button variant="ghost" onClick={() => setSelectedIds(allSelected ? new Set() : new Set(deletable.map((u) => u.id)))}>
-            {allSelected ? "取消全選" : "全選"}
+          <Button variant="ghost" disabled={visibleDeletable.length === 0} onClick={() => setSelectedIds((prev) => {
+            const next = new Set(prev);
+            for (const u of visibleDeletable) {
+              if (allSelected) next.delete(u.id);
+              else next.add(u.id);
+            }
+            return next;
+          })}>
+            {allSelected ? "取消全選" : query ? "全選結果" : "全選"}
           </Button>
           <Button
             variant="secondary"
@@ -322,9 +333,9 @@ export function AdminView() {
       )}
 
       {confirmOpen && (
-        <div className="fixed inset-0 z-30 flex items-end bg-black/30 p-4">
-          <div className="w-full rounded-[1.75rem] bg-surface p-5 shadow-2xl">
-            <h2 className="text-base font-bold text-ink">刪除 {selected.length} 個帳號？</h2>
+        <div className="hub-admin-confirm-overlay">
+          <div className="hub-admin-confirm" role="dialog" aria-modal="true" aria-labelledby="hub-admin-delete-title">
+            <h2 id="hub-admin-delete-title" className="text-base font-bold text-ink">刪除 {selected.length} 個帳號？</h2>
             {/* 把名字列出來再問一次：選取模式下勾了什麼很容易記錯，而這個動作沒有還原。 */}
             <p className="mt-2 text-xs leading-relaxed text-ink">{selected.map((u) => u.name).join("、")}</p>
             <p className="mt-2 text-xs leading-relaxed text-muted">
@@ -362,7 +373,7 @@ export function AdminView() {
 function UserLabel({ user }: { user: AdminUser }) {
   return (
     <>
-      <span className="flex items-center gap-1.5">
+      <span className="hub-admin-user__identity">
         <span className="truncate text-sm font-semibold text-ink">{user.name}</span>
         {user.isAdmin && <Badge tone="brand">管理者</Badge>}
       </span>

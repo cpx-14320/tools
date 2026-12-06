@@ -71,12 +71,12 @@ export function GamebundleAccessCard() {
   const current = access ?? DEFAULT_ACCESS;
 
   return (
-    <div>
-      <div className="mb-2 px-1">
-        <SectionLabel>聚會遊戲室的入口管制</SectionLabel>
+    <div className="hub-admin-gates">
+      <div>
+        <SectionLabel appearance="notebook">聚會遊戲室的入口管制</SectionLabel>
       </div>
 
-      <Card>
+      <Card appearance="notebook">
         <CardBody className="flex flex-col gap-3">
           <p className="text-xs leading-relaxed text-muted">
             聚餐現場的玩家不一定有帳號。這裡決定三個入口分別要不要經過登入與權限檢查；
@@ -90,7 +90,7 @@ export function GamebundleAccessCard() {
                 <p className="text-sm font-medium text-ink">{GATE_DESCRIPTIONS[gate].title}</p>
                 <p className="text-xs text-muted">{GATE_DESCRIPTIONS[gate].note}</p>
               </div>
-              <div className="flex gap-1.5">
+              <div className="hub-admin-gate-options">
                 {MODES.map((mode) => {
                   const active = current[gate] === mode;
                   return (

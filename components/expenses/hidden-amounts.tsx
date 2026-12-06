@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { controlHover } from "./theme";
 
 const STORAGE_PREFIX = "cpx-tools:expenses-amounts-hidden";
 
@@ -68,7 +69,7 @@ export function HiddenAmountsToggle({ hidden, onToggle }: { hidden: boolean; onT
       onClick={onToggle}
       aria-label={hidden ? "顯示金額" : "隱藏金額"}
       aria-pressed={hidden}
-      className="-my-1 grid size-8 shrink-0 place-items-center rounded-full text-[#9C94C4] hover:bg-[#F3EFFC] hover:text-[#6F5FD6]"
+      className={`-my-1 grid size-8 shrink-0 place-items-center rounded-full text-[#9C94C4] ${controlHover}`}
     >
       <EyeIcon closed={hidden} />
     </button>

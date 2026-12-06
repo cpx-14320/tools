@@ -10,12 +10,13 @@ import { useSearchParams } from "next/navigation";
 import { SegmentedControl } from "@/components/expenses/button";
 import { StickyToolbar } from "@/components/expenses/sticky-toolbar";
 import { Card, CardBody } from "@/components/expenses/card";
-import { ListCard } from "@/components/expenses/list-row";
+import { ListCard, ListItem } from "@/components/expenses/list-row";
 import { OptionGrid } from "@/components/expenses/option-grid";
 import { LineIconButton } from "@/components/expenses/line-icon-button";
 import { TransactionRowLabel } from "@/components/expenses/transaction-row-label";
-import { cardShadow, dangerText, panel, text } from "@/components/expenses/theme";
+import { dangerText, panel, panelShadow, text, spacing } from "@/components/expenses/theme";
 import { DateFilterPicker } from "@/components/expenses/date-filter-picker";
+import { NotebookSheet } from "@/components/expenses/notebook";
 import { PageHeader } from "@/components/expenses/page-header";
 import { TOAST, useToast } from "@/components/expenses/toast";
 import { useUndoDelete } from "@/components/expenses/use-undo-delete";
@@ -414,7 +415,7 @@ export function TransactionsView({
             type="button"
             onClick={() => setUnassignedOnly((v) => !v)}
             className={`w-full rounded-2xl border px-4 py-3 text-left text-sm transition-colors ${
-              unassignedOnly ? "border-[#6F5FD6] bg-[#F3EFFC] font-medium text-[#6F5FD6]" : "border-[#ECE4FA] bg-white text-[#4A3B7C]"
+              unassignedOnly ? "border-[#9A82C8] bg-[#F3EFFC]  text-[#9A82C8]" : "border-[#ECE4FA] bg-white text-[#4A3B7C]"
             }`}
           >
             只看未指定帳戶的紀錄
@@ -451,14 +452,13 @@ export function TransactionsView({
           （見上面的 DateFilterPicker actions）。
           整塊釘在卡片頂端（含底下的選取工具列）：清單長的時候勾完最下面那幾筆，
           「刪除／修改分類」在最上面要滑很久才按得到（見 StickyToolbar）。 */}
-      <StickyToolbar>
+      <StickyToolbar appearance="notebook">
       <div className="flex items-center gap-2">
         {/* 選中色跟報表頁那組主分頁同一個（實心紫白字，見 theme.ts 的 activeSolid）
             ——兩頁的「支出／收入」是同一件事，不該一邊白底紫字、一邊實心紫。 */}
         <SegmentedControl
           value={kind}
           onChange={setKind}
-          activeTone="solid"
           options={[
             { value: "支出", label: "支出" },
             { value: "收入", label: "收入" },
@@ -485,165 +485,161 @@ export function TransactionsView({
 
       {/* 搜尋列貼著清單：它篩的是下面那份清單，擺在整頁最上面（日期篩選器之上）看起來
           像是跟期間同一組設定。 */}
-      <label className={`flex items-center gap-2 px-4 py-2.5 ${panel} ${cardShadow}`}>
-        {/* 跟搭乘車同一套 Font Awesome 實心圖（那邊的鉛筆是 fa-pen），emoji 在不同
-            平台長得不一樣、線條粗細也跟整頁的圖示對不上。 */}
-        <FaIcon icon="magnifying-glass" size={14} className="shrink-0 text-[#9C94C4]" />
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            // 清空關鍵字就回到「只看這段期間」：下一次搜尋是新的問題，不該沿用上一次
-            // 展開到全部日期的狀態（那會變成「為什麼這次一開始就搜到別的年」）。
-            if (e.target.value.trim() === "") setSearchAllDates(false);
-          }}
-          placeholder="搜尋備註、分類名稱⋯"
-          className="w-full bg-transparent text-sm text-[#4A3B7C] outline-none placeholder:text-[#B3ABD4]"
+      <NotebookSheet>
+        <label className="ex-paper-surface flex items-center gap-2 px-4 py-2.5">
+          {/* 跟搭乘車同一套 Font Awesome 實心圖（那邊的鉛筆是 fa-pen），emoji 在不同
+              平台長得不一樣、線條粗細也跟整頁的圖示對不上。 */}
+          <FaIcon icon="magnifying-glass" size={14} className="shrink-0 text-[#9C94C4]" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              // 清空關鍵字就回到「只看這段期間」：下一次搜尋是新的問題，不該沿用上一次
+              // 展開到全部日期的狀態（那會變成「為什麼這次一開始就搜到別的年」）。
+              if (e.target.value.trim() === "") setSearchAllDates(false);
+            }}
+            placeholder="搜尋備註、分類名稱⋯"
+            className="w-full bg-transparent text-sm text-[#4A3B7C] outline-none placeholder:text-[#9C94C4]"
+          />
+        </label>
+
+        {bulkEdit.element}
+
+        <ConfirmModal
+          open={deleteConfirm !== null}
+          title={`刪除 ${deleteConfirm?.length ?? 0} 筆紀錄`}
+          message={`確定要刪除選取的紀錄嗎？${TRASH_RESTORE_NOTE}`}
+          confirmLabel="刪除"
+          onClose={() => setDeleteConfirm(null)}
+          onConfirm={handleBulkDelete}
         />
-      </label>
 
-      {bulkEdit.element}
-
-      <ConfirmModal
-        open={deleteConfirm !== null}
-        title={`刪除 ${deleteConfirm?.length ?? 0} 筆紀錄`}
-        message={`確定要刪除選取的紀錄嗎？${TRASH_RESTORE_NOTE}`}
-        confirmLabel="刪除"
-        onClose={() => setDeleteConfirm(null)}
-        onConfirm={handleBulkDelete}
-      />
-
-        {/* 搜尋中時不畫這一條：搜尋本身已經有自己的說明列（就在下面），兩條疊在一起
-            會把清單推下去，而且講的是同一件事的兩半。 */}
-        {!isSearching && filterLabels.length > 0 && (
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl bg-[#F9F7FE] px-3.5 py-2.5">
-            <span className="shrink-0 text-xs font-medium text-[#6F5FD6]">篩選中</span>
-            {/* 條件佔中間、可以換行；筆數跟「清除」釘在右邊——筆數接在條件後面的話會被
-                讀成條件的一部分（「未指定帳戶 0 筆」看起來像在篩 0 筆的東西）。 */}
-            <span className={`min-w-0 flex-1 ${text.muted}`}>{filterLabels.join("・")}</span>
-            <span className={`shrink-0 tabular-nums ${text.muted}`}>{rows.length} 筆</span>
-            {/* 清除跟選取列的「刪除」「清除預算」是同一種動作，用同一顏色（dangerText）。 */}
-            <button type="button" onClick={clearFilters} className={`shrink-0 text-xs font-medium ${dangerText}`}>
-              清除
-            </button>
-          </div>
-        )}
-
-        {isSearching ? (
-          // 「其他日期還有 N 筆」釘在這一列的最右邊（justify-between），跟上面「篩選中」
-          // 那一列的「清除」同一個位置——兩列都是「說明在左、可以按的在右」。
-          <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 px-1">
-            <p className={text.muted}>
-              {showAllDates
-                ? `已翻過所有日期，找到 ${rows.length} 筆「${query.trim()}」的${kind}紀錄。`
-                : `這段期間有 ${rows.length} 筆「${query.trim()}」的${kind}紀錄。`}
-            </p>
-            {/* 期間之外真的有東西的時候才出現。數字寫在按鈕上：「搜全部日期」按下去前
-                不知道有沒有用，「其他日期還有 3 筆」就知道。 */}
-            {outsideRows.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setSearchAllDates((v) => !v)}
-                className="text-xs font-medium text-[#6F5FD6]"
-              >
-                {showAllDates ? "只看這段期間" : `其他日期還有 ${outsideRows.length} 筆`}
+          {/* 搜尋中時不畫這一條：搜尋本身已經有自己的說明列（就在下面），兩條疊在一起
+              會把清單推下去，而且講的是同一件事的兩半。 */}
+          {!isSearching && filterLabels.length > 0 && (
+            <div className={`flex flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2.5 ${panel} ${panelShadow}`}>
+              <span className="shrink-0 text-xs  text-[#9A82C8]">篩選中</span>
+              {/* 條件佔中間、可以換行；筆數跟「清除」釘在右邊——筆數接在條件後面的話會被
+                  讀成條件的一部分（「未指定帳戶 0 筆」看起來像在篩 0 筆的東西）。 */}
+              <span className={`min-w-0 flex-1 ${text.muted}`}>{filterLabels.join("・")}</span>
+              <span className={`shrink-0 tabular-nums ${text.muted}`}>{rows.length} 筆</span>
+              {/* 清除跟選取列的「刪除」「清除預算」是同一種動作，用同一顏色（dangerText）。 */}
+              <button type="button" onClick={clearFilters} className={`shrink-0 text-xs  ${dangerText}`}>
+                清除
               </button>
-            )}
-          </div>
-        ) : (
-          rows.length > 0 && (
-            <Card>
-              <CardBody className="py-3.5">
-                <p className={text.muted}>共{kind === "支出" ? "花費" : "收入"}</p>
-                <p className={`mt-0.5 ${text.statValue}`}>{formatCurrency(total)}</p>
+            </div>
+          )}
+
+          {isSearching ? (
+            // 「其他日期還有 N 筆」釘在這一列的最右邊（justify-between），跟上面「篩選中」
+            // 那一列的「清除」同一個位置——兩列都是「說明在左、可以按的在右」。
+            <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 px-1">
+              <p className={text.muted}>
+                {showAllDates
+                  ? `已翻過所有日期，找到 ${rows.length} 筆「${query.trim()}」的${kind}紀錄。`
+                  : `這段期間有 ${rows.length} 筆「${query.trim()}」的${kind}紀錄。`}
+              </p>
+              {/* 期間之外真的有東西的時候才出現。數字寫在按鈕上：「搜全部日期」按下去前
+                  不知道有沒有用，「其他日期還有 3 筆」就知道。 */}
+              {outsideRows.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setSearchAllDates((v) => !v)}
+                  className="text-xs  text-[#9A82C8]"
+                >
+                  {showAllDates ? "只看這段期間" : `其他日期還有 ${outsideRows.length} 筆`}
+                </button>
+              )}
+            </div>
+          ) : (
+            rows.length > 0 && (
+              <Card appearance="paper">
+                <CardBody className="py-3.5">
+                  <p className={text.muted}>共{kind === "支出" ? "花費" : "收入"}</p>
+                  <p className={`mt-0.5 ${text.statValue}`}>{formatCurrency(total)}</p>
+                </CardBody>
+              </Card>
+            )
+          )}
+
+          {rows.length === 0 ? (
+            <Card appearance="paper">
+              <CardBody className={`py-10 text-center ${text.muted}`}>
+                {/* 有條件在作用時不能寫成「這段期間還沒有支出紀錄」——剛批次改完帳戶的人
+                    會以為資料被改不見了，其實只是不符合「只看未指定帳戶」了。 */}
+                {isSearching
+                  ? outsideRows.length > 0
+                    ? // 這段期間沒有、別的日期有——不能寫成「試試其他關鍵字」，關鍵字沒打錯，
+                      // 只是東西不在這一期，要看就按上面那顆「其他日期還有 N 筆」。
+                      "這段期間沒有符合的紀錄。"
+                    : "找不到符合的紀錄，試試其他關鍵字。"
+                  : filterLabels.length > 0
+                    ? "沒有符合篩選條件的紀錄。"
+                    : `這段期間還沒有${kind}紀錄。`}
               </CardBody>
             </Card>
-          )
-        )}
-
-        {rows.length === 0 ? (
-          <Card>
-            <CardBody className={`py-10 text-center ${text.muted}`}>
-              {/* 有條件在作用時不能寫成「這段期間還沒有支出紀錄」——剛批次改完帳戶的人
-                  會以為資料被改不見了，其實只是不符合「只看未指定帳戶」了。 */}
-              {isSearching
-                ? outsideRows.length > 0
-                  ? // 這段期間沒有、別的日期有——不能寫成「試試其他關鍵字」，關鍵字沒打錯，
-                    // 只是東西不在這一期，要看就按上面那顆「其他日期還有 N 筆」。
-                    "這段期間沒有符合的紀錄。"
-                  : "找不到符合的紀錄，試試其他關鍵字。"
-                : filterLabels.length > 0
-                  ? "沒有符合篩選條件的紀錄。"
-                  : `這段期間還沒有${kind}紀錄。`}
-            </CardBody>
-          </Card>
-        ) : (
-          <div className="flex flex-col gap-5">
-            {[...groups.entries()].map(([date, items]) => (
-              <div key={date}>
-                {/* 日期右邊掛當天的小計——只有「這段期間總共花多少」的話，要知道某一天花了
-                    多少還得自己把那幾列加起來。金額的正負號跟下面每一列一致。 */}
-                <div className="mb-1.5 flex items-baseline justify-between gap-2 px-1">
-                  <p className={`font-medium ${text.muted}`}>{formatDateWithWeekday(date)}</p>
-                  {/* 跟左邊的日期同一個字級字色——當天小計是這一組的標頭資訊，不是要跟
-                      下面每一列的金額搶眼睛。 */}
-                  <p className={`font-medium tabular-nums ${text.muted}`}>
-                    {kind === "收入" ? "＋" : "－"}
-                    {formatCurrency(items.reduce((sum, t) => sum + t.amount, 0))}
-                  </p>
-                </div>
-                <ListCard>
-                  {items.map((t) => {
-                    const category = categoryById(categories, t.categoryId);
-                    const breakdown = t.breakdown ?? [];
-                    const expanded = expandedIds.has(t.id);
-                    return (
-                      <div key={t.id}>
-                        {/* 選取模式時整一列就是一個勾選目標：圓點、圖示、名稱、金額全部
-                            包在同一顆按鈕裡（圓點只是指示器，見 SelectionDot）。本來圓點
-                            掛在按鈕外面，點它完全沒反應——而它看起來最像 checkbox，所以
-                            大家第一下都點那裡。role/aria-checked 也一起補上，不然螢幕
-                            報讀器讀不出這一列有沒有被選。 */}
-                        <div className="flex w-full items-center gap-3 px-4 py-3">
-                          <button
-                            type="button"
+          ) : (
+            <div className={`flex flex-col ${spacing.section}`}>
+              {[...groups.entries()].map(([date, items]) => (
+                <div key={date}>
+                  {/* 日期右邊掛當天的小計——只有「這段期間總共花多少」的話，要知道某一天花了
+                      多少還得自己把那幾列加起來。金額的正負號跟下面每一列一致。 */}
+                  <div className="mb-1.5 flex items-baseline justify-between gap-2 px-1">
+                    <p className={` ${text.muted}`}>{formatDateWithWeekday(date)}</p>
+                    {/* 跟左邊的日期同一個字級字色——當天小計是這一組的標頭資訊，不是要跟
+                        下面每一列的金額搶眼睛。 */}
+                    <p className={` tabular-nums ${text.muted}`}>
+                      {kind === "收入" ? "＋" : "－"}
+                      {formatCurrency(items.reduce((sum, t) => sum + t.amount, 0))}
+                    </p>
+                  </div>
+                  <ListCard appearance="paper">
+                    {items.map((t) => {
+                      const category = categoryById(categories, t.categoryId);
+                      const breakdown = t.breakdown ?? [];
+                      const expanded = expandedIds.has(t.id);
+                      return (
+                        <div key={t.id}>
+                          {/* 選取模式時整一列就是一個勾選目標：圓點、圖示、名稱、金額全部
+                              包在同一顆按鈕裡（圓點只是指示器，見 SelectionDot）。本來圓點
+                              掛在按鈕外面，點它完全沒反應——而它看起來最像 checkbox，所以
+                              大家第一下都點那裡。role/aria-checked 也一起補上，不然螢幕
+                              報讀器讀不出這一列有沒有被選。 */}
+                          <ListItem
+                            appearance="paper"
                             role={selection.selecting ? "checkbox" : undefined}
                             aria-checked={selection.selecting ? selection.selectedIds.has(t.id) : undefined}
                             onClick={() => (selection.selecting ? selection.toggle(t.id) : setModal(t))}
-                            className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                            trailing={!selection.selecting && breakdown.length > 0 ? <BreakdownToggle expanded={expanded} onClick={() => toggleExpanded(t.id)} /> : undefined}
                           >
-                            {selection.selecting && <SelectionDot selected={selection.selectedIds.has(t.id)} />}
-                            <TransactionRowLabel
-                              icon={category?.icon ?? ""}
-                              iconClassName={category ? categoryColorClass[category.color] : undefined}
-                              title={transactionDisplayName(t, categories)}
-                              subtitle={categoryPath(categories, t.categoryId)}
-                            />
-                            {/* 只有金額，不再掛「記完之後帳戶剩多少」那行小字：那是
-                                帳戶的餘額，要看哪個戶頭剩多少去帳戶總表，列在每一筆
-                                消費旁邊只是讓每一列都多一行雜訊。 */}
-                            <span className={`shrink-0 tabular-nums font-semibold text-[#4A3B7C] ${kind === "收入" ? "text-[#2FAE82]" : ""}`}>
-                              {kind === "收入" ? "＋" : "－"}
-                              {formatCurrency(t.amount)}
-                            </span>
-                          </button>
-                          {/* 選取模式時不顯示展開箭頭：正在挑要刪哪幾筆的時候不會想
-                              展開看拆帳明細，而留著它等於在整列的勾選範圍右邊挖一個
-                              點不到的洞。 */}
-                          {!selection.selecting && breakdown.length > 0 && (
-                            <BreakdownToggle expanded={expanded} onClick={() => toggleExpanded(t.id)} />
-                          )}
+                              {selection.selecting && <SelectionDot selected={selection.selectedIds.has(t.id)} />}
+                              <TransactionRowLabel
+                                appearance="paper"
+                                icon={category?.icon ?? ""}
+                                iconClassName={category ? categoryColorClass[category.color] : undefined}
+                                title={transactionDisplayName(t, categories)}
+                                subtitle={categoryPath(categories, t.categoryId)}
+                              />
+                              {/* 只有金額，不再掛「記完之後帳戶剩多少」那行小字：那是
+                                  帳戶的餘額，要看哪個戶頭剩多少去帳戶總表，列在每一筆
+                                  消費旁邊只是讓每一列都多一行雜訊。 */}
+                              <span className={`shrink-0 tabular-nums font-bold text-[#4A3B7C] ${kind === "收入" ? "text-[#2FAE82]" : ""}`}>
+                                {kind === "收入" ? "＋" : "－"}
+                                {formatCurrency(t.amount)}
+                              </span>
+
+                          </ListItem>
+                          {!selection.selecting && expanded && breakdown.length > 0 && <TransactionBreakdown appearance="paper" items={breakdown} />}
                         </div>
-                        {!selection.selecting && expanded && breakdown.length > 0 && <TransactionBreakdown items={breakdown} />}
-                      </div>
-                    );
-                  })}
-                </ListCard>
-              </div>
-            ))}
-          </div>
-        )}
+                      );
+                    })}
+                  </ListCard>
+                </div>
+              ))}
+            </div>
+          )}
+      </NotebookSheet>
     </div>
   );
 }

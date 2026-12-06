@@ -10,10 +10,10 @@ type Tone = "plain" | "soft" | "white" | "solid";
  *  plain＝只有圖示；soft＝淡紫底；white＝白底細框加陰影（搭乘車首頁疊在主視覺上的
  *  「編輯」那顆）；solid＝純白底沒有框（搭乘車班次結果頁左上角的返回鍵）。 */
 const TONE_CLASS: Record<Tone, string> = {
-  plain: "text-[#6F5FD6] hover:bg-[#F3EFFC]",
-  soft: "bg-[#F3EFFC] text-[#6F5FD6]",
-  white: "border border-[#ECE4FA] bg-white/80 text-[#6F5FD6] shadow-sm backdrop-blur",
-  solid: "bg-white text-[#6F5FD6]",
+  plain: "text-[#9A82C8] hover:bg-[#F3EFFC]",
+  soft: "bg-[#F3EFFC] text-[#9A82C8]",
+  white: "border border-[#ECE4FA] bg-white/80 text-[#9A82C8] shadow-sm backdrop-blur",
+  solid: "bg-white text-[#9A82C8]",
 };
 
 /** 圓形的圖示按鈕——鉛筆、箭頭這種「一個動作一顆小圓鈕」。
@@ -43,7 +43,7 @@ export function IconButton({
       style={{ width: size, height: size }}
       {...rest}
     >
-      <FaIcon icon={icon} size={iconSize} className="text-[#6F5FD6]" />
+      <FaIcon icon={icon} size={iconSize} className="text-[#9A82C8]" />
     </button>
   );
 }
@@ -73,7 +73,7 @@ export function IconLink({
       className={`grid shrink-0 place-items-center rounded-full transition-colors ${TONE_CLASS[tone]}`}
       style={{ width: size, height: size }}
     >
-      <FaIcon icon={icon} size={iconSize} className="text-[#6F5FD6]" />
+      <FaIcon icon={icon} size={iconSize} className="text-[#9A82C8]" />
     </Link>
   );
 }

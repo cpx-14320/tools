@@ -195,7 +195,7 @@ export function AiComposeModal({
       footer={
         draft ? (
           <div className="flex w-full items-center justify-between gap-2">
-            <button type="button" onClick={reset} className="text-xs font-medium text-[#9C94C4]">
+            <button type="button" onClick={reset} className="text-xs  text-[#9C94C4]">
               重新輸入
             </button>
             <Button disabled={busy || pending.length === 0 || unclassified.length > 0} onClick={commit}>
@@ -232,7 +232,7 @@ export function AiComposeModal({
             onChange={(e) => setInput(e.target.value)}
             rows={4}
             placeholder="範例：早餐飯糰50，午餐小火鍋200，昨天晚餐拉麵200"
-            className="w-full resize-none rounded-2xl border border-[#ECE4FA] bg-white px-4 py-3 text-sm text-[#4A3B7C] outline-none placeholder:text-[#B3ABD4] focus:border-[#6F5FD6]"
+            className="w-full resize-none rounded-2xl border border-[#ECE4FA] bg-white px-4 py-3 text-sm text-[#4A3B7C] outline-none placeholder:text-[#9C94C4] focus:border-[#9A82C8]"
           />
 
           {/* 掃發票：走統一發票上的 QR code，不是對照片做文字辨識——QR 裡本來就有金額跟
@@ -240,7 +240,7 @@ export function AiComposeModal({
           <div className="flex flex-col gap-1.5 rounded-2xl border border-[#ECE4FA] bg-[#FBF9FE] px-4 py-3">
             <div className="flex items-center justify-between gap-3">
               <span className="min-w-0">
-                <span className={`block ${text.body}`}>掃統一發票</span>
+                <span className={`block font-medium ${text.body}`}>掃統一發票</span>
                 <span className={`block ${text.muted}`}>金額跟日期直接從發票的 QR code 讀出來</span>
               </span>
               <Button variant="ghost" disabled={busy || scanning} onClick={() => fileRef.current?.click()}>
@@ -270,7 +270,7 @@ export function AiComposeModal({
             <div className="flex flex-col gap-1.5 rounded-2xl border border-[#ECE4FA] bg-[#FBF9FE] px-4 py-3">
               <div className="flex items-center justify-between gap-3">
                 <span className="min-w-0">
-                  <span className={`block ${text.body}`}>語音輸入</span>
+                  <span className={`block font-medium ${text.body}`}>語音輸入</span>
                   <span className={`block ${text.muted}`}>
                     {speech.listening
                       ? "聆聽中。說完請按「停止收音」，系統會嘗試依金額分筆。請確認辨識文字。"
@@ -293,7 +293,7 @@ export function AiComposeModal({
             最多 20 筆。每筆用逗號或換行分開。可用「昨天」或「前天」，未填日期時使用今天。請確認解析出的分類。
           </p>
           {/* 沒金鑰不擋著不讓用——目前本來就是模擬解析。但要讓人找得到設定的地方。 */}
-          <button type="button" onClick={onOpenKeyModal} className="self-start text-xs font-medium text-[#6F5FD6]">
+          <button type="button" onClick={onOpenKeyModal} className="self-start text-xs  text-[#9A82C8]">
             {hasKey ? "已設定 API Key，點這裡更換" : "目前是模擬解析 · 設定 API Key"}
           </button>
         </>

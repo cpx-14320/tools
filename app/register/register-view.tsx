@@ -50,7 +50,7 @@ export function RegisterView() {
         </>
       }
     >
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit} className="hub-auth-form">
         <AuthField label="名稱">
           <input type="text" required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className={authInputClass} />
         </AuthField>
@@ -95,7 +95,7 @@ export function RegisterView() {
           </p>
         )}
 
-        <Button type="submit" disabled={submitting} className="mt-1 w-full">
+        <Button type="submit" disabled={submitting} className="hub-auth-submit">
           {submitting ? "註冊中…" : "註冊"}
         </Button>
       </form>

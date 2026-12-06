@@ -2,12 +2,21 @@
 // 概念在不同檔案都指向同一個路徑字串，之後把圖檔放進 public/expenses/ 就會一次全部換成
 // 真圖，不用逐一改程式碼。圖還沒放進去之前 IconImg 會用漸層佔位頂著，404 也不會壞畫面。
 export const ICON_PATHS = {
-  // 底部導覽列
-  navHome: "/expenses/nav-home.png",
-  navReports: "/expenses/nav-reports.png",
-  navAssets: "/expenses/nav-assets.png",
-  navPet: "/expenses/nav-pet.png",
-  navSettings: "/expenses/nav-settings.png",
+  // 底部導覽列：手繪紙感版，保留原本的紫／粉／淡藍配色。
+  navHome: "/expenses/nav-home-handdrawn.png",
+  navReports: "/expenses/nav-reports-handdrawn.png",
+  navAssets: "/expenses/nav-assets-handdrawn.png",
+  navPet: "/expenses/nav-pet-handdrawn.png",
+  navSettings: "/expenses/nav-settings-handdrawn.png",
+
+  // 首頁固定主視覺；摘要圖示使用 side- 小尺寸專用素材。
+  homeHero: "/expenses/main-kv-02.png",
+  summaryIncome: "/expenses/side-income.png",
+  summaryExpense: "/expenses/side-expense.png",
+  summaryBalance: "/expenses/side-balance.png",
+  summaryNetAssets: "/expenses/side-net-assets.png",
+  summaryAssets: "/expenses/side-assets.png",
+  summaryLiabilities: "/expenses/side-liabilities.png",
 
   // 帳戶之間搬錢（轉帳）——帳戶明細列表那一列的圖示。它不是「帳戶類型」，不會出現在
   // 類型選擇器裡，所以不走使用者可選的圖示那一套，固定掛在這裡。
@@ -43,4 +52,5 @@ export const ICON_PATHS = {
   settingTrash: "/expenses/setting-delete.png",
   settingExport: "/expenses/setting-export.png",
   settingImport: "/expenses/setting-import.png",
+  settingLogout: "/expenses/setting-logout.png",
 } as const;

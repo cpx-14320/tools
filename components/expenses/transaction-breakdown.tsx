@@ -13,7 +13,7 @@ export function BreakdownToggle({ expanded, onClick }: { expanded: boolean; onCl
       onClick={onClick}
       aria-label={expanded ? "收合明細" : "展開明細"}
       aria-expanded={expanded}
-      className="grid size-7 shrink-0 place-items-center rounded-full text-[#9C94C4] transition-colors hover:bg-[#F3EFFC] hover:text-[#6F5FD6]"
+      className="grid size-7 shrink-0 place-items-center rounded-full text-[#9C94C4] transition-colors hover:bg-[#F3EFFC] hover:text-[#9A82C8]"
     >
       <span aria-hidden className={`text-[10px] transition-transform ${expanded ? "rotate-180" : ""}`}>
         ▼
@@ -24,22 +24,22 @@ export function BreakdownToggle({ expanded, onClick }: { expanded: boolean; onCl
 
 /** 展開後的明細清單——加項綠色、扣項紅色，最後補一列淨額（＝交易本身的金額），
  *  讓使用者一眼對得起來「這些項目加減完就是上面那個數字」。 */
-export function TransactionBreakdown({ items }: { items: BreakdownItem[] }) {
+export function TransactionBreakdown({ items, appearance = "default" }: { items: BreakdownItem[]; appearance?: "default" | "paper" }) {
   return (
-    <div className="border-t border-[#F2EEFA] bg-[#F9F7FE] px-3 py-2.5">
+    <div className={appearance === "paper" ? "ex-paper-breakdown p-3" : "border-t border-[#F2EEFA] bg-[#F9F7FE] px-3 py-2.5"}>
       <div className="flex flex-col gap-1.5">
         {items.map((item, i) => (
           <div key={i} className="flex items-center justify-between gap-2 text-xs">
             <span className="min-w-0 truncate text-[#4A3B7C]">{item.label}</span>
-            <span className={`shrink-0 tabular-nums font-medium ${item.kind === "扣項" ? "text-[#D1517E]" : "text-[#2FAE82]"}`}>
+            <span className={`shrink-0 tabular-nums  ${item.kind === "扣項" ? "text-[#D1517E]" : "text-[#2FAE82]"}`}>
               {item.kind === "扣項" ? "－" : "＋"}
               {formatCurrency(item.amount)}
             </span>
           </div>
         ))}
-        <div className="mt-0.5 flex items-center justify-between gap-2 border-t border-[#ECE4FA] pt-1.5 text-xs">
-          <span className="font-medium text-[#9C94C4]">淨額</span>
-          <span className="shrink-0 font-semibold tabular-nums text-[#4A3B7C]">{formatCurrency(breakdownNet(items))}</span>
+        <div className={`mt-0.5 flex items-center justify-between gap-2 border-t pt-1.5 text-xs ${appearance === "paper" ? "border-dashed border-[var(--ex-line)]" : "border-[#ECE4FA]"}`}>
+          <span className=" text-[#9C94C4]">淨額</span>
+          <span className="shrink-0 font-bold tabular-nums text-[#4A3B7C]">{formatCurrency(breakdownNet(items))}</span>
         </div>
       </div>
     </div>

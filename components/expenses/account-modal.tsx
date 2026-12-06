@@ -153,10 +153,10 @@ export function AccountModal({
           編輯既有帳戶時只顯示不給改（見上面 isEdit 的說明）。 */}
       {isEdit ? (
         <Field label="資產／負債">
-          <p className="text-sm font-medium text-[#4A3B7C]">{typeKindTab === "asset" ? "資產" : "負債"}</p>
+          <p className="text-sm  text-[#4A3B7C]">{typeKindTab === "asset" ? "資產" : "負債"}</p>
         </Field>
       ) : (
-        <SegmentedControl
+        <SegmentedControl appearance="modal"
           className="self-start"
           value={typeKindTab}
           onChange={switchTypeKindTab}
@@ -168,7 +168,7 @@ export function AccountModal({
       )}
 
       <div>
-        <span className="mb-2 block text-xs font-medium text-[#9C94C4]">
+        <span className="mb-2 block text-xs  text-[#9C94C4]">
           類型
           <RequiredMark />
         </span>

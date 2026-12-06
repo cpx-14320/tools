@@ -3,16 +3,16 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "./button";
-import { text } from "./theme";
+import { panel, text } from "./theme";
 import { TRASH_RESTORE_NOTE } from "@/lib/expenses/trash";
 import { useAsyncAction } from "./use-async-action";
 import { useBusy } from "./busy";
 
 // placeholder 的顏色寫在這裡，不要讓瀏覽器自己配灰色：同一列裡常常一邊是真 input、
-// 一邊是假成輸入框的 SelectField（它的提示文字是自己畫的 #B3ABD4，見 select-field.tsx），
+// 一邊是假成輸入框的 SelectField（它的提示文字是自己畫的 #9C94C4，見 select-field.tsx），
 // 兩種灰擺在一起會看得出不是同一種欄位。
 export const fieldInputClass =
-  "w-full rounded-2xl border border-[#ECE4FA] bg-white px-4 py-2.5 text-sm text-[#4A3B7C] outline-none placeholder:text-[#B3ABD4] focus:border-[#6F5FD6]";
+  `${panel} w-full px-4 py-2.5 text-sm text-[#4A3B7C] outline-none placeholder:text-[#9C94C4] focus:border-[#9A82C8]`;
 
 /** 表單欄位的標籤＋內容。
  *
@@ -86,7 +86,7 @@ export function Modal({
   if (!open || !mounted) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-50" onClick={onClose}>
+    <div className="ex-modal fixed inset-0 z-50" onClick={onClose}>
       <div className="absolute inset-0 bg-black/30" />
       <div className="relative flex h-full w-full justify-center px-0 py-0 sm:px-4 sm:py-6">
         {/* max-h-dvh：sm 以上固定 850px 高是為了模擬手機卡片，但瀏覽器視窗比 850 矮時
@@ -99,7 +99,7 @@ export function Modal({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex shrink-0 items-center justify-between border-b border-[#ECE4FA] px-5 py-4">
-              <p className="font-semibold text-[#4A3B7C]">{title}</p>
+              <p className="font-medium text-[#4A3B7C]">{title}</p>
               <button
                 type="button"
                 onClick={onClose}
@@ -220,13 +220,14 @@ export function ModalFooter({
       {onDelete ? (
         <Button
           variant="ghost"
+          padding="none"
           className="text-[#D1517E] hover:text-[#D1517E]"
           onClick={() => (deleteConfirm === false ? onDelete() : setConfirmingDelete(true))}
         >
           {deleteLabel}
         </Button>
       ) : secondary ? (
-        <Button variant="ghost" onClick={secondary.onClick}>
+        <Button variant="ghost" padding="none" onClick={secondary.onClick}>
           {secondary.label}
         </Button>
       ) : confirmDisabled && disabledHint ? (

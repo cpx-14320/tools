@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { TrendPoint } from "@/lib/expenses/transactions";
 import { categoryColorHex } from "@/lib/expenses/categories";
+import { colors, deltaDirectionColor } from "./theme";
 
 const CHART_HEIGHT = 160;
 /** 每一期（一根長條＋底下的標籤）至少佔多寬。
@@ -16,7 +17,7 @@ const MIN_COLUMN_WIDTH = 48;
 function ChartScroller({ children }: { children: ReactNode }) {
   return (
     <div className="no-scrollbar -mx-1 overflow-x-auto px-1">
-      <div className="min-w-full" style={{ width: "max-content" }}>
+      <div className="w-max min-w-full">
         {children}
       </div>
     </div>
@@ -42,9 +43,9 @@ function compactAmount(n: number): string {
  *  15%，標出來才讀得出趨勢。沒有前一期、或前一期是 0（沒有基準可以算比例）就不顯示。 */
 function periodDelta(current: number, previous: number | undefined): { text: string; up: boolean } | null {
   if (previous === undefined || previous === 0 || current === previous) return null;
-  const pct = Math.round(((current - previous) / previous) * 100);
+  const pct = Math.round(((current - previous) / Math.abs(previous)) * 100);
   if (pct === 0) return null;
-  return { text: `${pct > 0 ? "▲" : "▼"}${Math.abs(pct)}%`, up: pct > 0 };
+  return { text: `${pct > 0 ? "▲" : "▼"}${Math.abs(pct)}%`, up: current > previous };
 }
 
 export interface TrendSeries {
@@ -90,7 +91,7 @@ export function TrendBarChart({
               style={{ height: CHART_HEIGHT, minWidth: MIN_COLUMN_WIDTH }}
               title={`${p.label}：${formatValue(p.total)}`}
             >
-              <span className="mb-0.5 w-full truncate text-center text-[10px] font-medium tabular-nums text-[#4A3B7C]">
+              <span className="mb-0.5 w-full truncate text-center text-[10px]  tabular-nums text-[#4A3B7C]">
                 {compactAmount(p.total)}
               </span>
               <div
@@ -121,7 +122,7 @@ export function TrendBarChart({
             <div key={p.start} className="flex-1 overflow-hidden text-center" style={{ minWidth: MIN_COLUMN_WIDTH }}>
               <span className="block truncate text-[10px] text-[#9C94C4]">{p.label}</span>
               {delta && (
-                <span className="block truncate text-[10px] font-medium tabular-nums" style={{ color: delta.up ? "#D1517E" : "#2FAE82" }}>
+                <span className="block truncate text-[10px]  tabular-nums" style={{ color: deltaDirectionColor(delta.up ? 1 : -1) }}>
                   {delta.text}
                 </span>
               )}
@@ -142,9 +143,9 @@ export function TrendBarChart({
   );
 }
 
-// 綠／紅只代表「變好／變壞」：淨額的增減、每一期上面那行數字會用到。
-const POSITIVE = "#2FAE82";
-const NEGATIVE = "#D1517E";
+// 金額本身保留正負語意色；期間漲跌另走共用方向色。
+const POSITIVE = colors.positive;
+const NEGATIVE = colors.negative;
 
 /** 收入／支出那兩根長條本身的顏色——用分類色票的淡紫跟粉（跟報表頁淨額圓餅的兩塊、
  *  首頁「薪水」「利息」同一個色號），不是上面的綠／紅。那兩根只是「這一期進來多少、
@@ -191,7 +192,7 @@ export function NetTrendChart({
               {/* 兩根並排的欄位太窄，塞不下兩個數字，所以上面只標這一期的淨額
                   （收入－支出），那也正是這張圖真正想表達的東西。 */}
               <span
-                className="mb-0.5 w-full truncate text-center text-[10px] font-medium tabular-nums"
+                className="mb-0.5 w-full truncate text-center text-[10px]  tabular-nums"
                 style={{ color: net < 0 ? NEGATIVE : POSITIVE }}
               >
                 {net === 0 ? "" : `${net < 0 ? "－" : "＋"}${compactAmount(Math.abs(net))}`}
@@ -212,7 +213,7 @@ export function NetTrendChart({
           );
         })}
       </div>
-      {/* 這張圖標的是淨額的增減：淨額變多是好事用綠色，變少用紅色，跟上面那行淨額同一套。 */}
+      {/* 期間漲跌統一上升紅、下降綠，與收入、支出及資產相同。 */}
       <div className="mt-2 flex gap-2">
         {incomePoints.map((inc, i) => {
           const net = inc.total - expensePoints[i].total;
@@ -222,7 +223,7 @@ export function NetTrendChart({
             <div key={inc.start} className="flex-1 overflow-hidden text-center" style={{ minWidth: MIN_COLUMN_WIDTH }}>
               <span className="block truncate text-[10px] text-[#9C94C4]">{inc.label}</span>
               {delta && (
-                <span className="block truncate text-[10px] font-medium tabular-nums" style={{ color: delta.up ? POSITIVE : NEGATIVE }}>
+                <span className="block truncate text-[10px]  tabular-nums" style={{ color: deltaDirectionColor(delta.up ? 1 : -1) }}>
                   {delta.text}
                 </span>
               )}
@@ -311,10 +312,10 @@ export function AssetTrendChart({
               <div className="flex w-full flex-col justify-end" style={{ height: VALUE_LABEL_HEIGHT + positiveArea }}>
                 {!negative && (
                   <>
-                    <span className="mb-0.5 w-full truncate text-center text-[10px] font-medium tabular-nums text-[#4A3B7C]">
+                    <span className="mb-0.5 w-full truncate text-center text-[10px]  tabular-nums text-[#4A3B7C]">
                       {compactAmount(p.value)}
                     </span>
-                    <div className="w-full rounded-t-md" style={{ height, background: "#6F5FD6" }} />
+                    <div className="w-full rounded-t-md" style={{ height, background: categoryColorHex.a }} />
                   </>
                 )}
               </div>
@@ -322,8 +323,8 @@ export function AssetTrendChart({
               <div className="flex w-full flex-col justify-start" style={{ height: negativeArea }}>
                 {negative && (
                   <>
-                    <div className="w-full rounded-b-md" style={{ height, background: NEGATIVE }} />
-                    <span className="mt-0.5 w-full truncate text-center text-[10px] font-medium tabular-nums" style={{ color: NEGATIVE }}>
+                    <div className="w-full rounded-b-md" style={{ height, background: categoryColorHex.a }} />
+                    <span className="mt-0.5 w-full truncate text-center text-[10px]  tabular-nums" style={{ color: NEGATIVE }}>
                       －{compactAmount(Math.abs(p.value))}
                     </span>
                   </>
@@ -335,13 +336,13 @@ export function AssetTrendChart({
       </div>
       <div className="mt-2 flex gap-2">
         {points.map((p, i) => {
-          // 淨資產變多是好事（▲ 綠），跟支出趨勢的紅綠相反。
+          // 淨資產的漲跌沿用所有報表的共同方向色。
           const delta = netWorthDelta(p.value, points[i - 1]?.value);
           return (
             <div key={p.label} className="flex-1 overflow-hidden text-center" style={{ minWidth: MIN_COLUMN_WIDTH }}>
               <span className="block truncate text-[10px] text-[#9C94C4]">{p.label}</span>
               {delta && (
-                <span className="block truncate text-[10px] font-medium tabular-nums" style={{ color: delta.up ? POSITIVE : NEGATIVE }}>
+                <span className="block truncate text-[10px]  tabular-nums" style={{ color: deltaDirectionColor(delta.up ? 1 : -1) }}>
                   {delta.text}
                 </span>
               )}

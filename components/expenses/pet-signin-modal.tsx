@@ -17,7 +17,7 @@ function DayTile({ day, state }: { day: number; state: "signed" | "today" | "fut
       style={{ backgroundImage: `url("/expenses/${bg}.png")` }}
     >
       <div className="flex flex-col items-center gap-0.5">
-        <span className="text-[11px] font-bold text-[#5B3B8C]">第 {day} 天</span>
+        <span className="text-[11px] font-medium text-[#5B3B8C]">第 {day} 天</span>
         <span className="size-7 bg-contain bg-center bg-no-repeat" style={{ backgroundImage: 'url("/expenses/pet-star.png")' }} />
         <span className={`text-[10px] ${state === "future" ? "text-[#B9A3D6]" : "text-[#8A6BBE]"}`}>{label}</span>
       </div>
@@ -85,7 +85,7 @@ export function PetSigninModal({
           的正方形，拉成三倍寬的長條之後圓角跟內側的亮面都會跟著變形。 */}
       <div className="flex items-center gap-3 rounded-2xl border-2 border-[#EFC14F] bg-[#FDF2DA] px-4 py-2.5">
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-bold text-[#5B3B8C]">第 {SIGNIN_STREAK_CAP} 天</span>
+          <span className="block text-sm font-medium text-[#5B3B8C]">第 {SIGNIN_STREAK_CAP} 天</span>
           <span className="block text-[11px] text-[#8A6BBE]">
             {current >= SIGNIN_STREAK_CAP ? `已連滿，每天都是 ${signinCoins(SIGNIN_STREAK_CAP)} 顆` : `連滿可拿 ${signinCoins(SIGNIN_STREAK_CAP)} 顆`}
           </span>

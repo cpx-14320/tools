@@ -48,7 +48,7 @@ export function LoginView() {
         </>
       }
     >
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit} className="hub-auth-form">
         <AuthField label="帳號">
           <input
             type="text"
@@ -79,7 +79,7 @@ export function LoginView() {
           </p>
         )}
 
-        <Button type="submit" disabled={submitting} className="mt-1 w-full">
+        <Button type="submit" disabled={submitting} className="hub-auth-submit">
           {submitting ? "登入中…" : "登入"}
         </Button>
       </form>
