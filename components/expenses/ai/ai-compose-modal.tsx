@@ -293,7 +293,7 @@ export function AiComposeModal({
             最多 20 筆。每筆用逗號或換行分開。可用「昨天」或「前天」，未填日期時使用今天。請確認解析出的分類。
           </p>
           {/* 沒金鑰不擋著不讓用——目前本來就是模擬解析。但要讓人找得到設定的地方。 */}
-          <button type="button" onClick={onOpenKeyModal} className="self-start text-xs  text-[#9A82C8]">
+          <button type="button" onClick={onOpenKeyModal} className="self-start text-xs  text-[#9C94C4]">
             {hasKey ? "已設定 API Key，點這裡更換" : "目前是模擬解析 · 設定 API Key"}
           </button>
         </>

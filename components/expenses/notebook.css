@@ -8,16 +8,15 @@
 /* 白色描邊向外延伸，標題容器微調內距以對齊下方內容。 */
 .ex-settings__title { display: flex; align-items: center; gap: 8px; width: fit-content; letter-spacing: .06em; color: var(--ex-title); }
 .ex-settings__hero { position: absolute; z-index: -1; right: -3px; bottom: calc(-1 * var(--ex-header-paper-overlap)); width: 54%; max-width: 205px; height: 120px; background: url("/expenses/setting-hero.png") center bottom / contain no-repeat; pointer-events: none; }
-.ex-settings__header::after { content: ""; position: absolute; bottom: 7px; left: 30px; width: 69px; height: 20px; transform: rotate(-12deg); border: 2px solid #ffffffd9; background-color: #f8d4e8; background-image: repeating-linear-gradient(90deg, transparent 0 8px, #ffffff8a 8px 16px), repeating-linear-gradient(0deg, transparent 0 8px, #ffffff8a 8px 16px); box-shadow: 0 2px 3px #8063a333; }
 
 /* 上／中／下：固定紙角，中段按內容重複，不把整張圖拉高。 */
 .ex-notebook-sheet { position: relative; isolation: isolate; }
 .ex-notebook-sheet::before { content: ""; position: absolute; z-index: -1; inset: 7px -1px -5px 4px; border: 2px solid #b29bdc; border-radius: 18px 12px 18px 10px; background: #d8c9ef; box-shadow: 0 0 0 3px #fff, 0 5px 6px #89709d26; transform: skewY(.65deg); }
 .ex-notebook-sheet__top, .ex-notebook-sheet__bottom { display: block; height: var(--ex-paper-cap); background-size: 100% 100%; background-repeat: no-repeat; }
-.ex-notebook-sheet__top { background-image: var(--ex-paper-top); }
+.ex-notebook-sheet__top { height: auto; aspect-ratio: 960 / 108; background-image: var(--ex-paper-top); }
 .ex-notebook-sheet__bottom { background-image: var(--ex-paper-bottom); }
 .ex-notebook-sheet__body { display: flex; flex-direction: column; background-image: var(--ex-paper-middle); background-size: 100% auto; background-repeat: repeat-y; }
-.ex-notebook-sheet__rings { position: absolute; z-index: 2; pointer-events: none; top: 49px; bottom: 23px; left: -3px; width: 18px; background: radial-gradient(ellipse 8px 5px at 9px 7px, #f7f0ff 0 45%, #ab8bd9 48% 72%, white 75% 96%, transparent 100%) 0 0 / 18px 55px repeat-y; }
+.ex-notebook-sheet__rings { position: absolute; z-index: 2; pointer-events: none; top: 49px; bottom: 23px; left: -3px; width: 18px; background: radial-gradient(circle 6px at 9px 7px, #f7f0ff 0 45%, #ab8bd9 48% 72%, white 75% 96%, transparent 100%) 0 0 / 18px 55px repeat-y; }
 .ex-notebook-sheet__indexes { position: absolute; z-index: -1; top: 48px; right: -4px; bottom: 30px; width: 17px; display: flex; flex-direction: column; justify-content: space-around; pointer-events: none; }
 .ex-notebook-sheet__indexes i { height: 40px; background: #c6b0ef; border: 2px solid white; border-radius: 0 6px 6px 0; box-shadow: 1px 2px 2px #8063a333; }
 .ex-notebook-sheet__indexes i:nth-child(2) { background: #ffe1a4; }
@@ -25,7 +24,7 @@
 
 /* 左／中／右：端點不變形，中段可依 HTML 標題寬度延展。 */
 .ex-notebook-section { min-width: 0; }
-.ex-notebook-label { position: relative; z-index: 1; display: flex; width: fit-content; max-width: calc(100% + 9px); margin: 0 0 5px -9px; color: var(--ex-ink); }
+.ex-notebook-label { position: relative; z-index: 3; display: flex; width: fit-content; max-width: calc(100% + 9px); margin: 0 0 5px -9px; color: var(--ex-ink); }
 .ex-notebook-label__left, .ex-notebook-label__right { flex: 0 0 var(--ex-label-cap); background-repeat: no-repeat; background-size: 100% 100%; }
 .ex-notebook-label__left { background-image: var(--ex-label-left); }
 .ex-notebook-label__right { background-image: var(--ex-label-right); }
@@ -51,7 +50,6 @@
 .ex-notebook-list, .ex-paper-surface { min-width: 0; overflow: hidden; border: 1px solid var(--ex-line); border-radius: var(--ex-list-radius); background: var(--ex-paper); box-shadow: var(--ex-list-shadow); }
 .ex-notebook-row { display: flex; width: 100%; min-height: 66px; align-items: center; text-align: left; color: var(--ex-ink); transition: background-color .15s ease; }
 .ex-notebook-list > .ex-notebook-row + .ex-notebook-row { border-top: 1px dashed var(--ex-line); }
-.ex-notebook-row:is(a, button):not(:disabled):hover, .ex-notebook-row:has(input:not(:disabled)):hover { background: var(--ex-hover); }
 .ex-notebook-row:is(a, button):focus-visible, .ex-notebook-row:has(input:focus-visible) { outline: 2px solid var(--ex-brand); outline-offset: -3px; border-radius: 10px; }
 .ex-notebook-row__copy { flex: 1; min-width: 0; }
 .ex-notebook-row__title { display: block; overflow-wrap: anywhere; }
@@ -63,10 +61,9 @@
 .ex-notebook-status { flex-shrink: 0; color: var(--ex-muted); white-space: nowrap; }
 .ex-notebook-status--ready { color: #408c7b; }
 .ex-notebook-section--danger .ex-notebook-row__title { color: var(--ex-danger); }
-.ex-notebook-section--danger .ex-notebook-row:hover { background: #fff0f5; }
 .ex-notebook-section--danger .ex-notebook-row { min-height: 60px; }
 
-.ex-mobile-nav { position: relative; display: flex; align-items: center; justify-content: space-around; padding: var(--ex-nav-padding, 8px) var(--ex-nav-padding, 8px) calc(var(--ex-nav-padding, 8px) + env(safe-area-inset-bottom)); border: 0; border-top: var(--ex-nav-line-width, 3px) solid var(--ex-line, #ECE4FA); border-radius: 0 0 18px 18px; background: white; }
+.ex-mobile-nav { position: relative; display: flex; align-items: center; justify-content: space-around; padding: var(--ex-nav-padding, 8px) var(--ex-nav-padding, 8px) calc(var(--ex-nav-padding, 8px) + env(safe-area-inset-bottom)); border: 0; border-top: var(--ex-nav-line-width, 3px) solid var(--ex-line, #ECE4FA); border-radius: 0; background: white; }
 .ex-mobile-nav a { display: flex; min-width: 0; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 0; border: 0; border-radius: 12px; }
 .ex-mobile-nav a:focus-visible { outline: 2px solid var(--ex-brand, #9A82C8); outline-offset: 1px; }
 .ex-notebook-nav { background: #fffcff; box-shadow: 0 0 0 1px #c8b4e6, 0 -3px 14px #8765ac1f; }
@@ -95,7 +92,6 @@
 
 .ex-notebook-category { display: flex; min-width: 0; flex-direction: column; }
 .ex-notebook-item { display: flex; width: 100%; min-width: 0; align-items: center; gap: 7px; text-align: left; color: var(--ex-ink); }
-.ex-notebook-item:is(button, a):not(:disabled):hover { background: var(--ex-hover); }
 .ex-notebook-item:is(button, a):focus-visible { outline: 2px solid var(--ex-brand); outline-offset: 2px; border-radius: 10px; }
 .ex-notebook-item__name { min-width: 0; flex: 1; overflow-wrap: anywhere; }
 .ex-notebook-item__name .ex-notebook-label { --ex-label-cap: 12px; --ex-label-height: 34px; max-width: calc(100% + 6px); margin: 0 0 0 -6px; }
@@ -138,7 +134,6 @@
 .ex-paper-list__row--compact { min-height: var(--ex-list-compact-row-height); }
 .ex-paper-list__row--compact .ex-paper-list__main { align-self: stretch; }
 .ex-paper-list__main { display: flex; min-width: 0; flex: 1; align-items: center; text-align: left; }
-.ex-paper-list__row--actions:has(button:not(:disabled)):hover { background: var(--ex-hover); }
 .ex-paper-list__main:focus-visible { outline: 2px solid var(--ex-brand); outline-offset: 4px; border-radius: 4px; }
 .ex-paper-section { display: flex; flex-direction: column; gap: var(--ex-list-padding); border-top: 1px dashed var(--ex-line); }
 .ex-paper-sublist { background: transparent; border-top: 1px dashed var(--ex-line); }
@@ -178,7 +173,6 @@
 /* 首頁與設定共用頁首插畫層，日期沿用原控制項，放在標題同列右側。 */
 .ex-home { min-width: 0; }
 .ex-notebook-header--scene { min-height: var(--ex-header-scene-height); }
-.ex-notebook-header--scene::after { z-index: -2; }
 .ex-notebook-header--scene .ex-settings__hero { left: 0; right: auto; width: var(--ex-header-scene-art-width); max-width: none; height: var(--ex-header-scene-art-height); background-size: 100% auto; }
 /* 設定標題與插畫同格靠上對齊；原圖比例決定頁首高度，保留底部疊紙。 */
 .ex-settings > .ex-notebook-header--scene { display: grid; align-items: start; min-height: 0; }
@@ -194,3 +188,6 @@
 .ex-home-header__bubble .ex-pet-os__body::after { right: auto; left: -6px; transform: rotate(225deg); }
 .ex-pet-os__text { color: var(--ex-ink); overflow-wrap: anywhere; transition: opacity 400ms ease; }
 @media (prefers-reduced-motion: reduce) { .ex-pet-os__text { transition: none; } }
+
+.ex-settings-header__bubble { position: relative; z-index: 1; grid-area: 1 / 1; justify-self: start; align-self: start; margin-top: 52px; max-width: 62%; }
+.ex-settings-header__bubble .ex-pet-os__text { white-space: nowrap; }

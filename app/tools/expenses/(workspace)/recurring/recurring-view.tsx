@@ -363,7 +363,7 @@ export function RecurringView({
                   type="button"
                   disabled={busy.size > 0}
                   onClick={() => resolvePending("confirm", targetPending())}
-                  className="rounded-full bg-white px-3 py-1.5 text-xs text-[#9A82C8] disabled:opacity-50"
+                  className="rounded-full bg-white px-3 py-1.5 text-xs text-[#9C94C4] disabled:opacity-50"
                 >
                   {pendingSelected.size > 0 ? `確認 ${pendingSelected.size} 筆` : "全部確認"}
                 </button>

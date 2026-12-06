@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { InlineIcon } from "../icon-avatar";
+import { ICON_PATHS } from "../icon-paths";
 import { FloatingSecondaryButton } from "../floating-add-button";
 import { AiComposeModal } from "./ai-compose-modal";
 import { AiKeyModal } from "./ai-key-modal";
@@ -47,7 +49,7 @@ export function AiEntryButton({
 
   return (
     <>
-      <FloatingSecondaryButton icon={<span className="text-sm font-bold">AI</span>} label="用 AI 記一筆" onClick={() => setComposeOpen(true)} />
+      <FloatingSecondaryButton appearance="art" icon={<InlineIcon icon={ICON_PATHS.floatingAi} className="size-8" />} label="用 AI 記一筆" onClick={() => setComposeOpen(true)} />
       <AiComposeModal
         open={composeOpen}
         categories={categories}

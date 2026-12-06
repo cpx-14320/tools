@@ -2,10 +2,11 @@ import type { ButtonHTMLAttributes, ComponentPropsWithoutRef, ReactNode } from "
 import Link from "next/link";
 import { activeSolid, controlHover, controlSurface, segmentedControlSurface, modalTabs, modalAccent, gradient } from "./theme";
 
-type Variant = "primary" | "secondary" | "ghost" | "dashed";
+type Variant = "primary" | "confirm" | "secondary" | "ghost" | "dashed";
 
 const VARIANT_CLASS: Record<Variant, string> = {
   primary: "rounded-full text-sm font-bold text-white shadow-[0_8px_20px_-6px_rgba(154,130,200,0.6)]",
+  confirm: "rounded-full bg-[#6F5ED4] text-sm font-bold text-white shadow-[0_8px_20px_-6px_rgba(154,130,200,0.6)]",
   secondary: `${controlSurface} ${controlHover} text-sm font-bold text-[#9A82C8]`,
   ghost: "rounded-full text-sm  text-[#9C94C4] hover:text-[#9A82C8]",
   dashed: "rounded-xl border border-dashed border-[#C7BFE6] text-sm  text-[#9A82C8]",
@@ -13,12 +14,13 @@ const VARIANT_CLASS: Record<Variant, string> = {
 
 const VARIANT_PADDING: Record<Variant, string> = {
   primary: "px-5 py-2.5",
+  confirm: "px-5 py-2.5",
   secondary: "px-5 py-2.5",
   ghost: "px-4 py-2",
   dashed: "px-4 py-2.5",
 };
 
-/** 記帳本共用按鈕，四種樣式比照搭乘車：primary＝漸層實心（送出/確認），
+/** 記帳本共用按鈕：primary＝頁面漸層實心、confirm＝彈窗儲存純色#6F5ED4，
  *  secondary＝白底紫框（次要操作），ghost＝純文字（取消；要做成刪除這種警示動作時
  *  另外傳 `className="text-[#D1517E]"` 蓋色就好，不用再開一個 variant），
  *  dashed＝虛線框（新增一列這類附加動作）。 */

@@ -10,6 +10,7 @@ import { TOOLS_REGISTRY } from "@/lib/tools-registry";
 import { AiSettingsSection } from "@/components/expenses/ai/ai-settings-section";
 import { IconAvatar } from "@/components/expenses/icon-avatar";
 import { text } from "@/components/expenses/theme";
+import { PetOsBubble } from "@/components/expenses/pet-os-bubble";
 import { NotebookHeader, NotebookSection, NotebookSheet } from "@/components/expenses/notebook";
 
 interface SettingItem {
@@ -36,7 +37,7 @@ const GROUPS: { heading: string; items: SettingItem[] }[] = [
     heading: "目標與排程",
     items: [
       { href: "/tools/expenses/goals", label: "存錢目標", desc: "設定目標、追蹤進度", icon: ICON_PATHS.settingGoals },
-      { href: "/tools/expenses/recurring", label: "固定收支", desc: "設定重複收支或轉帳，到期後再確認入帳", icon: ICON_PATHS.settingRecurring },
+      { href: "/tools/expenses/recurring", label: "固定收支", desc: "設定重複收支，到期後再確認入帳", icon: ICON_PATHS.settingRecurring },
     ],
   },
 ];
@@ -96,7 +97,7 @@ export function MoreView({
 
   return (
     <div className="ex-settings">
-      <NotebookHeader scene title="設定" />
+      <NotebookHeader scene title="設定"><PetOsBubble lines={["整理設定，記帳更順手。"]} className="ex-settings-header__bubble" /></NotebookHeader>
 
       <NotebookSheet>
         {GROUPS.map((group) => (

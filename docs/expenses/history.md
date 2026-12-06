@@ -1992,3 +1992,19 @@ ExpensesMobileNav所有標籤統一text-xs font-normal text-[#6F5FD6]；選中�
 ModalFooter與儲存同列的刪除按鈕沿用Button padding=none，移除HTML中的px-4 py-2；紅色、刪除前確認與原按鈕排列保持。已查記帳本原始碼中沒有rgb(209,81,126)的直接色碼，dangerText、colors.negative與KPI_NEGATIVE均為#D1517E。瀏覽器可能把HEX的style屬性序列化成等值RGB，這是瀏覽器表示方式，不是另一套色票。後續樣式微調以型別／lint及針對性檢查為主，不每次執行資料功能回歸測試。
 
 最終補充驗證：本機樣式頁正常載入，色碼搜尋#9C94C4可縮小為1個色碼，顯示使用頁面與來源。來源範圍仍為靜態候選，不等同computed style。最新版素材總覽494個本機連結均有效，本輪162份待確認檔案及204份public檔案校驗正常。早期背景提案在本輪整理完成後出現外部異動，後續只核對本輪移動與最新版清單，不還原或覆蓋其他操作。最新刪除內距修改僅執行針對性ESLint與共用按鈕來源確認，未再執行資料功能測試。
+
+
+### 2026-12-06 手機操作與共用外觀
+移除手帳資料列與警示列hover底色，保留focus-visible；導覽列圓角歸零。KpiLabel摘要圖示共用24px。彈窗ModalFooter儲存使用Button confirm變體純色#6F5ED4，頁面主要按鈕維持漸層。新增明細、子項目、全選與AI金鑰入口使用#9C94C4；設定重複收支文案移除轉帳字樣，頁首新增共用PetOsBubble單行提示。紙張左孔由橢圓漸層改正圓；頂端原圖960×108以原比例顯示，避免固定24px高度壓扁紙角。
+
+浮動新增與AI採floating-add.png／floating-ai.png，共用ICON_PATHS、InlineIcon size-8；完整原生透明PNG以32px顯示，44px按鈕點擊範圍保留。兩張放入既有素材包網站素材、原始大圖與生成紀錄/最新版，更新清單與總覽。
+
+
+### 2026-12-06 列表互動與輔助文字色
+固定收支全部確認（含選取後確認N筆）與明細篩選摘要「篩選中」統一#9C94C4，元件展示同步。再次檢查報表分類佔比ListProgressRow／ListItem、設定資料列與AiSettingsSection，原始碼已無資料列hover底色或透明度變化規則，保留點擊展開和focus-visible。此次為文字色微調與原始碼確認，不執行資料功能回歸。
+
+
+### 2026-12-06 頁首對齊與標籤層級
+共用PageHeader外層使用px-2（左右8px），一般與備用手帳頁首一致，沿用標題原字級與pl-1.5白框補償。NotebookLabel層級改z-index:3，高於紙張孔洞z-index:2，保留標籤不透明紙底。
+
+日期膠囊PeriodNavigator的年月文字（button與span兩種）統一font-medium。浮動新增與AI的PNG已含深紫圓底，圖面32px、按鈕點擊區44px；AI使用FloatingSecondaryButton appearance=art，移除重複白底框，轉帳次要鈕維持原外觀。素材原檔名覆蓋，舊圖及原生成紀錄集中待確認刪除/20261206/浮動動作底色調整前；最新版清單、總覽、生成規格同步。AI名稱分析：目前無Key以關鍵字規則解析；有Key分支回501，真實模型尚未串接，建議對外稱文字記帳，名稱尚未自動更改。

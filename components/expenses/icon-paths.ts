@@ -2,6 +2,8 @@
 // 概念在不同檔案都指向同一個路徑字串，之後把圖檔放進 public/expenses/ 就會一次全部換成
 // 真圖，不用逐一改程式碼。圖還沒放進去之前 IconImg 會用漸層佔位頂著，404 也不會壞畫面。
 export const ICON_PATHS = {
+  floatingAdd: "/expenses/floating-add.png",
+  floatingAi: "/expenses/floating-ai.png",
   // 底部導覽列：手繪紙感版，保留原本的紫／粉／淡藍配色。
   navHome: "/expenses/nav-home-handdrawn.png",
   navReports: "/expenses/nav-reports-handdrawn.png",

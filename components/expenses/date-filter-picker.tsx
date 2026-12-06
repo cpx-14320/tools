@@ -114,11 +114,11 @@ function PeriodNav({
         </button>
       )}
       {onLabelClick ? (
-        <button type="button" onClick={onLabelClick} className="whitespace-nowrap text-sm font-bold tabular-nums text-[#4A3B7C]">
+        <button type="button" onClick={onLabelClick} className="whitespace-nowrap text-sm font-medium tabular-nums text-[#4A3B7C]">
           {label}
         </button>
       ) : (
-        <span className="whitespace-nowrap text-sm font-bold tabular-nums text-[#4A3B7C]">{label}</span>
+        <span className="whitespace-nowrap text-sm font-medium tabular-nums text-[#4A3B7C]">{label}</span>
       )}
       {hasArrows && (
         <button

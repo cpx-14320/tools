@@ -519,7 +519,7 @@ export function TransactionsView({
               會把清單推下去，而且講的是同一件事的兩半。 */}
           {!isSearching && filterLabels.length > 0 && (
             <div className={`flex flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2.5 ${panel} ${panelShadow}`}>
-              <span className="shrink-0 text-xs  text-[#9A82C8]">篩選中</span>
+              <span className="shrink-0 text-xs  text-[#9C94C4]">篩選中</span>
               {/* 條件佔中間、可以換行；筆數跟「清除」釘在右邊——筆數接在條件後面的話會被
                   讀成條件的一部分（「未指定帳戶 0 筆」看起來像在篩 0 筆的東西）。 */}
               <span className={`min-w-0 flex-1 ${text.muted}`}>{filterLabels.join("・")}</span>

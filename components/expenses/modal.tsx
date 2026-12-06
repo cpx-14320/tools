@@ -239,7 +239,7 @@ export function ModalFooter({
         <Button variant="ghost" onClick={onClose}>
           取消
         </Button>
-        <Button disabled={confirmDisabled || saving} onClick={handleConfirm}>
+        <Button variant="confirm" disabled={confirmDisabled || saving} onClick={handleConfirm}>
           {confirmLabel}
         </Button>
       </div>

@@ -173,7 +173,7 @@ export function SelectionBar({
     <div className={`flex items-center justify-between gap-3 px-4 py-2 ${panel} ${panelShadow}`}>
       {/* 全選跟數量擺一起：兩個都在講「選了哪些」。數量用淡字當註腳，全選才是可以按的。 */}
       <div className="flex min-w-0 items-center gap-2">
-        <button type="button" onClick={onToggleAll} className="shrink-0 text-xs  text-[#9A82C8]">
+        <button type="button" onClick={onToggleAll} className="shrink-0 text-xs  text-[#9C94C4]">
           {allSelected ? "取消全選" : "全選"}
         </button>
         <span className="truncate text-xs text-[#9C94C4]">

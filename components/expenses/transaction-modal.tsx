@@ -351,7 +351,7 @@ export function TransactionModal({
                 setScratchExpr("");
                 setTarget({ kind: "breakdown", index: breakdown.length });
               }}
-              className="rounded-xl border border-dashed border-[#C7BFE6] px-4 py-2 text-xs  text-[#9A82C8]"
+              className="rounded-xl border border-dashed border-[#C7BFE6] px-4 py-2 text-xs  text-[#9C94C4]"
             >
               ＋ 新增明細項目
             </button>
@@ -388,7 +388,7 @@ export function TransactionModal({
               setScratchExpr(seeded ? String(seeded) : "");
               setTarget({ kind: "breakdown", index: 0 });
             }}
-            className="self-start text-xs  text-[#9A82C8] hover:underline"
+            className="self-start text-xs  text-[#9C94C4] hover:underline"
           >
             ＋ 新增明細
           </button>

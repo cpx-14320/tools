@@ -4,10 +4,10 @@ import { Card, CardBody } from "./card";
 import { deltaDirectionColor, spacing, text } from "./theme";
 import { InlineIcon } from "./icon-avatar";
 
-/** 摘要小標與首頁共用：圖示固定 32px，置於文字左側。 */
+/** 摘要小標與首頁共用：圖示固定 24px，置於文字左側。 */
 export function KpiLabel({ icon, children }: { icon?: string; children: ReactNode }) {
   return icon ? (
-    <p className={`flex min-w-0 items-center whitespace-nowrap ${spacing.tight} ${text.kpiLabel}`}><InlineIcon icon={icon} className="size-8" />{children}</p>
+    <p className={`flex min-w-0 items-center whitespace-nowrap ${spacing.tight} ${text.kpiLabel}`}><InlineIcon icon={icon} className="size-6" />{children}</p>
   ) : <p className={text.kpiLabel}>{children}</p>;
 }
 
