@@ -288,7 +288,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/amount-keypad.tsx",
-        "line": 137,
+        "line": 135,
         "detail": "AmountKeypad · truncate text-3xl font-bold tabular-nums text-[#4A3B7C]",
         "kind": "頁面或元件",
         "pages": [
@@ -306,7 +306,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/amount-keypad.tsx",
-        "line": 56,
+        "line": 55,
         "detail": "KeyButton · border border-[#ECE4FA] bg-white text-[#4A3B7C]",
         "kind": "頁面或元件",
         "pages": [
@@ -1601,7 +1601,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 189,
+        "line": 182,
         "detail": ".ex-pet-os__text · color: var(--ex-ink)",
         "kind": "CSS定義",
         "pages": [],
@@ -1609,7 +1609,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 189,
+        "line": 182,
         "detail": ".ex-pet-os__text · color: var(--ex-ink)",
         "kind": "CSS條件來源",
         "pages": [
@@ -2438,6 +2438,24 @@ export const colorUsageAudit = [
         "directPages": []
       },
       {
+        "source": "components/expenses/amount-keypad.tsx",
+        "line": 55,
+        "detail": "KeyButton · bg-[#6F5ED4] text-white",
+        "kind": "頁面或元件",
+        "pages": [
+          "home",
+          "assets",
+          "detail",
+          "transactions",
+          "budgets",
+          "goals",
+          "recurring",
+          "draftDetail",
+          "pet"
+        ],
+        "directPages": []
+      },
+      {
         "source": "components/expenses/confirm-modal.tsx",
         "line": 100,
         "detail": "ConfirmModal · mt-0.5 size-4 shrink-0 accent-[#6F5ED4]",
@@ -2925,7 +2943,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/amount-keypad.tsx",
-        "line": 139,
+        "line": 137,
         "detail": "AmountKeypad · shrink-0 text-lg text-[#9C94C4] hover:text-[#9A82C8]",
         "kind": "頁面或元件",
         "pages": [
@@ -2943,7 +2961,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/amount-keypad.tsx",
-        "line": 56,
+        "line": 55,
         "detail": "KeyButton · bg-[#F3EFFC] text-[#9A82C8]",
         "kind": "頁面或元件",
         "pages": [
@@ -3063,21 +3081,6 @@ export const colorUsageAudit = [
         "pages": [
           "home",
           "assets",
-          "detail",
-          "transactions",
-          "recurring",
-          "draftDetail"
-        ],
-        "directPages": []
-      },
-      {
-        "source": "components/expenses/button.tsx",
-        "line": 178,
-        "detail": "OptionChip · border-dashed border-[#C7BFE6] text-[#9A82C8]",
-        "kind": "頁面或元件",
-        "pages": [
-          "home",
-          "reports",
           "detail",
           "transactions",
           "recurring",
@@ -3229,8 +3232,8 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/floating-add-button.tsx",
-        "line": 51,
-        "detail": "FloatingSecondaryButton · border border-[#ECE4FA] bg-white text-[#9A82C8] shadow-[0_8px_20px_-6px_rgba(154,130,200,0.35)] transition-opacity hover:opacity-90 disabled:text-[#C7BFE6]",
+        "line": 57,
+        "detail": "FloatingSecondaryButton · fixed right-5 z-20 grid size-11 place-items-center rounded-full border border-[#ECE4FA] bg-white text-[#9A82C8] shadow-[0_8px_20px_-6px_rgba(154,130,200,0.35)] transition-opacity hover:opacity-9",
         "kind": "頁面或元件",
         "pages": [
           "home",
@@ -3933,8 +3936,8 @@ export const colorUsageAudit = [
     "sources": [
       {
         "source": "components/expenses/floating-add-button.tsx",
-        "line": 51,
-        "detail": "FloatingSecondaryButton · border border-[#ECE4FA] bg-white text-[#9A82C8] shadow-[0_8px_20px_-6px_rgba(154,130,200,0.35)] transition-opacity hover:opacity-90 disabled:text-[#C7BFE6]",
+        "line": 57,
+        "detail": "FloatingSecondaryButton · fixed right-5 z-20 grid size-11 place-items-center rounded-full border border-[#ECE4FA] bg-white text-[#9A82C8] shadow-[0_8px_20px_-6px_rgba(154,130,200,0.35)] transition-opacity hover:opacity-9",
         "kind": "頁面或元件",
         "pages": [
           "home",
@@ -4014,6 +4017,22 @@ export const colorUsageAudit = [
           "trash",
           "drafts",
           "draftDetail"
+        ],
+        "directPages": []
+      },
+      {
+        "source": "components/expenses/theme.ts",
+        "line": 39,
+        "detail": "shadow.cta · 0 8px 20px -6px rgba(154,130,200,0.6)",
+        "kind": "共用文字／色彩樣式",
+        "pages": [
+          "home",
+          "assets",
+          "transactions",
+          "categories",
+          "accountTypes",
+          "goals",
+          "recurring"
         ],
         "directPages": []
       },
@@ -4287,7 +4306,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/amount-keypad.tsx",
-        "line": 123,
+        "line": 121,
         "detail": "AmountKeypad · mb-1 truncate text-xs  text-[#9C94C4]",
         "kind": "頁面或元件",
         "pages": [
@@ -4305,7 +4324,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/amount-keypad.tsx",
-        "line": 139,
+        "line": 137,
         "detail": "AmountKeypad · shrink-0 text-lg text-[#9C94C4] hover:text-[#9A82C8]",
         "kind": "頁面或元件",
         "pages": [
@@ -4419,6 +4438,21 @@ export const colorUsageAudit = [
           "recurring",
           "trash",
           "drafts",
+          "draftDetail"
+        ],
+        "directPages": []
+      },
+      {
+        "source": "components/expenses/button.tsx",
+        "line": 178,
+        "detail": "OptionChip · border-dashed border-[#C7BFE6] text-[#9C94C4]",
+        "kind": "頁面或元件",
+        "pages": [
+          "home",
+          "reports",
+          "detail",
+          "transactions",
+          "recurring",
           "draftDetail"
         ],
         "directPages": []
@@ -5496,8 +5530,7 @@ export const colorUsageAudit = [
       "data",
       "trash",
       "drafts",
-      "draftDetail",
-      "pet"
+      "draftDetail"
     ],
     "directPages": [],
     "sources": [
@@ -5521,8 +5554,7 @@ export const colorUsageAudit = [
           "data",
           "trash",
           "drafts",
-          "draftDetail",
-          "pet"
+          "draftDetail"
         ],
         "directPages": []
       },
@@ -5811,8 +5843,7 @@ export const colorUsageAudit = [
       "data",
       "trash",
       "drafts",
-      "draftDetail",
-      "pet"
+      "draftDetail"
     ],
     "directPages": [],
     "sources": [
@@ -5836,8 +5867,7 @@ export const colorUsageAudit = [
           "data",
           "trash",
           "drafts",
-          "draftDetail",
-          "pet"
+          "draftDetail"
         ],
         "directPages": []
       },
@@ -6167,7 +6197,7 @@ export const colorUsageAudit = [
       {
         "source": "components/expenses/button.tsx",
         "line": 178,
-        "detail": "OptionChip · border-dashed border-[#C7BFE6] text-[#9A82C8]",
+        "detail": "OptionChip · border-dashed border-[#C7BFE6] text-[#9C94C4]",
         "kind": "頁面或元件",
         "pages": [
           "home",
@@ -6211,8 +6241,8 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/floating-add-button.tsx",
-        "line": 51,
-        "detail": "FloatingSecondaryButton · border border-[#ECE4FA] bg-white text-[#9A82C8] shadow-[0_8px_20px_-6px_rgba(154,130,200,0.35)] transition-opacity hover:opacity-90 disabled:text-[#C7BFE6]",
+        "line": 57,
+        "detail": "FloatingSecondaryButton · fixed right-5 z-20 grid size-11 place-items-center rounded-full border border-[#ECE4FA] bg-white text-[#9A82C8] shadow-[0_8px_20px_-6px_rgba(154,130,200,0.35)] transition-opacity hover:opacity-9",
         "kind": "頁面或元件",
         "pages": [
           "home",
@@ -6944,7 +6974,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 186,
+        "line": 179,
         "detail": ".ex-pet-os__body · border: 1px solid var(--ex-line)",
         "kind": "CSS定義",
         "pages": [],
@@ -6952,7 +6982,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 186,
+        "line": 179,
         "detail": ".ex-pet-os__body · border: 1px solid var(--ex-line)",
         "kind": "CSS條件來源",
         "pages": [
@@ -6963,7 +6993,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 187,
+        "line": 180,
         "detail": ".ex-pet-os__body::after · border-top: 1px solid var(--ex-line)",
         "kind": "CSS定義",
         "pages": [],
@@ -6971,7 +7001,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 187,
+        "line": 180,
         "detail": ".ex-pet-os__body::after · border-top: 1px solid var(--ex-line)",
         "kind": "CSS條件來源",
         "pages": [
@@ -6982,7 +7012,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 187,
+        "line": 180,
         "detail": ".ex-pet-os__body::after · border-right: 1px solid var(--ex-line)",
         "kind": "CSS定義",
         "pages": [],
@@ -6990,7 +7020,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 187,
+        "line": 180,
         "detail": ".ex-pet-os__body::after · border-right: 1px solid var(--ex-line)",
         "kind": "CSS條件來源",
         "pages": [
@@ -7204,7 +7234,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 186,
+        "line": 179,
         "detail": ".ex-pet-os__body · box-shadow: 2px 3px 0 #DED1F1",
         "kind": "CSS定義",
         "pages": [],
@@ -7212,7 +7242,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 186,
+        "line": 179,
         "detail": ".ex-pet-os__body · box-shadow: 2px 3px 0 #DED1F1",
         "kind": "CSS條件來源",
         "pages": [
@@ -7557,7 +7587,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/amount-keypad.tsx",
-        "line": 56,
+        "line": 55,
         "detail": "KeyButton · border border-[#ECE4FA] bg-white text-[#4A3B7C]",
         "kind": "頁面或元件",
         "pages": [
@@ -7678,8 +7708,8 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/floating-add-button.tsx",
-        "line": 51,
-        "detail": "FloatingSecondaryButton · border border-[#ECE4FA] bg-white text-[#9A82C8] shadow-[0_8px_20px_-6px_rgba(154,130,200,0.35)] transition-opacity hover:opacity-90 disabled:text-[#C7BFE6]",
+        "line": 57,
+        "detail": "FloatingSecondaryButton · fixed right-5 z-20 grid size-11 place-items-center rounded-full border border-[#ECE4FA] bg-white text-[#9A82C8] shadow-[0_8px_20px_-6px_rgba(154,130,200,0.35)] transition-opacity hover:opacity-9",
         "kind": "頁面或元件",
         "pages": [
           "home",
@@ -8659,7 +8689,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/amount-keypad.tsx",
-        "line": 56,
+        "line": 55,
         "detail": "KeyButton · bg-[#F3EFFC] text-[#9A82C8]",
         "kind": "頁面或元件",
         "pages": [
@@ -9376,7 +9406,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/amount-keypad.tsx",
-        "line": 70,
+        "line": 68,
         "detail": "AMOUNT_COLOR · #D1517E",
         "kind": "頁面或元件",
         "pages": [
@@ -11291,52 +11321,24 @@ export const colorUsageAudit = [
     "opacity": 0,
     "swatchClass": "bg-[#00000000]",
     "pages": [
-      "home",
-      "assets",
+      "reports",
+      "detail",
       "transactions",
       "categories",
+      "budgets",
       "accountTypes",
       "goals",
       "recurring",
-      "reports",
-      "detail",
-      "budgets",
       "trash",
       "drafts",
+      "home",
+      "assets",
       "draftDetail"
     ],
     "directPages": [
       "transactions"
     ],
     "sources": [
-      {
-        "source": "components/expenses/floating-add-button.tsx",
-        "line": 14,
-        "detail": "FloatingAddButton · fixed right-5 z-20 grid size-11 place-items-center rounded-full bg-transparent",
-        "kind": "頁面或元件",
-        "pages": [
-          "home",
-          "assets",
-          "transactions",
-          "categories",
-          "accountTypes",
-          "goals",
-          "recurring"
-        ],
-        "directPages": []
-      },
-      {
-        "source": "components/expenses/floating-add-button.tsx",
-        "line": 51,
-        "detail": "FloatingSecondaryButton · bg-transparent",
-        "kind": "頁面或元件",
-        "pages": [
-          "home",
-          "assets",
-          "transactions"
-        ],
-        "directPages": []
-      },
       {
         "source": "components/expenses/sticky-toolbar.tsx",
         "line": 74,
@@ -12030,7 +12032,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 186,
+        "line": 179,
         "detail": ".ex-pet-os__body · background: var(--ex-paper-solid)",
         "kind": "CSS定義",
         "pages": [],
@@ -12038,7 +12040,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 186,
+        "line": 179,
         "detail": ".ex-pet-os__body · background: var(--ex-paper-solid)",
         "kind": "CSS條件來源",
         "pages": [
@@ -12049,7 +12051,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 187,
+        "line": 180,
         "detail": ".ex-pet-os__body::after · background: var(--ex-paper-solid)",
         "kind": "CSS定義",
         "pages": [],
@@ -12057,7 +12059,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/notebook.css",
-        "line": 187,
+        "line": 180,
         "detail": ".ex-pet-os__body::after · background: var(--ex-paper-solid)",
         "kind": "CSS條件來源",
         "pages": [
@@ -12282,8 +12284,8 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/amount-keypad.tsx",
-        "line": 56,
-        "detail": "KeyButton · text-white",
+        "line": 55,
+        "detail": "KeyButton · bg-[#6F5ED4] text-white",
         "kind": "頁面或元件",
         "pages": [
           "home",
@@ -12300,7 +12302,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/amount-keypad.tsx",
-        "line": 56,
+        "line": 55,
         "detail": "KeyButton · border border-[#ECE4FA] bg-white text-[#4A3B7C]",
         "kind": "頁面或元件",
         "pages": [
@@ -12428,8 +12430,24 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/floating-add-button.tsx",
-        "line": 51,
-        "detail": "FloatingSecondaryButton · border border-[#ECE4FA] bg-white text-[#9A82C8] shadow-[0_8px_20px_-6px_rgba(154,130,200,0.35)] transition-opacity hover:opacity-90 disabled:text-[#C7BFE6]",
+        "line": 26,
+        "detail": "FloatingAddButton · text-white",
+        "kind": "頁面或元件",
+        "pages": [
+          "home",
+          "assets",
+          "transactions",
+          "categories",
+          "accountTypes",
+          "goals",
+          "recurring"
+        ],
+        "directPages": []
+      },
+      {
+        "source": "components/expenses/floating-add-button.tsx",
+        "line": 57,
+        "detail": "FloatingSecondaryButton · fixed right-5 z-20 grid size-11 place-items-center rounded-full border border-[#ECE4FA] bg-white text-[#9A82C8] shadow-[0_8px_20px_-6px_rgba(154,130,200,0.35)] transition-opacity hover:opacity-9",
         "kind": "頁面或元件",
         "pages": [
           "home",

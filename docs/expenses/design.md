@@ -447,3 +447,11 @@ ModalFooter與儲存同列的刪除按鈕沿用Button padding=none，移除HTML�
 共用PageHeader外層使用px-2（左右8px），一般與備用手帳頁首一致，沿用標題原字級與pl-1.5白框補償。NotebookLabel層級改z-index:3，高於紙張孔洞z-index:2，保留標籤不透明紙底。
 
 日期膠囊PeriodNavigator的年月文字（button與span兩種）統一font-medium。浮動新增與AI的PNG已含深紫圓底，圖面32px、按鈕點擊區44px；AI使用FloatingSecondaryButton appearance=art，移除重複白底框，轉帳次要鈕維持原外觀。素材原檔名覆蓋，舊圖及原生成紀錄集中待確認刪除/20261206/浮動動作底色調整前；最新版清單、總覽、生成規格同步。AI名稱分析：目前無Key以關鍵字規則解析；有Key分支回501，真實模型尚未串接，建議對外稱文字記帳，名稱尚未自動更改。
+
+
+### 2026-12-06 恢復CSS浮動按鈕
+依使用者調整，FloatingAddButton恢復44px紫色漸層圓底、shadow.cta與FaIcon plus白色18px；AiEntryButton恢復FloatingSecondaryButton白底細框與AI文字。移除圖片專用appearance=art與未使用的floating圖示路徑，兩張生成素材保留於public及素材包，不再由浮動按鈕引用；其他介面調整保持。
+
+
+### 2026-12-06 計算鍵、徽章與窄螢幕簡化
+金額鍵盤等號以Tailwind bg-[#6F5ED4]取代inline漸層；OptionChip虛線新增字色改#9C94C4。設定頁待確認徽章使用mt-1 px-3 py-1.5。移除記帳本TSX中max-[360px]變體與notebook.css 360px媒體區塊，維持一般版型尺寸；max-w-[360px]彈窗寬度上限並非斷點，保留。

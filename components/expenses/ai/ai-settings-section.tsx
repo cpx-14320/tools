@@ -52,7 +52,7 @@ export function AiSettingsSection({
   return (
     <>
       <NotebookSection appearance="bookmark" title="AI 記帳">
-        <label className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3 max-[360px]:px-2">
+        <label className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3 ">
           <IconAvatar className="bg-cat-a-bg text-cat-a-fg" icon={ICON_PATHS.settingAi} />
           <span className="ex-notebook-row__copy">
             <span className={`ex-notebook-row__title ${text.rowTitle}`}>顯示 AI 記帳入口</span>
@@ -61,7 +61,7 @@ export function AiSettingsSection({
           <Switch checked={enabled} onChange={toggle} label="顯示 AI 記帳入口" />
         </label>
         {enabled && (
-          <button type="button" onClick={() => setKeyOpen(true)} className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3 max-[360px]:px-2">
+          <button type="button" onClick={() => setKeyOpen(true)} className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3 ">
             <IconAvatar className="bg-cat-a-bg text-cat-a-fg" icon={ICON_PATHS.aiKey} />
             <span className="ex-notebook-row__copy">
               <span className={`ex-notebook-row__title ${text.rowTitle}`}>API 金鑰</span>
@@ -72,10 +72,10 @@ export function AiSettingsSection({
           </button>
         )}
         {enabled && draftCount > 0 && (
-          <Link href="/tools/expenses/more/ai-drafts" className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3 max-[360px]:px-2">
+          <Link href="/tools/expenses/more/ai-drafts" className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3 ">
             <IconAvatar className="bg-cat-a-bg text-cat-a-fg" icon={ICON_PATHS.aiDrafts} />
             <span className={`ex-notebook-row__copy ex-notebook-row__title ${text.rowTitle}`}>待確認的解析結果</span>
-            <span className="ex-notebook-count py-0.75 px-1.75 max-[360px]:px-1.25 [.ex-notebook-row__copy_>_&]:mt-1.5 text-xs font-normal">{draftCount}</span>
+            <span className="ex-notebook-count py-0.75 px-1.75  [.ex-notebook-row__copy_>_&]:mt-1.5 text-xs font-normal">{draftCount}</span>
             <span aria-hidden="true" className="ex-notebook-row__chevron text-2xl font-normal">›</span>
           </Link>
         )}

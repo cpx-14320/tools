@@ -2,7 +2,6 @@
 
 import { Field, RequiredMark } from "./modal";
 import { SelectField } from "./select-field";
-import { gradient } from "./theme";
 import { formatCurrency } from "@/lib/format";
 
 // 找 expr 裡最後一個運算子之後的那一段（目前正在打的那個數字），判斷要不要擋重複的
@@ -53,9 +52,8 @@ function KeyButton({
       onClick={onClick}
       disabled={disabled}
       className={`grid h-12 place-items-center rounded-2xl text-lg font-bold transition-colors disabled:opacity-40 ${
-        tone === "eq" ? "text-white" : tone === "op" ? "bg-[#F3EFFC] text-[#9A82C8]" : "border border-[#ECE4FA] bg-white text-[#4A3B7C]"
+        tone === "eq" ? "bg-[#6F5ED4] text-white" : tone === "op" ? "bg-[#F3EFFC] text-[#9A82C8]" : "border border-[#ECE4FA] bg-white text-[#4A3B7C]"
       }`}
-      style={tone === "eq" ? { background: gradient.primary } : undefined}
     >
       {label}
     </button>

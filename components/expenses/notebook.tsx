@@ -18,7 +18,7 @@ export function NotebookHeader({ title, image = "/expenses/setting-hero.png", ch
   return (
     <header className={`ex-settings__header pt-2 px-2${scene ? " ex-notebook-header--scene pb-6 [.ex-settings_&]:pb-0" : " pb-5"} ${className}`}>
       <div className="ex-notebook-header__row">
-        <h1 className="ex-settings__title text-3xl max-[360px]:text-4xl font-bold ex-page-title-outline">{title}</h1>
+        <h1 className="ex-settings__title text-3xl  font-bold ex-page-title-outline">{title}</h1>
         {actions && <div className="ex-notebook-header__actions">{actions}</div>}
       </div>
       {children}
@@ -41,7 +41,7 @@ export function NotebookSheet({ children }: { children: ReactNode }) {
 
 export function NotebookLabel({ children, icon, plain = false, appearance = "default" }: { children: ReactNode; icon?: string; plain?: boolean; appearance?: "default" | "bookmark" }) {
   return (
-    <span className={`${appearance === "bookmark" ? "text-sm font-medium" : plain ? "text-xs font-normal" : "text-base max-[360px]:text-sm font-bold [.ex-settings_&]:text-xs [.ex-settings_&]:font-normal"} ex-notebook-label${appearance === "bookmark" ? " ex-notebook-label--bookmark" : plain ? " ex-notebook-label--plain" : ""}`}>
+    <span className={`${appearance === "bookmark" ? "text-sm font-medium" : plain ? "text-xs font-normal" : "text-base  font-bold [.ex-settings_&]:text-xs [.ex-settings_&]:font-normal"} ex-notebook-label${appearance === "bookmark" ? " ex-notebook-label--bookmark" : plain ? " ex-notebook-label--plain" : ""}`}>
       <span aria-hidden="true" className="ex-notebook-label__left" />
       <span className="ex-notebook-label__middle">
         {icon && appearance !== "bookmark" && <NotebookIcon src={icon} />}

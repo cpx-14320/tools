@@ -156,14 +156,7 @@
 .ex-paper-list__amount { flex-shrink: 0; max-width: 75%; text-align: right; color: var(--ex-ink); overflow-wrap: anywhere; }
 .ex-paper-list__summary > div { flex-wrap: wrap; row-gap: 8px; }
 
-@media (max-width: 360px) {
-  .ex-notebook-skin { --ex-row-icon: 34px; --ex-row-gap: 7px; --ex-label-cap: 17px; }
-  .ex-notebook-page-header { gap: 6px; }
-  .ex-notebook-data-dates { grid-template-columns: 1fr; }
-  .ex-notebook-item { gap: 5px; }
-  .ex-notebook-item__meta { max-width: 35%; }
-  .ex-notebook-data .ex-notebook-list > div { padding-inline: 10px; }
-}
+
 
 @media (prefers-reduced-motion: reduce) {
   .ex-notebook-row { transition: none; }
@@ -189,5 +182,5 @@
 .ex-pet-os__text { color: var(--ex-ink); overflow-wrap: anywhere; transition: opacity 400ms ease; }
 @media (prefers-reduced-motion: reduce) { .ex-pet-os__text { transition: none; } }
 
-.ex-settings-header__bubble { position: relative; z-index: 1; grid-area: 1 / 1; justify-self: start; align-self: start; margin-top: 52px; max-width: 62%; }
+.ex-settings-header__bubble { position: relative; z-index: 1; grid-area: 1 / 1; justify-self: start; align-self: start; margin-top: 44px; max-width: 62%; }
 .ex-settings-header__bubble .ex-pet-os__text { white-space: nowrap; }

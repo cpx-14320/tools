@@ -43,7 +43,7 @@ export function PageHeader({
       {appearance === "notebook" && <Link href="/tools/expenses/more" className="ex-notebook-back text-3xl font-normal" aria-label="返回設定">‹</Link>}
       <div>
         <div className="ex-page-header__heading pl-1.5 flex items-center gap-2">
-          <h1 className={`ex-page-title-outline ${appearance === "notebook" ? "ex-notebook-page-title text-3xl font-bold [.ex-notebook-data_&]:text-2xl [.ex-notebook-data_&]:max-[360px]:text-xl [.ex-notebook-categories_&]:max-[360px]:text-[27px]" : text.pageTitle}`}>{title}</h1>
+          <h1 className={`ex-page-title-outline ${appearance === "notebook" ? "ex-notebook-page-title text-3xl font-bold [.ex-notebook-data_&]:text-2xl  " : text.pageTitle}`}>{title}</h1>
           {help && (
             <LineIconButton
               icon="help"

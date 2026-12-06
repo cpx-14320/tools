@@ -131,7 +131,7 @@ export function SegmentedControl<T extends string>({
           type="button"
           onClick={() => onChange(o.value)}
           aria-pressed={value === o.value}
-          className={appearance === "modal" ? `${fullWidth ? "flex-1" : ""} rounded-full font-medium transition-colors ${sizeClass} ${value === o.value ? modalTabs.active : modalTabs.inactive}` : appearance === "sheet" ? `min-w-20 rounded-t-xl px-5 py-2 text-sm font-medium transition-colors ${value === o.value ? "bg-[var(--ex-paper-solid,#FCFBFE)] text-[#9A82C8]" : "bg-[#F3EFFC] text-[#9C94C4] hover:text-[#9A82C8]"}` : appearance === "notebook" ? `ex-notebook-tabs__option py-1.75 px-3.25 max-[360px]:px-2.5 text-sm font-bold ${value === o.value ? activeSolid : ""}` : `${fullWidth ? "flex-1" : ""} rounded-full  transition-colors ${sizeClass} ${
+          className={appearance === "modal" ? `${fullWidth ? "flex-1" : ""} rounded-full font-medium transition-colors ${sizeClass} ${value === o.value ? modalTabs.active : modalTabs.inactive}` : appearance === "sheet" ? `min-w-20 rounded-t-xl px-5 py-2 text-sm font-medium transition-colors ${value === o.value ? "bg-[var(--ex-paper-solid,#FCFBFE)] text-[#9A82C8]" : "bg-[#F3EFFC] text-[#9C94C4] hover:text-[#9A82C8]"}` : appearance === "notebook" ? `ex-notebook-tabs__option py-1.75 px-3.25  text-sm font-bold ${value === o.value ? activeSolid : ""}` : `${fullWidth ? "flex-1" : ""} rounded-full  transition-colors ${sizeClass} ${
             value === o.value ? activeSolid : "text-[#9C94C4] hover:text-[#9A82C8]"
           }`}
         >
@@ -175,7 +175,7 @@ export function OptionChip({
       // 放在 grid 裡時會被欄寬撐滿（年份那兩排），同一顆兩種排法都對得齊。
       className={`flex items-center justify-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium tabular-nums transition-colors ${
         dashed
-          ? "border-dashed border-[#C7BFE6] text-[#9A82C8]"
+          ? "border-dashed border-[#C7BFE6] text-[#9C94C4]"
           : active
             ? modalAccent.solid
             : "border-[#ECE4FA] bg-white text-[#4A3B7C]"
