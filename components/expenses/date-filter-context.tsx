@@ -6,6 +6,7 @@ import { defaultCompareSetting, defaultDateFilter, type CompareSetting, type Dat
 import { isValidYearMonth } from "@/lib/expenses/budgets";
 
 const DateFilterContext = createContext<{
+  earliestRecordDate: string | null;
   filter: DateFilter;
   setFilter: (f: DateFilter) => void;
   /** 「跟哪一段比」——跟 filter 分開存，切換看的月份時不會把比較基準也重設掉。 */
@@ -41,7 +42,7 @@ function monthFilterOf(yearMonth: string): DateFilter | null {
   return { ...defaultDateFilter(), mode: "month", year, month };
 }
 
-export function DateFilterProvider({ children }: { children: ReactNode }) {
+export function DateFilterProvider({ children, earliestRecordDate = null }: { children: ReactNode; earliestRecordDate?: string | null }) {
   const requestedMonth = useSearchParams().get("month") ?? "";
   const [filter, setFilter] = useState<DateFilter>(() => monthFilterOf(requestedMonth) ?? defaultDateFilter());
 
@@ -65,7 +66,7 @@ export function DateFilterProvider({ children }: { children: ReactNode }) {
   }
   const [compare, setCompare] = useState<CompareSetting>(defaultCompareSetting);
 
-  return <DateFilterContext.Provider value={{ filter, setFilter, compare, setCompare }}>{children}</DateFilterContext.Provider>;
+  return <DateFilterContext.Provider value={{ earliestRecordDate, filter, setFilter, compare, setCompare }}>{children}</DateFilterContext.Provider>;
 }
 
 export function useDateFilter() {

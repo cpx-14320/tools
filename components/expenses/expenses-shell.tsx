@@ -15,10 +15,10 @@ import { BusyProvider } from "@/components/expenses/busy";
  *  userId 是給 AiKeyScopeProvider 用的：OpenAI 金鑰存在 localStorage，要照帳號分格才
  *  不會在換帳號時被下一個人繼承（見 ai/use-ai-key.tsx）。沒登入時傳空字串，底下就一律
  *  當作「沒有金鑰」。 */
-export function ExpensesShell({ userId, children }: { userId: string; children: ReactNode }) {
+export function ExpensesShell({ userId, children, earliestRecordDate = null }: { userId: string; children: ReactNode; earliestRecordDate?: string | null }) {
   return (
     <AiKeyScopeProvider userId={userId}>
-      <DateFilterProvider>
+      <DateFilterProvider earliestRecordDate={earliestRecordDate}>
         <ToastProvider>
           {/* 「處理中」遮罩擺在外殼這一層，每一頁才不用各自配一份 busy state（見 busy.tsx）。
               包在 ToastProvider 裡面：遮罩收掉時常常緊接著跳一個提示，提示要蓋在遮罩之上。 */}

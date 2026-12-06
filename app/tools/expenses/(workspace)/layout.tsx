@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { ExpensesShell } from "@/components/expenses/expenses-shell";
+import { ObjectId } from "mongodb";
+import { earliestTransactionDate } from "@/lib/expenses/transactions.server";
 import { getSessionUser } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "記帳本" };
@@ -14,5 +16,6 @@ export const metadata: Metadata = { title: "記帳本" };
  *  兩個地方做同一件事。 */
 export default async function ExpensesLayout({ children }: { children: ReactNode }) {
   const user = await getSessionUser();
-  return <ExpensesShell userId={user?.id ?? ""}>{children}</ExpensesShell>;
+  const earliestRecordDate = user && user.tools.includes("expenses") ? await earliestTransactionDate(new ObjectId(user.id)) : null;
+  return <ExpensesShell earliestRecordDate={earliestRecordDate} userId={user?.id ?? ""}>{children}</ExpensesShell>;
 }

@@ -4191,6 +4191,25 @@ export const colorUsageAudit = [
         "directPages": []
       },
       {
+        "source": "components/expenses/date-picker-modal.tsx",
+        "line": 109,
+        "detail": "DatePickerModal · flex flex-wrap items-center justify-between gap-2 text-xs text-[#9C94C4]",
+        "kind": "頁面或元件",
+        "pages": [
+          "home",
+          "reports",
+          "assets",
+          "detail",
+          "transactions",
+          "budgets",
+          "goals",
+          "recurring",
+          "data",
+          "draftDetail"
+        ],
+        "directPages": []
+      },
+      {
         "source": "components/expenses/amount-keypad.tsx",
         "line": 121,
         "detail": "AmountKeypad · mb-1 truncate text-xs  text-[#9C94C4]",

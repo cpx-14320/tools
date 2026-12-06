@@ -203,3 +203,10 @@ export async function countByCategory(userId: ObjectId): Promise<Record<string, 
     .toArray();
   return Object.fromEntries(rows.map((r) => [r._id.toHexString(), r.count]));
 }
+
+/** 帳本最早收支日期，僅供提示，不限制日期選擇範圍。 */
+export async function earliestTransactionDate(userId: ObjectId): Promise<string | null> {
+  const col = await collection();
+  const first = await col.findOne({ userId }, { sort: { date: 1 }, projection: { date: 1 } });
+  return first?.date ?? null;
+}

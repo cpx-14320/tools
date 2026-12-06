@@ -145,7 +145,7 @@ function PeriodNav({
  *  `actions` 是同一列最右邊可以外掛的按鈕（消費紀錄頁的篩選圖示）——那是「這份清單要
  *  看什麼」的開關，跟期間是一組的，擺同一列才不用再多一排。 */
 export function DateFilterPicker({ className = "", actions }: { className?: string; actions?: ReactNode }) {
-  const { filter, setFilter } = useDateFilter();
+  const { filter, setFilter, earliestRecordDate } = useDateFilter();
   const [modeOpen, setModeOpen] = useState(false);
   const [dayPickerOpen, setDayPickerOpen] = useState(false);
   const [monthPickerOpen, setMonthPickerOpen] = useState(false);
@@ -262,6 +262,7 @@ export function DateFilterPicker({ className = "", actions }: { className?: stri
         <DatePickerModal
           open={monthPickerOpen}
           granularity="month"
+          earliestRecordDate={earliestRecordDate}
           initial={`${filter.year}-${pad2(filter.month)}`}
           onClose={() => setMonthPickerOpen(false)}
           onSave={(v) => {
@@ -307,6 +308,7 @@ export function MonthFilterPicker({
   onChange: (f: DateFilter) => void;
   className?: string;
 }) {
+  const { earliestRecordDate } = useDateFilter();
   const [monthPickerOpen, setMonthPickerOpen] = useState(false);
   // 「這個月」掛載時算一次固定住——render 當中讀時鐘是不純的。
   const [nowYearMonth] = useState(() => {
@@ -334,6 +336,7 @@ export function MonthFilterPicker({
       <DatePickerModal
         open={monthPickerOpen}
         granularity="month"
+          earliestRecordDate={earliestRecordDate}
         initial={`${filter.year}-${pad2(filter.month)}`}
         onClose={() => setMonthPickerOpen(false)}
         onSave={(value) => {
