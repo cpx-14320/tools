@@ -58,16 +58,18 @@ export function NotebookHeading({ children, icon, plain = false, appearance = "d
   return <h2 className={`ex-notebook-section__heading${appearance === "bookmark" ? " ex-notebook-section__heading--bookmark" : ""}`}><NotebookLabel icon={icon} plain={plain} appearance={appearance}>{children}</NotebookLabel></h2>;
 }
 
-export function NotebookSection({ title, icon, children, danger = false, appearance = "default" }: {
+export function NotebookSection({ title, icon, children, danger = false, appearance = "default", action }: {
   title: string;
   icon?: string;
   children: ReactNode;
+  /** 標題右側的次要操作，沿用首頁分組標題排列。 */
+  action?: ReactNode;
   danger?: boolean;
   appearance?: "default" | "bookmark";
 }) {
   return (
     <section className={`ex-notebook-section${danger ? " ex-notebook-section--danger" : ""}`}>
-      <NotebookHeading icon={icon} appearance={appearance}>{title}</NotebookHeading>
+      {action ? <div className="flex items-center justify-between"><NotebookHeading icon={icon} appearance={appearance}>{title}</NotebookHeading>{action}</div> : <NotebookHeading icon={icon} appearance={appearance}>{title}</NotebookHeading>}
       <div className="ex-notebook-list">{children}</div>
     </section>
   );

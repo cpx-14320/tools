@@ -85,7 +85,7 @@ function AiKeyModalBody({ open, onClose }: { open: boolean; onClose: () => void 
             spellCheck={false}
             className={`${fieldInputClass} min-w-0 flex-1 font-mono`}
           />
-          <button type="button" onClick={() => setReveal((v) => !v)} className="shrink-0 text-xs  text-[#9A82C8]">
+          <button type="button" onClick={() => setReveal((v) => !v)} className="shrink-0 text-xs text-[#9C94C4]">
             {reveal ? "隱藏" : "顯示"}
           </button>
         </div>

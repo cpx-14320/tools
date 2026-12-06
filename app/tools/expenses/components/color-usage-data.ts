@@ -3181,18 +3181,6 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/ai/ai-key-modal.tsx",
-        "line": 88,
-        "detail": "AiKeyModalBody · shrink-0 text-xs  text-[#9A82C8]",
-        "kind": "頁面或元件",
-        "pages": [
-          "home",
-          "transactions",
-          "settings"
-        ],
-        "directPages": []
-      },
-      {
-        "source": "components/expenses/ai/ai-key-modal.tsx",
         "line": 102,
         "detail": "AiKeyModalBody · text-[#9A82C8] underline",
         "kind": "頁面或元件",
@@ -4079,6 +4067,7 @@ export const colorUsageAudit = [
       "assets",
       "detail",
       "transactions",
+      "settings",
       "categories",
       "goals",
       "recurring",
@@ -4633,6 +4622,18 @@ export const colorUsageAudit = [
         "directPages": []
       },
       {
+        "source": "components/expenses/ai/ai-key-modal.tsx",
+        "line": 88,
+        "detail": "AiKeyModalBody · shrink-0 text-xs text-[#9C94C4]",
+        "kind": "頁面或元件",
+        "pages": [
+          "home",
+          "transactions",
+          "settings"
+        ],
+        "directPages": []
+      },
+      {
         "source": "components/expenses/theme.ts",
         "line": 90,
         "detail": "text.kpiLabel · text-sm text-[#9C94C4]",
@@ -5130,6 +5131,18 @@ export const colorUsageAudit = [
         ],
         "directPages": [
           "transactions"
+        ]
+      },
+      {
+        "source": "app/tools/expenses/(workspace)/more/more-view.tsx",
+        "line": 146,
+        "detail": "MoreView · text-xs text-[#9C94C4]",
+        "kind": "頁面或元件",
+        "pages": [
+          "settings"
+        ],
+        "directPages": [
+          "settings"
         ]
       },
       {

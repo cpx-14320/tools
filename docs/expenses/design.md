@@ -483,3 +483,11 @@ PageHeader共用左右內距改px-1。新增statusPanel供篩選摘要及Selecti
 
 ### 2026-12-06 移除網站重複PNG
 依轉檔清單核對WebP及素材包原始PNG的SHA-256後，移除public/expenses中112份已轉換PNG。保留未轉換的背景、紙張、養成素材。expenseImageUrl繼續支援資料庫舊PNG路徑，next.config.ts以精確轉址相容直接圖片URL。轉檔腳本新增--out-dir；assets:expenses從素材包原始大圖讀取，輸出到public/expenses，避免再把PNG留在網站目錄。
+
+
+### 2026-12-06 其他小工具總覽
+NotebookSection新增選用action欄位，標題與操作沿用首頁flex items-center justify-between排列；無action時結構保持。設定頁其他小工具右側新增總覽連結至https://tools-orpin-seven.vercel.app/，text-xs #9C94C4與首頁查看全部一致，維持同分頁連結。
+
+OpenAI API Key彈窗的顯示／隱藏切換文字統一#9C94C4，切換行為不變。
+
+匯出／匯入資料頁主要Button與完成後ButtonLink共用confirm純色#6F5ED4；重選／重設secondary操作維持次要按鈕樣式。

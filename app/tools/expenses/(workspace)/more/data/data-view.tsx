@@ -288,7 +288,7 @@ function ExportPanel({
             <p className={`mt-1 ${text.faint}`}>{FIELD_HINT[kind]}</p>
           </div>
 
-          <Button onClick={handleExport} disabled={count === 0}>
+          <Button variant="confirm" onClick={handleExport} disabled={count === 0}>
             下載 CSV（{count} 筆）
           </Button>
           {count === 0 && <p className={text.muted}>目前沒有可以匯出的資料</p>}
@@ -304,7 +304,7 @@ function ExportPanel({
           </div>
           {/* items-start＋按鈕自己的 inline-flex：不加的話 flex 直欄的 stretch 會把按鈕
               拉成整張卡片的寬度，一顆只有六個字的按鈕佔滿一整列看起來像一塊色條。 */}
-          <Button onClick={handleFullBackup}>下載完整備份</Button>
+          <Button variant="confirm" onClick={handleFullBackup}>下載完整備份</Button>
         </CardBody>
       </NotebookSection>
     </div>
@@ -525,7 +525,7 @@ function ImportPanel({
           <Button variant="secondary" onClick={reset}>
             重新選擇
           </Button>
-          <Button onClick={handleConfirmImport} disabled={validCount === 0}>
+          <Button variant="confirm" onClick={handleConfirmImport} disabled={validCount === 0}>
             確認匯入 {validCount} 筆
           </Button>
         </div>
@@ -545,7 +545,7 @@ function ImportPanel({
             <Button variant="secondary" onClick={reset}>
               再匯入一次
             </Button>
-            <ButtonLink href={doneLink.href}>{doneLink.label}</ButtonLink>
+            <ButtonLink variant="confirm" href={doneLink.href}>{doneLink.label}</ButtonLink>
           </div>
         </CardBody>
       </Card>
@@ -566,7 +566,7 @@ function ImportPanel({
           </ol>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <Button onClick={() => fileRef.current?.click()}>選擇檔案</Button>
+          <Button variant="confirm" onClick={() => fileRef.current?.click()}>選擇檔案</Button>
           {/* 還沒有任何資料時，先下載範本在試算表裡排好再匯入，比在手機上一個一個
               點彈窗建立快得多；範本裡的範例列可以直接改成自己的資料。 */}
           <button type="button" onClick={handleDownloadTemplate} className="text-xs  text-[#9A82C8] hover:underline">
