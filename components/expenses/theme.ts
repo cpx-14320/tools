@@ -66,6 +66,9 @@ export const panelShadow = "shadow-[var(--ex-list-shadow,none)]";
 
 /** 日期膠囊、圖示按鈕與次要操作共用的外觀：圓角、手帳資料列細框、白底。
  *  尺寸與內距由各元件決定，調整邊框或背景只需要改這一處。 */
+/** 年份與指定帳戶篩選共用的柔和選中樣式。 */
+export const softSelectedOption = "border-[#9A82C8] bg-[#F3EFFC] text-[#9A82C8]";
+
 export const controlSurface = "rounded-full border border-[var(--ex-line,#D5C7ED)] bg-white";
 
 /** 分段切換沿用選取按鈕的白底與1px細框；內距由4px扣除邊框，維持36px總高度。 */

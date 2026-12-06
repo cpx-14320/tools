@@ -530,3 +530,7 @@ AmountKeypad共用文字標籤補font-medium，期初餘額及其他鍵盤欄位
 
 ### 2026-12-06 開關啟用色
 共用Switch的peer-checked背景改#8A7CEE，未啟用底色、焦點外框及勾選圓點維持原設定。
+
+
+### 2026-12-06 空狀態與年份柔和選中
+年度對照橫向容器加no-scrollbar，仍可捲動。報表分類佔比空狀態用CardBody py-6 text-center text.muted，分類頁改共用EmptyListCard paper，同為p-4 py-6置中結構並保留各自文案。帳戶挑選資產／負債標題font-medium。softSelectedOption抽出指定帳戶現有淡紫底／紫框／紫字；OptionChip新增appearance=soft，年份基準與比較選項使用，其他預設實心選項不變。固定收支規則名稱改共用text.rowTitle（14px／500）；API Key外部連結改#9C94C4，說明清單、提示段落及強調文字font-medium。

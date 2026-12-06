@@ -471,7 +471,7 @@ export function RecurringView({
 
                         <div className="min-w-0 flex-1">
                           <div className="flex min-w-0 flex-wrap items-center gap-2">
-                            <span className={text.sectionHeading}>{row.name}</span>
+                            <span className={text.rowTitle}>{row.name}</span>
                             {!rule.active && <Badge>已暫停</Badge>}
                             {rule.active && finished && <Badge tone="positive">已完成</Badge>}
                           </div>

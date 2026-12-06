@@ -109,7 +109,7 @@ export function AccountPickerModal({
 
         {assets.length > 0 && (
           <>
-            <p className="mt-1 px-1 text-xs  text-[#9C94C4]">資產</p>
+            <p className="mt-1 px-1 text-xs font-medium text-[#9C94C4]">資產</p>
             {assets.map((a) => (
               <Row key={a.id} account={a} />
             ))}
@@ -118,7 +118,7 @@ export function AccountPickerModal({
 
         {liabilities.length > 0 && (
           <>
-            <p className="mt-1 px-1 text-xs  text-[#9C94C4]">負債</p>
+            <p className="mt-1 px-1 text-xs font-medium text-[#9C94C4]">負債</p>
             {liabilities.map((a) => (
               <Row key={a.id} account={a} />
             ))}

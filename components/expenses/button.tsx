@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes, ComponentPropsWithoutRef, ReactNode } from "react";
 import Link from "next/link";
-import { tabActiveSolid, controlHover, controlBackgroundHover, controlSurface, segmentedControlSurface, modalTabs, modalAccent, gradient } from "./theme";
+import { tabActiveSolid, softSelectedOption, controlHover, controlBackgroundHover, controlSurface, segmentedControlSurface, modalTabs, modalAccent, gradient } from "./theme";
 
 type Variant = "primary" | "confirm" | "secondary" | "ghost" | "dashed";
 
@@ -164,11 +164,13 @@ export function OptionChip({
   children,
   active = false,
   dashed = false,
+  appearance = "solid",
   onClick,
 }: {
   children: ReactNode;
   active?: boolean;
   dashed?: boolean;
+  appearance?: "solid" | "soft";
   onClick: () => void;
 }) {
   return (
@@ -181,7 +183,7 @@ export function OptionChip({
         dashed
           ? "border-dashed border-[#9C94C4] text-[#9C94C4]"
           : active
-            ? modalAccent.solid
+            ? appearance === "soft" ? softSelectedOption : modalAccent.solid
             : "border-[#ECE4FA] bg-white text-[#4A3B7C]"
       }`}
     >

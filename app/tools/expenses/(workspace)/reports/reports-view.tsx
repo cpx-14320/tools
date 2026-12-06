@@ -738,10 +738,10 @@ export function ReportsView({
           <section className="ex-notebook-section">
             <NotebookHeading appearance="bookmark">分類佔比</NotebookHeading>
             <Card appearance="paper">
-              <CardBody>
+              <CardBody className={breakdown.length === 0 ? `py-6 text-center ${text.muted}` : ""}>
 
                 {breakdown.length === 0 ? (
-                  <p className={text.muted}>這段期間還沒有{kind}紀錄。</p>
+                  <>這段期間還沒有{kind}紀錄。</>
                 ) : (
                   <>
                     <div className="flex items-center gap-5">

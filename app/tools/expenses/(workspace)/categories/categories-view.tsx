@@ -6,7 +6,7 @@ import { useUndoDelete } from "@/components/expenses/use-undo-delete";
 import { PageHeader } from "@/components/expenses/page-header";
 import { FloatingAddButton } from "@/components/expenses/floating-add-button";
 import { SegmentedControl, Badge } from "@/components/expenses/button";
-import { text, spacing } from "@/components/expenses/theme";
+import { text, spacing, softSelectedOption } from "@/components/expenses/theme";
 import { CategoryModal, type CategoryModalDraft } from "@/components/expenses/category-modal";
 import { CategoryBatchModal, type CategoryBatchItem } from "@/components/expenses/category-batch-modal";
 import { AccountPickerModal } from "@/components/expenses/account-picker-modal";
@@ -21,7 +21,7 @@ import { SelectionBar, SelectionDot, SelectionToggle, useSelection } from "@/com
 import { SortArrows, SortToggle } from "@/components/expenses/sort-controls";
 import { StickyToolbar } from "@/components/expenses/sticky-toolbar";
 import { NotebookSheet } from "@/components/expenses/notebook";
-import { ListCard, ListRow } from "@/components/expenses/list-row";
+import { EmptyListCard, ListCard, ListRow } from "@/components/expenses/list-row";
 import { topLevelCategories, subCategoriesOf, categoryColorClass, isSystemCategory, type CategoryDTO, type CategoryKind } from "@/lib/expenses/categories";
 
 /** 編輯既有分類／子分類用（點清單裡的一列開啟）；新增（不管頂層還是子分類）都走下面的
@@ -422,7 +422,7 @@ export function CategoriesView({
               setAccountFilter("");
             }}
             className={`w-full rounded-2xl border px-4 py-3 text-left text-sm transition-colors ${
-              unassignedOnly ? "border-[#9A82C8] bg-[#F3EFFC]  text-[#9A82C8]" : "border-[#ECE4FA] bg-white text-[#4A3B7C]"
+              unassignedOnly ? softSelectedOption : "border-[#ECE4FA] bg-white text-[#4A3B7C]"
             }`}
           >
             顯示不指定的分類
@@ -443,7 +443,7 @@ export function CategoriesView({
                     setUnassignedOnly(false);
                   }}
                   className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
-                    active ? "border-[#9A82C8] bg-[#F3EFFC]  text-[#9A82C8]" : "border-[#ECE4FA] bg-white text-[#4A3B7C]"
+                    active ? softSelectedOption : "border-[#ECE4FA] bg-white text-[#4A3B7C]"
                   }`}
                 >
                   {a.name}
@@ -560,9 +560,9 @@ export function CategoriesView({
         {parents.length === 0 ? (
           // 篩掉之後變空的，要講清楚是「被篩掉」不是「沒有分類」——不然使用者會以為
           // 自己的分類不見了（明細頁踩過同一個坑）。
-          <p className={text.faint}>
+          <EmptyListCard appearance="paper">
             {filterCount > 0 ? "沒有符合篩選條件的分類。" : `還沒有任何${kind}分類，點右下角的＋建立第一個`}
-          </p>
+          </EmptyListCard>
         ) : (
           <div className={`flex flex-col ${spacing.section}`}>
             {parents.map((c) => {

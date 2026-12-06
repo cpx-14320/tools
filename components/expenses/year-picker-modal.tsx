@@ -85,7 +85,7 @@ export function YearPickerModal({
         <p className={`mb-2 text-xs font-medium text-[#9C94C4]`}>基準年</p>
         <div className={YEAR_GRID}>
           {availableYears.map((y) => (
-            <OptionChip key={y} active={y === base} onClick={() => chooseBase(y)}>
+            <OptionChip appearance="soft" key={y} active={y === base} onClick={() => chooseBase(y)}>
               {y}
             </OptionChip>
           ))}
@@ -98,7 +98,7 @@ export function YearPickerModal({
           {availableYears
             .filter((y) => y !== base)
             .map((y) => (
-              <OptionChip key={y} active={compare.includes(y)} onClick={() => toggleCompare(y)}>
+              <OptionChip appearance="soft" key={y} active={compare.includes(y)} onClick={() => toggleCompare(y)}>
                 {y}
               </OptionChip>
             ))}

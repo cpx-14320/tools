@@ -93,7 +93,7 @@ export function YearCompareTable({
         {columns.length === 0 ? (
           <p className={`mt-4 ${text.muted}`}>還沒有可以比較的年份。</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="no-scrollbar overflow-x-auto">
             <table className="w-full min-w-max border-collapse">
               <thead>
                 <tr className={appearance === "paper" ? "border-b border-dashed border-[var(--ex-line)]" : "border-b border-[#F2EEFA]"}>
