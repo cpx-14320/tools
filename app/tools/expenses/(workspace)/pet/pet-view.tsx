@@ -396,7 +396,7 @@ export function PetView({ initialPet }: { initialPet: PetState | null }) {
         </div>
 
         {/* 功能入口直排於右上方問號下方。 */}
-        <nav aria-label="養成功能" className="absolute right-3 top-14 z-10 flex flex-col items-end gap-2">
+        <nav aria-label="養成功能" className="absolute right-3 top-20 z-10 flex flex-col items-end gap-2 rounded-2xl bg-[#FFFFFFB3] p-2">
             <StageNavButton label="簽到" icon={ICON_PATHS.petNavCheckin} onClick={() => setSigninOpen(true)} />
             <StageNavButton label="商店" icon={ICON_PATHS.petNavShop} onClick={() => setShopOpen(true)} />
             <StageNavButton label="背包" icon={ICON_PATHS.petNavBag} onClick={() => openBag("服裝")} />
