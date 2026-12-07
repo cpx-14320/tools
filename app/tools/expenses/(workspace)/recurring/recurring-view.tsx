@@ -372,8 +372,8 @@ export function RecurringView({
               <CardBody className="pb-0">
                 <p className={text.muted}>
                   {pendingSelected.size > 0
-                    ? "只會處理勾起來的那幾筆。"
-                    : "確認後才會寫進消費紀錄。"}
+                    ? "只會處理勾起來的那幾筆"
+                    : "確認後才會寫進消費紀錄"}
                 </p>
 
                 <ListCard appearance="paper" embedded className="ex-paper-list--flush mt-3">

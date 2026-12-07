@@ -41,7 +41,7 @@ export function ListItem({ children, href, onClick, disabled, appearance = "defa
 }) {
   const className = appearance === "notebook"
     ? `ex-notebook-item py-2${nested ? " ex-notebook-item--nested px-4 py-3" : ""}`
-    : appearance === "paper" ? `ex-notebook-row ex-paper-list__row ${compact && trailing ? "gap-3" : compact ? "gap-1.5" : "gap-2.25"}${nested ? " ex-paper-list__row--nested p-0 pl-4 [.ex-paper-list--stacked_&]:gap-1.5" : compact ? " px-3 py-0  [.ex-paper-sublist--connected_&]:p-0" : " p-3  [.ex-paper-sublist--connected_&]:p-0"} [.ex-paper-sublist--connected_&]:gap-2${compact ? " ex-paper-list__row--compact" : ""}`
+    : appearance === "paper" ? `ex-notebook-row ex-paper-list__row ${compact && trailing ? "gap-3" : compact ? "gap-1.5" : "gap-2.25"}${nested ? " ex-paper-list__row--nested p-0 pl-4 [.ex-paper-list--stacked_&]:gap-1 [.ex-paper-list--stacked_&]:py-2 [.ex-paper-list--stacked_&]:pr-3" : compact ? " px-3 py-0  [.ex-paper-sublist--connected_&]:p-0" : " p-3  [.ex-paper-sublist--connected_&]:p-0"} [.ex-paper-sublist--connected_&]:gap-2${compact ? " ex-paper-list__row--compact" : ""}`
     : `flex w-full items-center gap-3 py-3.5 text-left ${nested ? "bg-[#F9F7FE] pl-[68px] pr-4" : "px-4"}`;
   const content = <>{children}{chevron && <span aria-hidden className={appearance === "paper" ? "ex-notebook-row__chevron text-2xl font-normal" : "shrink-0 text-[#C7BFE6]"}>›</span>}</>;
   if (href) return <Link href={href} className={className}>{content}</Link>;

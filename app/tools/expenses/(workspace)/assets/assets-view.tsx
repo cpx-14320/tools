@@ -222,7 +222,7 @@ export function AssetsView({
                   appearance="paper"
                   icon={type.icon}
                   iconClassName={accountTypeColorClass(accountTypes, type.id)}
-                  name={type.name}
+                  name={soloAccount ? type.name : `${type.name}合計`}
                   titleClassName={kind === "asset" ? "text-sm font-normal text-[#4A3B7C]" : undefined}
                   amount={`${formatCurrency(amount)} / ${formatCurrency(total)}`}
                   pct={pct}
@@ -392,7 +392,7 @@ export function AssetsView({
                 )}
               </div>
               {transferGroups.length === 0 ? (
-                <EmptyListCard appearance="paper">{orphanOnly ? "沒有對不到帳戶的轉帳。" : "尚無轉帳紀錄，點右下角的轉帳圖示新增"}</EmptyListCard>
+                <EmptyListCard appearance="paper">{orphanOnly ? "沒有對不到帳戶的轉帳" : "尚無轉帳紀錄，點右下角的轉帳圖示新增"}</EmptyListCard>
               ) : (
                 <>
                   <div className={`flex flex-col ${spacing.section}`}>

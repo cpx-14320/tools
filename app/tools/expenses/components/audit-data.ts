@@ -1827,6 +1827,18 @@ export const componentAudit = [
     "pages": [
       "養成"
     ]
+  },
+  {
+    "name": "OptionChip",
+    "source": "components/expenses/button.tsx",
+    "pages": [
+      "首頁",
+      "報表",
+      "帳戶明細",
+      "收支明細",
+      "固定收支",
+      "AI解析明細"
+    ]
   }
 ];
 

@@ -101,7 +101,7 @@ export function MoreView({
 
   return (
     <div className="ex-settings">
-      <NotebookHeader scene title="設定"><PetOsBubble lines={["整理設定，記帳更順手。"]} className="ex-settings-header__bubble" /></NotebookHeader>
+      <NotebookHeader scene title="設定"><PetOsBubble lines={["整理設定，記帳更順手"]} className="ex-settings-header__bubble" /></NotebookHeader>
 
       <NotebookSheet>
         {GROUPS.map((group) => (

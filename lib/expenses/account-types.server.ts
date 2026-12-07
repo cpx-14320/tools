@@ -51,7 +51,7 @@ export async function createAccountType(
   input: AccountTypeInput,
 ): Promise<{ accountType: AccountTypeDTO; accountTypes: AccountTypeDTO[] } | { error: string }> {
   const existing = await listAccountTypes(userId);
-  if (accountTypeNameTaken(existing, input.kind, input.name)) return { error: "已經有同樣名稱的類型了，換一個名稱吧。" };
+  if (accountTypeNameTaken(existing, input.kind, input.name)) return { error: "已經有同樣名稱的類型了，換一個名稱吧" };
 
   const col = await collection();
   // order 取「目前最大的 ＋ 1」，不是筆數——刪過之後 order 會有洞，用筆數會跟既有的撞在
@@ -119,7 +119,7 @@ export async function updateAccountType(
 
   // 撞名要比對「改完之後的那一邊」：從負債搬到資產時，資產那邊可能已經有同名的了。
   const existing = await listAccountTypes(userId);
-  if (accountTypeNameTaken(existing, nextKind, input.name, id)) return { error: "已經有同樣名稱的類型了，換一個名稱吧。" };
+  if (accountTypeNameTaken(existing, nextKind, input.name, id)) return { error: "已經有同樣名稱的類型了，換一個名稱吧" };
 
   await col.updateOne(
     { _id: new ObjectId(id), userId },

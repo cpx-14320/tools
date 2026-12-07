@@ -541,3 +541,9 @@ AmountKeypad共用文字標籤補font-medium，期初餘額及其他鍵盤欄位
 養成右上方問號下方直排三顆純圖示按鈕（簽到／商店／背包），圖示沿用原素材，視覺文字隱藏但保留 aria-label／title。按鈕 size-12、圖示48px、gap-2，單顆圖示無背景；整組入口加#FFFFFFB3（約70%白色）背景、rounded-2xl（16px）及p-2（8px），入口使用 absolute right-3 top-20、flex-col gap-2；食物列獨立使用 absolute inset-x-3 bottom-24，保留底部導覽空間。食物列一次顯示4.5格，以可視寬度扣除四個gap-2後除以4.5，第五格露出一半提示橫向滑動。服裝／背景／狀態統一從背包進入。
 
 SegmentedControl 目前只保留 default／modal 兩種實際外觀；已刪除無呼叫端的 notebook／sheet 分支及對應 CSS。資料列、頁首、日期、標籤沿用既有共用元件，不另加覆蓋 CSS。元件頁 styles 中目前 spacingAudit／gapAudit 已按現行 notebook.css 更新；spacingMigrationAudit 是歷史搬移紀錄，兩者不要混看。
+
+
+### 2026-12-07 彈窗文字選項與資產子列
+OptionChip統一使用softSelectedOption，與選擇年份的基準年一致：淡紫底、紫框、紫字；子項目、比較基準年份、固定收支關聯目標沿用此元件，不保留無使用處的實心變體。外部SegmentedControl、ChoiceChip與圖片格選擇器不變。資產stacked的子帳戶沿用ListRow，使用gap-1、py-2、pr-3避免文字貼齊卡片邊線，維持名稱與金額分列靠右。
+
+預算歷史列日期、NT$金額與「不編預算」統一text-xs（12px）；分類主列金額維持原級距。

@@ -197,7 +197,7 @@ export function AccountModal({
           className={fieldInputClass}
         />
       </Field>
-      {isDuplicateName && <p className="text-xs text-[#D1517E]">已經有同樣名稱的帳戶了，換一個名稱吧。</p>}
+      {isDuplicateName && <p className="text-xs text-[#D1517E]">已經有同樣名稱的帳戶了，換一個名稱吧</p>}
 
       <AccountTypeBatchModal
         open={typeBatchOpen}

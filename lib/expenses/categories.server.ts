@@ -99,7 +99,7 @@ export async function createCategory(
 
   const existing = await listCategories(userId);
   if (categoryNameTaken(existing, input.name, { kind, parentId: parentId?.toHexString() })) {
-    return { error: "已經有同樣名稱的分類了，換一個名稱吧。" };
+    return { error: "已經有同樣名稱的分類了，換一個名稱吧" };
   }
 
   const order = await nextOrder(col, { userId, parentId, kind });
@@ -164,7 +164,7 @@ export async function updateCategory(
     if (current) {
       const existing = await listCategories(userId);
       if (categoryNameTaken(existing, input.name, { kind: current.kind, parentId: current.parentId?.toHexString() }, id)) {
-        return { error: "已經有同樣名稱的分類了，換一個名稱吧。" };
+        return { error: "已經有同樣名稱的分類了，換一個名稱吧" };
       }
     }
   }

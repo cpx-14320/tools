@@ -145,7 +145,7 @@ export function TrashView({ initialItems }: { initialItems: TrashItemDTO[] }) {
       {items.length === 0 ? (
         <>
           <PageHeader flush title="最近刪除" />
-          <NotebookSheet><EmptyListCard appearance="paper">目前沒有已刪除的項目。</EmptyListCard></NotebookSheet>
+          <NotebookSheet><EmptyListCard appearance="paper">目前沒有已刪除的項目</EmptyListCard></NotebookSheet>
         </>
       ) : (
         <>
@@ -190,7 +190,7 @@ export function TrashView({ initialItems }: { initialItems: TrashItemDTO[] }) {
           <NotebookSheet>
             {/* 切到某個分頁但那個分頁剛好沒東西（例如垃圾桶裡只有分類，切去「帳戶」）：
                 講清楚是「這個分頁沒有」，不要整塊空白讓人以為沒反應。 */}
-            {visible.length === 0 && <EmptyListCard appearance="paper">此分頁沒有已刪除的項目。</EmptyListCard>}
+            {visible.length === 0 && <EmptyListCard appearance="paper">此分頁沒有已刪除的項目</EmptyListCard>}
 
             {/* 依「刪除日期」分組，日期當小標題——跟明細頁的消費清單同一種排法。
                 一天刪好幾次是常有的事，沒有分組的話整串看起來就是一長條，要找「我昨天

@@ -56,6 +56,7 @@ export function BudgetsView({ initialCategories, initialRules }: { initialCatego
     })
       .then((res) => res.json())
       .catch(() => ({}));
+    if (!data.rules) throw new Error("儲存預算失敗，請稍後再試");
     // 編輯既有的那一筆時如果把月份也改掉了，原本那一筆要刪掉——upsert 是用
     // 「分類＋生效月份」當鍵，換了月份等於另外新增一筆，不刪的話舊的會留著。
     let latest = data.rules;
@@ -194,7 +195,7 @@ export function BudgetsView({ initialCategories, initialRules }: { initialCatego
                   // 顯示當月生效金額，未來才生效的設定仍保留在下方歷史列。
                   right={
                     <span className={current && current > 0 ? "tabular-nums text-sm font-bold text-[#4A3B7C]" : "text-sm " + text.faint}>
-                      {current === undefined ? "未設定" : current > 0 ? formatCurrency(current) : "停止設定預算"}
+                      {current === undefined ? "未設定預算" : current > 0 ? formatCurrency(current) : "本月起不編預算"}
                     </span>
                   }
                   onClick={() => (selection.selecting ? selection.toggle(c.id) : setEditing({ category: c }))}
@@ -212,8 +213,8 @@ export function BudgetsView({ initialCategories, initialRules }: { initialCatego
                           disabled={legacy || selection.selecting}
                           name={legacy ? "改版前的設定" : formatYearMonth(rule.effectiveFrom) + " 起"}
                           right={
-                            <span className="flex flex-wrap items-center justify-end gap-2">
-                              <span className="tabular-nums">{rule.amount > 0 ? formatCurrency(rule.amount) : "停止設定預算"}</span>
+                            <span className="flex flex-wrap items-center justify-end gap-2 text-xs">
+                              <span className="tabular-nums">{rule.amount > 0 ? formatCurrency(rule.amount) : "不編預算"}</span>
                               {legacy && <span className={text.muted}>沿用中</span>}
                             </span>
                           }
@@ -246,6 +247,11 @@ export function BudgetsView({ initialCategories, initialRules }: { initialCatego
         initialYearMonth={editing?.rule?.effectiveFrom && !isLegacyRule(editing.rule) ? editing.rule.effectiveFrom : thisMonth}
         currentAmount={editing?.rule?.amount ?? (editing ? (budgetForMonth(effectiveRules, editing.category.id, thisMonth) ?? 0) : 0)}
         onClose={() => setEditing(null)}
+        notBudgeted={editing ? (editing.rule?.amount ?? budgetForMonth(effectiveRules, editing.category.id, thisMonth)) === 0 : false}
+        onDelete={editing?.rule && !isLegacyRule(editing.rule) ? async () => {
+          await handleDeleteRule(editing.rule!.id);
+          setEditing(null);
+        } : undefined}
         onSave={handleSave}
       />
 
@@ -276,7 +282,7 @@ export function BudgetsView({ initialCategories, initialRules }: { initialCatego
       <ConfirmModal
         open={clearConfirm}
         title={`清除 ${selection.selectedIds.size} 個分類的預算`}
-        message="將永久刪除所選分類的所有預算設定，無法還原，分類變回「未設定」。已經記下的消費不會動到，之後要用再重新設定。"
+        message="將永久刪除所選分類的所有預算設定，無法還原，沒有其他規則時顯示「未設定預算」；改版前的舊設定則以本月起不編預算處理。收支紀錄會保留。"
         confirmLabel="清除"
         onConfirm={handleBatchClear}
         onClose={() => setClearConfirm(false)}

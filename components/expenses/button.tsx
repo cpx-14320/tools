@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes, ComponentPropsWithoutRef, ReactNode } from "react";
 import Link from "next/link";
-import { tabActiveSolid, softSelectedOption, controlHover, controlBackgroundHover, controlSurface, segmentedControlSurface, modalTabs, modalAccent, gradient } from "./theme";
+import { tabActiveSolid, softSelectedOption, controlHover, controlBackgroundHover, controlSurface, segmentedControlSurface, modalTabs, gradient } from "./theme";
 
 type Variant = "primary" | "confirm" | "secondary" | "ghost" | "dashed";
 
@@ -157,31 +157,31 @@ export function SegmentedControl<T extends string>({
  *  用淡底淡字往後退就好；這一顆是「從一份清單裡挑」，數量不固定、可能一顆都沒挑，
  *  沒挑中的也要看得清楚讀得到，所以是白底＋外框、字也維持深色。
  *
+ *  選中時統一沿用基準年的淡紫底、紫框與紫字。
  *  `dashed` 給「＋ 新增」那一顆用：虛線框看得出它不是另一個可以選的項目。 */
 export function OptionChip({
   children,
   active = false,
   dashed = false,
-  appearance = "solid",
   onClick,
 }: {
   children: ReactNode;
   active?: boolean;
   dashed?: boolean;
-  appearance?: "solid" | "soft";
   onClick: () => void;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={dashed ? undefined : active}
       // justify-center ＋ 由外層決定寬度：放在 flex 裡時寬度跟著文字走（子分類那一排），
       // 放在 grid 裡時會被欄寬撐滿（年份那兩排），同一顆兩種排法都對得齊。
       className={`flex items-center justify-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium tabular-nums transition-colors ${
         dashed
           ? "border-dashed border-[#9C94C4] text-[#9C94C4]"
           : active
-            ? appearance === "soft" ? softSelectedOption : modalAccent.solid
+            ? softSelectedOption
             : "border-[#ECE4FA] bg-white text-[#4A3B7C]"
       }`}
     >

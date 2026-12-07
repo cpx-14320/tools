@@ -85,7 +85,7 @@ export function YearPickerModal({
         <p className={`mb-2 text-xs font-medium text-[#9C94C4]`}>基準年</p>
         <div className={YEAR_GRID}>
           {availableYears.map((y) => (
-            <OptionChip appearance="soft" key={y} active={y === base} onClick={() => chooseBase(y)}>
+            <OptionChip key={y} active={y === base} onClick={() => chooseBase(y)}>
               {y}
             </OptionChip>
           ))}
@@ -98,12 +98,12 @@ export function YearPickerModal({
           {availableYears
             .filter((y) => y !== base)
             .map((y) => (
-              <OptionChip appearance="soft" key={y} active={compare.includes(y)} onClick={() => toggleCompare(y)}>
+              <OptionChip key={y} active={compare.includes(y)} onClick={() => toggleCompare(y)}>
                 {y}
               </OptionChip>
             ))}
         </div>
-        {compare.length === 0 && <p className={`mt-2 ${text.faint}`}>一年都沒挑的話，表格只會有基準年那一欄。</p>}
+        {compare.length === 0 && <p className={`mt-2 ${text.faint}`}>一年都沒挑的話，表格只會有基準年那一欄</p>}
       </div>
     </Modal>
   );

@@ -75,7 +75,7 @@ export function AiDraftsView({ initialDrafts }: { initialDrafts: AiDraftDTO[] })
       <PageHeader flush title="待確認的解析結果" help="每一批是一次 AI 解析的結果。點進去可以逐筆調整分類或略過，勾起來按「確認」才會寫進消費紀錄。" />
 
       {pendingDrafts.length === 0 ? (
-        <p className={`px-1 ${text.faint}`}>目前沒有待確認的解析結果。</p>
+        <p className={`px-1 ${text.faint}`}>目前沒有待確認的解析結果</p>
       ) : (
         <>
           <StickyToolbar>

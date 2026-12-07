@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { TOAST, useToast } from "@/components/expenses/toast";
 import { useUndoDelete } from "@/components/expenses/use-undo-delete";
 import { PageHeader } from "@/components/expenses/page-header";
@@ -56,6 +56,27 @@ export function CategoriesView({
   // 排序模式：每一列右邊長出 ↑↓。跟多選模式互斥——兩個都開的話一列右邊會擠進打勾、
   // 筆數跟兩顆箭頭，而且點一下到底是要選取還是要移動也說不清楚。
   const [sorting, setSorting] = useState(false);
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
+  const [scrollTarget, setScrollTarget] = useState<string | null>(null);
+  const categoryRows = useRef(new Map<string, HTMLDivElement>());
+
+  // 新增完成、彈窗關閉且子項目展開後才捲動，不重新讀取伺服器資料。
+  useEffect(() => {
+    if (!scrollTarget || batchTarget) return;
+    const frame = requestAnimationFrame(() => {
+      categoryRows.current.get(scrollTarget)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [scrollTarget, batchTarget]);
+
+  function toggleExpanded(id: string) {
+    setExpandedIds((previous) => {
+      const next = new Set(previous);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
 
   async function handleSave(
     draft: Pick<CategoryModalDraft, "name"> &
@@ -163,29 +184,41 @@ export function CategoriesView({
     selection.exit();
   }
 
-  // 批次新增：逐筆依序 POST（不是 Promise.all 併發），理由跟薪資明細類型批次新增一樣——
-  // createCategory 的 order 是用當下已存在筆數算出來的，併發送出會拿到同一個 order。
+  // 逐筆建立，避免同層排序編號衝突；只回報實際成功的筆數。
   async function handleBatchSave(items: CategoryBatchItem[]) {
     if (!batchTarget) return;
     let latest = categories;
+    const created: CategoryDTO[] = [];
+    let failure = "";
     for (const item of items) {
-      const data: { categories?: CategoryDTO[]; error?: string } = await fetch("/api/expenses/categories", {
+      const response = await fetch("/api/expenses/categories", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...item, parentId: batchTarget.parentId }),
-      })
-        .then((res) => res.json())
-        .catch(() => ({}));
-      if (data.categories) {
-        latest = data.categories;
-      } else if (data.error) {
-        alert(data.error);
+      }).catch(() => null);
+      const data: { categories?: CategoryDTO[]; error?: string } = await response?.json().catch(() => ({})) ?? {};
+      if (!response?.ok || !data.categories) {
+        failure = data.error ?? "新增失敗，請稍後再試";
         break;
       }
+      const knownIds = new Set(latest.map((category) => category.id));
+      created.push(...data.categories.filter((category) => !knownIds.has(category.id)));
+      latest = data.categories;
+    }
+    if (created.length === 0) {
+      showToast(failure || "未新增分類");
+      return;
     }
     setCategories(latest);
-    showToast(items.length === 1 ? TOAST.created : `已新增 ${items.length} 筆`);
+    setExpandedIds((previous) => new Set([...previous, ...created.map((category) => category.parentId ?? category.id)]));
+    // 清除會隱藏新分類的篩選，並切到最後一筆新增分類所屬的收支分頁。
+    const target = created[created.length - 1];
+    setKind(target.kind);
+    setAccountFilter("");
+    setUnassignedOnly(false);
+    setScrollTarget(target.id);
     setBatchTarget(null);
+    showToast(failure ? `已新增 ${created.length} 筆；${failure}` : created.length === 1 ? TOAST.created : `已新增 ${created.length} 筆`);
   }
 
   // 依預設帳戶篩選（跟明細頁那顆篩選同一個位置、同一顆圖示）。
@@ -267,7 +300,7 @@ export function CategoriesView({
     // 失敗要講出來。本來不管結果都報「改好了」，所以這個功能壞掉（打到不存在的 PATCH、
     // 回 405）整整一版都沒人發現——畫面上看起來成功，重新整理才知道沒變。
     if (!data.categories) {
-      showToast(data.error ?? "未能更新預設帳戶，請重試。");
+      showToast(data.error ?? "未能更新預設帳戶，請重試");
       return;
     }
     setCategories(data.categories);
@@ -561,17 +594,21 @@ export function CategoriesView({
           // 篩掉之後變空的，要講清楚是「被篩掉」不是「沒有分類」——不然使用者會以為
           // 自己的分類不見了（明細頁踩過同一個坑）。
           <EmptyListCard appearance="paper">
-            {filterCount > 0 ? "沒有符合篩選條件的分類。" : `尚未建立${kind}分類，點右下角的＋新增`}
+            {filterCount > 0 ? "沒有符合篩選條件的分類" : `尚未建立${kind}分類，點右下角的＋新增`}
           </EmptyListCard>
         ) : (
           <div className={`flex flex-col ${spacing.section}`}>
             {parents.map((c) => {
               const subs = subCategoriesOf(categories, c.id);
               const sortableIndex = sortable.indexOf(c);
+              const expanded = sorting || selection.selecting || expandedIds.has(c.id);
               return (
                 // 排序／選取模式下系統分類整張淡掉：它們位置固定、也刪不掉，淡化是讓人
                 // 一眼看出「這張不用管」，而不是讓他去找為什麼那一列沒有箭頭／沒有勾選圈。
-                <div key={c.id}>
+                <div key={c.id} ref={(node) => {
+                  if (node) categoryRows.current.set(c.id, node);
+                  else categoryRows.current.delete(c.id);
+                }}>
                   <ListCard
                     appearance="paper"
                     className={`${
@@ -613,20 +650,37 @@ export function CategoriesView({
                       // 系統分類（未分類、手續費）一律不給勾：它們刪不掉，給打勾圓點只是讓人
                       // 勾了一輪才在刪除時被打回票（跟 selectableIds、sortable 同一條規則）。
                       // 連圓點都不畫，而不是畫了點了沒反應——看得到的勾選框按不動更讓人困惑。
+                      trailing={!sorting && !selection.selecting ? (
+                        <button
+                          type="button"
+                          aria-label={`${expanded ? "收合" : "展開"}${c.name}子項目`}
+                          aria-expanded={expanded}
+                          aria-controls={subs.length > 0 ? `category-items-${c.id}` : undefined}
+                          onClick={() => toggleExpanded(c.id)}
+                          className="grid size-8 shrink-0 place-items-center rounded-full text-[#9C94C4]"
+                        >
+                          <svg aria-hidden viewBox="0 0 16 16" fill="none" className={`size-4 transition-transform ${expanded ? "rotate-180" : ""}`.trim()}>
+                            <path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        </button>
+                      ) : undefined}
                       leading={selection.selecting && !isSystemCategory(c) ? <SelectionDot selected={selection.selectedIds.has(c.id)} /> : undefined}
                       onClick={
                         sorting ? undefined : () => (selection.selecting ? (isSystemCategory(c) ? undefined : selection.toggle(c.id)) : setModal(c))
                       }
                     />
 
-                    {subs.length > 0 && (
-                      <div className="ex-paper-sublist ex-paper-sublist--detail">
+                    {expanded && subs.length > 0 && (
+                      <div id={`category-items-${c.id}`} className="ex-paper-sublist ex-paper-sublist--detail">
                         {subs.map((sub, subIndex) => (
                           // 選取模式下子分類整列淡掉、點不動：它的勾選狀態完全跟著上面那個
                           // 主分類（見 selectableIds 的說明），自己不是一個可以單獨勾的對象。
                           // 淡化跟系統分類同一種處理——讓人一眼看出「這幾列不用管」，而不是
                           // 去找為什麼點了沒反應。
-                          <div key={sub.id} className={selection.selecting && !isSystemCategory(c) ? "opacity-55" : ""}>
+                          <div key={sub.id} ref={(node) => {
+                            if (node) categoryRows.current.set(sub.id, node);
+                            else categoryRows.current.delete(sub.id);
+                          }} className={selection.selecting && !isSystemCategory(c) ? "opacity-55" : ""}>
                             <ListRow
                               appearance="paper"
                               compact
@@ -658,7 +712,7 @@ export function CategoriesView({
 
                   </ListCard>
 
-                  {!selection.selecting && !sorting && (
+                  {expanded && !selection.selecting && !sorting && (
                     <div className="ex-notebook-category__add mt-3 ml-2">
                       <button
                         type="button"

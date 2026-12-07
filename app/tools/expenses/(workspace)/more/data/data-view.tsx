@@ -128,7 +128,7 @@ export function DataView({
         help={
           <>
             <p className={`${text.muted} leading-relaxed`}>
-              三種資料各自一份 CSV：消費紀錄、收支分類、預算設定。想備份就三種都匯出存起來，用 Excel 或任何試算表都打得開。
+              三種資料各自一份 CSV：消費紀錄、收支分類、預算設定。可用試算表開啟與分別匯入，這三份 CSV 不包含整份帳本的資料。
             </p>
 
             <p className={text.sectionHeading}>換手機、還原備份的順序</p>
@@ -222,7 +222,7 @@ function ExportPanel({
 
   // 三份一起下載。檔名統一加上日期前綴，多備份幾次時排序起來就是時間序，不會互相蓋掉。
   // 瀏覽器對連續觸發的下載會做節流，所以每份之間隔一點點時間再觸發下一份。
-  function handleFullBackup() {
+  function handleDownloadAllCsv() {
     const allTx = [...transactions].sort((a, b) => (a.date < b.date ? -1 : 1));
     const files: [string, string][] = [
       [`${backupStamp}_收支分類.csv`, categoriesToCSV(categories)],
@@ -295,16 +295,17 @@ function ExportPanel({
         </CardBody>
       </NotebookSection>
 
-      {/* 完整備份：三份檔案一次下載，省得自己切三次分頁、也不會漏掉其中一份。
+      {/* 匯出三種 CSV：三份檔案一次下載，省得自己切三次分頁、也不會漏掉其中一份。
           一次觸發多個下載，瀏覽器可能會問「是否允許下載多個檔案」，這是正常的。 */}
-      <NotebookSection appearance="bookmark" title="完整備份" icon={ICON_PATHS.settingExport}>
+      <NotebookSection appearance="bookmark" title="匯出三種 CSV" icon={ICON_PATHS.settingExport}>
         <CardBody className="flex flex-col items-start gap-3">
           <div>
-            <p className={`mt-0.5 ${text.faint}`}>一次下載收支分類、預算設定、全部消費紀錄共 3 個檔案</p>
+            <p className={`mt-0.5 ${text.faint}`}>一次下載收支分類、預算設定與全部收支紀錄，共 3 份 CSV</p>
+            <p className={`mt-2 ${text.faint}`}>不含帳戶類型、帳戶與期初餘額、轉帳、目標、固定收支、養成等資料，無法用這三份 CSV 完整還原帳本。</p>
           </div>
           {/* items-start＋按鈕自己的 inline-flex：不加的話 flex 直欄的 stretch 會把按鈕
               拉成整張卡片的寬度，一顆只有六個字的按鈕佔滿一整列看起來像一塊色條。 */}
-          <Button pressEffect={false} variant="confirm" onClick={handleFullBackup}>下載完整備份</Button>
+          <Button pressEffect={false} variant="confirm" onClick={handleDownloadAllCsv}>下載三份 CSV</Button>
         </CardBody>
       </NotebookSection>
     </div>
@@ -360,7 +361,7 @@ function ImportPanel({
   async function handleFile(file: File) {
     setParseError(null);
     setFileName(file.name);
-    const emptyMessage = "這個檔案裡沒有找到可以解析的資料列，確認一下格式是不是對的。";
+    const emptyMessage = "這個檔案裡沒有找到可以解析的資料列，確認一下格式是不是對的";
     try {
       const content = await file.text();
       if (kind === "transactions") {
@@ -383,7 +384,7 @@ function ImportPanel({
       }
       setStage("preview");
     } catch {
-      setParseError("讀取檔案失敗，確認一下是不是 CSV 文字檔。");
+      setParseError("讀取檔案失敗，確認一下是不是 CSV 文字檔");
     }
   }
 

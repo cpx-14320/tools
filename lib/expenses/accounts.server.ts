@@ -45,7 +45,7 @@ export async function createAccount(
   input: AccountInput,
 ): Promise<{ account: AccountDTO; accounts: AccountDTO[] } | { error: string }> {
   const existing = await listAccounts(userId);
-  if (accountNameTaken(existing, input.name)) return { error: "已經有同樣名稱的帳戶了，換一個名稱吧。" };
+  if (accountNameTaken(existing, input.name)) return { error: "已經有同樣名稱的帳戶了，換一個名稱吧" };
 
   const col = await collection();
   const doc: AccountDoc = {
@@ -67,7 +67,7 @@ export async function updateAccount(
   input: AccountInput,
 ): Promise<{ accounts: AccountDTO[] } | { error: string }> {
   const existing = await listAccounts(userId);
-  if (accountNameTaken(existing, input.name, id)) return { error: "已經有同樣名稱的帳戶了，換一個名稱吧。" };
+  if (accountNameTaken(existing, input.name, id)) return { error: "已經有同樣名稱的帳戶了，換一個名稱吧" };
 
   const col = await collection();
   await col.updateOne(

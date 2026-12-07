@@ -3,7 +3,7 @@
 import { ColorUsage } from "./color-usage";
 import { Suspense, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { Button, ChoiceChip, SegmentedControl, Switch } from "@/components/expenses/button";
+import { Button, ChoiceChip, OptionChip, SegmentedControl, Switch } from "@/components/expenses/button";
 import { Card, CardBody } from "@/components/expenses/card";
 import { NotebookHeader, NotebookHeading, NotebookSection, NotebookSheet } from "@/components/expenses/notebook";
 import { PageHeader } from "@/components/expenses/page-header";
@@ -42,8 +42,8 @@ const pageNotes: Record<string, { structure: string; note: string }> = {
   detail: { structure: "PageHeader → SelectField／SegmentedControl → NotebookSheet → NotebookHeading + ListCard → ListItem", note: "與收支明細共用交易內容及操作列；帳戶切換與轉帳篩選屬於帳戶明細的額外能力。" },
   transactions: { structure: "PageHeader → StickyToolbar → SegmentedControl／搜尋／SelectionBar → NotebookSheet → ListCard → ListItem", note: "日期分組與列表外框可共用；篩選摘要目前仍由頁面自己組合，可列為下一步抽取對象。" },
   settings: { structure: "NotebookHeader → NotebookSheet → NotebookSection → ex-notebook-list → ex-notebook-row p-3  + IconAvatar", note: "列表外框和圖示已共用，但功能入口的文字、狀態、箭頭仍是手寫資料列；與 ListRow 的語意相近。" },
-  categories: { structure: "PageHeader／StickyToolbar → NotebookSheet → ListCard → ListRow + ex-paper-sublist--detail → compact ListRow", note: "主列 66px、子列 44px；子項目 12px／400 與報表細項共用。新增子項目維持卡片外。" },
-  budgets: { structure: "PageHeader／StickyToolbar → NotebookSheet → ListCard → ListRow + ex-paper-sublist → compact ListRow（trailing 刪除）", note: "與分類主列骨架相同；月份列保留金額與刪除。文字按鈕為主按鈕的兄弟，避免巢狀 button。" },
+  categories: { structure: "PageHeader／StickyToolbar → NotebookSheet → ListCard → ListRow + ex-paper-sublist--detail → compact ListRow", note: "主列 66px、子列 44px；子項目 12px／400 與報表細項共用。預設收合、箭頭獨立展開；排序／選取時全部展開，新增後展開並定位。新增子項目維持卡片外。" },
+  budgets: { structure: "PageHeader／StickyToolbar → NotebookSheet → ListCard → ListRow + ex-paper-sublist → compact ListRow（trailing 刪除）", note: "與分類主列骨架相同；月份列的日期、金額與不編預算文字均為text-xs，保留刪除操作。文字按鈕為主按鈕的兄弟，避免巢狀 button。" },
   accountTypes: { structure: "PageHeader（actions）／StickyToolbar → NotebookSheet → NotebookSection → ex-notebook-list → ListRow", note: "排序與選取跟標題同列；主分類與帳戶類型可以沿用同一列的圖示、名稱、附註槽位。" },
   goals: { structure: "PageHeader／StickyToolbar → NotebookSheet → ex-notebook-section → NotebookHeading + ListCard → ListItem → 目標進度內容", note: "分組容器已與固定收支規則一致；卡片內容是目標進度與綁定帳戶，適合保留專屬內容。" },
   recurring: { structure: "PageHeader／StickyToolbar → NotebookSheet → ex-notebook-section → NotebookHeading + Card → 嵌入 ListCard", note: "待確認清單使用 embedded + flush，列內容延伸滿版、無 hover 背景。規則卡與待確認共用標籤到內容的結構。" },
@@ -76,7 +76,7 @@ function ProgressSample({ stacked = false }: { stacked?: boolean }) {
 }
 
 function CategoriesSample({ budget = false }: { budget?: boolean }) {
-  return <><ListCard appearance="paper"><ListRow appearance="paper" icon={food} name="飲食" right={budget ? "NT$ 2,000" : <span className={text.muted}>16 筆紀錄</span>} /><div className={`ex-paper-sublist${budget ? "" : " ex-paper-sublist--detail"}`}>{budget ? <ListRow appearance="paper" compact titleClassName="text-xs font-medium text-[#4A3B7C]" name="2020/02 起" right="NT$ 2,000" onClick={() => {}} trailing={<button type="button" className="shrink-0 self-stretch text-xs text-[#D1517E]">刪除</button>} /> : ["早餐", "午餐", "晚餐"].map((name, i) => <ListRow key={name} appearance="paper" compact name={name} right={<span className="tabular-nums">{[1, 10, 5][i]} 筆</span>} />)}</div></ListCard>{!budget && <div className="ex-notebook-category__add mt-3 ml-2"><button type="button" className="px-3 py-2 text-xs text-[#9C94C4]">＋ 新增子項目</button></div>}</>;
+  return <><ListCard appearance="paper"><ListRow appearance="paper" icon={food} name="飲食" right={budget ? "NT$ 2,000" : <span className={text.muted}>16 筆紀錄</span>} /><div className={`ex-paper-sublist${budget ? "" : " ex-paper-sublist--detail"}`}>{budget ? <ListRow appearance="paper" compact titleClassName="text-xs font-medium text-[#4A3B7C]" name="2020/02 起" right={<span className="text-xs">NT$ 2,000</span>} onClick={() => {}} trailing={<button type="button" className="shrink-0 self-stretch text-xs text-[#D1517E]">刪除</button>} /> : ["早餐", "午餐", "晚餐"].map((name, i) => <ListRow key={name} appearance="paper" compact name={name} right={<span className="tabular-nums">{[1, 10, 5][i]} 筆</span>} />)}</div></ListCard>{!budget && <div className="ex-notebook-category__add mt-3 ml-2"><button type="button" className="px-3 py-2 text-xs text-[#9C94C4]">＋ 新增子項目</button></div>}</>;
 }
 
 function TransactionSample() {
@@ -138,7 +138,7 @@ function Comparison({ id, onChange, label }: { id: string; onChange: (value: str
 function ComponentUsage({ names }: { names: string[] }) {
   const entries = componentAudit.filter(component => names.includes(component.name));
   if (entries.length === 0) return null;
-  return <div className="mt-4 border-t border-[#ECE4FA] pt-4"><p className="text-xs text-[#82729E]">以下為正式頁面的直接引用；元件內部的間接使用不重複計算。</p><dl className="mt-3 flex flex-col gap-3">{entries.map(component => <div key={component.name}><dt className="text-sm font-bold">{component.name}</dt><dd className="mt-1 flex flex-wrap gap-x-3 gap-y-2 text-xs">{component.pages.map(label => { const page = pageAudit.find(page => page.label === label); return page ? <Link key={label} prefetch={false} href={page.href} className="text-[#9A82C8] underline underline-offset-2">{label}</Link> : <span key={label}>{label}</span>; })}</dd><dd className="mt-2 break-all font-mono text-xs text-[#82729E]">{component.source}</dd></div>)}</dl></div>;
+  return <div className="mt-4 border-t border-[#ECE4FA] pt-4"><p className="text-xs text-[#82729E]">以下為正式頁面引用；文字選項包含經共用彈窗間接使用的頁面。</p><dl className="mt-3 flex flex-col gap-3">{entries.map(component => <div key={component.name}><dt className="text-sm font-bold">{component.name}</dt><dd className="mt-1 flex flex-wrap gap-x-3 gap-y-2 text-xs">{component.pages.map(label => { const page = pageAudit.find(page => page.label === label); return page ? <Link key={label} prefetch={false} href={page.href} className="text-[#9A82C8] underline underline-offset-2">{label}</Link> : <span key={label}>{label}</span>; })}</dd><dd className="mt-2 break-all font-mono text-xs text-[#82729E]">{component.source}</dd></div>)}</dl></div>;
 }
 
 function DatePickerSamples() {
@@ -158,6 +158,7 @@ function ConfirmationFailureSample() {
 function Library() {
   const [value, setValue] = useState("支出");
   const [periods, setPeriods] = useState(6);
+  const [subitem, setSubitem] = useState("早餐");
   const [modal, setModal] = useState(false);
   const [selected, setSelected] = useState(false);
   return <div className="flex flex-col gap-6"><div className="grid min-w-0 gap-6 xl:grid-cols-2">
@@ -166,10 +167,11 @@ function Library() {
     <Block title="摘要標籤與金額" components={["KpiLabel", "KpiCard"]} note="收入、支出、結餘、淨資產、資產、負債的摘要小標共用KpiLabel，沿用text.kpiLabel：text-sm（14px）、原字重與#9C94C4；圖示改為24px，金額字級維持。"><div className="grid grid-cols-2 gap-3"><KpiCard appearance="paper" label="收入" icon={income} value="NT$ 7,447" valueColor="#4A3B7C" /><KpiCard appearance="paper" label="支出" icon={expense} value="NT$ 1,350" valueColor="#4A3B7C" /><KpiCard appearance="paper" label="資產" icon="/expenses/side-assets.png" value="NT$ 5,291,237" valueColor="#4A3B7C" deltaPlacement="belowValue" delta={<DeltaBadge delta={1051268} pct={24.8} suffix="" />} /><KpiCard appearance="paper" label="負債" icon="/expenses/side-liabilities.png" value="NT$ 12,000" valueColor="#4A3B7C" deltaPlacement="belowValue" delta={<DeltaBadge delta={-1200} pct={-9.1} suffix="" />} /></div></Block>
     <Block title="切換與操作狀態" components={["SegmentedControl","LineIconButton","Button"]} note="頁面與彈窗共用SegmentedControl，彈窗選用modal外觀（淡紫底、選中白底與陰影）；主要按鈕漸層#8A7CEE→#B38CFF。"><div className="flex flex-wrap items-center gap-3"><SegmentedControl options={["支出", "收入", "轉帳"].map(v => ({ value: v, label: v }))} value={value} onChange={setValue} /><Button variant="ghost" padding="none" onClick={() => {}}>清除條件</Button><LineIconButton icon="calendar" aria-label="展示日期" /><LineIconButton icon="filter" disabled aria-label="停用的篩選" /><Button variant="secondary" onClick={() => setModal(true)}>開啟展示彈窗</Button></div></Block>
     <Block title="匯出／匯入切換與主要按鈕" components={["SegmentedControl", "NotebookSheet", "Button"]} note="匯出／匯入沿用SegmentedControl預設外觀：白底淡紫細框、實心紫底選中；範例按鈕不會下載或匯入資料。"><DataTabsSample /></Block>
+    <Block title="彈窗文字選項" components={["OptionChip"]} note="子項目、基準年／比較年、固定收支關聯目標共用OptionChip；選中統一淡紫底、紫框、紫字，保持font-medium。"><div className="flex flex-wrap gap-2">{["早餐", "午餐", "晚餐"].map(name => <OptionChip key={name} active={subitem === name} onClick={() => setSubitem(name)}>{name}</OptionChip>)}<OptionChip dashed onClick={() => {}}>＋ 新增</OptionChip></div></Block>
     <Block title="趨勢期間按鈕" components={["ChoiceChip"]} note="報表收支、結餘與資產共用ChoiceChip；期間按鈕上下內距py-1.5（6px），左右px-3（12px）。"><div className="flex flex-wrap gap-1.5">{[3, 6, 12, 24].map(n => <ChoiceChip key={n} active={periods === n} onClick={() => setPeriods(n)}>近{n}月</ChoiceChip>)}</div></Block>
     <Block title="日期與期間切換" components={["MonthFilterPicker", "DateFilterPicker", "ComparePicker"]} note="直接展示正式共用元件，並列出首頁與其他頁面的使用差異。"><DatePickerSamples /></Block>
     <Block title="主列與緊湊子列" components={["ListCard","ListRow","ListItem"]} note="設定入口與首頁主資料列標題共用text.rowTitle（14px／500／#4A3B7C）；分類細項維持自己的文字層級。"><CategoriesSample /><div className="mt-4"><CategoriesSample budget /></div></Block>
-    <Block title="進度列與靠右分列" components={["ListProgressRow"]} note="同一 ListProgressRow；一般列沿用text.rowTitle（14px／500）；資產名稱使用text-sm font-normal text-[#4A3B7C]，stacked分列靠右。名稱與金額gap-1，巢狀列p-0 pl-4。"><ProgressSample /><div className="mt-4"><ProgressSample stacked /></div></Block>
+    <Block title="進度列與靠右分列" components={["ListProgressRow"]} note="同一 ListProgressRow；一般列沿用text.rowTitle（14px／500）；資產名稱使用text-sm font-normal text-[#4A3B7C]，stacked分列靠右。名稱與金額gap-1；資產巢狀列補py-2、pr-3，避免貼齊邊框。"><ProgressSample /><div className="mt-4"><ProgressSample stacked /></div></Block>
     <Block title="欄位與選擇器" components={["Field","SelectField","DateField"]} note="正式 Field／SelectField／DateField，沿用 fieldInputClass；只修改展示資料。"><Card appearance="paper"><CardBody><FormSample /></CardBody></Card></Block>
     <Block title="下方導覽列" components={["ExpensesMobileNav"]} note="正式 ExpensesMobileNav；40px圖示，文字font-semibold，選中#665098、未選中#9C94C4；無上方圓角、無虛線。此對照路由沒有對應的選中項目，點入口會前往正式頁面。"><Card appearance="paper" className="mx-auto max-w-[430px]"><div className="relative h-24 transform-gpu overflow-hidden rounded-xl"><ExpensesMobileNav notebook /></div></Card><p className="mt-3 text-xs leading-6 text-[#82729E]">所有記帳本工作頁面共用，由ExpensesMobileShell引用；來源：components/expenses/expenses-mobile-nav.tsx。此元件不會列入頁面直接引用統計。</p></Block>
     <Block title="清單空狀態與選取列" components={["EmptyListCard","SelectionBar","SelectionDot"]} note="正式EmptyListCard／SelectionBar／SelectionDot；勾選背景與邊框#6F5ED4、白色勾號。全選僅在本頁切換。"><EmptyListCard appearance="paper">沒有符合篩選條件的紀錄。</EmptyListCard><div className="mt-3 flex items-center gap-2 text-xs"><SelectionDot selected={false} /><span>未勾選</span><SelectionDot selected /><span>已勾選</span></div><div className="mt-4"><SelectionBar count={selected ? 2 : 0} total={2} onToggleAll={() => setSelected(!selected)} onDelete={() => setModal(true)} /></div><div className={`mt-4 flex flex-wrap items-center gap-2 px-4 py-2.5 text-xs ${statusPanel} ${panelShadow}`}><span className="text-[#9C94C4]">篩選中</span><span className="flex-1 text-[#9C94C4]">飲食</span><span>2 筆</span></div><p className="mt-2 text-xs text-[#82729E]">篩選摘要目前是共用樣式字串，尚非獨立元件。</p></Block>

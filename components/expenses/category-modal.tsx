@@ -106,7 +106,7 @@ export function CategoryModal({
       <Field label="名稱" required>
         <input value={name} onChange={(e) => setName(e.target.value)} className={fieldInputClass} />
       </Field>
-      {isDuplicate && <p className="text-xs text-[#D1517E]">已經有同樣名稱的分類了，換一個名稱吧。</p>}
+      {isDuplicate && <p className="text-xs text-[#D1517E]">已經有同樣名稱的分類了，換一個名稱吧</p>}
 
       {!isSubcategory && (
         <>
