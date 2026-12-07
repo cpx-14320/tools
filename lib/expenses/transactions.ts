@@ -268,9 +268,10 @@ export function trendByPeriod(
   kind: CategoryKind,
   granularity: TrendGranularity,
   periods: number,
+  anchor = new Date(),
 ): TrendPoint[] {
   const points: TrendPoint[] = [];
-  for (const { start, end, label } of trendPeriods(granularity, periods)) {
+  for (const { start, end, label } of trendPeriods(granularity, periods, anchor)) {
     const rangeTx = transactionsInDateRange(transactions, { start, end }).filter(
       (t) => categoryById(categories, t.categoryId)?.kind === kind,
     );

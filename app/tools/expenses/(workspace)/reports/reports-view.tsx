@@ -70,7 +70,6 @@ const OTHER_COLOR = "#9C94C4";
 /** 點開長條後那塊細項清單的外觀，照「分類佔比」那張卡的做法：上面一條分隔線把標頭
  *  （日期＋金額）跟細項隔開，細項之間只靠 gap 分，不再每一列之間畫一條線——那幾列本來
  *  就是同一份清單，列列都有線會比上面的標頭分隔線還搶眼，整塊看起來像表格。 */
-const DETAIL_LIST = "ex-paper-section mt-4 pt-4";
 
 /** 收支及結餘的趨勢明細使用同一張紙卡，避免標頭與列表間距不同。 */
 function TrendBreakdownCard({ label, total, rows }: {
@@ -79,14 +78,14 @@ function TrendBreakdownCard({ label, total, rows }: {
   rows: { id: string; name: string; icon: string; colorClass: string; amount: number }[];
 }) {
   return (
-    <Card appearance="paper"><CardBody className="pb-0">
+    <Card appearance="paper"><CardBody className={rows.length > 0 ? "pb-0" : undefined}>
       <div className={`flex items-center gap-2 ${label ? "justify-between" : "justify-end"}`}>
         {label && <p className="text-sm font-medium text-[#4A3B7C]">{label}</p>}
         <p className="shrink-0 text-sm font-bold tabular-nums text-[#4A3B7C]">{formatCurrency(total)}</p>
       </div>
-      <ListCard appearance="paper" embedded className="mt-4">
+      {rows.length > 0 && <ListCard appearance="paper" embedded className="mt-4">
         {rows.map((row) => <ListRow appearance="paper" key={row.id} icon={row.icon} iconClassName={row.colorClass} name={<span className={`min-w-0 flex-1 truncate ${text.body}`}>{row.name}</span>} right={<span className="shrink-0 tabular-nums text-sm text-[#4A3B7C]">{formatCurrency(row.amount)}</span>} />)}
-      </ListCard>
+      </ListCard>}
     </CardBody></Card>
   );
 }
@@ -133,6 +132,19 @@ export function ReportsView({
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   });
+
+  // 趨勢以所選期間結束日為基準；全部期間才使用本次開頁的今天。
+  const trendEnd = dateFilterRange(filter)?.end ?? todayISO;
+  const trendAnchor = useMemo(() => {
+    const [year, month, day] = trendEnd.split("-").map(Number);
+    return new Date(year, month - 1, day);
+  }, [trendEnd]);
+  const filterKey = JSON.stringify(filter);
+  const [previousFilterKey, setPreviousFilterKey] = useState(filterKey);
+  if (previousFilterKey !== filterKey) {
+    setPreviousFilterKey(filterKey);
+    setSelectedTrendStart(null);
+  }
 
   // 切換頻率時，循環次數選項也會跟著換（日常見是 7/14/30，月是 3/6/12/24），原本選的
   // 次數如果在新的選項裡找不到，改用那組的第二個常用值當預設，不留一個已經消失的數字。
@@ -216,14 +228,14 @@ export function ReportsView({
   const assetTrendPoints = useMemo(
     () =>
       kind === "資產"
-        ? trendPeriods(granularity, periods).map((p) => ({
+        ? trendPeriods(granularity, periods, trendAnchor).map((p) => ({
             label: p.label,
             start: p.start,
             end: p.end,
             value: netWorthAt(accounts, accountTypes, transactions, categories, transfers, p.end),
           }))
         : [],
-    [kind, granularity, periods, accounts, accountTypes, transactions, categories, transfers],
+    [kind, granularity, periods, trendAnchor, accounts, accountTypes, transactions, categories, transfers],
   );
 
   // ── 年度對照表 ──────────────────────────────────────────────────────────────
@@ -351,16 +363,16 @@ export function ReportsView({
   const netDonutTotal = totalIncome + totalExpense;
 
   const trendPoints = useMemo(
-    () => (kind === "支出" || kind === "收入" ? trendByPeriod(transactions, categories, kind, granularity, periods) : []),
-    [transactions, categories, kind, granularity, periods],
+    () => (kind === "支出" || kind === "收入" ? trendByPeriod(transactions, categories, kind, granularity, periods, trendAnchor) : []),
+    [transactions, categories, kind, granularity, periods, trendAnchor],
   );
   const incomeTrendPoints = useMemo(
-    () => (kind === "結餘" ? trendByPeriod(transactions, categories, "收入", granularity, periods) : []),
-    [transactions, categories, kind, granularity, periods],
+    () => (kind === "結餘" ? trendByPeriod(transactions, categories, "收入", granularity, periods, trendAnchor) : []),
+    [transactions, categories, kind, granularity, periods, trendAnchor],
   );
   const expenseTrendPoints = useMemo(
-    () => (kind === "結餘" ? trendByPeriod(transactions, categories, "支出", granularity, periods) : []),
-    [transactions, categories, kind, granularity, periods],
+    () => (kind === "結餘" ? trendByPeriod(transactions, categories, "支出", granularity, periods, trendAnchor) : []),
+    [transactions, categories, kind, granularity, periods, trendAnchor],
   );
 
   // 趨勢圖的分類顏色／順序固定用「這段期間加總後最大的前幾名」決定，不是每一期各自排序
@@ -634,7 +646,7 @@ export function ReportsView({
                       組成的。版面跟支出／收入那張完全一樣（日期一列、底下一份圖示＋名稱＋
                       金額的清單），四個分頁點下去看到的才是同一種東西。 */}
                   {selectedAssetPoint && (
-                    <div className="mt-4 flex flex-col gap-2"><p className="text-xs text-[#4A3B7C]">{periodRangeLabel(selectedAssetPoint)}</p><Card appearance="paper"><CardBody className="pb-0">
+                    <div className="mt-4 flex flex-col gap-2"><p className="text-xs text-[#4A3B7C]">{periodRangeLabel(selectedAssetPoint)}</p><Card appearance="paper"><CardBody className={selectedAssetRows.length > 0 ? "pb-0" : undefined}>
                       <div className="flex items-center justify-end gap-2">
                         <p
                           className="shrink-0 text-sm font-bold tabular-nums"
@@ -645,7 +657,7 @@ export function ReportsView({
                         </p>
                       </div>
                       {selectedAssetRows.length === 0 ? (
-                        <p className={`${DETAIL_LIST} pb-4 ${text.muted}`}>那時候還沒有任何資產帳戶。</p>
+                        <p className={`mt-4 ${text.muted}`}>那時候還沒有任何資產帳戶。</p>
                       ) : (
                         <ListCard appearance="paper" embedded className="mt-4">
                           {selectedAssetRows.map((r) => (
