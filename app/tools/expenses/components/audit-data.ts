@@ -1975,7 +1975,7 @@ export const spacingAudit = [
     "value": "0 -8px calc(-1 * var(--ex-header-paper-overlap))",
     "resolved": "0 -8px -24px",
     "classes": "mt-0 -mr-2 -mb-6 -ml-2",
-    "line": 164,
+    "line": 163,
     "media": ""
   },
   {
@@ -1984,7 +1984,7 @@ export const spacingAudit = [
     "value": "var(--ex-home-speech-offset)",
     "resolved": "24px",
     "classes": "mt-6",
-    "line": 165,
+    "line": 164,
     "media": ""
   },
   {
@@ -1993,7 +1993,7 @@ export const spacingAudit = [
     "value": "44px",
     "resolved": "44px",
     "classes": "依變數與狀態決定",
-    "line": 176,
+    "line": 175,
     "media": ""
   }
 ];
@@ -2500,7 +2500,7 @@ export const gapAudit = [
     "value": "8px",
     "resolved": "8px",
     "classes": "gap-y-2",
-    "line": 148,
+    "line": 147,
     "media": ""
   },
   {
@@ -2509,7 +2509,7 @@ export const gapAudit = [
     "value": "12px",
     "resolved": "12px",
     "classes": "gap-3",
-    "line": 166,
+    "line": 165,
     "media": ""
   }
 ];

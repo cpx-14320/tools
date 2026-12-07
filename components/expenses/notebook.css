@@ -140,10 +140,9 @@
 .ex-paper-list__details { display: flex; min-width: 0; align-items: center; justify-content: space-between; }
 .ex-paper-list__details > .ex-paper-list__title { flex: 1; }
 /* 長帳戶名稱與金額可選上下排列，沿用共用清單及進度列。 */
-.ex-paper-list--stacked .ex-paper-list__details, .ex-paper-list--stacked .ex-paper-list__row--nested { flex-direction: column; align-items: stretch; }
+.ex-paper-list--stacked .ex-paper-list__details { flex-direction: column; align-items: stretch; }
 .ex-paper-list--stacked .ex-paper-list__details > .ex-paper-list__title { flex: none; text-align: right; }
-.ex-paper-list--stacked .ex-paper-list__row--nested > .ex-paper-list__title { text-align: right; }
-.ex-paper-list--stacked :is(.ex-paper-list__amount, .ex-paper-list__meta) { width: 100%; max-width: 100%; text-align: right; }
+.ex-paper-list--stacked .ex-paper-list__amount { width: 100%; max-width: 100%; text-align: right; }
 .ex-paper-list__amount { flex-shrink: 0; max-width: 75%; text-align: right; color: var(--ex-ink); overflow-wrap: anywhere; }
 .ex-paper-list__summary > div { flex-wrap: wrap; row-gap: 8px; }
 

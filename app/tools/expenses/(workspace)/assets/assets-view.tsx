@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useBusy } from "@/components/expenses/busy";
 import { NotebookSheet, NotebookHeading } from "@/components/expenses/notebook";
@@ -202,14 +202,14 @@ export function AssetsView({
    *  本來是「一個類型一張白卡」，但資產跟負債各自本來就是一個區塊，裡面再切成好幾個獨立
    *  的白框等於同一件事被框了兩層，卡與卡之間的空隙也讓一整段看起來鬆散。改成跟首頁
    *  「收入來源」同一種長相：一張 ListCard、每一列之間一條淡分隔線。類型底下的帳戶靠
-   *  淡底＋縮排區分層級（見 ListRow 的 nested）。 */
+   *  報表分類佔比相同的左側連線與緊湊子列區分層級（ListRow nested）。 */
   function section(title: string, kind: AccountKind) {
     const groups = typeGroups(kind);
     if (groups.length === 0) return null;
     return (
       <div>
         <NotebookHeading appearance="bookmark">{title}</NotebookHeading>
-        <ListCard appearance="paper" className={kind === "asset" ? "ex-paper-list--stacked" : ""}>
+        <ListCard appearance="paper">
           {groups.map(({ type, accounts: typeAccounts, amount, total, pct }) => {
             // 一個類型底下只有一個帳戶、而且名字跟類型一樣（「銀行帳戶」類型底下就一個
             // 叫「銀行帳戶」的帳戶，這是最常見的情況）時不列子項目——同一個名字、同一個
@@ -230,38 +230,34 @@ export function AssetsView({
                 />
 
             );
-            // Fragment 是透明的，所以類型列跟它底下的帳戶列都是 ListCard 的直接子節點
-            // ——分隔線（divide-y 走 `> * + *`）才會每一列都畫到。
+            // 每個類型是一組：僅組與組之間使用虛線，子帳戶沿用報表細項的左側連線。
             return (
-              <Fragment key={type.id}>
-                {/* 有列出子帳戶時，類型這一列本身不能點：類型的名稱／圖示／顏色一律在
-                    「設定 › 帳戶類型」改，這一頁只負責看數字，能點的是底下那幾個帳戶。 */}
-                {soloAccount ? (
-                  <ListItem appearance="paper" href={`/tools/expenses/assets/${soloAccount.id}`}>
+              <div key={type.id}>
+                <div className={kind === "asset" ? "ex-paper-list--stacked" : undefined}>
+                  <ListItem appearance="paper" href={soloAccount ? `/tools/expenses/assets/${soloAccount.id}` : undefined}>
                     {row}
                   </ListItem>
-                ) : (
-                  <>
-                    <ListItem appearance="paper">{row}</ListItem>
+                </div>
+                {!soloAccount && (
+                  <div className="ex-paper-sublist ex-paper-sublist--connected">
                     {typeAccounts.map((a) => (
                       <ListRow
                         appearance="paper"
                         key={a.id}
                         nested
                         href={`/tools/expenses/assets/${a.id}`}
-                        name={a.name}
-                        titleClassName={kind === "asset" ? "text-sm font-normal text-[#4A3B7C]" : undefined}
+                        name={<span className="min-w-0 truncate text-[#4A3B7C]">{a.name}</span>}
                         right={
-                          <span className={`tabular-nums font-bold ${kind === "liability" ? "text-[#D1517E]" : "text-[#4A3B7C]"}`}>
+                          <span className={`tabular-nums ${kind === "liability" ? "text-[#D1517E]" : "text-[#4A3B7C]"}`}>
                             {kind === "liability" ? "－" : ""}
                             {formatCurrency(balanceOf(a))}
                           </span>
                         }
                       />
                     ))}
-                  </>
+                  </div>
                 )}
-              </Fragment>
+              </div>
             );
           })}
         </ListCard>

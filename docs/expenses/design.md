@@ -547,3 +547,7 @@ SegmentedControl 目前只保留 default／modal 兩種實際外觀；已刪除�
 OptionChip統一使用softSelectedOption，與選擇年份的基準年一致：淡紫底、紫框、紫字；子項目、比較基準年份、固定收支關聯目標沿用此元件，不保留無使用處的實心變體。外部SegmentedControl、ChoiceChip與圖片格選擇器不變。資產stacked的子帳戶沿用ListRow，使用gap-1、py-2、pr-3避免文字貼齊卡片邊線，維持名稱與金額分列靠右。
 
 預算歷史列日期、NT$金額與「不編預算」統一text-xs（12px）；分類主列金額維持原級距。
+
+
+### 2026-12-07 帳戶子列比照報表細項
+資產／負債子帳戶共用報表的connected子清單，沿用12px文字、緊湊間距與左側連線，名稱靠左、金額靠右。stacked只作用於資產類型主列的名稱與總額，不影響子列。移除已無使用處的stacked子列字距／內距與靠右分列覆寫；元件展示同步。
