@@ -69,7 +69,7 @@ function AiKeyModalBody({ open, onClose }: { open: boolean; onClose: () => void 
       {/* 目前狀態擺最上面：打開這個彈窗的人第一個想知道的是「我到底設了沒」。 */}
       <div className={`flex items-center gap-2 rounded-2xl px-4 py-3 ${hasKey ? "bg-[#EAF7F1]" : "bg-[#FDF4E7]"}`}>
         <span className={`size-2 shrink-0 rounded-full ${hasKey ? "bg-[#2FAE82]" : "bg-[#E0A33E]"}`} />
-        <span className={text.body}>{hasKey ? `已設定（${maskKey(key)}）` : "尚未設定，AI 記帳暫時不能用"}</span>
+        <span className={text.body}>{hasKey ? `已設定（${maskKey(key)}）` : "尚未設定，可繼續使用內建解析"}</span>
       </div>
 
       <Field label="貼上 API Key">
@@ -104,13 +104,12 @@ function AiKeyModalBody({ open, onClose }: { open: boolean; onClose: () => void 
           </a>{" "}
           建立一組，記得確認帳戶還有可用額度。
         </li>
-        <li>目前文字使用工具內的模擬解析。實際模型連接後，再提供傳送內容與計費資訊。</li>
+        <li>可在記帳彈窗自行選擇內建解析或 AI 解析；設定金鑰不會自動切換模式。</li>
       </ul>
 
-      {/* 現在還沒接真模型，講清楚比讓人貼了金鑰之後才發現沒用好。 */}
+      {/* 清楚區分金鑰設定與實際使用模式。 */}
       <p className={`rounded-2xl bg-[#F9F7FE] px-4 py-3 font-medium ${text.muted} leading-relaxed`}>
-        目前還在接模型，先用<span className="font-medium text-[#4A3B7C]">模擬解析</span>
-        跑整套流程——不用貼金鑰也能直接試，解析出來的結果一樣會進待確認區。
+        選擇<span className="font-medium text-[#4A3B7C]">AI 解析</span>時，本次文字、分類與帳戶的名稱及識別碼會傳給 OpenAI。選擇內建解析則不會呼叫 OpenAI；兩種結果都要確認後才入帳。
       </p>
     </Modal>
   );

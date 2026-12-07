@@ -1,3 +1,4 @@
+import { withExpenseMutation } from "@/lib/expenses/mutation.server";
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { requireTool } from "@/lib/auth";
@@ -14,7 +15,7 @@ export async function GET() {
 
 /** 新增或修改一筆「某分類從某個月起預算多少」。同一個分類同一個月只會有一筆，重複送
  *  就是改金額（見 upsertBudgetRule）。金額允許 0，代表「從這個月起這個分類不編預算」。 */
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   const user = await requireTool("expenses");
   if (user instanceof NextResponse) return user;
 
@@ -40,4 +41,9 @@ export async function DELETE(request: Request) {
 
   const rules = await deleteBudgetRule(new ObjectId(user.id), id);
   return NextResponse.json({ rules });
+}
+
+
+export async function POST(request: Request) {
+  return withExpenseMutation(request, () => handlePost(request));
 }

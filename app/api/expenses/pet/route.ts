@@ -1,3 +1,4 @@
+import { withExpenseMutation } from "@/lib/expenses/mutation.server";
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { requireTool } from "@/lib/auth";
@@ -35,7 +36,7 @@ async function buyFoodBatch(userId: ObjectId, itemId: string, count: number) {
   return last;
 }
 
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   const user = await requireTool("expenses");
   if (user instanceof NextResponse) return user;
 
@@ -84,4 +85,9 @@ export async function POST(request: Request) {
 
   if ("error" in result) return NextResponse.json(result, { status: 409 });
   return NextResponse.json({ pet: result });
+}
+
+
+export async function POST(request: Request) {
+  return withExpenseMutation(request, () => handlePost(request));
 }

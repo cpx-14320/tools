@@ -1,3 +1,4 @@
+import { withExpenseMutation } from "@/lib/expenses/mutation.server";
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { requireTool } from "@/lib/auth";
@@ -48,7 +49,7 @@ function dedupeKey(t: Pick<ImportRow, "date" | "categoryId" | "amount" | "note" 
  *  重新核對一次分類 id 真的存在（分類可能在預覽之後、確認匯入之前被刪掉），再批次寫入。
  *  寫入前會跟使用者現有的消費紀錄比對一次，日期/分類/金額/備註完全相同的列視為重複、
  *  略過不新增（同一份 CSV 裡列與列之間重複也會抓出來，只留第一筆）。 */
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   const user = await requireTool("expenses");
   if (user instanceof NextResponse) return user;
 
@@ -101,4 +102,9 @@ export async function POST(request: Request) {
 
   const count = await commitImportedTransactions(userId, toInsert);
   return NextResponse.json({ count, duplicates });
+}
+
+
+export async function POST(request: Request) {
+  return withExpenseMutation(request, () => handlePost(request));
 }

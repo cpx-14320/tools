@@ -1,5 +1,7 @@
 "use client";
 
+import { createExpenseBatch, expenseFetch, expenseEvent } from "@/lib/expenses/request";
+
 import { useEffect, useRef, useState } from "react";
 import { TOAST, useToast } from "@/components/expenses/toast";
 import { useUndoDelete } from "@/components/expenses/use-undo-delete";
@@ -45,6 +47,7 @@ export function CategoriesView({
   accounts: AccountDTO[];
   accountTypes: AccountTypeDTO[];
 }) {
+  const [batchRequests] = useState(createExpenseBatch);
   const [categories, setCategories] = useState<CategoryDTO[]>(initialCategories);
   const showToast = useToast();
   const runBusy = useBusy();
@@ -83,13 +86,12 @@ export function CategoriesView({
       Partial<Pick<CategoryModalDraft, "icon" | "color" | "kind" | "defaultAccountId">> & { budgetAmount?: number | null },
   ) {
     if (!modal) return;
-    const data: { categories?: CategoryDTO[] } = await fetch("/api/expenses/categories", {
+    const data: { categories?: CategoryDTO[] } = await expenseFetch("/api/expenses/categories", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: modal.id, ...draft }),
     })
-      .then((res) => res.json())
-      .catch(() => ({}));
+      .then((res) => res.json());
     if (data.categories) setCategories(data.categories);
     showToast(TOAST.saved);
     setModal(null);
@@ -106,9 +108,9 @@ export function CategoriesView({
     const trashIds: (string | undefined)[] = [];
     let totalInUse = 0;
     for (const id of ids) {
-      const res = await fetch(`/api/expenses/categories?id=${id}${force ? "&force=1" : ""}`, { method: "DELETE" }).catch(() => null);
+      const res = await expenseFetch(`/api/expenses/categories?id=${id}${force ? "&force=1" : ""}`, { method: "DELETE", allowConflict: true });
       if (!res) continue;
-      const data: { categories?: CategoryDTO[]; inUseCount?: number; trashId?: string } = await res.json().catch(() => ({}));
+      const data: { categories?: CategoryDTO[]; inUseCount?: number; trashId?: string } = await res.json();
       if (res.status === 409) {
         blocked.push(id);
         totalInUse += data.inUseCount ?? 0;
@@ -127,7 +129,7 @@ export function CategoriesView({
       showDeleteToast(
         trashIds,
         async () => {
-          const fresh: { categories?: CategoryDTO[] } = await fetch("/api/expenses/categories").then((r) => r.json());
+          const fresh: { categories?: CategoryDTO[] } = await expenseFetch("/api/expenses/categories").then((r) => r.json());
           if (fresh.categories) setCategories(fresh.categories);
         },
         deleted === 1 ? TOAST.deleted : `已刪除 ${deleted} 筆`,
@@ -191,12 +193,12 @@ export function CategoriesView({
     const created: CategoryDTO[] = [];
     let failure = "";
     for (const item of items) {
-      const response = await fetch("/api/expenses/categories", {
+      const response = await batchRequests.fetch("/api/expenses/categories", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...item, parentId: batchTarget.parentId }),
-      }).catch(() => null);
-      const data: { categories?: CategoryDTO[]; error?: string } = await response?.json().catch(() => ({})) ?? {};
+      });
+      const data: { categories?: CategoryDTO[]; error?: string } = await response?.json() ?? {};
       if (!response?.ok || !data.categories) {
         failure = data.error ?? "新增失敗，請稍後再試";
         break;
@@ -217,6 +219,7 @@ export function CategoriesView({
     setAccountFilter("");
     setUnassignedOnly(false);
     setScrollTarget(target.id);
+    batchRequests.clear();
     setBatchTarget(null);
     showToast(failure ? `已新增 ${created.length} 筆；${failure}` : created.length === 1 ? TOAST.created : `已新增 ${created.length} 筆`);
   }
@@ -289,13 +292,12 @@ export function CategoriesView({
     const targets = selectedTopLevel();
     if (targets.length === 0) return;
     const data: { updated?: number; categories?: CategoryDTO[]; error?: string } = await runBusy("修改中…", () =>
-      fetch("/api/expenses/categories", {
+      expenseFetch("/api/expenses/categories", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ids: targets.map((c) => c.id), defaultAccountId: accountId ?? null }),
       })
-        .then((res) => res.json())
-        .catch(() => ({})),
+        .then((res) => res.json()),
     );
     // 失敗要講出來。本來不管結果都報「改好了」，所以這個功能壞掉（打到不存在的 PATCH、
     // 回 405）整整一版都沒人發現——畫面上看起來成功，重新整理才知道沒變。
@@ -364,16 +366,17 @@ export function CategoriesView({
     const nextIds = nextGroup.map((c) => c.id);
     setCategories(reorderLocal(group, nextIds));
 
-    const data: { categories?: CategoryDTO[] } = await fetch("/api/expenses/categories/order", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ids: nextIds }),
-    })
-      .then((res) => res.json())
-      .catch(() => ({}));
-    // 用伺服器回來的那份覆蓋，順便把 order 正規化的結果同步回畫面；失敗就留著樂觀更新
-    // 的結果，重新整理後會回到伺服器上真正的順序。
-    if (data.categories) setCategories(data.categories);
+    try {
+      const data: { categories?: CategoryDTO[] } = await expenseFetch("/api/expenses/categories/order", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: nextIds }),
+      })
+        .then((res) => res.json());
+      // 用伺服器回來的那份覆蓋，順便把 order 正規化的結果同步回畫面；失敗就留著樂觀更新
+      // 的結果，重新整理後會回到伺服器上真正的順序。
+      if (data.categories) setCategories(data.categories);
+    } catch (cause) { setCategories(categories); throw cause; }
   }
 
   return (
@@ -424,7 +427,7 @@ export function CategoriesView({
         parentId={batchTarget?.parentId}
         categories={categories}
         lockedKind={kind}
-        onClose={() => setBatchTarget(null)}
+        onClose={async () => { const saved = await batchRequests.latest<{ categories?: CategoryDTO[] }>(); if (saved?.categories) setCategories(saved.categories); batchRequests.clear(); setBatchTarget(null); }}
         onSave={handleBatchSave}
       />
 
@@ -578,7 +581,7 @@ export function CategoriesView({
               ? {
                   summary: `修改帳戶：→ ${pendingAccount.accountId ? accountName(pendingAccount.accountId) : "不設預設帳戶"}`,
                   confirmLabel: "完成",
-                  onConfirm: () => void applyDefaultAccount(),
+                  onConfirm: applyDefaultAccount,
                   onCancel: () => setPendingAccount(null),
                 }
               : undefined
@@ -637,8 +640,8 @@ export function CategoriesView({
                         sorting ? (
                           isSystemCategory(c) ? undefined : (
                             <SortArrows
-                              onUp={() => move(sortable, sortableIndex, -1)}
-                              onDown={() => move(sortable, sortableIndex, 1)}
+                              onUp={() => expenseEvent(() => move(sortable, sortableIndex, -1))()}
+                              onDown={() => expenseEvent(() => move(sortable, sortableIndex, 1))()}
                               canUp={sortableIndex > 0}
                               canDown={sortableIndex < sortable.length - 1}
                             />
@@ -689,8 +692,8 @@ export function CategoriesView({
                               right={
                                 sorting ? (
                                   <SortArrows
-                                    onUp={() => move(subs, subIndex, -1)}
-                                    onDown={() => move(subs, subIndex, 1)}
+                                    onUp={() => expenseEvent(() => move(subs, subIndex, -1))()}
+                                    onDown={() => expenseEvent(() => move(subs, subIndex, 1))()}
                                     canUp={subIndex > 0}
                                     canDown={subIndex < subs.length - 1}
                                   />

@@ -1,5 +1,7 @@
 "use client";
 
+import { createExpenseBatch } from "@/lib/expenses/request";
+
 import { UnassignedAccountHint } from "./unassigned-account-hint";
 import { useState } from "react";
 import { SegmentedControl } from "./button";
@@ -81,6 +83,7 @@ export function TransactionModal({
   confirmLabel?: string;
 }) {
   const initialCategory = initial ? categories.find((c) => c.id === initial.categoryId) : undefined;
+  const [batchRequests] = useState(createExpenseBatch);
   const [kind, setKind] = useState<CategoryKind>(initialCategory?.kind ?? defaultKind);
   const [categoryId, setCategoryId] = useState(initial?.categoryId ?? "");
   // 金額用彈窗底部那個固定不動的內建小算盤輸入——amountExpr 是目前打在螢幕上的原始
@@ -181,13 +184,12 @@ export function TransactionModal({
     let latest = categories;
     let firstNewId: string | undefined;
     for (const item of items) {
-      const data: { category?: CategoryDTO; categories?: CategoryDTO[] } = await fetch("/api/expenses/categories", {
+      const data: { category?: CategoryDTO; categories?: CategoryDTO[] } = await batchRequests.fetch("/api/expenses/categories", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(parentId ? { ...item, parentId } : item),
       })
-        .then((res) => res.json())
-        .catch(() => ({}));
+        .then((res) => res.json());
       if (data.categories) {
         latest = data.categories;
         if (!firstNewId && data.category) firstNewId = data.category.id;
@@ -198,6 +200,7 @@ export function TransactionModal({
     // 這裡要用 latest 而不是 categories——setState 要等重繪才生效，chooseCategory 裡面
     // 的 defaultAccountForCategory 這一刻在舊的清單裡找不到剛建好的分類。
     if (firstNewId) chooseCategory(firstNewId, latest);
+    batchRequests.clear();
     setCategoryBatchOpen(false);
     setSubBatchParentId("");
   }
@@ -417,7 +420,7 @@ export function TransactionModal({
         isSubcategory={false}
         categories={categories}
         lockedKind={kind}
-        onClose={() => setCategoryBatchOpen(false)}
+        onClose={async () => { const saved = await batchRequests.latest<{ categories?: CategoryDTO[] }>(); if (saved?.categories) onCategoriesChange(saved.categories); batchRequests.clear(); setCategoryBatchOpen(false); }}
         onSave={handleCreateCategories}
       />
       {/* 「項目」那排的「＋ 新增」開的是同一個批次彈窗，只是 isSubcategory／parentId 不同。
@@ -429,7 +432,7 @@ export function TransactionModal({
         parentId={subBatchParentId}
         categories={categories}
         lockedKind={kind}
-        onClose={() => setSubBatchParentId("")}
+        onClose={async () => { const saved = await batchRequests.latest<{ categories?: CategoryDTO[] }>(); if (saved?.categories) onCategoriesChange(saved.categories); batchRequests.clear(); setSubBatchParentId(""); }}
         onSave={(items) => handleCreateCategories(items, subBatchParentId)}
       />
     </Modal>

@@ -555,3 +555,7 @@ OptionChip統一使用softSelectedOption，與選擇年份的基準年一致：�
 帳戶類型與報表分類共用ListExpandIcon：10px、#C7BFE6的▼，展開時rotate-180；ListItem同步aria-expanded，預設展開子帳戶。
 
 帳戶類型的展開箭頭依使用者補充移到文字左側，元件展示同步；報表分類原有位置維持。
+
+
+## 2026-12-08 開始計算日期與解析模式
+帳戶編輯沿用Field／DateField；舊帳戶顯示沿用原本算法，新帳戶預設今天。AI記帳沿用SegmentedControl的modal外觀，顯示內建解析／AI解析（BYOK），原輸入與待確認清單共用；失敗訊息保留重試及手動切回內建入口，不自動替換結果。本輪未新增CSS檔或覆蓋既有字級／色票。

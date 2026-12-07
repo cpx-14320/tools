@@ -16,7 +16,8 @@
     "check:transit": "tsx scripts/transit-feature-check.mts",
     "sync:freshwise": "tsx scripts/freshwise-sync.mts",
     "assets:optimize": "node scripts/optimize-tool-images.mjs",
-    "assets:expenses": "node scripts/optimize-tool-images.mjs --dir \"../小工具素材/記帳本/v2/素材/原始大圖\" --out-dir public/expenses --url-prefix /expenses --heroes setting-hero,main-kv-01 --hero-width 860 --manifest lib/expenses/optimized-images.json --write"
+    "assets:expenses": "node scripts/optimize-tool-images.mjs --dir \"../小工具素材/記帳本/v2/素材/原始大圖\" --out-dir public/expenses --url-prefix /expenses --heroes setting-hero,main-kv-01 --hero-width 860 --manifest lib/expenses/optimized-images.json --write",
+    "check:expenses:behavior": "tsx scripts/expenses-behavior-check.mts"
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^7.3.1",

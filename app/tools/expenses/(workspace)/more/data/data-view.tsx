@@ -1,5 +1,7 @@
 "use client";
 
+import { expenseFetch, expenseEvent } from "@/lib/expenses/request";
+
 import { useMemo, useRef, useState } from "react";
 import { Card, CardBody } from "@/components/expenses/card";
 import { Button, ButtonLink, SegmentedControl } from "@/components/expenses/button";
@@ -390,13 +392,12 @@ function ImportPanel({
 
   async function importTransactions() {
     const rows = txResults.filter((r) => r.ok && r.transaction).map((r) => r.transaction);
-    const data: { count?: number; duplicates?: number } = await fetch("/api/expenses/transactions/import", {
+    const data: { count?: number; duplicates?: number } = await expenseFetch("/api/expenses/transactions/import", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ rows }),
     })
-      .then((res) => res.json())
-      .catch(() => ({}));
+      .then((res) => res.json());
     setImportedCount(data.count ?? 0);
     setDuplicateCount(data.duplicates ?? 0);
   }
@@ -412,13 +413,12 @@ function ImportPanel({
     for (const item of ordered) {
       const parent = item.parentName ? latest.find((c) => !c.parentId && c.name === item.parentName && c.kind === item.kind) : undefined;
       if (item.parentName && !parent) continue; // 找不到上層分類就跳過，預覽階段已經提示過
-      const data: { categories?: CategoryDTO[] } = await fetch("/api/expenses/categories", {
+      const data: { categories?: CategoryDTO[] } = await expenseFetch("/api/expenses/categories", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: item.name, icon: item.icon || undefined, color: item.color, kind: item.kind, parentId: parent?.id }),
       })
-        .then((res) => res.json())
-        .catch(() => ({}));
+        .then((res) => res.json());
       if (!data.categories) continue;
       latest = data.categories;
       created++;
@@ -437,13 +437,12 @@ function ImportPanel({
     for (const item of valid) {
       const categoryId = idByName.get(item.categoryName);
       if (!categoryId) continue;
-      const data: { rules?: BudgetRuleDTO[] } = await fetch("/api/expenses/budgets", {
+      const data: { rules?: BudgetRuleDTO[] } = await expenseFetch("/api/expenses/budgets", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ categoryId, effectiveFrom: item.effectiveFrom, amount: item.amount }),
       })
-        .then((res) => res.json())
-        .catch(() => ({}));
+        .then((res) => res.json());
       if (data.rules) created++;
     }
     setImportedCount(created);
@@ -526,7 +525,7 @@ function ImportPanel({
           <Button pressEffect={false} variant="secondary" onClick={reset}>
             重新選擇
           </Button>
-          <Button pressEffect={false} variant="confirm" onClick={handleConfirmImport} disabled={validCount === 0}>
+          <Button pressEffect={false} variant="confirm" onClick={() => expenseEvent(handleConfirmImport)()} disabled={validCount === 0}>
             確認匯入 {validCount} 筆
           </Button>
         </div>

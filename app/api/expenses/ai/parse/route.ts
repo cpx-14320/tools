@@ -1,6 +1,9 @@
+import { withExpenseMutation } from "@/lib/expenses/mutation.server";
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { requireTool } from "@/lib/auth";
+import { listAccounts } from "@/lib/expenses/accounts.server";
+import { AiParseError, parseWithOpenAI } from "@/lib/expenses/ai-openai.server";
 import { listCategories } from "@/lib/expenses/categories.server";
 import { createAiDraft, findAiDraftByInput, findRecentAiDraft } from "@/lib/expenses/ai-drafts.server";
 import { AI_MAX_ITEMS, guessInvoiceCategory, mockParse } from "@/lib/expenses/ai-mock";
@@ -12,10 +15,8 @@ import { todayInTaipei } from "@/lib/expenses/pet.server";
  *  金鑰由前端隨請求送來、**用完即丟**，伺服器不存（見 use-ai-key.ts）。所以這支 route
  *  絕對不能把 request body 寫進任何 log——金鑰在裡面。
  *
- *  沒帶金鑰時走 mockParse：真的去讀使用者打的句子、抓金額、用名稱配分類，讓整條流程
- *  （待確認、編輯、寫入、批次管理）在還沒有 API 金鑰之前就能完整驗收。真的接上模型時
- *  只要把這裡換成一次 Structured Outputs 呼叫，前後端其他部分都不用動。 */
-export async function POST(request: Request) {
+ *  使用者選builtin時走內建規則；選openai時才帶金鑰呼叫Structured Outputs。兩種結果都先進待確認，草稿重用也按模式分開。 */
+async function handlePost(request: Request) {
   const user = await requireTool("expenses");
   if (user instanceof NextResponse) return user;
 
@@ -30,36 +31,27 @@ export async function POST(request: Request) {
   }
 
   const text = typeof body?.text === "string" ? body.text.trim() : "";
+  const parser = body?.parser ?? "builtin";
+  if (parser !== "builtin" && parser !== "openai") return NextResponse.json({ error: "請選擇內建解析或 AI 解析" }, { status: 400 });
   const apiKey = typeof body?.apiKey === "string" ? body.apiKey.trim() : "";
   if (!text) return NextResponse.json({ error: "請先輸入一段文字" }, { status: 400 });
-
+  if (text.length > 4000) return NextResponse.json({ error: "一次最多輸入 4000 字，請分批解析" }, { status: 400 });
+  if (parser === "openai" && !apiKey) return NextResponse.json({ error: "使用 AI 解析前，請先設定 OpenAI API Key" }, { status: 400 });
   const userId = userId0;
-
-  // 同一段文字短時間內重送，直接回上一批——擋住「按了沒反應以為沒送出、再按一次」
-  // 造成的重複花費與重複草稿。
-  const recent = await findRecentAiDraft(userId, text);
+  const recent = await findRecentAiDraft(userId, text, 10 * 60 * 1000, parser);
   if (recent) return NextResponse.json({ draft: recent, reused: true });
-
   const categories = await listCategories(userId);
-
-  // 還沒接上真的模型。有帶金鑰時先明講，不要默默回假資料讓人以為是模型判的。
-  if (apiKey) {
-    return NextResponse.json({ error: "真實模型還沒接上，目前只能用模擬解析（先把金鑰清掉試試）" }, { status: 501 });
+  try {
+    const result = parser === "openai"
+      ? await parseWithOpenAI({ text, apiKey, categories, accounts: await listAccounts(userId), today: todayInTaipei() })
+      : { items: mockParse(text, categories, todayInTaipei()), model: "mock" };
+    if (result.items.length === 0) return NextResponse.json({ error: "這段文字裡找不到收支與金額，試試「午餐便當 120」這種寫法" }, { status: 422 });
+    const draft = await createAiDraft(userId, { source: "text", inputSummary: text.length > 30 ? `${text.slice(0, 30)}…` : text, inputText: text, model: result.model, parser, items: result.items });
+    return NextResponse.json({ draft, maxItems: AI_MAX_ITEMS });
+  } catch (error) {
+    if (error instanceof AiParseError) return NextResponse.json({ error: error.message }, { status: error.status, headers: { "Idempotency-Safe-Retry": "true" } });
+    throw error;
   }
-
-  const items = mockParse(text, categories, todayInTaipei());
-  if (items.length === 0) {
-    return NextResponse.json({ error: "這段文字裡找不到金額，試試「午餐便當 120」這種寫法" }, { status: 422 });
-  }
-
-  const draft = await createAiDraft(userId, {
-    source: "text",
-    inputSummary: text.length > 30 ? `${text.slice(0, 30)}…` : text,
-    inputText: text,
-    model: "mock",
-    items,
-  });
-  return NextResponse.json({ draft, maxItems: AI_MAX_ITEMS });
 }
 
 /** 一張發票 ＝ 一筆帳，不是一個品項一筆。
@@ -104,4 +96,9 @@ async function handleInvoice(userId: ObjectId, invoice: InvoiceQrResult) {
     ],
   });
   return NextResponse.json({ draft });
+}
+
+
+export async function POST(request: Request) {
+  return withExpenseMutation(request, () => handlePost(request));
 }

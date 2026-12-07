@@ -12,6 +12,7 @@ interface AiDraftDoc {
    *  時會需要，而且它不佔空間。 */
   inputText: string;
   model: string;
+  parser?: "builtin" | "openai" | null;
   status: AiDraftStatus;
   items: AiDraftItemDTO[];
 }
@@ -27,6 +28,7 @@ function toDTO(doc: AiDraftDoc): AiDraftDTO {
     source: doc.source,
     inputSummary: doc.inputSummary,
     model: doc.model,
+    parser: doc.parser ?? undefined,
     status: doc.status,
     items: doc.items,
   };
@@ -41,7 +43,7 @@ export async function listAiDrafts(userId: ObjectId): Promise<AiDraftDTO[]> {
 
 export async function createAiDraft(
   userId: ObjectId,
-  input: { source: AiDraftSource; inputSummary: string; inputText: string; model: string; items: AiDraftItemDTO[] },
+  input: { source: AiDraftSource; inputSummary: string; inputText: string; model: string; parser?: "builtin" | "openai"; items: AiDraftItemDTO[] },
 ): Promise<AiDraftDTO> {
   const col = await collection();
   const doc: AiDraftDoc = {
@@ -52,6 +54,7 @@ export async function createAiDraft(
     inputSummary: input.inputSummary,
     inputText: input.inputText,
     model: input.model,
+    parser: input.parser,
     status: "pending",
     items: input.items,
   };
@@ -64,9 +67,10 @@ export async function createAiDraft(
  *  前端已經在送出中 disable 按鈕了，但那擋不住「按了沒反應以為沒送出、重新整理再按一次」
  *  這種人之常情。10 分鐘是個折衷：短到不會擋住「我真的想重跑一次看看會不會判得比較好」，
  *  長到足以涵蓋一次網路卡頓加重試。 */
-export async function findRecentAiDraft(userId: ObjectId, inputText: string, withinMs = 10 * 60 * 1000): Promise<AiDraftDTO | null> {
+export async function findRecentAiDraft(userId: ObjectId, inputText: string, withinMs = 10 * 60 * 1000, parser?: "builtin" | "openai"): Promise<AiDraftDTO | null> {
   const col = await collection();
-  const doc = await col.findOne({ userId, inputText, status: "pending", createdAt: { $gte: new Date(Date.now() - withinMs) } });
+  const modeQuery = parser === "openai" ? { parser: "openai" as const } : parser === "builtin" ? { $or: [{ parser: "builtin" as const }, { parser: null, model: "mock" }] } : {};
+  const doc = await col.findOne({ userId, inputText, status: "pending", createdAt: { $gte: new Date(Date.now() - withinMs) }, ...modeQuery });
   return doc ? toDTO(doc) : null;
 }
 

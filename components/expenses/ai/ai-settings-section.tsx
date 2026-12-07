@@ -1,5 +1,7 @@
 "use client";
 
+import { expenseFetch } from "@/lib/expenses/request";
+
 import { useState } from "react";
 import Link from "next/link";
 import { text } from "../theme";
@@ -36,7 +38,7 @@ export function AiSettingsSection({
     // 先動畫面再送出：這個開關純粹是顯示偏好，送失敗了最糟就是下次進來回到舊值，
     // 不值得讓使用者盯著一個卡住的開關等伺服器回應。
     setEnabled(next);
-    const ok = await fetch("/api/expenses/ai/settings", {
+    const ok = await expenseFetch("/api/expenses/ai/settings", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ aiEnabled: next }),

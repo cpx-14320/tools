@@ -89,9 +89,9 @@ export function PetShopModal({
     setQty(1);
   }
 
-  function confirmBuy() {
+  async function confirmBuy() {
     if (!selectedItem) return;
-    onAct("buy", selectedItem.id, isFood ? qty : 1);
+    await onAct("buy", selectedItem.id, isFood ? qty : 1);
     // 服裝／背景買完收起選取面板（換裝回背包做，見上面的說明）；食物保持選取，方便
     // 連續多買幾份。
     if (selectedItem.kind !== "食物") setSelected(null);

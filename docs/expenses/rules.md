@@ -8,7 +8,7 @@
 ## 0. 這個工具要解決什麼
 
 記下每一筆收支，月底回頭看錢花在哪、目標存了多少。資料量是五個工具裡最大的
-（`lib/expenses` ＋ `components/expenses` ＋ 頁面約 25,700 行、13 個 Mongo collection），
+（`lib/expenses` ＋ `components/expenses` ＋ 頁面約 25,700 行、14 個 Mongo collection），
 所以**連動關係**是這個工具最容易壞的地方。
 
 ## 1. 架構
@@ -17,7 +17,7 @@
   **不要再用 `useEffect` 抓資料**。這是改過一輪的結果，不是現狀偶然如此。
 - **lib 拆兩份**：`xxx.ts`（純函式，client 也能 import）與 `xxx.server.ts`（碰 Mongo／金鑰，
   只能從 `app/api/**` 或 Server Component 匯入）。
-- **資料存 Mongo，以帳號為範圍**（`expenses.*` 13 個 collection）。
+- **資料存 Mongo，以帳號為範圍**（`expenses.*` 14 個 collection）。
 - **頁面不再畫骨架**（資料都在伺服器讀好了，沒有「載入中」這個狀態），但
   **`components/expenses/skeleton.tsx` 要留著，不要當成死碼刪掉**：它是「載入資料時避免
   區塊跳動」用的備件，哪一頁改回客戶端取資料（或加上 Suspense）就會再用到，重寫一份比留著貴。
@@ -158,3 +158,18 @@ status.md，要抓新問題還是得真的開瀏覽器走一遍。
 帳戶類型主列保留圖示、合計與進度；下方帳戶沿用報表分類佔比的ListRow nested與ex-paper-sublist--connected，名稱靠左、餘額靠右，以左側連線區分層級。只有類型組之間使用虛線，主列與子列之間不另加虛線。單一同名帳戶仍合併為一列，子帳戶的明細連結保留。
 
 帳戶類型含子帳戶時，點主列可收合／展開，預設展開並以共用ListExpandIcon顯示狀態；單一同名帳戶仍直接連至明細。
+
+
+## 開始計算日期、解析模式與請求錯誤（2026-12-08）
+
+- 帳戶新增 openingBalanceDate（開始計算日期）。新帳戶預設台北今天，可自行改日期；既有帳戶不回填，未指定日期沿用原算法。編輯時未提供此欄位保留現值，明確選「沿用原本算法」才清除日期。
+- 指定日期的帳戶在該日前餘額為0、不出現在歷史資產配置；當日起計入期初餘額，加計當日及之後的帳戶收支與轉帳。未指定查詢日的目前餘額算至今天；報表與歷史帳戶總表明確傳入基準日。較早的紀錄不刪除，仍列入收支統計。指定或修改日期會重新計算歷史，介面需先說明。
+- 內建解析與BYOK由使用者逐次選擇。設定Key不會自動選BYOK；內建請求不帶Key、不呼叫OpenAI。兩種模式分別重用各自十分鐘內的待確認草稿；舊mock草稿的parser缺欄或null皆視為內建，不能混用另一模式結果。
+- 僅選BYOK並按解析才送出本次文字、葉節點分類名稱／路徑與ID、收支方向、帳戶名稱與ID及日期解讀基準至 https://api.openai.com/v1/responses；不傳既有交易清單或帳戶餘額。用使用者Key驗證，伺服器不存Key、不記錄請求原文／Key到日誌。使用者已於本輪明確同意上述資料範圍。
+- 使用Responses API與嚴格JSON結構輸出，store=false；金額、日期、筆數及分類／帳戶ID仍由伺服器檢查。未知ID留空待確認，不擅自替換成內建結果；解析失敗保留輸入，使用者可重試或明確切換內建。模型與預設版本見ai-openai.server.ts，可用EXPENSES_AI_MODEL覆寫；模型權限與費用由用戶的OpenAI帳戶負擔。
+- 所有瀏覽器記帳本請求走expenseFetch，驗證HTTP、JSON與主要回應欄位。儲存失敗向上throw，共用ModalFooter／ConfirmModal保留表單並顯示錯誤；一般事件由expenseEvent回饋，不默默當成空資料成功。排序失敗還原原畫面。
+- POST帶Idempotency-Key。伺服器先以使用者＋編號保留expenses.mutationRequests收據；成功回應保存24小時供同筆重試回放，不再執行寫入。驗證失敗或尚未寫草稿的模型錯誤可重試；寫入結果不明／仍處理中則阻擋重複新增並提示重新整理確認，不自動重跑。無法確認的收據不自動過期，避免日後重試重複寫入；刪除整個帳號時一併移除。清除帳本資料刻意不清自己的操作收據。
+- 瀏覽器僅在sessionStorage保留請求內容SHA-256摘要與操作編號，不存請求本文或Key；成功清除。批次新增共用createExpenseBatch，失敗保留已完成回應，重試跳過已完成項目，取消時同步已完成清單。
+- 必要檢查使用check:expenses:behavior與check:expenses:keep；前者純函式／模擬回應，後者新建專用QA帳號。真實付費Key與模型品質未以本輪測試宣稱驗證。
+
+API依據：[模型文件](https://developers.openai.com/api/docs/models/gpt-5.4-mini)、[結構化輸出](https://developers.openai.com/api/docs/guides/structured-outputs)、[Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create)。

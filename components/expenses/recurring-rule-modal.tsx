@@ -1,5 +1,7 @@
 "use client";
 
+import { createExpenseBatch } from "@/lib/expenses/request";
+
 import { todayInTaipei } from "@/lib/expenses/date-filter";
 import { useState } from "react";
 import { OptionChip, SegmentedControl } from "./button";
@@ -82,6 +84,7 @@ export function RecurringRuleModal({
   onCategoriesChange: (categories: CategoryDTO[]) => void;
 }) {
   const initialCategory = initial ? categories.find((c) => c.id === initial.categoryId) : undefined;
+  const [batchRequests] = useState(createExpenseBatch);
   const [kind, setKind] = useState<RecurringRuleKind>(initial?.transfer ? "轉帳" : (initialCategory?.kind ?? defaultKind));
   const [categoryId, setCategoryId] = useState(initial?.categoryId ?? "");
   const [fromAccountId, setFromAccountId] = useState(initial?.transfer?.fromAccountId ?? "");
@@ -143,13 +146,12 @@ export function RecurringRuleModal({
     let latest = categories;
     let firstNewId: string | undefined;
     for (const item of items) {
-      const data: { category?: CategoryDTO; categories?: CategoryDTO[] } = await fetch("/api/expenses/categories", {
+      const data: { category?: CategoryDTO; categories?: CategoryDTO[] } = await batchRequests.fetch("/api/expenses/categories", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(item),
       })
-        .then((res) => res.json())
-        .catch(() => ({}));
+        .then((res) => res.json());
       if (data.categories) {
         latest = data.categories;
         if (!firstNewId && data.category) firstNewId = data.category.id;
@@ -157,6 +159,7 @@ export function RecurringRuleModal({
     }
     onCategoriesChange(latest);
     if (firstNewId) setCategoryId(firstNewId);
+    batchRequests.clear();
     setCategoryBatchOpen(false);
   }
 
@@ -350,7 +353,7 @@ export function RecurringRuleModal({
         isSubcategory={false}
         categories={categories}
         lockedKind={isTransfer ? "支出" : kind}
-        onClose={() => setCategoryBatchOpen(false)}
+        onClose={async () => { const saved = await batchRequests.latest<{ categories?: CategoryDTO[] }>(); if (saved?.categories) onCategoriesChange(saved.categories); batchRequests.clear(); setCategoryBatchOpen(false); }}
         onSave={handleCreateCategories}
       />
     </Modal>

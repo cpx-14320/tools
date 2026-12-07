@@ -1,5 +1,6 @@
 "use client";
 
+import { expenseEvent } from "@/lib/expenses/request";
 import { useState, type ReactNode } from "react";
 import { PillButton } from "./button";
 import { activeSolid, dangerText, statusPanel, panelShadow } from "./theme";
@@ -156,7 +157,7 @@ export function SelectionBar({
           <button
             type="button"
             disabled={disabled || pending.busy}
-            onClick={pending.onConfirm}
+            onClick={() => expenseEvent(pending.onConfirm)()}
             // 唯一會動到資料的那一顆，所以是整條列上最實心的樣式（實心紫底）。
             className="rounded-full bg-[#9A82C8] px-3.5 py-1 text-xs font-bold text-white disabled:opacity-40"
           >
@@ -186,7 +187,7 @@ export function SelectionBar({
             key={action.label}
             type="button"
             disabled={disabled || action.disabled}
-            onClick={action.onClick}
+            onClick={() => expenseEvent(action.onClick)()}
             // 改資料的動作用淡紫膠囊（跟固定收支待確認的「確認」同一顆），刪除維持純紅字
             // 不加底——同樣是按鈕，但一個是補資料、一個是不可逆，不該長得一樣重。
             className="rounded-full bg-[#F3EFFC] px-3 py-1 text-xs text-[#9A82C8] disabled:opacity-40"

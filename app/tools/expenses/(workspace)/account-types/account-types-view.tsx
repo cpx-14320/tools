@@ -1,5 +1,7 @@
 "use client";
 
+import { createExpenseBatch, expenseFetch, expenseEvent } from "@/lib/expenses/request";
+
 import { useState } from "react";
 import { TOAST, useToast } from "@/components/expenses/toast";
 import { useUndoDelete } from "@/components/expenses/use-undo-delete";
@@ -28,6 +30,7 @@ export function AccountTypesView({
 }: {
   initialAccountTypes: AccountTypeDTO[];
 }) {
+  const [batchRequests] = useState(createExpenseBatch);
   const [accountTypes, setAccountTypes] = useState<AccountTypeDTO[]>(initialAccountTypes);
   const showToast = useToast();
   const showDeleteToast = useUndoDelete();
@@ -45,13 +48,12 @@ export function AccountTypesView({
 
   async function handleSave(draft: AccountTypeModalDraft) {
     if (!modal) return;
-    const data: { accountTypes?: AccountTypeDTO[]; error?: string } = await fetch("/api/expenses/account-types", {
+    const data: { accountTypes?: AccountTypeDTO[]; error?: string } = await expenseFetch("/api/expenses/account-types", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: modal.id, ...draft }),
     })
-      .then((res) => res.json())
-      .catch(() => ({}));
+      .then((res) => res.json());
     // 伺服器會擋下「底下還有帳戶卻想換資產/負債」，把理由顯示出來、彈窗留著讓人改回去。
     if (data.error) {
       setBlockedInfo({ message: data.error });
@@ -71,9 +73,9 @@ export function AccountTypesView({
     let blockedCount = 0;
     const trashIds: (string | undefined)[] = [];
     for (const id of ids) {
-      const res = await fetch(`/api/expenses/account-types?id=${id}`, { method: "DELETE" }).catch(() => null);
+      const res = await expenseFetch(`/api/expenses/account-types?id=${id}`, { method: "DELETE", allowConflict: true });
       if (!res) continue;
-      const data: { accountTypes?: AccountTypeDTO[]; inUseCount?: number; trashId?: string } = await res.json().catch(() => ({}));
+      const data: { accountTypes?: AccountTypeDTO[]; inUseCount?: number; trashId?: string } = await res.json();
       if (res.status === 409) {
         blockedCount++;
         totalInUse += data.inUseCount ?? 0;
@@ -89,7 +91,7 @@ export function AccountTypesView({
       showDeleteToast(
         trashIds,
         async () => {
-          const fresh: { accountTypes?: AccountTypeDTO[] } = await fetch("/api/expenses/account-types").then((r) => r.json());
+          const fresh: { accountTypes?: AccountTypeDTO[] } = await expenseFetch("/api/expenses/account-types").then((r) => r.json());
           if (fresh.accountTypes) setAccountTypes(fresh.accountTypes);
         },
         deleted === 1 ? TOAST.deleted : `已刪除 ${deleted} 筆`,
@@ -124,17 +126,17 @@ export function AccountTypesView({
   async function handleBatchSave(items: AccountTypeBatchItem[]) {
     let latest = accountTypes;
     for (const item of items) {
-      const data: { accountTypes?: AccountTypeDTO[] } = await fetch("/api/expenses/account-types", {
+      const data: { accountTypes?: AccountTypeDTO[] } = await batchRequests.fetch("/api/expenses/account-types", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(item),
       })
-        .then((res) => res.json())
-        .catch(() => ({}));
+        .then((res) => res.json());
       if (data.accountTypes) latest = data.accountTypes;
     }
     setAccountTypes(latest);
     showToast(items.length === 1 ? TOAST.created : `已新增 ${items.length} 筆`);
+    batchRequests.clear();
     setBatchOpen(false);
   }
 
@@ -164,14 +166,15 @@ export function AccountTypesView({
     });
     setAccountTypes(nextAll);
 
-    const data: { accountTypes?: AccountTypeDTO[] } = await fetch("/api/expenses/account-types/order", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ids: nextIds }),
-    })
-      .then((res) => res.json())
-      .catch(() => ({}));
-    if (data.accountTypes) setAccountTypes(data.accountTypes);
+    try {
+      const data: { accountTypes?: AccountTypeDTO[] } = await expenseFetch("/api/expenses/account-types/order", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: nextIds }),
+      })
+        .then((res) => res.json());
+      if (data.accountTypes) setAccountTypes(data.accountTypes);
+    } catch (cause) { setAccountTypes(accountTypes); throw cause; }
   }
 
   /** 資產／負債各一段：小標、清單，每一列是「類型名稱＋底下掛了幾個帳戶」。 */
@@ -193,8 +196,8 @@ export function AccountTypesView({
               right={
                 sorting ? (
                   <SortArrows
-                    onUp={() => move(types, i, -1)}
-                    onDown={() => move(types, i, 1)}
+                    onUp={() => expenseEvent(() => move(types, i, -1))()}
+                    onDown={() => expenseEvent(() => move(types, i, 1))()}
                     canUp={i > 0}
                     canDown={i < types.length - 1}
                   />
@@ -257,7 +260,7 @@ export function AccountTypesView({
         onSave={handleSave}
         onDelete={handleDelete}
       />
-      <AccountTypeBatchModal open={batchOpen} onClose={() => setBatchOpen(false)} onSave={handleBatchSave} accountTypes={accountTypes} />
+      <AccountTypeBatchModal open={batchOpen} onClose={async () => { const saved = await batchRequests.latest<{ accountTypes?: AccountTypeDTO[] }>(); if (saved?.accountTypes) setAccountTypes(saved.accountTypes); batchRequests.clear(); setBatchOpen(false); }} onSave={handleBatchSave} accountTypes={accountTypes} />
 
       {/* 批次刪除的確認。底下還有帳戶在用的類型刪不掉（API 會擋），所以這裡講的是
           「刪得掉的那些會進垃圾桶」，擋下來的理由由後面那個 blockedInfo 彈窗接手。 */}

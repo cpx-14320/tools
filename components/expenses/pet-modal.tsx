@@ -1,5 +1,6 @@
 "use client";
 
+import { expenseEvent } from "@/lib/expenses/request";
 import type { ReactNode } from "react";
 
 /** 養成頁專用的彈窗外觀——跟記帳本其他地方那個從底部滑上來的白色 Modal（modal.tsx）
@@ -158,7 +159,7 @@ export function PetModalButton({
   return (
     <button
       type="button"
-      onClick={onClick}
+      onClick={() => { if (onClick) expenseEvent(onClick)(); }}
       disabled={disabled}
       className={`grid w-full place-items-center rounded-full border-[3px] text-sm font-bold transition-transform ${
         disabled ? "text-[#8E7DAE]" : tone === "primary" ? "text-white" : "text-[#6B4FA8]"

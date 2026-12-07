@@ -1,3 +1,4 @@
+import { withExpenseMutation } from "@/lib/expenses/mutation.server";
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { requireTool } from "@/lib/auth";
@@ -62,7 +63,7 @@ function parseRuleInput(body: unknown) {
   return { categoryId, transfer, amount, note, frequencyUnit, interval: Math.floor(interval), startDate, cycleCount, linkedGoalId };
 }
 
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   const user = await requireTool("expenses");
   if (user instanceof NextResponse) return user;
 
@@ -111,4 +112,9 @@ export async function DELETE(request: Request) {
 
   const { rules, trashId } = await deleteRecurringRule(new ObjectId(user.id), id);
   return NextResponse.json({ rules, trashId });
+}
+
+
+export async function POST(request: Request) {
+  return withExpenseMutation(request, () => handlePost(request));
 }

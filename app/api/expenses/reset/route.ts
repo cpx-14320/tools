@@ -1,3 +1,4 @@
+import { withExpenseMutation } from "@/lib/expenses/mutation.server";
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { requireTool } from "@/lib/auth";
@@ -34,7 +35,7 @@ const COLLECTIONS_WITH_PRESETS = new Set(["expenses.categories", "expenses.accou
 /** 清除記帳本資料。只會刪掉目前登入這個使用者自己的資料（每個 collection 都帶 userId
  *  條件），不會動到別人的，也不會動到其他工具（transit.* 那些）。刪掉就沒了，沒有
  *  還原機制，所以畫面上要先讓使用者打字確認過才會呼叫這支。 */
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   const user = await requireTool("expenses");
   if (user instanceof NextResponse) return user;
 
@@ -60,4 +61,9 @@ export async function POST(request: Request) {
   await markDataCleared(userId);
 
   return NextResponse.json({ scope, deleted, total: Object.values(deleted).reduce((sum, n) => sum + n, 0) });
+}
+
+
+export async function POST(request: Request) {
+  return withExpenseMutation(request, () => handlePost(request));
 }

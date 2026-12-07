@@ -1,14 +1,19 @@
+import { withExpenseMutation } from "@/lib/expenses/mutation.server";
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { requireTool } from "@/lib/auth";
+import { isValidISODate } from "@/lib/expenses/csv";
 import { listAccounts, createAccount, updateAccount, deleteAccount, accountUsage } from "@/lib/expenses/accounts.server";
 
-function parseInput(body: { name?: unknown; accountTypeId?: unknown; openingBalance?: unknown } | null) {
+function parseInput(body: { name?: unknown; accountTypeId?: unknown; openingBalance?: unknown; openingBalanceDate?: unknown } | null) {
   const name = typeof body?.name === "string" ? body.name.trim() : "";
   const accountTypeId = typeof body?.accountTypeId === "string" ? body.accountTypeId : "";
   const openingBalance = Number(body?.openingBalance);
   if (!name || !accountTypeId || !Number.isFinite(openingBalance) || openingBalance < 0) return null;
-  return { name, accountTypeId, openingBalance };
+  if (body?.openingBalanceDate !== undefined && typeof body.openingBalanceDate !== "string") return null;
+  const openingBalanceDate = typeof body?.openingBalanceDate === "string" ? body.openingBalanceDate.trim() : undefined;
+  if (!ObjectId.isValid(accountTypeId) || (openingBalanceDate && !isValidISODate(openingBalanceDate))) return null;
+  return { name, accountTypeId, openingBalance, openingBalanceDate };
 }
 
 export async function GET() {
@@ -19,7 +24,7 @@ export async function GET() {
   return NextResponse.json({ accounts });
 }
 
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   const user = await requireTool("expenses");
   if (user instanceof NextResponse) return user;
 
@@ -65,4 +70,9 @@ export async function DELETE(request: Request) {
 
   const { accounts, trashId } = await deleteAccount(userId, id);
   return NextResponse.json({ accounts, trashId });
+}
+
+
+export async function POST(request: Request) {
+  return withExpenseMutation(request, () => handlePost(request));
 }

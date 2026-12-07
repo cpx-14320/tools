@@ -1,5 +1,7 @@
 "use client";
 
+import { expenseEvent } from "@/lib/expenses/request";
+
 import { useEffect, useState, type ReactNode } from "react";
 import { useAsyncAction } from "./use-async-action";
 import { useBusy } from "./busy";
@@ -90,7 +92,7 @@ export function ConfirmModal({
           )}
           <Button
             disabled={!canConfirm || confirmAction.busy}
-            onClick={confirmAction.run}
+            onClick={() => expenseEvent(confirmAction.run)()}
             className={danger && !onlyAcknowledge ? "!shadow-none" : undefined}
             style={danger && !onlyAcknowledge ? { background: "#D1517E" } : undefined}
           >

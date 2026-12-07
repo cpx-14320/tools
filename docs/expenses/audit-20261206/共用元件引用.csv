@@ -9,10 +9,13 @@ app/tools/expenses/(workspace)/goals/page.tsx
 app/tools/expenses/(workspace)/more/page.tsx
 app/tools/expenses/(workspace)/more/ai-drafts/page.tsx
 app/tools/expenses/(workspace)/more/ai-drafts/[id]/page.tsx
+app/tools/expenses/(workspace)/more/data/page.tsx
 app/tools/expenses/(workspace)/more/trash/page.tsx
 app/tools/expenses/(workspace)/pet/page.tsx
 app/tools/expenses/(workspace)/recurring/page.tsx
+app/tools/expenses/(workspace)/reports/page.tsx
 app/tools/expenses/(workspace)/transactions/page.tsx","components/expenses/use-undo-delete.ts
+components/expenses/modal.tsx
 components/expenses/ai/ai-compose-modal.tsx
 app/tools/expenses/(workspace)/dashboard-view.tsx
 components/expenses/expenses-shell.tsx
@@ -417,6 +420,7 @@ app/tools/expenses/(workspace)/more/data/page.tsx
 app/tools/expenses/(workspace)/recurring/page.tsx
 app/tools/expenses/(workspace)/reports/page.tsx
 app/tools/expenses/(workspace)/transactions/page.tsx","components/expenses/transaction-modal.tsx
+components/expenses/account-modal.tsx
 components/expenses/transfer-modal.tsx
 components/expenses/budget-modal.tsx
 components/expenses/budget-batch-modal.tsx

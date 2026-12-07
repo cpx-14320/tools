@@ -1,9 +1,13 @@
 "use client";
 
+import { expenseEvent } from "@/lib/expenses/request";
+
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "./button";
 import { panel, text } from "./theme";
+import { useToast } from "./toast";
+import { expenseErrorMessage } from "@/lib/expenses/request";
 import { TRASH_RESTORE_NOTE } from "@/lib/expenses/trash";
 import { useAsyncAction } from "./use-async-action";
 import { useBusy } from "./busy";
@@ -194,9 +198,10 @@ export function ModalFooter({
   // 會變成「處理中…」、有的不會，同一個 app 裡兩種回饋方式只會讓人懷疑沒變字的那顆是不是
   // 沒按到。遮罩蓋住整張卡片，而且每一條會跑一陣子的路徑（存檔、刪除、還原、批次）都是
   // 同一個樣子。
+  const showToast = useToast();
   const deleteAction = useAsyncAction(async () => {
     await runBusy("刪除中…", async () => {
-      await onDelete?.();
+      try { await onDelete?.(); } catch (cause) { showToast(expenseErrorMessage(cause)); throw cause; }
     });
     setConfirmingDelete(false);
   });
@@ -209,6 +214,8 @@ export function ModalFooter({
       await runBusy("儲存中…", async () => {
         await onConfirm();
       });
+    } catch (cause) {
+      showToast(expenseErrorMessage(cause));
     } finally {
       savingRef.current = false;
       setSaving(false);
@@ -222,7 +229,7 @@ export function ModalFooter({
           variant="ghost"
           padding="none"
           className="text-[#D1517E] hover:text-[#D1517E]"
-          onClick={() => (deleteConfirm === false ? onDelete() : setConfirmingDelete(true))}
+          onClick={() => expenseEvent(() => (deleteConfirm === false ? onDelete() : setConfirmingDelete(true)))()}
         >
           {deleteLabel}
         </Button>
@@ -260,7 +267,7 @@ export function ModalFooter({
                 className="!shadow-none"
                 style={{ background: "#D1517E" }}
                 disabled={deleteAction.busy}
-                onClick={deleteAction.run}
+                onClick={() => expenseEvent(deleteAction.run)()}
               >
                 {deleteLabel}
               </Button>

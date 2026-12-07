@@ -1,5 +1,7 @@
 "use client";
 
+import { expenseFetch } from "@/lib/expenses/request";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { NotebookSheet } from "@/components/expenses/notebook";
@@ -82,7 +84,7 @@ export function TrashView({ initialItems }: { initialItems: TrashItemDTO[] }) {
       droppedRefs?: number;
       deleted?: number;
       renames?: { label: string; renamedTo: string }[];
-    } = await fetch(
+    } = await expenseFetch(
       "/api/expenses/trash",
       { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) },
     )

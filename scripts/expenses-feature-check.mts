@@ -643,6 +643,19 @@ try {
     check("壞掉的列不會擋住同一份檔案裡好的列", bad.validCount === 1);
   });
 
+
+  await run("帳戶開始計算日期：新增、修改與舊資料相容", async () => {
+    const types = await accountTypesSrv.listAccountTypes(userId);
+    const type = types.find(t => t.kind === "asset")!;
+    const created = await accountsSrv.createAccount(userId, { name: "日期測試專戶", accountTypeId: type.id, openingBalance: 1000, openingBalanceDate: "2026-06-01" });
+    if (!("account" in created)) throw new Error(created.error);
+    check("新增帳戶保留開始計算日期", created.account.openingBalanceDate === "2026-06-01");
+    await accountsSrv.updateAccount(userId, created.account.id, { name: created.account.name, accountTypeId: type.id, openingBalance: 1000 });
+    check("舊呼叫未提供日期時不清除已設定日期", (await accountsSrv.listAccounts(userId)).find(a => a.id === created.account.id)?.openingBalanceDate === "2026-06-01");
+    await accountsSrv.updateAccount(userId, created.account.id, { name: created.account.name, accountTypeId: type.id, openingBalance: 1000, openingBalanceDate: "" });
+    check("使用者選沿用原本算法時清除日期", !(await accountsSrv.listAccounts(userId)).find(a => a.id === created.account.id)?.openingBalanceDate);
+  });
+
   // ── 十二、AI 待確認草稿 ─────────────────────────────────────────────────────
   await run("AI 草稿：建立 → 補分類 → 整批寫入 → 清掉已處理", async () => {
     const cats = await categoriesSrv.listCategories(userId);
@@ -668,6 +681,15 @@ try {
 
     const again = await aiDraftsSrv.findRecentAiDraft(userId, inputText);
     check("同一段輸入短時間內重送會拿回同一批，不重複解析", again?.id === draft.id);
+
+
+    const builtin = await aiDraftsSrv.findRecentAiDraft(userId, inputText, 600000, "builtin");
+    check("未標示模式的舊模擬草稿仍屬於內建解析", builtin?.id === draft.id);
+    check("BYOK 不沿用內建解析的同文字結果", await aiDraftsSrv.findRecentAiDraft(userId, inputText, 600000, "openai") === null);
+    const ai = await aiDraftsSrv.createAiDraft(userId, { source: "text", inputText, inputSummary: inputText, parser: "openai", model: "mocked-provider-only", items: [{ key: "ai", categoryId: target.id, amount: 888, date: todayISO, state: "pending" }] });
+    check("BYOK 僅沿用自己的結果", (await aiDraftsSrv.findRecentAiDraft(userId, inputText, 600000, "openai"))?.id === ai.id);
+    check("新增 BYOK 草稿不改動內建解析結果", (await aiDraftsSrv.findRecentAiDraft(userId, inputText, 600000, "builtin"))?.items[0].amount === 120);
+    await aiDraftsSrv.deleteAiDraft(userId, ai.id);
 
     await aiDraftsSrv.closeAiDraft(userId, draft.id, "committed");
     const closed = await aiDraftsSrv.getAiDraft(userId, draft.id);
@@ -807,6 +829,7 @@ try {
       "expenses.budgets",
       "expenses.trash",
       "expenses.aiDrafts",
+      "expenses.mutationRequests",
       "expenses.pet",
       "expenses.settings",
     ];

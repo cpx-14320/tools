@@ -1,5 +1,7 @@
 "use client";
 
+import { expenseFetch, expenseEvent } from "@/lib/expenses/request";
+
 import { todayInTaipei } from "@/lib/expenses/date-filter";
 import { useState } from "react";
 import { ExpandToggle, PREVIEW_COUNT } from "@/components/expenses/expand-toggle";
@@ -119,13 +121,12 @@ export function RecurringView({
     const data: { pending?: PendingOccurrence[]; transactions?: TransactionDTO[]; transfers?: TransferDTO[] } = await runBusy(
       "處理中…",
       () =>
-        fetch("/api/expenses/recurring-rules/pending", {
+        expenseFetch("/api/expenses/recurring-rules/pending", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action, items }),
         })
-          .then((res) => res.json())
-          .catch(() => ({})),
+          .then((res) => res.json()),
     );
     if (data.pending) setPending(data.pending);
     if (data.transactions) setTransactions(data.transactions);
@@ -147,9 +148,8 @@ export function RecurringView({
    *  的那幾期內容就跟著變，甚至整組期數都不一樣了。新增、編輯、刪除、暫停／恢復之後
    *  都要重抓，不然畫面上那張「待確認」還停在舊的金額。 */
   async function refreshPending() {
-    const data: { pending?: PendingOccurrence[] } = await fetch("/api/expenses/recurring-rules/pending")
-      .then((res) => res.json())
-      .catch(() => ({}));
+    const data: { pending?: PendingOccurrence[] } = await expenseFetch("/api/expenses/recurring-rules/pending")
+      .then((res) => res.json());
     if (data.pending) setPending(data.pending);
   }
 
@@ -157,13 +157,12 @@ export function RecurringView({
     if (!modal) return;
     const method = modal.mode === "edit" ? "PUT" : "POST";
     const body = modal.mode === "edit" ? { id: modal.rule.id, ...draft } : draft;
-    const data: { rules?: RecurringRuleDTO[] } = await fetch("/api/expenses/recurring-rules", {
+    const data: { rules?: RecurringRuleDTO[] } = await expenseFetch("/api/expenses/recurring-rules", {
       method,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     })
-      .then((res) => res.json())
-      .catch(() => ({}));
+      .then((res) => res.json());
     if (data.rules) setRules(data.rules);
     showToast(modal.mode === "edit" ? TOAST.saved : TOAST.created);
     setModal(null);
@@ -174,9 +173,8 @@ export function RecurringView({
     let latest = rules;
     const trashIds: (string | undefined)[] = [];
     for (const id of ids) {
-      const data: { rules?: RecurringRuleDTO[]; trashId?: string } = await fetch(`/api/expenses/recurring-rules?id=${id}`, { method: "DELETE" })
-        .then((res) => res.json())
-        .catch(() => ({}));
+      const data: { rules?: RecurringRuleDTO[]; trashId?: string } = await expenseFetch(`/api/expenses/recurring-rules?id=${id}`, { method: "DELETE", allowConflict: true })
+        .then((res) => res.json());
       if (data.rules) latest = data.rules;
       trashIds.push(data.trashId);
     }
@@ -184,7 +182,7 @@ export function RecurringView({
     showDeleteToast(
       trashIds,
       async () => {
-        const fresh: { rules?: RecurringRuleDTO[] } = await fetch("/api/expenses/recurring-rules").then((r) => r.json());
+        const fresh: { rules?: RecurringRuleDTO[] } = await expenseFetch("/api/expenses/recurring-rules").then((r) => r.json());
         if (fresh.rules) setRules(fresh.rules);
         await refreshPending();
       },
@@ -207,13 +205,12 @@ export function RecurringView({
   }
 
   async function handleToggleActive(rule: RecurringRuleDTO) {
-    const data: { rules?: RecurringRuleDTO[] } = await fetch("/api/expenses/recurring-rules", {
+    const data: { rules?: RecurringRuleDTO[] } = await expenseFetch("/api/expenses/recurring-rules", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: rule.id, active: !rule.active }),
     })
-      .then((res) => res.json())
-      .catch(() => ({}));
+      .then((res) => res.json());
     if (data.rules) setRules(data.rules);
     showToast(rule.active ? "已暫停" : "已恢復");
     // 暫停的規則不會再產生待確認的期數，恢復之後又會補回來。
@@ -353,7 +350,7 @@ export function RecurringView({
                 <button
                   type="button"
                   disabled={busy.size > 0}
-                  onClick={() => resolvePending("skip", targetPending())}
+                  onClick={() => expenseEvent(() => resolvePending("skip", targetPending()))()}
                   className="rounded-full bg-white px-3 py-1.5 text-xs text-[#9C94C4] disabled:opacity-50"
                 >
                   {pendingSelected.size > 0 ? `略過 ${pendingSelected.size} 筆` : "全部略過"}
@@ -361,7 +358,7 @@ export function RecurringView({
                 <button
                   type="button"
                   disabled={busy.size > 0}
-                  onClick={() => resolvePending("confirm", targetPending())}
+                  onClick={() => expenseEvent(() => resolvePending("confirm", targetPending()))()}
                   className="rounded-full bg-white px-3 py-1.5 text-xs text-[#9C94C4] disabled:opacity-50"
                 >
                   {pendingSelected.size > 0 ? `確認 ${pendingSelected.size} 筆` : "全部確認"}
@@ -492,7 +489,7 @@ export function RecurringView({
                             <LineIconButton
                               icon={rule.active ? "pause" : "play"}
                               aria-label={rule.active ? `暫停${row.name}` : `恢復${row.name}`}
-                              onClick={() => handleToggleActive(rule)}
+                              onClick={() => expenseEvent(() => handleToggleActive(rule))()}
                             />
                           </span>
                         )}

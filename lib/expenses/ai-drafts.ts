@@ -47,6 +47,7 @@ export interface AiDraftDTO {
   inputSummary: string;
   /** 當時用哪顆模型（或 "mock"）。回頭看才知道某一批為什麼判得特別差。 */
   model: string;
+  parser?: "builtin" | "openai";
   status: AiDraftStatus;
   items: AiDraftItemDTO[];
 }

@@ -1,3 +1,4 @@
+import { withExpenseMutation } from "@/lib/expenses/mutation.server";
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { requireTool } from "@/lib/auth";
@@ -53,7 +54,7 @@ export async function PATCH(request: Request) {
  *
  *  走既有的 commitImportedTransactions（CSV 匯入也用它），所以「跟現有紀錄比對去重」
  *  這件事不用在這裡重寫一遍——同一批不小心按兩次確認，第二次會因為內容完全相同被擋掉。 */
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   const user = await requireTool("expenses");
   if (user instanceof NextResponse) return user;
 
@@ -103,4 +104,9 @@ export async function POST(request: Request) {
   await closeAiDraft(userId, draftId, "committed");
 
   return NextResponse.json({ count, drafts: await listAiDrafts(userId), transactions: await listTransactions(userId) });
+}
+
+
+export async function POST(request: Request) {
+  return withExpenseMutation(request, () => handlePost(request));
 }

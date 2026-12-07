@@ -1,5 +1,7 @@
 "use client";
 
+import { expenseFetch, expenseEvent } from "@/lib/expenses/request";
+
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -43,13 +45,12 @@ export function AiDraftsView({ initialDrafts }: { initialDrafts: AiDraftDTO[] })
   const chosenHasUnclassified = chosen.some((d) => unclassifiedItems(d).length > 0);
 
   async function post(body: Record<string, unknown>) {
-    const data: { drafts?: AiDraftDTO[]; count?: number; error?: string } = await fetch("/api/expenses/ai/drafts", {
+    const data: { drafts?: AiDraftDTO[]; count?: number; error?: string } = await expenseFetch("/api/expenses/ai/drafts", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     })
-      .then((r) => r.json())
-      .catch(() => ({}));
+      .then((r) => r.json());
     if (data.drafts) setDrafts(data.drafts);
     return data;
   }
@@ -85,7 +86,7 @@ export function AiDraftsView({ initialDrafts }: { initialDrafts: AiDraftDTO[] })
               count={chosen.length}
               total={pendingDrafts.length}
               unit="批"
-              actions={[{ label: "確認", onClick: () => void confirmChosen(), disabled: chosenHasUnclassified }]}
+              actions={[{ label: "確認", onClick: () => expenseEvent(confirmChosen)(), disabled: chosenHasUnclassified }]}
               onToggleAll={() => setSelected(chosen.length === pendingDrafts.length ? new Set() : new Set(pendingDrafts.map((d) => d.id)))}
               onDelete={() => setDeleteBatch(true)}
             />

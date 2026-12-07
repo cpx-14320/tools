@@ -1,3 +1,4 @@
+import { withExpenseMutation } from "@/lib/expenses/mutation.server";
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { requireTool } from "@/lib/auth";
@@ -19,7 +20,7 @@ export async function GET() {
   return NextResponse.json({ goals });
 }
 
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   const user = await requireTool("expenses");
   if (user instanceof NextResponse) return user;
 
@@ -99,4 +100,9 @@ export async function DELETE(request: Request) {
 
   const { goals, trashId } = await deleteGoal(new ObjectId(user.id), id);
   return NextResponse.json({ goals, trashId });
+}
+
+
+export async function POST(request: Request) {
+  return withExpenseMutation(request, () => handlePost(request));
 }

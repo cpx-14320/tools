@@ -1,5 +1,7 @@
 "use client";
 
+import { expenseFetch } from "@/lib/expenses/request";
+
 import { useState, type ReactNode } from "react";
 import { Modal } from "./modal";
 import { AccountPickerModal } from "./account-picker-modal";
@@ -81,27 +83,28 @@ export function useBulkEdit({
   async function apply() {
     if (!target) return;
     setBusy(true);
-    const body =
-      target.kind === "account" ? { ids: [...selectedIds], accountId: target.accountId } : { ids: [...selectedIds], categoryId: target.categoryId };
-    const data: { updated?: number; transactions?: TransactionDTO[] } = await runBusy("修改中…", () =>
-      fetch("/api/expenses/transactions/bulk", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      })
-        .then((res) => res.json())
-        .catch(() => ({})),
-    );
-    setBusy(false);
-    if (!data.transactions) {
-      showToast("改不動，再試一次");
-      return;
-    }
-    onUpdated(data.transactions);
-    // 報實際改到的筆數，不是選取的筆數——中途被別的裝置刪掉的那幾筆不會算進去。
-    showToast(`${data.updated ?? 0} 筆已改為${target.kind === "account" && !target.accountId ? "不指定帳戶" : `「${targetLabel}」`}`);
-    setTarget(null);
-    onDone();
+    try {
+      const body =
+        target.kind === "account" ? { ids: [...selectedIds], accountId: target.accountId } : { ids: [...selectedIds], categoryId: target.categoryId };
+      const data: { updated?: number; transactions?: TransactionDTO[] } = await runBusy("修改中…", () =>
+        expenseFetch("/api/expenses/transactions/bulk", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        })
+          .then((res) => res.json()),
+      );
+
+      if (!data.transactions) {
+        showToast("改不動，再試一次");
+        return;
+      }
+      onUpdated(data.transactions);
+      // 報實際改到的筆數，不是選取的筆數——中途被別的裝置刪掉的那幾筆不會算進去。
+      showToast(`${data.updated ?? 0} 筆已改為${target.kind === "account" && !target.accountId ? "不指定帳戶" : `「${targetLabel}」`}`);
+      setTarget(null);
+      onDone();
+    } finally { setBusy(false); }
   }
 
   const actions: SelectionAction[] = [

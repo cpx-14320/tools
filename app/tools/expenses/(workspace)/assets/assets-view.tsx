@@ -1,5 +1,7 @@
 "use client";
 
+import { expenseFetch } from "@/lib/expenses/request";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useBusy } from "@/components/expenses/busy";
@@ -21,7 +23,7 @@ import { TOAST, useToast } from "@/components/expenses/toast";
 import { useUndoDelete } from "@/components/expenses/use-undo-delete";
 import { AccountModal, type AccountModalDraft } from "@/components/expenses/account-modal";
 import { TransferModal, type TransferModalDraft } from "@/components/expenses/transfer-modal";
-import { accountBalance, netWorth, totalByKind, type AccountDTO } from "@/lib/expenses/accounts";
+import { accountBalance, accountActiveOn, netWorth, totalByKind, type AccountDTO } from "@/lib/expenses/accounts";
 import { accountTypesByKind, accountTypeColorClass, type AccountKind, type AccountTypeDTO } from "@/lib/expenses/account-types";
 import { categoryFillClass, type CategoryDTO } from "@/lib/expenses/categories";
 import { dateFilterRange, groupByDate, limitDateGroups, shiftMonths } from "@/lib/expenses/date-filter";
@@ -83,13 +85,12 @@ export function AssetsView({
   });
 
   async function handleCreate(draft: AccountModalDraft) {
-    const data: { accounts?: AccountDTO[] } = await fetch("/api/expenses/accounts", {
+    const data: { accounts?: AccountDTO[] } = await expenseFetch("/api/expenses/accounts", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(draft),
     })
-      .then((res) => res.json())
-      .catch(() => ({}));
+      .then((res) => res.json());
     if (data.accounts) setAccounts(data.accounts);
     showToast(TOAST.created);
     setCreateOpen(false);
@@ -104,13 +105,12 @@ export function AssetsView({
   }
 
   async function handleCreateTransfer(draft: TransferModalDraft) {
-    const data: { transfers?: TransferDTO[] } = await fetch("/api/expenses/transfers", {
+    const data: { transfers?: TransferDTO[] } = await expenseFetch("/api/expenses/transfers", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(draft),
     })
-      .then((res) => res.json())
-      .catch(() => ({}));
+      .then((res) => res.json());
     if (data.transfers) setTransfers(data.transfers);
     refreshIfFee(draft);
     showToast(TOAST.created);
@@ -119,13 +119,12 @@ export function AssetsView({
 
   async function handleEditTransfer(draft: TransferModalDraft) {
     if (!transferEdit) return;
-    const data: { transfers?: TransferDTO[] } = await fetch("/api/expenses/transfers", {
+    const data: { transfers?: TransferDTO[] } = await expenseFetch("/api/expenses/transfers", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: transferEdit.id, ...draft }),
     })
-      .then((res) => res.json())
-      .catch(() => ({}));
+      .then((res) => res.json());
     if (data.transfers) setTransfers(data.transfers);
     // 編輯時手續費從有變成沒有也要重抓（那筆支出被刪掉了），所以判斷的是「舊的或新的
     // 有填過手續費」。
@@ -137,13 +136,12 @@ export function AssetsView({
   async function handleDeleteTransfer() {
     if (!transferEdit) return;
     const data: { transfers?: TransferDTO[]; trashId?: string } = await runBusy("刪除中…", () =>
-      fetch(`/api/expenses/transfers?id=${transferEdit.id}`, { method: "DELETE" })
-        .then((res) => res.json())
-        .catch(() => ({})),
+      expenseFetch(`/api/expenses/transfers?id=${transferEdit.id}`, { method: "DELETE", allowConflict: true })
+        .then((res) => res.json()),
     );
     if (data.transfers) setTransfers(data.transfers);
     showDeleteToast(data.trashId, async () => {
-      const fresh: { transfers?: TransferDTO[] } = await fetch("/api/expenses/transfers").then((r) => r.json());
+      const fresh: { transfers?: TransferDTO[] } = await expenseFetch("/api/expenses/transfers").then((r) => r.json());
       if (fresh.transfers) setTransfers(fresh.transfers);
     });
     setTransferEdit(null);
@@ -159,13 +157,13 @@ export function AssetsView({
 
   // 頁面最上面先給一個「那時候總共有多少」的結論，再往下才是一個一個類型／帳戶——跟
   // 報表頁「這段期間支出」那張大卡、首頁的 KPI 卡同一套版面。
-  const net = netWorth(accounts, accountTypes, txUntil, categories, transfersUntil);
-  const totalAssets = totalByKind(accounts, accountTypes, txUntil, categories, transfersUntil, "asset");
-  const totalLiabilities = totalByKind(accounts, accountTypes, txUntil, categories, transfersUntil, "liability");
+  const net = netWorth(accounts, accountTypes, txUntil, categories, transfersUntil, asOf);
+  const totalAssets = totalByKind(accounts, accountTypes, txUntil, categories, transfersUntil, "asset", asOf);
+  const totalLiabilities = totalByKind(accounts, accountTypes, txUntil, categories, transfersUntil, "liability", asOf);
   // 進度條走「淨資產佔資產多少」：條愈滿代表欠得愈少。
   const netPct = totalAssets > 0 ? Math.round((net / totalAssets) * 100) : 0;
 
-  const balanceOf = (a: AccountDTO) => accountBalance(a, accountTypes, txUntil, categories, transfersUntil);
+  const balanceOf = (a: AccountDTO) => accountBalance(a, accountTypes, txUntil, categories, transfersUntil, asOf);
 
   // 轉帳明細：抓「近一個月」而不是跟著上面的月份選擇器只看那一個月。轉帳本來就記得稀疏
   // （一個月兩三筆很正常，有時整個月一筆都沒有），只看單月的話這一區常常是空的；而且
@@ -199,7 +197,7 @@ export function AssetsView({
     const total = kind === "asset" ? totalAssets : totalLiabilities;
     return accountTypesByKind(accountTypes, kind)
       .map((type) => {
-        const typeAccounts = accounts.filter((a) => a.accountTypeId === type.id);
+        const typeAccounts = accounts.filter((a) => a.accountTypeId === type.id && accountActiveOn(a, asOf));
         const amount = typeAccounts.reduce((sum, a) => sum + balanceOf(a), 0);
         return { type, accounts: typeAccounts, amount, total, pct: total > 0 ? Math.round((amount / total) * 100) : 0 };
       })

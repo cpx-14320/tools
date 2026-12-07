@@ -1,5 +1,7 @@
 "use client";
 
+import { expenseFetch, expenseEvent } from "@/lib/expenses/request";
+
 import { useEffect, useRef, useState } from "react";
 import { PetSprite, PET_ANIMATION_MS, petEatingDurationMs, type PetMood } from "@/components/expenses/pet-sprite";
 import { PetShopModal } from "@/components/expenses/pet-shop";
@@ -240,23 +242,23 @@ export function PetView({ initialPet }: { initialPet: PetState | null }) {
    *  使用者同一個（跟 GET /api/expenses/pet 同一個理由）。 */
   async function signIn() {
     const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Taipei" });
-    const res = await fetch("/api/expenses/pet", {
+    const res = await expenseFetch("/api/expenses/pet", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "signin", today }),
-    }).catch(() => null);
-    const data: { pet?: PetState; error?: string } = (await res?.json().catch(() => ({}))) ?? {};
+    });
+    const data: { pet?: PetState; error?: string } = (await res?.json()) ?? {};
     if (data.pet) setPet(data.pet);
   }
 
   /** count 只有「買食物」會用到，一次買好幾份（見 pet-shop.tsx 的數量選擇器）。 */
   async function act(action: "feed" | "buy" | "equip" | "toggle", itemId: string, count = 1) {
-    const res = await fetch("/api/expenses/pet", {
+    const res = await expenseFetch("/api/expenses/pet", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action, itemId, count }),
-    }).catch(() => null);
-    const data: { pet?: PetState; error?: string } = (await res?.json().catch(() => ({}))) ?? {};
+    });
+    const data: { pet?: PetState; error?: string } = (await res?.json()) ?? {};
     if (data.error) {
       showToast(data.error);
       return;
@@ -441,7 +443,7 @@ export function PetView({ initialPet }: { initialPet: PetState | null }) {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => count > 0 && act("feed", item.id)}
+                  onClick={() => expenseEvent(() => count > 0 && act("feed", item.id))()}
                   // **不用原生 disabled**：點擊本來就已經在上面那行用 count > 0 擋掉了，
                   // disabled 只負責擋手滑點到。但手機上觸到一顆原生 disabled 的按鈕會連
                   // 「這是一次要拖動的手勢」都辨識不出來，整根手指滑過去變成完全沒反應
@@ -522,12 +524,12 @@ export function PetView({ initialPet }: { initialPet: PetState | null }) {
         open={redeemOpen}
         onClose={() => setRedeemOpen(false)}
         onRedeem={async (code) => {
-          const res = await fetch("/api/expenses/pet", {
+          const res = await expenseFetch("/api/expenses/pet", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ action: "redeem", code }),
-          }).catch(() => null);
-          const data: { pet?: PetState; error?: string } = (await res?.json().catch(() => ({}))) ?? {};
+          });
+          const data: { pet?: PetState; error?: string } = (await res?.json()) ?? {};
           if (data.pet) {
             setPet(data.pet);
             return null;

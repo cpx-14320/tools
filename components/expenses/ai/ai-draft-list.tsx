@@ -1,5 +1,6 @@
 "use client";
 
+import { expenseEvent } from "@/lib/expenses/request";
 import { UnassignedAccountHint } from "../unassigned-account-hint";
 import { ListCard } from "../list-row";
 import { TransactionRowLabel } from "../transaction-row-label";
@@ -78,7 +79,7 @@ export function AiDraftList({
                 {isIncome ? "＋" : "－"}
                 {formatCurrency(item.amount)}
               </span>
-              <button type="button" onClick={() => onSkip(item)} className="shrink-0 text-xs text-[#9C94C4]">
+              <button type="button" onClick={() => expenseEvent(() => onSkip(item))()} className="shrink-0 text-xs text-[#9C94C4]">
                 略過
               </button>
             </div>

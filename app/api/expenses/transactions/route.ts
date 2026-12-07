@@ -1,3 +1,4 @@
+import { withExpenseMutation } from "@/lib/expenses/mutation.server";
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { requireTool } from "@/lib/auth";
@@ -42,7 +43,7 @@ function parseInput(
   return { categoryId, amount, date, note, breakdown, accountId };
 }
 
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   const user = await requireTool("expenses");
   if (user instanceof NextResponse) return user;
 
@@ -78,4 +79,9 @@ export async function DELETE(request: Request) {
   // 刪除會先進垃圾桶，trashId 回給前端讓 toast 上的「復原」按得到（見 lib/expenses/trash.server.ts）。
   const { transactions, trashId } = await deleteTransaction(new ObjectId(user.id), id);
   return NextResponse.json({ transactions, trashId });
+}
+
+
+export async function POST(request: Request) {
+  return withExpenseMutation(request, () => handlePost(request));
 }

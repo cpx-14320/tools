@@ -1,3 +1,4 @@
+import { withExpenseMutation } from "@/lib/expenses/mutation.server";
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { requireTool } from "@/lib/auth";
@@ -16,7 +17,7 @@ export async function GET() {
  *
  *  還原的結果可能帶兩種提醒：`renamedTo`（撞名被自動加了序號）、`droppedRefs`（原本
  *  掛的帳戶已經不在，那個欄位被清掉）。這兩種都不是錯誤，但使用者需要知道。 */
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   const user = await requireTool("expenses");
   if (user instanceof NextResponse) return user;
 
@@ -49,4 +50,9 @@ export async function POST(request: Request) {
   const result = await restoreFromTrash(userId, id);
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: 404 });
   return NextResponse.json({ ...result, items: await listTrash(userId) });
+}
+
+
+export async function POST(request: Request) {
+  return withExpenseMutation(request, () => handlePost(request));
 }

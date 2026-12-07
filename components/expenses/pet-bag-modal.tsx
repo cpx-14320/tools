@@ -1,5 +1,6 @@
 "use client";
 
+import { expenseEvent } from "@/lib/expenses/request";
 import { useEffect, useState } from "react";
 
 import { PetModal } from "./pet-modal";
@@ -126,10 +127,10 @@ export function PetBagModal({
                   // 動作狀態是複選：點一下勾起來、再點一下取消（所以已經「使用中」的也能點）。
                   // 孵化那種紀念狀態不能勾，點了只是在上面的預覽區重播一次。
                   if (item.kind === "狀態") {
-                    if (item.action) onToggleState(item.id);
+                    if (item.action) expenseEvent(() => onToggleState(item.id))();
                     else setMood("hatching");
                   } else if (!equipped) {
-                    onEquip(item.id);
+                    expenseEvent(() => onEquip(item.id))();
                   }
                 }}
                 disabled={locked}

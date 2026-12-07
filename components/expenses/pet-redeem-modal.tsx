@@ -1,5 +1,7 @@
 "use client";
 
+import { expenseEvent } from "@/lib/expenses/request";
+
 import { useState } from "react";
 import { PetModal, PetModalButton } from "./pet-modal";
 
@@ -30,14 +32,16 @@ export function PetRedeemModal({
     setBusy(true);
     setError(null);
     setDone(null);
-    const failed = await onRedeem(code.trim());
-    setBusy(false);
-    if (failed) {
-      setError(failed);
-      return;
-    }
-    setDone("兌換成功，星星幣已經加上去了");
-    setCode("");
+    try {
+      const failed = await onRedeem(code.trim());
+
+      if (failed) {
+        setError(failed);
+        return;
+      }
+      setDone("兌換成功，星星幣已經加上去了");
+      setCode("");
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "兌換失敗，請稍後再試"); } finally { setBusy(false); }
   }
 
   function close() {
@@ -54,7 +58,7 @@ export function PetRedeemModal({
       title="序號兌換"
       subtitle="輸入序號，領取獎勵"
       footer={
-        <PetModalButton disabled={busy || code.trim().length === 0} onClick={submit}>
+        <PetModalButton disabled={busy || code.trim().length === 0} onClick={() => expenseEvent(submit)()}>
           {busy ? "兌換中…" : "兌換"}
         </PetModalButton>
       }

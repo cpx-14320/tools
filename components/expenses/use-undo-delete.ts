@@ -1,5 +1,6 @@
 "use client";
 
+import { expenseFetch } from "@/lib/expenses/request";
 import { useToast } from "./toast";
 import { useBusy } from "./busy";
 
@@ -41,7 +42,7 @@ export function useUndoDelete() {
         // 剛刪完馬上按復原，中間那一兩秒要讓人看到「還原中」——不然會以為沒按到。
         await runBusy("還原中…", async () => {
           for (const id of ids) {
-            const data: { error?: string; renamedTo?: string; droppedRefs?: number } = await fetch("/api/expenses/trash", {
+            const data: { error?: string; renamedTo?: string; droppedRefs?: number } = await expenseFetch("/api/expenses/trash", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ action: "restore", id }),

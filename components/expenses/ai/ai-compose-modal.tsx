@@ -1,8 +1,10 @@
 "use client";
 
+import { expenseFetch, expenseEvent } from "@/lib/expenses/request";
+
 import { useRef, useState } from "react";
 import { Modal } from "../modal";
-import { Button } from "../button";
+import { Button, SegmentedControl } from "../button";
 import { TransactionModal, type TransactionModalDraft } from "../transaction-modal";
 import { text } from "../theme";
 import { useToast } from "../toast";
@@ -54,7 +56,9 @@ export function AiComposeModal({
   onOpenKeyModal: () => void;
 }) {
   const showToast = useToast();
-  const { hasKey } = useAiKey();
+  const { hasKey, key: apiKey } = useAiKey();
+  const [parser, setParser] = useState<"builtin" | "openai">("builtin");
+  const parsingRef = useRef(false);
   const [input, setInput] = useState("");
   // 兩種「正在跑」分開記：按「解析」時掃發票那顆不該跟著變成「讀取中…」——它們是兩條
   // 不同的路，共用一個 busy 會讓使用者以為自己按到的是掃發票。兩邊都在跑的時候彼此
@@ -85,25 +89,27 @@ export function AiComposeModal({
   async function scanInvoice(file: File) {
     setScanning(true);
     setError(null);
-    const invoice = await scanInvoiceQr(file).catch(() => null);
-    if (!invoice) {
+    try {
+      const invoice = await scanInvoiceQr(file);
+      if (!invoice) {
+        setScanning(false);
+        setError("找不到發票 QR 碼。請重新拍攝，讓兩個方形碼清晰入鏡，或改用文字輸入。");
+        return;
+      }
+      const res = await expenseFetch("/api/expenses/ai/parse", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ invoice }),
+      });
+      const data: { draft?: AiDraftDTO; error?: string; reused?: boolean } = (await res?.json()) ?? {};
       setScanning(false);
-      setError("找不到發票 QR 碼。請重新拍攝，讓兩個方形碼清晰入鏡，或改用文字輸入。");
-      return;
-    }
-    const res = await fetch("/api/expenses/ai/parse", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ invoice }),
-    }).catch(() => null);
-    const data: { draft?: AiDraftDTO; error?: string; reused?: boolean } = (await res?.json().catch(() => ({}))) ?? {};
-    setScanning(false);
-    if (!data.draft) {
-      setError(data.error ?? "發票解析失敗，再試一次");
-      return;
-    }
-    setDraft(data.draft);
-    if (data.reused) showToast("這張發票剛剛掃過了，直接沿用上一批");
+      if (!data.draft) {
+        setError(data.error ?? "發票解析失敗，再試一次");
+        return;
+      }
+      setDraft(data.draft);
+      if (data.reused) showToast("這張發票剛剛掃過了，直接沿用上一批");
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "發票解析失敗，請再試一次"); } finally { setScanning(false); }
   }
 
   const unclassified = draft ? unclassifiedItems(draft) : [];
@@ -116,33 +122,41 @@ export function AiComposeModal({
     setEditing(null);
   }
 
-  async function parse() {
+  async function parseWithMode(mode: "builtin" | "openai" = parser) {
+    if (parsingRef.current) return;
+    if (mode === "openai" && !hasKey) { onOpenKeyModal(); return; }
+    parsingRef.current = true;
+    setParser(mode);
     setBusy(true);
     setError(null);
-    const res = await fetch("/api/expenses/ai/parse", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: input }),
-    }).catch(() => null);
-    const data: { draft?: AiDraftDTO; error?: string; reused?: boolean } = (await res?.json().catch(() => ({}))) ?? {};
-    setBusy(false);
-    if (!data.draft) {
-      setError(data.error ?? "解析失敗，再試一次");
-      return;
+    try {
+      const res = await expenseFetch("/api/expenses/ai/parse", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: input, parser: mode, ...(mode === "openai" ? { apiKey } : {}) }),
+      });
+      const data: { draft?: AiDraftDTO; error?: string; reused?: boolean } = await res.json();
+      if (!res.ok || !data.draft) throw new Error(data.error ?? "解析失敗，輸入已保留，請重試");
+      setDraft(data.draft);
+      if (data.reused) showToast("這段文字剛剛解析過了，直接沿用上一批");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "解析失敗，輸入已保留，請重試");
+    } finally {
+      parsingRef.current = false;
+      setBusy(false);
     }
-    setDraft(data.draft);
-    if (data.reused) showToast("這段文字剛剛解析過了，直接沿用上一批");
   }
+
+  function parse() { return parseWithMode(); }
 
   async function patchItem(key: string, patch: Record<string, unknown>) {
     if (!draft) return;
-    const data: { draft?: AiDraftDTO } = await fetch("/api/expenses/ai/drafts", {
+    const data: { draft?: AiDraftDTO } = await expenseFetch("/api/expenses/ai/drafts", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ draftId: draft.id, key, ...patch }),
     })
-      .then((r) => r.json())
-      .catch(() => ({}));
+      .then((r) => r.json());
     if (!data.draft) return;
     setDraft(data.draft);
 
@@ -150,11 +164,11 @@ export function AiComposeModal({
     // 既不會出現在設定頁的待確認清單（那裡只列還有待處理項目的批次），也永遠不會被清掉
     // ——跟待確認詳情頁同一條規則，見 ai-draft-detail-view.tsx 的說明。
     if (data.draft.items.filter((i) => i.state === "pending").length === 0) {
-      await fetch("/api/expenses/ai/drafts", {
+      await expenseFetch("/api/expenses/ai/drafts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "delete", draftId: data.draft.id }),
-      }).catch(() => null);
+      });
       showToast("這一批都處理完了");
       reset();
     }
@@ -163,22 +177,23 @@ export function AiComposeModal({
   async function commit() {
     if (!draft) return;
     setBusy(true);
-    const data: { count?: number; transactions?: TransactionDTO[]; error?: string } = await fetch("/api/expenses/ai/drafts", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "commit", draftId: draft.id }),
-    })
-      .then((r) => r.json())
-      .catch(() => ({}));
-    setBusy(false);
-    if (!data.transactions) {
-      setError(data.error ?? "寫入失敗，再試一次");
-      return;
-    }
-    onCommitted(data.transactions);
-    showToast(`已寫入 ${data.count ?? 0} 筆`);
-    reset();
-    onClose();
+    try {
+      const data: { count?: number; transactions?: TransactionDTO[]; error?: string } = await expenseFetch("/api/expenses/ai/drafts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "commit", draftId: draft.id }),
+      })
+        .then((r) => r.json());
+
+      if (!data.transactions) {
+        setError(data.error ?? "寫入失敗，再試一次");
+        return;
+      }
+      onCommitted(data.transactions);
+      showToast(`已寫入 ${data.count ?? 0} 筆`);
+      reset();
+      onClose();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "寫入失敗，請稍後再試"); } finally { setBusy(false); }
   }
 
   return (
@@ -198,7 +213,7 @@ export function AiComposeModal({
             <button type="button" onClick={reset} className="text-xs text-[#9C94C4]">
               重新輸入
             </button>
-            <Button variant="confirm" disabled={busy || pending.length === 0 || unclassified.length > 0} onClick={commit}>
+            <Button variant="confirm" disabled={busy || pending.length === 0 || unclassified.length > 0} onClick={() => expenseEvent(commit)()}>
               {busy ? "寫入中…" : `寫入 ${pending.length} 筆`}
             </Button>
           </div>
@@ -215,7 +230,7 @@ export function AiComposeModal({
             >
               取消
             </Button>
-            <Button variant="confirm" disabled={busy || scanning || input.trim().length === 0} onClick={parse}>
+            <Button variant="confirm" disabled={busy || scanning || input.trim().length === 0} onClick={() => expenseEvent(parse)()}>
               {busy ? "解析中…" : "解析"}
             </Button>
           </div>
@@ -224,6 +239,10 @@ export function AiComposeModal({
     >
       {!draft && (
         <>
+          <SegmentedControl appearance="modal" className="self-start" value={parser} onChange={(mode) => { if (!busy) { setParser(mode); setError(null); } }} options={[{ value: "builtin", label: "內建解析" }, { value: "openai", label: "AI 解析（BYOK）" }]} />
+          <p className={`${text.muted} leading-relaxed`}>
+            {parser === "builtin" ? "不需 API Key，依金額與關鍵字整理收支，不產生 OpenAI 模型費用" : "使用自己的 OpenAI API Key。本次文字、分類與帳戶的名稱及識別碼會傳給 OpenAI，費用依模型與用量計算；結果仍需確認後才入帳。"}
+          </p>
           {/* 輸入框裡不再疊一顆麥克風：語音有自己的一塊（見下面），跟掃發票並排成兩種
               「不用自己打字」的入口。塞在輸入框角落的圖示按鈕既要佔走打字的位置
               （本來得留 pr-14），也看不出它跟掃發票是同一類的東西。 */}
@@ -231,6 +250,7 @@ export function AiComposeModal({
             value={input}
             onChange={(e) => setInput(e.target.value)}
             rows={4}
+            maxLength={4000}
             placeholder="範例：早餐飯糰50，午餐小火鍋200，昨天晚餐拉麵200"
             className="w-full resize-none rounded-2xl border border-[#ECE4FA] bg-white px-4 py-3 text-sm text-[#4A3B7C] outline-none placeholder:text-[#9C94C4] focus:border-[#9A82C8]"
           />
@@ -241,9 +261,9 @@ export function AiComposeModal({
             <div className="flex items-center justify-between gap-3">
               <span className="min-w-0">
                 <span className={`block font-medium ${text.body}`}>掃統一發票</span>
-                <span className={`block ${text.muted}`}>金額跟日期直接從發票的 QR code 讀出來</span>
+                <span className={`block ${text.muted}`}>直接從發票 QR code 讀取金額與日期，不使用 AI 解析</span>
               </span>
-              <Button variant="ghost" disabled={busy || scanning} onClick={() => fileRef.current?.click()}>
+              <Button variant="ghost" className="shrink-0 whitespace-nowrap" disabled={busy || scanning} onClick={() => fileRef.current?.click()}>
                 {scanning ? "讀取中…" : "選照片"}
               </Button>
             </div>
@@ -290,11 +310,11 @@ export function AiComposeModal({
           )}
 
           <p className={`${text.faint} leading-relaxed`}>
-            最多 20 筆。每筆用逗號或換行分開。可用「昨天」或「前天」，未填日期時使用今天。請確認解析出的分類。
+            最多 20 筆、4000 字。內建解析請用逗號或換行分筆，可用「昨天」或「前天」；未填日期使用今天。請確認解析出的分類。
           </p>
-          {/* 沒金鑰不擋著不讓用——目前本來就是模擬解析。但要讓人找得到設定的地方。 */}
+          {/* 內建解析不需要金鑰；只在使用者選擇BYOK時使用已設定的金鑰。 */}
           <button type="button" onClick={onOpenKeyModal} className="self-start text-xs text-[#9C94C4] underline underline-offset-2">
-            {hasKey ? "前往設定 API Key" : "目前是模擬解析 · 前往設定 API Key"}
+            {hasKey ? "前往設定 API Key" : "使用 AI 解析：前往設定 API Key"}
           </button>
         </>
       )}
@@ -303,7 +323,7 @@ export function AiComposeModal({
         <>
           <div className="flex items-center justify-between gap-2">
             <p className={text.sectionHeading}>待確認 {pending.length} 筆</p>
-            <span className={text.faint}>{draft.model === "mock" ? "模擬解析" : draft.model}</span>
+            <span className={text.faint}>{draft.model === "mock" ? "內建解析" : draft.parser === "openai" ? "AI 解析" : draft.model}</span>
           </div>
           <p className={`-mt-1 ${text.muted} leading-relaxed`}>「{draft.inputSummary}」</p>
 
@@ -322,7 +342,7 @@ export function AiComposeModal({
         </>
       )}
 
-      {error && <p className="rounded-2xl bg-[#FDEEF0] px-4 py-3 text-xs leading-relaxed text-[#D1517E]">{error}</p>}
+      {error && <div role="alert" className="flex flex-col gap-2 rounded-2xl bg-[#FDEEF0] px-4 py-3 text-xs leading-relaxed text-[#D1517E]"><p>{error}</p>{!draft && <div className="flex gap-3"><button type="button" disabled={busy} className="underline underline-offset-2" onClick={() => parseWithMode()}>重試解析</button>{parser === "openai" && <button type="button" disabled={busy} className="underline underline-offset-2" onClick={() => parseWithMode("builtin")}>改用內建解析</button>}</div>}</div>}
 
       {/* 編輯用的是記帳本原本那個新增／編輯彈窗——分類、名稱、日期、金額、帳戶全部都在，
           而且值已經帶好。不要為了草稿另外刻一份只能改分類的簡化版：使用者看到 AI 把金額
@@ -353,9 +373,9 @@ export function AiComposeModal({
             : undefined
         }
         onClose={() => setEditing(null)}
-        onSave={(next: TransactionModalDraft) => {
+        onSave={async (next: TransactionModalDraft) => {
           if (editing) {
-            patchItem(editing.key, {
+            await patchItem(editing.key, {
               categoryId: next.categoryId,
               amount: next.amount,
               date: next.date,

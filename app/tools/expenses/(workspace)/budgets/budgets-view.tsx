@@ -1,5 +1,7 @@
 "use client";
 
+import { expenseFetch } from "@/lib/expenses/request";
+
 import { useState } from "react";
 import { TOAST, useToast } from "@/components/expenses/toast";
 import { PageHeader } from "@/components/expenses/page-header";
@@ -49,22 +51,20 @@ export function BudgetsView({ initialCategories, initialRules }: { initialCatego
 
   async function handleSave(yearMonth: string, amount: number) {
     if (!editing) return;
-    const data: { rules?: BudgetRuleDTO[] } = await fetch("/api/expenses/budgets", {
+    const data: { rules?: BudgetRuleDTO[] } = await expenseFetch("/api/expenses/budgets", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ categoryId: editing.category.id, effectiveFrom: yearMonth, amount }),
     })
-      .then((res) => res.json())
-      .catch(() => ({}));
+      .then((res) => res.json());
     if (!data.rules) throw new Error("儲存預算失敗，請稍後再試");
     // 編輯既有的那一筆時如果把月份也改掉了，原本那一筆要刪掉——upsert 是用
     // 「分類＋生效月份」當鍵，換了月份等於另外新增一筆，不刪的話舊的會留著。
     let latest = data.rules;
     const old = editing.rule;
     if (old && !isLegacyRule(old) && old.effectiveFrom !== yearMonth) {
-      const after: { rules?: BudgetRuleDTO[] } = await fetch(`/api/expenses/budgets?id=${old.id}`, { method: "DELETE" })
-        .then((res) => res.json())
-        .catch(() => ({}));
+      const after: { rules?: BudgetRuleDTO[] } = await expenseFetch(`/api/expenses/budgets?id=${old.id}`, { method: "DELETE", allowConflict: true })
+        .then((res) => res.json());
       if (after.rules) latest = after.rules;
     }
     if (latest) setRules(latest);
@@ -75,7 +75,7 @@ export function BudgetsView({ initialCategories, initialRules }: { initialCatego
   }
 
   async function handleDeleteRule(ruleId: string) {
-    const res = await fetch(`/api/expenses/budgets?id=${ruleId}`, { method: "DELETE" });
+    const res = await expenseFetch(`/api/expenses/budgets?id=${ruleId}`, { method: "DELETE", allowConflict: true });
     const data: { rules?: BudgetRuleDTO[]; error?: string } = await res.json();
     if (!res.ok || !data.rules) throw new Error(data.error ?? "刪除預算設定失敗");
     setRules(data.rules);
@@ -91,13 +91,12 @@ export function BudgetsView({ initialCategories, initialRules }: { initialCatego
     const latest = await runBusy("儲存中…", async () => {
       let rulesNow = rules;
       for (const item of items) {
-        const data: { rules?: BudgetRuleDTO[] } = await fetch("/api/expenses/budgets", {
+        const data: { rules?: BudgetRuleDTO[] } = await expenseFetch("/api/expenses/budgets", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ categoryId: item.categoryId, effectiveFrom: yearMonth, amount: item.amount }),
         })
-          .then((res) => res.json())
-          .catch(() => ({}));
+          .then((res) => res.json());
         if (data.rules) rulesNow = data.rules;
       }
       return rulesNow;
@@ -120,15 +119,14 @@ export function BudgetsView({ initialCategories, initialRules }: { initialCatego
         for (const rule of rulesForCategory(withLegacyCategoryBudgets(rulesNow, categories), categoryId)) {
           const data: { rules?: BudgetRuleDTO[] } = await (
             isLegacyRule(rule)
-              ? fetch("/api/expenses/budgets", {
+              ? expenseFetch("/api/expenses/budgets", {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify({ categoryId, effectiveFrom: thisMonth, amount: 0 }),
                 })
-              : fetch(`/api/expenses/budgets?id=${rule.id}`, { method: "DELETE" })
+              : expenseFetch(`/api/expenses/budgets?id=${rule.id}`, { method: "DELETE", allowConflict: true })
           )
-            .then((res) => res.json())
-            .catch(() => ({}));
+            .then((res) => res.json());
           if (data.rules) rulesNow = data.rules;
         }
       }

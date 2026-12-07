@@ -1,5 +1,7 @@
 "use client";
 
+import { expenseFetch } from "@/lib/expenses/request";
+
 import { useState } from "react";
 import { SelectionBar, SelectionDot, SelectionToggle, useSelection } from "@/components/expenses/selection-bar";
 import { StickyToolbar } from "@/components/expenses/sticky-toolbar";
@@ -92,27 +94,26 @@ export function AccountDetailView({
   const account = accounts.find((a) => a.id === accountId);
 
   async function handleEditSave(draft: AccountModalDraft) {
-    const data: { accounts?: AccountDTO[] } = await fetch("/api/expenses/accounts", {
+    const data: { accounts?: AccountDTO[] } = await expenseFetch("/api/expenses/accounts", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: accountId, ...draft }),
     })
-      .then((res) => res.json())
-      .catch(() => ({}));
+      .then((res) => res.json());
     if (data.accounts) setAccounts(data.accounts);
     showToast(TOAST.saved);
     setEditOpen(false);
   }
 
   async function handleEditDelete() {
-    const res = await fetch(`/api/expenses/accounts?id=${accountId}`, { method: "DELETE" }).catch(() => null);
+    const res = await expenseFetch(`/api/expenses/accounts?id=${accountId}`, { method: "DELETE", allowConflict: true });
     if (res?.status === 409) {
-      const data: { inUseCount?: number; usage?: AccountUsage } = await res.json().catch(() => ({}));
+      const data: { inUseCount?: number; usage?: AccountUsage } = await res.json();
       setEditOpen(false);
       setDeleteConfirm({ inUseCount: data.inUseCount ?? 0, usage: data.usage });
       return;
     }
-    const data: { trashId?: string } = (await res?.json().catch(() => ({}))) ?? {};
+    const data: { trashId?: string } = (await res?.json()) ?? {};
     // 刪完會離開這一頁，所以復原之後用 refresh 讓資產總表重新讀——這一頁的 state
     // 已經不在了，沒有東西可以就地更新。
     showDeleteToast(data.trashId, () => router.refresh());
@@ -120,9 +121,8 @@ export function AccountDetailView({
   }
 
   async function handleForceDeleteAccount() {
-    const data: { trashId?: string } = await fetch(`/api/expenses/accounts?id=${accountId}&force=1`, { method: "DELETE" })
-      .then((r) => r.json())
-      .catch(() => ({}));
+    const data: { trashId?: string } = await expenseFetch(`/api/expenses/accounts?id=${accountId}&force=1`, { method: "DELETE", allowConflict: true })
+      .then((r) => r.json());
     showDeleteToast(data.trashId, () => router.refresh());
     router.push("/tools/expenses/assets");
   }
@@ -131,13 +131,12 @@ export function AccountDetailView({
     if (!txModal) return;
     const method = txModal.mode === "edit" ? "PUT" : "POST";
     const body = txModal.mode === "edit" ? { id: txModal.transaction.id, ...draft } : { ...draft, accountId };
-    const data: { transactions?: TransactionDTO[] } = await fetch("/api/expenses/transactions", {
+    const data: { transactions?: TransactionDTO[] } = await expenseFetch("/api/expenses/transactions", {
       method,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     })
-      .then((res) => res.json())
-      .catch(() => ({}));
+      .then((res) => res.json());
     if (data.transactions) setTransactions(data.transactions);
     showToast(txModal.mode === "edit" ? TOAST.saved : TOAST.created);
     setTxModal(null);
@@ -145,13 +144,12 @@ export function AccountDetailView({
 
   // 對帳補的就是一般的交易，只是金額跟分類是對帳彈窗算好的，一律掛在這個帳戶上。
   async function handleReconcile(draft: { categoryId: string; amount: number; date: string; note: string }) {
-    const data: { transactions?: TransactionDTO[] } = await fetch("/api/expenses/transactions", {
+    const data: { transactions?: TransactionDTO[] } = await expenseFetch("/api/expenses/transactions", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...draft, accountId }),
     })
-      .then((res) => res.json())
-      .catch(() => ({}));
+      .then((res) => res.json());
     if (data.transactions) setTransactions(data.transactions);
     showToast(TOAST.created);
     setReconcileOpen(false);
@@ -160,13 +158,12 @@ export function AccountDetailView({
   async function handleTxDelete() {
     if (txModal?.mode !== "edit") return;
     const data: { transactions?: TransactionDTO[]; trashId?: string } = await runBusy("刪除中…", () =>
-      fetch(`/api/expenses/transactions?id=${txModal.transaction.id}`, { method: "DELETE" })
-        .then((res) => res.json())
-        .catch(() => ({})),
+      expenseFetch(`/api/expenses/transactions?id=${txModal.transaction.id}`, { method: "DELETE", allowConflict: true })
+        .then((res) => res.json()),
     );
     if (data.transactions) setTransactions(data.transactions);
     showDeleteToast(data.trashId, async () => {
-      const fresh: { transactions?: TransactionDTO[] } = await fetch("/api/expenses/transactions").then((r) => r.json());
+      const fresh: { transactions?: TransactionDTO[] } = await expenseFetch("/api/expenses/transactions").then((r) => r.json());
       if (fresh.transactions) setTransactions(fresh.transactions);
     });
     setTxModal(null);
@@ -174,13 +171,12 @@ export function AccountDetailView({
 
   async function handleTransferSave(draft: TransferModalDraft) {
     if (!transferModal) return;
-    const data: { transfers?: TransferDTO[] } = await fetch("/api/expenses/transfers", {
+    const data: { transfers?: TransferDTO[] } = await expenseFetch("/api/expenses/transfers", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: transferModal.id, ...draft }),
     })
-      .then((res) => res.json())
-      .catch(() => ({}));
+      .then((res) => res.json());
     if (data.transfers) setTransfers(data.transfers);
     // 手續費會另外生出／刪掉一筆支出交易（見 transfers.server.ts），而這一頁的
     // transactions 是 page.tsx 傳進來的，setTransfers 更新不到——不重抓的話餘額會少算
@@ -202,13 +198,12 @@ export function AccountDetailView({
   async function handleTransferDelete() {
     if (!transferModal) return;
     const data: { transfers?: TransferDTO[]; trashId?: string } = await runBusy("刪除中…", () =>
-      fetch(`/api/expenses/transfers?id=${transferModal.id}`, { method: "DELETE" })
-        .then((res) => res.json())
-        .catch(() => ({})),
+      expenseFetch(`/api/expenses/transfers?id=${transferModal.id}`, { method: "DELETE", allowConflict: true })
+        .then((res) => res.json()),
     );
     if (data.transfers) setTransfers(data.transfers);
     showDeleteToast(data.trashId, async () => {
-      const fresh: { transfers?: TransferDTO[] } = await fetch("/api/expenses/transfers").then((r) => r.json());
+      const fresh: { transfers?: TransferDTO[] } = await expenseFetch("/api/expenses/transfers").then((r) => r.json());
       if (fresh.transfers) setTransfers(fresh.transfers);
     });
     setTransferModal(null);
@@ -262,9 +257,8 @@ export function AccountDetailView({
     let latest = transactions;
     const trashIds: (string | undefined)[] = [];
     for (const id of selection.selectedIds) {
-      const data: { transactions?: TransactionDTO[]; trashId?: string } = await fetch(`/api/expenses/transactions?id=${id}`, { method: "DELETE" })
-        .then((res) => res.json())
-        .catch(() => ({}));
+      const data: { transactions?: TransactionDTO[]; trashId?: string } = await expenseFetch(`/api/expenses/transactions?id=${id}`, { method: "DELETE", allowConflict: true })
+        .then((res) => res.json());
       if (data.transactions) latest = data.transactions;
       trashIds.push(data.trashId);
     }
@@ -272,7 +266,7 @@ export function AccountDetailView({
     showDeleteToast(
       trashIds,
       async () => {
-        const fresh: { transactions?: TransactionDTO[] } = await fetch("/api/expenses/transactions").then((r) => r.json());
+        const fresh: { transactions?: TransactionDTO[] } = await expenseFetch("/api/expenses/transactions").then((r) => r.json());
         if (fresh.transactions) setTransactions(fresh.transactions);
       },
       `已刪除 ${selection.selectedIds.size} 筆`,
@@ -375,7 +369,7 @@ export function AccountDetailView({
         open={editOpen}
         accounts={accounts}
         accountTypes={accountTypes}
-        initial={{ name: account.name, accountTypeId: account.accountTypeId, openingBalance: account.openingBalance }}
+        initial={{ name: account.name, accountTypeId: account.accountTypeId, openingBalance: account.openingBalance, openingBalanceDate: account.openingBalanceDate }}
         excludeId={accountId}
         onClose={() => setEditOpen(false)}
         onSave={handleEditSave}
@@ -470,6 +464,7 @@ export function AccountDetailView({
               </div>
               <IconAvatar icon={type?.icon ?? "❓"} className={type ? categoryColorClass[type.color] : undefined} />
             </div>
+            {account.openingBalanceDate && <p className={`mt-2 ${text.muted}`}>開始計算日期：{account.openingBalanceDate.replaceAll("-", "/")}</p>}
             {/* 餘額是從交易即時加總出來的，漏記一筆就會跟實際差一輩子——對帳讓使用者輸入
               真正的餘額，差額補成一筆調整交易，不用回頭翻整份紀錄找是哪裡少記。 */}
             {/* 這段期間進出多少——一行講完，取代原本三張 KPI 卡。說「進／出」而不是

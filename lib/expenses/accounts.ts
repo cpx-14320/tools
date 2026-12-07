@@ -6,6 +6,7 @@
 // 交易列表算出來」的風格，不另外存一份累計數字，不然新增/編輯/刪除交易都要記得同步
 // 更新，容易漏掉某個路徑。
 
+import { todayInTaipei } from "./date-filter";
 import { accountTypeById, type AccountKind, type AccountTypeDTO } from "./account-types";
 import { categoryById, type CategoryDTO } from "./categories";
 import type { TransactionDTO } from "./transactions";
@@ -20,6 +21,13 @@ export interface AccountDTO {
   /** 建立帳戶時的起始金額，一律存正數——跟即時算出來的「目前餘額」是兩個不同數字，
    *  見 accountBalance()。 */
   openingBalance: number;
+  /** 未設定＝沿用舊帳戶算法；指定後只計入該日（含）以後的帳戶紀錄。 */
+  openingBalanceDate?: string;
+}
+
+/** 歷史畫面只顯示在基準日前已開始計算的帳戶；舊帳戶不設門檻。 */
+export function accountActiveOn(account: AccountDTO, date: string): boolean {
+  return !account.openingBalanceDate || account.openingBalanceDate <= date;
 }
 
 /** 找不到對應類型（類型被刪除了）時當作資產，避免顯示層整個炸掉。 */
@@ -76,13 +84,17 @@ export function accountBalance(
   transactions: TransactionDTO[],
   categories: CategoryDTO[],
   transfers: TransferDTO[],
+  asOf?: string,
 ): number {
+  const end = asOf ?? (account.openingBalanceDate ? todayInTaipei() : undefined);
+  if (end && !accountActiveOn(account, end)) return 0;
+  const inAccountPeriod = (date: string) => (!account.openingBalanceDate || date >= account.openingBalanceDate) && (!end || date <= end);
   const kind = accountKind(types, account);
   const txTotal = transactions
-    .filter((t) => t.accountId === account.id)
+    .filter((t) => t.accountId === account.id && inAccountPeriod(t.date))
     .reduce((sum, t) => sum + signedDelta(t, kind, categories), account.openingBalance);
   return transfers
-    .filter((tr) => tr.fromAccountId === account.id || tr.toAccountId === account.id)
+    .filter((tr) => (tr.fromAccountId === account.id || tr.toAccountId === account.id) && inAccountPeriod(tr.date))
     .reduce((sum, tr) => sum + signedTransferDelta(tr, account.id, kind), txTotal);
 }
 
@@ -115,6 +127,7 @@ export function transactionBalancesByAccount(
     entries.sort((a, b) => (a.date === b.date ? (a.id < b.id ? -1 : 1) : a.date < b.date ? -1 : 1));
     let running = account.openingBalance;
     for (const e of entries) {
+      if (account.openingBalanceDate && e.date < account.openingBalanceDate) continue;
       running += e.delta;
       result.set(e.key, running);
     }
@@ -160,8 +173,9 @@ export function totalByKind(
   categories: CategoryDTO[],
   transfers: TransferDTO[],
   kind: AccountKind,
+  asOf?: string,
 ): number {
-  return accountsByKind(accounts, types, kind).reduce((sum, a) => sum + accountBalance(a, types, transactions, categories, transfers), 0);
+  return accountsByKind(accounts, types, kind).reduce((sum, a) => sum + accountBalance(a, types, transactions, categories, transfers, asOf), 0);
 }
 
 /** 淨資產＝資產總額－負債總額。轉帳不會改變這個數字（見 signedTransferDelta 的說明），
@@ -173,10 +187,11 @@ export function netWorth(
   transactions: TransactionDTO[],
   categories: CategoryDTO[],
   transfers: TransferDTO[],
+  asOf?: string,
 ): number {
   return (
-    totalByKind(accounts, types, transactions, categories, transfers, "asset") -
-    totalByKind(accounts, types, transactions, categories, transfers, "liability")
+    totalByKind(accounts, types, transactions, categories, transfers, "asset", asOf) -
+    totalByKind(accounts, types, transactions, categories, transfers, "liability", asOf)
   );
 }
 
@@ -189,10 +204,12 @@ export function sumByAccountType(
   transactions: TransactionDTO[],
   categories: CategoryDTO[],
   transfers: TransferDTO[],
+  asOf?: string,
 ): Map<string, number> {
   const totals = new Map<string, number>();
   for (const a of assets) {
-    totals.set(a.accountTypeId, (totals.get(a.accountTypeId) ?? 0) + accountBalance(a, types, transactions, categories, transfers));
+    if (asOf && !accountActiveOn(a, asOf)) continue;
+    totals.set(a.accountTypeId, (totals.get(a.accountTypeId) ?? 0) + accountBalance(a, types, transactions, categories, transfers, asOf));
   }
   return totals;
 }
@@ -213,5 +230,6 @@ export function netWorthAt(
     transactions.filter((t) => t.date <= date),
     categories,
     transfers.filter((t) => t.date <= date),
+    date,
   );
 }

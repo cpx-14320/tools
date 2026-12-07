@@ -9,6 +9,7 @@ interface AccountDoc {
   name: string;
   accountTypeId: ObjectId;
   openingBalance: number;
+  openingBalanceDate?: string;
   createdAt: Date;
   /** 系統預設建立的帳戶（見 presets.server.ts）——「清除全部資料」會略過。 */
   isPreset?: boolean;
@@ -20,6 +21,7 @@ function toDTO(doc: AccountDoc): AccountDTO {
     name: doc.name,
     accountTypeId: doc.accountTypeId.toHexString(),
     openingBalance: doc.openingBalance,
+    openingBalanceDate: doc.openingBalanceDate,
     isPreset: doc.isPreset,
   };
 }
@@ -38,6 +40,7 @@ export interface AccountInput {
   name: string;
   accountTypeId: string;
   openingBalance: number;
+  openingBalanceDate?: string;
 }
 
 export async function createAccount(
@@ -54,6 +57,7 @@ export async function createAccount(
     name: input.name,
     accountTypeId: new ObjectId(input.accountTypeId),
     openingBalance: input.openingBalance,
+    openingBalanceDate: input.openingBalanceDate,
     createdAt: new Date(),
   };
   await col.insertOne(doc);
@@ -72,7 +76,7 @@ export async function updateAccount(
   const col = await collection();
   await col.updateOne(
     { _id: new ObjectId(id), userId },
-    { $set: { name: input.name, accountTypeId: new ObjectId(input.accountTypeId), openingBalance: input.openingBalance } },
+    { $set: { name: input.name, accountTypeId: new ObjectId(input.accountTypeId), openingBalance: input.openingBalance, ...(input.openingBalanceDate ? { openingBalanceDate: input.openingBalanceDate } : {}) }, ...(input.openingBalanceDate === "" ? { $unset: { openingBalanceDate: "" as const } } : {}) },
   );
   return { accounts: await listAccounts(userId) };
 }

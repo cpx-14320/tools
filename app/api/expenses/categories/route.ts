@@ -1,3 +1,4 @@
+import { withExpenseMutation } from "@/lib/expenses/mutation.server";
 import { NextResponse } from "next/server";
 import { ICON_OTHER } from "@/lib/expenses/presets";
 import { ObjectId } from "mongodb";
@@ -13,7 +14,7 @@ export async function GET() {
   return NextResponse.json({ categories });
 }
 
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   const user = await requireTool("expenses");
   if (user instanceof NextResponse) return user;
 
@@ -120,4 +121,9 @@ export async function DELETE(request: Request) {
   const result = await deleteCategory(new ObjectId(user.id), id, { force });
   if ("error" in result) return NextResponse.json(result, { status: 409 });
   return NextResponse.json(result);
+}
+
+
+export async function POST(request: Request) {
+  return withExpenseMutation(request, () => handlePost(request));
 }

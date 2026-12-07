@@ -1,5 +1,7 @@
 "use client";
 
+import { expenseFetch, expenseEvent } from "@/lib/expenses/request";
+
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -84,7 +86,7 @@ export function MoreView({
   }
 
   async function handleReset(scope: ResetScope) {
-    const response = await fetch("/api/expenses/reset", {
+    const response = await expenseFetch("/api/expenses/reset", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ scope, includePet: scope === "all" && resetPet }),
@@ -161,7 +163,7 @@ export function MoreView({
         )}
 
         <NotebookSection appearance="bookmark" title="帳號">
-          <button type="button" onClick={handleLogout} className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3">
+          <button type="button" onClick={() => expenseEvent(handleLogout)()} className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3">
             <IconAvatar className="bg-cat-a-bg text-cat-a-fg" icon={ICON_PATHS.settingLogout} />
             <span className="ex-notebook-row__copy">
               <span className={`ex-notebook-row__title ${text.rowTitle}`}>登出</span>

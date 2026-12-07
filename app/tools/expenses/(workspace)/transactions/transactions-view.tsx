@@ -1,5 +1,7 @@
 "use client";
 
+import { expenseFetch } from "@/lib/expenses/request";
+
 import { useState } from "react";
 import { FaIcon } from "@/components/expenses/fa-icon";
 import { SelectionBar, SelectionDot, SelectionToggle, useSelection } from "@/components/expenses/selection-bar";
@@ -236,26 +238,24 @@ export function TransactionsView({
 
   async function handleSave(draft: TransactionModalDraft) {
     if (!modal) return;
-    const data: { transactions?: TransactionDTO[] } = await fetch("/api/expenses/transactions", {
+    const data: { transactions?: TransactionDTO[] } = await expenseFetch("/api/expenses/transactions", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: modal.id, ...draft }),
     })
-      .then((res) => res.json())
-      .catch(() => ({}));
+      .then((res) => res.json());
     if (data.transactions) setTransactions(data.transactions);
     showToast(TOAST.saved);
     closeEdit();
   }
 
   async function handleCreate(draft: TransactionModalDraft) {
-    const data: { transactions?: TransactionDTO[] } = await fetch("/api/expenses/transactions", {
+    const data: { transactions?: TransactionDTO[] } = await expenseFetch("/api/expenses/transactions", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(draft),
     })
-      .then((res) => res.json())
-      .catch(() => ({}));
+      .then((res) => res.json());
     if (data.transactions) setTransactions(data.transactions);
     showToast(TOAST.created);
     setAddOpen(false);
@@ -264,14 +264,13 @@ export function TransactionsView({
   async function handleDelete() {
     if (!modal) return;
     const data: { transactions?: TransactionDTO[]; trashId?: string } = await runBusy("刪除中…", () =>
-      fetch(`/api/expenses/transactions?id=${modal.id}`, { method: "DELETE" })
-        .then((res) => res.json())
-        .catch(() => ({})),
+      expenseFetch(`/api/expenses/transactions?id=${modal.id}`, { method: "DELETE", allowConflict: true })
+        .then((res) => res.json()),
     );
     if (data.transactions) setTransactions(data.transactions);
     // 提示上帶一顆「復原」。錯過了也沒關係，東西在「設定 › 最近刪除」裡。
     showDeleteToast(data.trashId, async () => {
-      const latest: { transactions?: TransactionDTO[] } = await fetch("/api/expenses/transactions").then((r) => r.json());
+      const latest: { transactions?: TransactionDTO[] } = await expenseFetch("/api/expenses/transactions").then((r) => r.json());
       if (latest.transactions) setTransactions(latest.transactions);
     });
     closeEdit();
@@ -288,9 +287,8 @@ export function TransactionsView({
     let latest = transactions;
     const trashIds: (string | undefined)[] = [];
     for (const id of selection.selectedIds) {
-      const data: { transactions?: TransactionDTO[]; trashId?: string } = await fetch(`/api/expenses/transactions?id=${id}`, { method: "DELETE" })
-        .then((res) => res.json())
-        .catch(() => ({}));
+      const data: { transactions?: TransactionDTO[]; trashId?: string } = await expenseFetch(`/api/expenses/transactions?id=${id}`, { method: "DELETE", allowConflict: true })
+        .then((res) => res.json());
       if (data.transactions) latest = data.transactions;
       trashIds.push(data.trashId);
     }
@@ -300,7 +298,7 @@ export function TransactionsView({
     showDeleteToast(
       trashIds,
       async () => {
-        const fresh: { transactions?: TransactionDTO[] } = await fetch("/api/expenses/transactions").then((r) => r.json());
+        const fresh: { transactions?: TransactionDTO[] } = await expenseFetch("/api/expenses/transactions").then((r) => r.json());
         if (fresh.transactions) setTransactions(fresh.transactions);
       },
       `已刪除 ${selection.selectedIds.size} 筆`,

@@ -1,5 +1,7 @@
 "use client";
 
+import { expenseFetch } from "@/lib/expenses/request";
+
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { TOAST, useToast } from "@/components/expenses/toast";
@@ -56,7 +58,7 @@ export function GoalsView({
     if (!modal) return;
     await runBusy("儲存中…", async () => {
     if (modal.mode === "edit") {
-      const data: { goals?: SavingsGoalDTO[] } = await fetch("/api/expenses/goals", {
+      const data: { goals?: SavingsGoalDTO[] } = await expenseFetch("/api/expenses/goals", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -72,17 +74,15 @@ export function GoalsView({
           targetDate: draft.targetDate,
         }),
       })
-        .then((res) => res.json())
-        .catch(() => ({}));
+        .then((res) => res.json());
       if (data.goals) setGoals(data.goals);
     } else {
-      const data: { goals?: SavingsGoalDTO[] } = await fetch("/api/expenses/goals", {
+      const data: { goals?: SavingsGoalDTO[] } = await expenseFetch("/api/expenses/goals", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(draft),
       })
-        .then((res) => res.json())
-        .catch(() => ({}));
+        .then((res) => res.json());
       if (data.goals) setGoals(data.goals);
     }
     });
@@ -94,9 +94,8 @@ export function GoalsView({
     let latest = goals;
     const trashIds: (string | undefined)[] = [];
     for (const id of ids) {
-      const data: { goals?: SavingsGoalDTO[]; trashId?: string } = await fetch(`/api/expenses/goals?id=${id}`, { method: "DELETE" })
-        .then((res) => res.json())
-        .catch(() => ({}));
+      const data: { goals?: SavingsGoalDTO[]; trashId?: string } = await expenseFetch(`/api/expenses/goals?id=${id}`, { method: "DELETE", allowConflict: true })
+        .then((res) => res.json());
       if (data.goals) latest = data.goals;
       trashIds.push(data.trashId);
     }
@@ -104,7 +103,7 @@ export function GoalsView({
     showDeleteToast(
       trashIds,
       async () => {
-        const fresh: { goals?: SavingsGoalDTO[] } = await fetch("/api/expenses/goals").then((r) => r.json());
+        const fresh: { goals?: SavingsGoalDTO[] } = await expenseFetch("/api/expenses/goals").then((r) => r.json());
         if (fresh.goals) setGoals(fresh.goals);
       },
       ids.length === 1 ? TOAST.deleted : `已刪除 ${ids.length} 筆`,

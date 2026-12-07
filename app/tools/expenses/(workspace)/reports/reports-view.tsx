@@ -17,7 +17,7 @@ import { ICON_PATHS } from "@/components/expenses/icon-paths";
 import { DonutChart, REPORT_DONUT_SIZE, REPORT_DONUT_THICKNESS, type DonutSlice } from "@/components/expenses/donut-chart";
 import { TrendBarChart, NetTrendChart, AssetTrendChart, type TrendSeries } from "@/components/expenses/trend-bar-chart";
 import { KpiCard, KPI_NEGATIVE } from "@/components/expenses/kpi-card";
-import { accountBalance, accountsByKind, balanceDelta, netWorth, netWorthAt, sumByAccountType, totalByKind, type AccountDTO } from "@/lib/expenses/accounts";
+import { accountBalance, accountActiveOn, accountsByKind, balanceDelta, netWorth, netWorthAt, sumByAccountType, totalByKind, type AccountDTO } from "@/lib/expenses/accounts";
 import { accountTypeById, accountTypeColorClass, type AccountTypeDTO } from "@/lib/expenses/account-types";
 import { type TransferDTO } from "@/lib/expenses/transfers";
 import { categoryById, categoryColorHex, categoryColorClass, type CategoryDTO } from "@/lib/expenses/categories";
@@ -163,14 +163,14 @@ export function ReportsView({
   // ── 資產分頁 ────────────────────────────────────────────────────────────────
   // 餘額函式本來就是「傳進去哪些交易／轉帳就算哪些」，把資料篩成「日期 <= 基準日」再算
   // 一次，就是那一天當時的數字（見 lib/expenses/accounts.ts 的 netWorthAt）。
-  const assetAccounts = accountsByKind(accounts, accountTypes, "asset");
   // 「這段期間的最後一天」就是資產的基準日；選「全部」沒有結束日，那就是今天。
   const assetAsOf = dateFilterRange(filter)?.end ?? todayISO;
+  const assetAccounts = accountsByKind(accounts, accountTypes, "asset").filter((account) => accountActiveOn(account, assetAsOf));
   const assetTx = transactions.filter((t) => t.date <= assetAsOf);
   const assetTransfers = transfers.filter((t) => t.date <= assetAsOf);
-  const net = netWorth(accounts, accountTypes, assetTx, categories, assetTransfers);
-  const totalAssets = totalByKind(accounts, accountTypes, assetTx, categories, assetTransfers, "asset");
-  const totalLiabilities = totalByKind(accounts, accountTypes, assetTx, categories, assetTransfers, "liability");
+  const net = netWorth(accounts, accountTypes, assetTx, categories, assetTransfers, assetAsOf);
+  const totalAssets = totalByKind(accounts, accountTypes, assetTx, categories, assetTransfers, "asset", assetAsOf);
+  const totalLiabilities = totalByKind(accounts, accountTypes, assetTx, categories, assetTransfers, "liability", assetAsOf);
 
   // 比較基準跟收支分頁走同一個設定（上一期／去年同期／指定年份）：把現在看的這段期間
   // 整個平移過去，取平移後那一期的最後一天當時的數字。
@@ -178,15 +178,15 @@ export function ReportsView({
   const compareTx = compareDate ? transactions.filter((t) => t.date <= compareDate) : [];
   const compareTransfers = compareDate ? transfers.filter((t) => t.date <= compareDate) : [];
   const hasAssetBaseline = compareDate !== null && compareDateFilter(filter, compare) !== null;
-  const netDelta = hasAssetBaseline ? balanceDelta(net, netWorth(accounts, accountTypes, compareTx, categories, compareTransfers)) : null;
+  const netDelta = hasAssetBaseline ? balanceDelta(net, netWorth(accounts, accountTypes, compareTx, categories, compareTransfers, compareDate ?? undefined)) : null;
   const assetsDelta = hasAssetBaseline
-    ? balanceDelta(totalAssets, totalByKind(accounts, accountTypes, compareTx, categories, compareTransfers, "asset"))
+    ? balanceDelta(totalAssets, totalByKind(accounts, accountTypes, compareTx, categories, compareTransfers, "asset", compareDate ?? undefined))
     : null;
   const liabilitiesDelta = hasAssetBaseline
-    ? balanceDelta(totalLiabilities, totalByKind(accounts, accountTypes, compareTx, categories, compareTransfers, "liability"))
+    ? balanceDelta(totalLiabilities, totalByKind(accounts, accountTypes, compareTx, categories, compareTransfers, "liability", compareDate ?? undefined))
     : null;
 
-  const assetTypeTotals = sumByAccountType(assetAccounts, accountTypes, assetTx, categories, assetTransfers);
+  const assetTypeTotals = sumByAccountType(assetAccounts, accountTypes, assetTx, categories, assetTransfers, assetAsOf);
   const assetTypeSum = [...assetTypeTotals.values()].reduce((sum, v) => sum + v, 0) || 1;
   const assetTypeBreakdown = [...assetTypeTotals.entries()]
     .map(([typeId, amount]) => {
@@ -210,7 +210,7 @@ export function ReportsView({
   // 細項」同一個層次關係。顏色沿用該帳戶所屬類型在圓餅上的顏色，兩邊對得起來。
   const assetAccountRows = assetAccounts
     .map((a) => {
-      const balance = accountBalance(a, accountTypes, assetTx, categories, assetTransfers);
+      const balance = accountBalance(a, accountTypes, assetTx, categories, assetTransfers, assetAsOf);
       return {
         id: a.id,
         name: a.name,
@@ -451,6 +451,7 @@ export function ReportsView({
       transactions.filter((t) => t.date <= until),
       categories,
       transfers.filter((t) => t.date <= until),
+      until,
     );
     return [...totals.entries()]
       .map(([typeId, amount]) => {

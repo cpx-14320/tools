@@ -1,5 +1,7 @@
 "use client";
 
+import { expenseFetch } from "@/lib/expenses/request";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/expenses/page-header";
@@ -45,13 +47,12 @@ export function AiDraftDetailView({
   const unclassified = unclassifiedItems(draft);
 
   async function patchItem(key: string, patch: Record<string, unknown>) {
-    const data: { draft?: AiDraftDTO } = await fetch("/api/expenses/ai/drafts", {
+    const data: { draft?: AiDraftDTO } = await expenseFetch("/api/expenses/ai/drafts", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ draftId: draft.id, key, ...patch }),
     })
-      .then((r) => r.json())
-      .catch(() => ({}));
+      .then((r) => r.json());
     if (!data.draft) return;
     setDraft(data.draft);
 
@@ -64,11 +65,11 @@ export function AiDraftDetailView({
     // 刪掉而不是標成 discarded：跟清單上那顆「刪除」同一個判斷——標記只是讓它在畫面上
     // 消失，使用者以為刪掉了其實沒有。這一批什麼都沒寫出去，留著查不到任何東西。
     if (pendingItems(data.draft).length === 0) {
-      await fetch("/api/expenses/ai/drafts", {
+      await expenseFetch("/api/expenses/ai/drafts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "delete", draftId: draft.id }),
-      }).catch(() => null);
+      });
       showToast("這一批都處理完了");
       // replace 不是 push：這一頁已經不存在了，留在歷史紀錄裡會讓返回鍵跳回一個 404。
       router.replace("/tools/expenses/more/ai-drafts");
@@ -92,7 +93,7 @@ export function AiDraftDetailView({
         draft={draft}
         categories={categories}
         onEdit={setEditing}
-        onSkip={(item) => void patchItem(item.key, { state: "skipped" })}
+        onSkip={(item) => patchItem(item.key, { state: "skipped" })}
       />
 
       {unclassified.length > 0 && (
@@ -128,9 +129,9 @@ export function AiDraftDetailView({
             : undefined
         }
         onClose={() => setEditing(null)}
-        onSave={(next: TransactionModalDraft) => {
+        onSave={async (next: TransactionModalDraft) => {
           if (editing) {
-            void patchItem(editing.key, {
+            await patchItem(editing.key, {
               categoryId: next.categoryId,
               amount: next.amount,
               date: next.date,

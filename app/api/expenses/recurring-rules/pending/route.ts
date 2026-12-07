@@ -1,3 +1,4 @@
+import { withExpenseMutation } from "@/lib/expenses/mutation.server";
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { requireTool } from "@/lib/auth";
@@ -19,7 +20,7 @@ export async function GET() {
  *  一次送一批（整批確認那顆按鈕會把全部送進來），回傳更新後的待確認清單、交易紀錄跟
  *  轉帳紀錄，呼叫端不用再多打幾支 API 重抓。轉帳那一份是因為「轉帳」類型的規則入帳成的
  *  是轉帳而不是交易，固定收支頁要靠它算「已入帳幾期」。 */
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   const user = await requireTool("expenses");
   if (user instanceof NextResponse) return user;
 
@@ -50,4 +51,9 @@ export async function POST(request: Request) {
     listTransfers(userId),
   ]);
   return NextResponse.json({ pending, transactions, transfers });
+}
+
+
+export async function POST(request: Request) {
+  return withExpenseMutation(request, () => handlePost(request));
 }

@@ -48,6 +48,7 @@ const USER_DATA_COLLECTIONS = [
   "expenses.categories",
   "expenses.goals",
   "expenses.meta",
+  "expenses.mutationRequests",
   "expenses.pet",
   "expenses.recurringRules",
   "expenses.settings",

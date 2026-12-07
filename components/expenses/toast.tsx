@@ -1,5 +1,6 @@
 "use client";
 
+import { expenseEvent, subscribeExpenseErrors } from "@/lib/expenses/request";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 
 // 停留＋淡出各自的時間：先讓文字完整停留 3 秒，使用者看得到、來得及反應，再花半秒淡出，
@@ -50,7 +51,7 @@ function CenterToast({ message, action, onDone }: { message: string; action?: To
             type="button"
             className="pointer-events-auto shrink-0 rounded-full bg-white/20 px-3 py-1 text-xs font-bold"
             onClick={() => {
-              action.onAction();
+              expenseEvent(action.onAction)();
               onDone();
             }}
           >
@@ -80,6 +81,8 @@ const ToastContext = createContext<((message: string, action?: ToastAction) => v
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<{ id: number; message: string; action?: ToastAction } | null>(null);
   const show = useCallback((message: string, action?: ToastAction) => setToast({ id: Date.now(), message, action }), []);
+
+  useEffect(() => subscribeExpenseErrors((message) => show(message)), [show]);
 
   return (
     <ToastContext.Provider value={show}>

@@ -1,5 +1,7 @@
 "use client";
 
+import { expenseFetch } from "@/lib/expenses/request";
+
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
@@ -124,13 +126,12 @@ export function DashboardView({
   });
 
   async function handleCreateTransaction(draft: TransactionModalDraft) {
-    const data: { transactions?: TransactionDTO[] } = await fetch("/api/expenses/transactions", {
+    const data: { transactions?: TransactionDTO[] } = await expenseFetch("/api/expenses/transactions", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(draft),
     })
-      .then((res) => res.json())
-      .catch(() => ({}));
+      .then((res) => res.json());
     if (data.transactions) setTransactions(data.transactions);
     showToast(TOAST.created);
     setAddOpen(false);

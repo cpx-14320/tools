@@ -1,6 +1,11 @@
 "use client";
 
+import { createExpenseBatch } from "@/lib/expenses/request";
+
 import { useState } from "react";
+import { DateField } from "./date-field";
+import { text } from "./theme";
+import { todayInTaipei } from "@/lib/expenses/date-filter";
 import { SegmentedControl } from "./button";
 import { Modal, Field, RequiredMark, fieldInputClass, ModalFooter } from "./modal";
 import { OptionGrid } from "./option-grid";
@@ -14,6 +19,7 @@ export interface AccountModalDraft {
   name: string;
   accountTypeId: string;
   openingBalance: number;
+  openingBalanceDate?: string;
 }
 
 export function AccountModal({
@@ -35,12 +41,13 @@ export function AccountModal({
   /** 編輯既有帳戶時傳自己的 id，重複檢查才不會把自己判定成跟自己撞名。 */
   excludeId?: string;
   onClose: () => void;
-  onSave: (draft: AccountModalDraft) => void;
+  onSave: (draft: AccountModalDraft) => void | Promise<unknown>;
   onDelete?: () => void;
   /** 「＋新增」帳戶類型當場建好、或在這裡直接刪除類型後，把最新的類型清單回報給呼叫端
    *  更新自己的狀態。 */
   onAccountTypesChange: (accountTypes: AccountTypeDTO[]) => void;
 }) {
+  const [batchRequests] = useState(createExpenseBatch);
   const [name, setName] = useState(initial?.name ?? "");
   const [accountTypeId, setAccountTypeId] = useState(initial?.accountTypeId ?? "");
   // 使用者自己打過名稱之後就不要再被類型蓋掉（見 chooseType）。編輯既有帳戶時名稱
@@ -48,6 +55,7 @@ export function AccountModal({
   const [nameTouched, setNameTouched] = useState(!!initial?.name);
   // 期初餘額改用彈窗下方那個固定小鍵盤輸入（跟新增交易一致），存的是算式字串。
   const [openingBalanceExpr, setOpeningBalanceExpr] = useState(initial ? String(initial.openingBalance) : "");
+  const [openingBalanceDate, setOpeningBalanceDate] = useState(initial ? initial.openingBalanceDate ?? "" : todayInTaipei());
   const [typeBatchOpen, setTypeBatchOpen] = useState(false);
   // 類型格子改成資產／負債分頁切換，不是兩個全部攤開的格子疊在一起——類型一多，兩份
   // 都攤開會很雜。編輯既有帳戶時預設停在那個帳戶原本所屬的分頁。
@@ -103,13 +111,12 @@ export function AccountModal({
     let latest = accountTypes;
     let firstNewId: string | undefined;
     for (const item of items) {
-      const data: { accountType?: AccountTypeDTO; accountTypes?: AccountTypeDTO[] } = await fetch("/api/expenses/account-types", {
+      const data: { accountType?: AccountTypeDTO; accountTypes?: AccountTypeDTO[] } = await batchRequests.fetch("/api/expenses/account-types", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(item),
       })
-        .then((res) => res.json())
-        .catch(() => ({}));
+        .then((res) => res.json());
       if (data.accountTypes) {
         latest = data.accountTypes;
         if (!firstNewId && data.accountType) firstNewId = data.accountType.id;
@@ -119,6 +126,7 @@ export function AccountModal({
     // 用 chooseType 而不是只設 id：剛建好的類型選進來時名稱也要跟著帶出來。latest 要
     // 傳進去——setAccountTypes 要等重繪才生效，這一刻 accountTypes 裡還沒有這個新類型。
     if (firstNewId) chooseType(firstNewId, latest);
+    batchRequests.clear();
     setTypeBatchOpen(false);
   }
 
@@ -142,7 +150,7 @@ export function AccountModal({
       footer={
         <ModalFooter
           onClose={onClose}
-          onConfirm={() => onSave({ name: name.trim(), accountTypeId, openingBalance: balanceNum })}
+          onConfirm={() => onSave({ name: name.trim(), accountTypeId, openingBalance: balanceNum, openingBalanceDate })}
           confirmDisabled={!canSave}
           onDelete={onDelete}
         />
@@ -199,11 +207,21 @@ export function AccountModal({
       </Field>
       {isDuplicateName && <p className="text-xs text-[#D1517E]">已經有同樣名稱的帳戶了，換一個名稱吧</p>}
 
+      <div className="flex flex-col gap-1.5">
+        <Field label="開始計算日期">
+          <DateField value={openingBalanceDate} onChange={setOpeningBalanceDate} placeholder="沿用原本算法（未指定日期）" />
+        </Field>
+        <p className={`${text.muted} leading-relaxed`}>
+          {openingBalanceDate ? "從此日計入期初餘額，並加計當日及之後的帳戶收支與轉帳。較早的收支紀錄仍會保留。" : "這是既有帳戶，維持原本算法；指定日期後會重新計算歷史餘額。"}
+        </p>
+        {initial && openingBalanceDate && <button type="button" className="self-start text-xs text-[#9C94C4] underline underline-offset-2" onClick={() => setOpeningBalanceDate("")}>沿用原本算法</button>}
+      </div>
+
       <AccountTypeBatchModal
         open={typeBatchOpen}
         lockedKind={typeKindTab}
         accountTypes={accountTypes}
-        onClose={() => setTypeBatchOpen(false)}
+        onClose={async () => { const saved = await batchRequests.latest<{ accountTypes?: AccountTypeDTO[] }>(); if (saved?.accountTypes) onAccountTypesChange(saved.accountTypes); batchRequests.clear(); setTypeBatchOpen(false); }}
         onSave={handleCreateTypes}
       />
     </Modal>
