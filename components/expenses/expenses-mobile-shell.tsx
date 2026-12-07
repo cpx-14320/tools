@@ -22,7 +22,7 @@ export function ExpensesMobileShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const fullBleed = pathname === "/tools/expenses/pet";
   const paper = ["/tools/expenses", "/tools/expenses/assets", "/tools/expenses/reports", "/tools/expenses/transactions", "/tools/expenses/recurring", "/tools/expenses/goals"].includes(pathname) || pathname.startsWith("/tools/expenses/assets/");
-  const notebook = ["/tools/expenses/more", "/tools/expenses/categories", "/tools/expenses/budgets", "/tools/expenses/account-types", "/tools/expenses/more/data"].includes(pathname);
+  const notebook = ["/tools/expenses/more", "/tools/expenses/categories", "/tools/expenses/budgets", "/tools/expenses/account-types", "/tools/expenses/more/data", "/tools/expenses/more/trash"].includes(pathname);
 
   return (
     // min-h-dvh：這一層是整個視窗的底色。它原本的高度只等於裡面那張卡（手機框）的高度，

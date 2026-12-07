@@ -645,7 +645,7 @@ export function ReportsView({
                         </p>
                       </div>
                       {selectedAssetRows.length === 0 ? (
-                        <p className={`${DETAIL_LIST} ${text.muted}`}>那時候還沒有任何資產帳戶。</p>
+                        <p className={`${DETAIL_LIST} pb-4 ${text.muted}`}>那時候還沒有任何資產帳戶。</p>
                       ) : (
                         <ListCard appearance="paper" embedded className="mt-4">
                           {selectedAssetRows.map((r) => (

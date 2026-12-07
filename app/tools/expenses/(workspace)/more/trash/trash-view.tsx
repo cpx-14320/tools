@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { NotebookSheet } from "@/components/expenses/notebook";
 import { SegmentedControl } from "@/components/expenses/button";
-import { ListCard, ListRow } from "@/components/expenses/list-row";
+import { EmptyListCard, ListCard, ListItem, ListRow } from "@/components/expenses/list-row";
 import { PageHeader } from "@/components/expenses/page-header";
 import { StickyToolbar } from "@/components/expenses/sticky-toolbar";
 import { TransactionRowLabel } from "@/components/expenses/transaction-row-label";
@@ -144,13 +145,13 @@ export function TrashView({ initialItems }: { initialItems: TrashItemDTO[] }) {
       {items.length === 0 ? (
         <>
           <PageHeader flush title="最近刪除" />
-          <p className={`px-1 ${text.faint}`}>目前沒有已刪除的項目。</p>
+          <NotebookSheet><EmptyListCard appearance="paper">目前沒有已刪除的項目。</EmptyListCard></NotebookSheet>
         </>
       ) : (
         <>
           {/* 標題跟種類篩選排同一列、整塊釘住：這一頁的工具列固定有兩列（篩選＋選取），
               標題自己再佔一列的話，清單在手機上只剩半個畫面。篩選那幾顆字很短，擠得下。 */}
-          <StickyToolbar>
+          <StickyToolbar appearance="notebook">
             <PageHeader
               flush
               title="最近刪除"
@@ -186,81 +187,83 @@ export function TrashView({ initialItems }: { initialItems: TrashItemDTO[] }) {
             />
           </StickyToolbar>
 
-          {/* 切到某個分頁但那個分頁剛好沒東西（例如垃圾桶裡只有分類，切去「帳戶」）：
-              講清楚是「這個分頁沒有」，不要整塊空白讓人以為沒反應。 */}
-          {visible.length === 0 && <p className={`px-1 ${text.faint}`}>此分頁沒有已刪除的項目。</p>}
+          <NotebookSheet>
+            {/* 切到某個分頁但那個分頁剛好沒東西（例如垃圾桶裡只有分類，切去「帳戶」）：
+                講清楚是「這個分頁沒有」，不要整塊空白讓人以為沒反應。 */}
+            {visible.length === 0 && <EmptyListCard appearance="paper">此分頁沒有已刪除的項目。</EmptyListCard>}
 
-          {/* 依「刪除日期」分組，日期當小標題——跟明細頁的消費清單同一種排法。
-              一天刪好幾次是常有的事，沒有分組的話整串看起來就是一長條，要找「我昨天
-              刪掉的那筆」只能一列一列看日期。 */}
-          <div className="flex flex-col gap-4">
-            {[...groups.entries()].map(([date, dayItems]) => (
-              <div key={date}>
-                <p className={`mb-1.5 px-1  ${text.muted}`}>{formatDateWithWeekday(date)}</p>
-                <ListCard>
-                  {dayItems.map((item) => {
-                    const isEntry = trashGroupOf(item.kind) === "entry";
-                    // 明細（交易／轉帳）刪除當下把「日期 · 金額」存成一串 sublabel（見
-                    // transactions.server.ts／transfers.server.ts），這裡拆開來：金額挪到
-                    // 右邊，跟首頁「最近消費」同一個位置、同一種樣式。
-                    const sublabelParts = item.sublabel?.split(" · ") ?? [];
-                    const amount = isEntry ? Number(sublabelParts[sublabelParts.length - 1]) : NaN;
-                    const hasAmount = isEntry && !Number.isNaN(amount);
-                    const restSublabel = hasAmount ? sublabelParts.slice(0, -1).join(" · ") : item.sublabel;
+            {/* 依「刪除日期」分組，日期當小標題——跟明細頁的消費清單同一種排法。
+                一天刪好幾次是常有的事，沒有分組的話整串看起來就是一長條，要找「我昨天
+                刪掉的那筆」只能一列一列看日期。 */}
+            <div className="flex flex-col gap-4">
+              {[...groups.entries()].map(([date, dayItems]) => (
+                <div key={date}>
+                  <p className={`mb-1.5 px-1 ${text.muted}`}>{formatDateWithWeekday(date)}</p>
+                  <ListCard appearance="paper">
+                    {dayItems.map((item) => {
+                      const isEntry = trashGroupOf(item.kind) === "entry";
+                      // 明細（交易／轉帳）刪除當下把「日期 · 金額」存成一串 sublabel（見
+                      // transactions.server.ts／transfers.server.ts），這裡拆開來：金額挪到
+                      // 右邊，跟首頁「最近消費」同一個位置、同一種樣式。
+                      const sublabelParts = item.sublabel?.split(" · ") ?? [];
+                      const amount = isEntry ? Number(sublabelParts[sublabelParts.length - 1]) : NaN;
+                      const hasAmount = isEntry && !Number.isNaN(amount);
+                      const restSublabel = hasAmount ? sublabelParts.slice(0, -1).join(" · ") : item.sublabel;
 
-                    if (isEntry) {
-                      // 明細列直接借用明細頁／首頁最近消費同一顆 TransactionRowLabel，而不是
-                      // 自己複製一份長得很像的 JSX——那顆字重／顏色之後要調，這裡才會跟著動。
+                      if (isEntry) {
+                        // 明細列直接借用明細頁／首頁最近消費同一顆 TransactionRowLabel，而不是
+                        // 自己複製一份長得很像的 JSX——那顆字重／顏色之後要調，這裡才會跟著動。
+                        return (
+                          <ListItem
+                            appearance="paper"
+                            key={item.id}
+                            role="checkbox"
+                            aria-checked={selected.has(item.id)}
+                            onClick={() => toggle(item.id)}
+                          >
+                            <SelectionDot selected={selected.has(item.id)} />
+                            <TransactionRowLabel
+                              icon={item.icon || KIND_ICON[item.kind]}
+                              iconClassName={item.color ? categoryColorClass[item.color] : undefined}
+                              title={item.label}
+                              subtitle={
+                                // 有分類路徑快照（交易）就照明細頁／首頁最近消費同一種排法，標題下
+                                // 面只放「大分類 › 子分類」；轉帳沒有分類，退回種類＋日期。
+                                item.categoryPath ?? (
+                                  <>
+                                    {TRASH_KIND_LABEL[item.kind]}
+                                    {restSublabel ? ` · ${restSublabel}` : ""}
+                                    {item.docCount > 1 ? ` · 共 ${item.docCount} 項` : ""}
+                                  </>
+                                )
+                              }
+                            />
+                            {hasAmount && (
+                              <span className="shrink-0 tabular-nums font-bold text-[#4A3B7C]">{formatCurrency(amount)}</span>
+                            )}
+                          </ListItem>
+                        );
+                      }
+
+                      // 分類／帳戶列照各自設定頁的清單樣式，直接用那兩頁清單共用的 ListRow：
+                      // 單行名稱，不掛右側附註文字（跟那兩頁清單一樣乾淨）。
                       return (
-                        <button
+                        <ListRow
+                          appearance="paper"
                           key={item.id}
-                          type="button"
-                          role="checkbox"
-                          aria-checked={selected.has(item.id)}
+                          icon={item.icon || KIND_ICON[item.kind]}
+                          iconClassName={item.color ? categoryColorClass[item.color] : undefined}
+                          leading={<SelectionDot selected={selected.has(item.id)} />}
+                          name={item.label}
                           onClick={() => toggle(item.id)}
-                          className="flex w-full items-center gap-3 px-4 py-3.5 text-left"
-                        >
-                          <SelectionDot selected={selected.has(item.id)} />
-                          <TransactionRowLabel
-                            icon={item.icon || KIND_ICON[item.kind]}
-                            iconClassName={item.color ? categoryColorClass[item.color] : undefined}
-                            title={item.label}
-                            subtitle={
-                              // 有分類路徑快照（交易）就照明細頁／首頁最近消費同一種排法，標題下
-                              // 面只放「大分類 › 子分類」；轉帳沒有分類，退回種類＋日期。
-                              item.categoryPath ?? (
-                                <>
-                                  {TRASH_KIND_LABEL[item.kind]}
-                                  {restSublabel ? ` · ${restSublabel}` : ""}
-                                  {item.docCount > 1 ? ` · 共 ${item.docCount} 項` : ""}
-                                </>
-                              )
-                            }
-                          />
-                          {hasAmount && (
-                            <span className="shrink-0 tabular-nums font-bold text-[#4A3B7C]">{formatCurrency(amount)}</span>
-                          )}
-                        </button>
+                        />
                       );
-                    }
-
-                    // 分類／帳戶列照各自設定頁的清單樣式，直接用那兩頁清單共用的 ListRow：
-                    // 單行名稱，不掛右側附註文字（跟那兩頁清單一樣乾淨）。
-                    return (
-                      <ListRow
-                        key={item.id}
-                        icon={item.icon || KIND_ICON[item.kind]}
-                        iconClassName={item.color ? categoryColorClass[item.color] : undefined}
-                        leading={<SelectionDot selected={selected.has(item.id)} />}
-                        name={item.label}
-                        onClick={() => toggle(item.id)}
-                      />
-                    );
-                  })}
-                </ListCard>
-              </div>
-            ))}
-          </div>
+                    })}
+                  </ListCard>
+                </div>
+              ))}
+            </div>
+          </NotebookSheet>
         </>
       )}
 
