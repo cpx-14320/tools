@@ -6,7 +6,7 @@ import { useBusy } from "@/components/expenses/busy";
 import { NotebookSheet, NotebookHeading } from "@/components/expenses/notebook";
 import { PageHeader } from "@/components/expenses/page-header";
 import { FloatingAddButton, FloatingSecondaryButton } from "@/components/expenses/floating-add-button";
-import { EmptyListCard, ListCard, ListItem, ListRow } from "@/components/expenses/list-row";
+import { EmptyListCard, ListCard, ListItem, ListRow, ListExpandIcon } from "@/components/expenses/list-row";
 import { ListProgressRow } from "@/components/expenses/list-progress-row";
 import { TransactionRowLabel } from "@/components/expenses/transaction-row-label";
 import { ExpandToggle, PREVIEW_COUNT } from "@/components/expenses/expand-toggle";
@@ -49,6 +49,16 @@ export function AssetsView({
   const showToast = useToast();
   const showDeleteToast = useUndoDelete();
   const [accounts, setAccounts] = useState<AccountDTO[]>(initialAccounts);
+  const [collapsedTypeIds, setCollapsedTypeIds] = useState<Set<string>>(() => new Set());
+
+  function toggleAccountType(id: string) {
+    setCollapsedTypeIds((previous) => {
+      const next = new Set(previous);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
   // 新增帳戶的彈窗裡可以順手建一個新的帳戶類型（onAccountTypesChange），所以類型也要
   // 是 state，不能直接用 prop。
   const [accountTypes, setAccountTypes] = useState<AccountTypeDTO[]>(initialAccountTypes);
@@ -216,13 +226,19 @@ export function AssetsView({
             // 金額寫兩次只是多一列。這時整個類型列就代表那一個帳戶，點它直接進那個
             // 帳戶的明細。
             const soloAccount = typeAccounts.length === 1 && typeAccounts[0].name === type.name ? typeAccounts[0] : null;
+            const isExpanded = !collapsedTypeIds.has(type.id);
             const row = (
 
                 <ListProgressRow
                   appearance="paper"
                   icon={type.icon}
                   iconClassName={accountTypeColorClass(accountTypes, type.id)}
-                  name={soloAccount ? type.name : `${type.name}合計`}
+                  name={soloAccount ? type.name : (
+                    <span className={`flex items-center gap-1 ${kind === "asset" ? "justify-end" : ""}`.trim()}>
+                      <ListExpandIcon expanded={isExpanded} />
+                      {type.name}合計
+                    </span>
+                  )}
                   titleClassName={kind === "asset" ? "text-sm font-normal text-[#4A3B7C]" : undefined}
                   amount={`${formatCurrency(amount)} / ${formatCurrency(total)}`}
                   pct={pct}
@@ -234,11 +250,16 @@ export function AssetsView({
             return (
               <div key={type.id}>
                 <div className={kind === "asset" ? "ex-paper-list--stacked" : undefined}>
-                  <ListItem appearance="paper" href={soloAccount ? `/tools/expenses/assets/${soloAccount.id}` : undefined}>
+                  <ListItem
+                    appearance="paper"
+                    href={soloAccount ? `/tools/expenses/assets/${soloAccount.id}` : undefined}
+                    onClick={soloAccount ? undefined : () => toggleAccountType(type.id)}
+                    aria-expanded={soloAccount ? undefined : isExpanded}
+                  >
                     {row}
                   </ListItem>
                 </div>
-                {!soloAccount && (
+                {!soloAccount && isExpanded && (
                   <div className="ex-paper-sublist ex-paper-sublist--connected">
                     {typeAccounts.map((a) => (
                       <ListRow

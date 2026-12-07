@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/expenses/page-header";
 import { StickyToolbar } from "@/components/expenses/sticky-toolbar";
 import { Card, CardBody } from "@/components/expenses/card";
 import { ListProgressRow } from "@/components/expenses/list-progress-row";
-import { ListCard, ListItem, ListRow } from "@/components/expenses/list-row";
+import { ListCard, ListItem, ListRow, ListExpandIcon } from "@/components/expenses/list-row";
 import { ChoiceChip, SegmentedControl } from "@/components/expenses/button";
 import { DeltaBadge } from "@/components/expenses/delta-badge";
 import { DateFilterPicker } from "@/components/expenses/date-filter-picker";
@@ -783,7 +783,7 @@ export function ReportsView({
                         const isExpanded = expandedCategoryId === row.id;
                         return (
                           <div key={row.id}>
-                            <ListItem appearance="paper" onClick={canExpand ? () => setExpandedCategoryId(isExpanded ? null : row.id) : undefined}>
+                            <ListItem appearance="paper" aria-expanded={canExpand ? isExpanded : undefined} onClick={canExpand ? () => setExpandedCategoryId(isExpanded ? null : row.id) : undefined}>
                               <ListProgressRow
                                 appearance="paper"
                                 icon={row.icon}
@@ -792,9 +792,7 @@ export function ReportsView({
                                   canExpand ? (
                                     <span className="flex items-center gap-1">
                                       {row.name}
-                                      <span aria-hidden className={`text-[10px] text-[#C7BFE6] transition-transform ${isExpanded ? "rotate-180" : ""}`}>
-                                        ▼
-                                      </span>
+                                      <ListExpandIcon expanded={isExpanded} />
                                     </span>
                                   ) : (
                                     row.name

@@ -23,8 +23,13 @@ export function EmptyListCard({ children, appearance = "default" }: { children: 
   );
 }
 
+/** 主列展開／收合箭頭，報表分類與帳戶類型共用。 */
+export function ListExpandIcon({ expanded }: { expanded: boolean }) {
+  return <span aria-hidden className={`text-[10px] text-[#C7BFE6] transition-transform ${expanded ? "rotate-180" : ""}`.trim()}>▼</span>;
+}
+
 /** 共用清單列容器：一般文字列、進度列與交易列共用間距、互動與外觀。 */
-export function ListItem({ children, href, onClick, disabled, appearance = "default", nested = false, chevron = false, trailing, compact = false, role, "aria-checked": ariaChecked }: {
+export function ListItem({ children, href, onClick, disabled, appearance = "default", nested = false, chevron = false, trailing, compact = false, role, "aria-checked": ariaChecked, "aria-expanded": ariaExpanded }: {
   children: ReactNode;
   href?: string;
   onClick?: () => void;
@@ -38,6 +43,7 @@ export function ListItem({ children, href, onClick, disabled, appearance = "defa
   compact?: boolean;
   role?: AriaRole;
   "aria-checked"?: AriaAttributes["aria-checked"];
+  "aria-expanded"?: AriaAttributes["aria-expanded"];
 }) {
   const className = appearance === "notebook"
     ? `ex-notebook-item py-2${nested ? " ex-notebook-item--nested px-4 py-3" : ""}`
@@ -47,11 +53,11 @@ export function ListItem({ children, href, onClick, disabled, appearance = "defa
   if (href) return <Link href={href} className={className}>{content}</Link>;
   if (onClick && trailing) return (
     <div className={(`${className} ex-paper-list__row--actions`).trim()}>
-      <button type="button" disabled={disabled} role={role} aria-checked={ariaChecked} onClick={onClick} className="ex-paper-list__main gap-3 disabled:opacity-40">{content}</button>
+      <button type="button" disabled={disabled} role={role} aria-checked={ariaChecked} aria-expanded={ariaExpanded} onClick={onClick} className="ex-paper-list__main gap-3 disabled:opacity-40">{content}</button>
       {trailing}
     </div>
   );
-  if (onClick) return <button type="button" disabled={disabled} role={role} aria-checked={ariaChecked} onClick={onClick} className={(`${className} disabled:opacity-40`).trim()}>{content}</button>;
+  if (onClick) return <button type="button" disabled={disabled} role={role} aria-checked={ariaChecked} aria-expanded={ariaExpanded} onClick={onClick} className={(`${className} disabled:opacity-40`).trim()}>{content}</button>;
   return <div className={className}>{content}</div>;
 }
 

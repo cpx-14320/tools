@@ -7,7 +7,7 @@ import { Button, ChoiceChip, OptionChip, SegmentedControl, Switch } from "@/comp
 import { Card, CardBody } from "@/components/expenses/card";
 import { NotebookHeader, NotebookHeading, NotebookSection, NotebookSheet } from "@/components/expenses/notebook";
 import { PageHeader } from "@/components/expenses/page-header";
-import { EmptyListCard, ListCard, ListItem, ListRow } from "@/components/expenses/list-row";
+import { EmptyListCard, ListCard, ListItem, ListRow, ListExpandIcon } from "@/components/expenses/list-row";
 import { ListProgressRow } from "@/components/expenses/list-progress-row";
 import { KpiCard } from "@/components/expenses/kpi-card";
 import { IconAvatar } from "@/components/expenses/icon-avatar";
@@ -72,15 +72,16 @@ function Group({ title, children, headingClassName = "" }: { title: string; chil
 }
 
 function ProgressSample({ stacked = false }: { stacked?: boolean }) {
+  const [expanded, setExpanded] = useState(true);
   return (
     <ListCard appearance="paper">
       <div>
         <div className={stacked ? "ex-paper-list--stacked" : undefined}>
-          <ListItem appearance="paper">
-            <ListProgressRow appearance="paper" icon={stacked ? "/expenses/account-bank.webp" : food} name={stacked ? "銀行帳戶合計" : "飲食"} titleClassName={stacked ? "text-sm font-normal text-[#4A3B7C]" : undefined} amount={stacked ? "NT$ 1,234,567" : "NT$ 1,350 / NT$ 2,000"} pct={68} barColorClass="bg-[#A9A5FF]" />
+          <ListItem appearance="paper" onClick={stacked ? () => setExpanded(!expanded) : undefined} aria-expanded={stacked ? expanded : undefined}>
+            <ListProgressRow appearance="paper" icon={stacked ? "/expenses/account-bank.webp" : food} name={stacked ? <span className="flex items-center justify-end gap-1"><ListExpandIcon expanded={expanded} />銀行帳戶合計</span> : "飲食"} titleClassName={stacked ? "text-sm font-normal text-[#4A3B7C]" : undefined} amount={stacked ? "NT$ 1,234,567" : "NT$ 1,350 / NT$ 2,000"} pct={68} barColorClass="bg-[#A9A5FF]" />
           </ListItem>
         </div>
-        {stacked && <div className="ex-paper-sublist ex-paper-sublist--connected"><ListRow appearance="paper" nested name={<span className="min-w-0 truncate">台新銀行</span>} right="NT$ 12,000" /><ListRow appearance="paper" nested name={<span className="min-w-0 truncate">國泰銀行</span>} right="NT$ 1,222,567" /></div>}
+        {stacked && expanded && <div className="ex-paper-sublist ex-paper-sublist--connected"><ListRow appearance="paper" nested name={<span className="min-w-0 truncate">台新銀行</span>} right="NT$ 12,000" /><ListRow appearance="paper" nested name={<span className="min-w-0 truncate">國泰銀行</span>} right="NT$ 1,222,567" /></div>}
       </div>
     </ListCard>
   );
@@ -182,7 +183,7 @@ function Library() {
     <Block title="趨勢期間按鈕" components={["ChoiceChip"]} note="報表收支、結餘與資產共用ChoiceChip；期間按鈕上下內距py-1.5（6px），左右px-3（12px）。"><div className="flex flex-wrap gap-1.5">{[3, 6, 12, 24].map(n => <ChoiceChip key={n} active={periods === n} onClick={() => setPeriods(n)}>近{n}月</ChoiceChip>)}</div></Block>
     <Block title="日期與期間切換" components={["MonthFilterPicker", "DateFilterPicker", "ComparePicker"]} note="直接展示正式共用元件，並列出首頁與其他頁面的使用差異。"><DatePickerSamples /></Block>
     <Block title="主列與緊湊子列" components={["ListCard","ListRow","ListItem"]} note="設定入口與首頁主資料列標題共用text.rowTitle（14px／500／#4A3B7C）；分類細項維持自己的文字層級。"><CategoriesSample /><div className="mt-4"><CategoriesSample budget /></div></Block>
-    <Block title="進度列與靠右分列" components={["ListProgressRow"]} note="同一 ListProgressRow；一般列沿用text.rowTitle（14px／500）；資產名稱使用text-sm font-normal text-[#4A3B7C]，stacked分列靠右。主列名稱與金額gap-1並靠右分列；子帳戶與報表分類細項共用connected連線容器、12px文字及名稱左／餘額右的排列。"><ProgressSample /><div className="mt-4"><ProgressSample stacked /></div></Block>
+    <Block title="進度列與靠右分列" components={["ListProgressRow", "ListExpandIcon"]} note="同一 ListProgressRow；一般列沿用text.rowTitle（14px／500）；資產名稱使用text-sm font-normal text-[#4A3B7C]，stacked分列靠右。主列名稱與金額gap-1並靠右分列；主列點擊可收合／展開，箭頭共用ListExpandIcon；子帳戶與報表分類細項共用connected連線容器、12px文字及名稱左／餘額右的排列。"><ProgressSample /><div className="mt-4"><ProgressSample stacked /></div></Block>
     <Block title="欄位與選擇器" components={["Field","SelectField","DateField"]} note="正式 Field／SelectField／DateField，沿用 fieldInputClass；只修改展示資料。"><Card appearance="paper"><CardBody><FormSample /></CardBody></Card></Block>
     <Block title="下方導覽列" components={["ExpensesMobileNav"]} note="正式 ExpensesMobileNav；40px圖示，文字font-semibold，選中#665098、未選中#9C94C4；無上方圓角、無虛線。此對照路由沒有對應的選中項目，點入口會前往正式頁面。"><Card appearance="paper" className="mx-auto max-w-[430px]"><div className="relative h-24 transform-gpu overflow-hidden rounded-xl"><ExpensesMobileNav notebook /></div></Card><p className="mt-3 text-xs leading-6 text-[#82729E]">所有記帳本工作頁面共用，由ExpensesMobileShell引用；來源：components/expenses/expenses-mobile-nav.tsx。此元件不會列入頁面直接引用統計。</p></Block>
     <Block title="清單空狀態與選取列" components={["EmptyListCard","SelectionBar","SelectionDot"]} note="正式EmptyListCard／SelectionBar／SelectionDot；勾選背景與邊框#6F5ED4、白色勾號。全選僅在本頁切換。"><EmptyListCard appearance="paper">沒有符合篩選條件的紀錄。</EmptyListCard><div className="mt-3 flex items-center gap-2 text-xs"><SelectionDot selected={false} /><span>未勾選</span><SelectionDot selected /><span>已勾選</span></div><div className="mt-4"><SelectionBar count={selected ? 2 : 0} total={2} onToggleAll={() => setSelected(!selected)} onDelete={() => setModal(true)} /></div><div className={`mt-4 flex flex-wrap items-center gap-2 px-4 py-2.5 text-xs ${statusPanel} ${panelShadow}`}><span className="text-[#9C94C4]">篩選中</span><span className="flex-1 text-[#9C94C4]">飲食</span><span>2 筆</span></div><p className="mt-2 text-xs text-[#82729E]">篩選摘要目前是共用樣式字串，尚非獨立元件。</p></Block>

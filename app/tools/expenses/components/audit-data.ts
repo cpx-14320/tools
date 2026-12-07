@@ -1839,6 +1839,14 @@ export const componentAudit = [
       "固定收支",
       "AI解析明細"
     ]
+  },
+  {
+    "name": "ListExpandIcon",
+    "source": "components/expenses/list-row.tsx",
+    "pages": [
+      "帳戶總表",
+      "報表"
+    ]
   }
 ];
 
