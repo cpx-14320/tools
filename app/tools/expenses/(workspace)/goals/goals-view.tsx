@@ -177,7 +177,7 @@ export function GoalsView({
             <NotebookHeading appearance="bookmark">目標進度</NotebookHeading>
           </div>
           {goals.length === 0 ? (
-            <EmptyListCard appearance="paper">還沒有任何目標，點右下角的＋新增第一個</EmptyListCard>
+            <EmptyListCard appearance="paper">尚未建立存錢目標，點右下角的＋新增</EmptyListCard>
           ) : (
             <div className="flex flex-col gap-4">
               {goals.map((goal) => {

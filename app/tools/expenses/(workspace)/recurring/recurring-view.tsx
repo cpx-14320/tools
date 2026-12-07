@@ -430,7 +430,7 @@ export function RecurringView({
             <NotebookHeading appearance="bookmark">固定{kind}規則</NotebookHeading>
           </div>
           {visibleRules.length === 0 ? (
-            <EmptyListCard appearance="paper">還沒有任何固定{kind}，點右下角的＋新增第一筆</EmptyListCard>
+            <EmptyListCard appearance="paper">尚未建立固定{kind}規則，點右下角的＋新增</EmptyListCard>
           ) : (
             <div className="flex flex-col gap-4">
               {visibleRules.map((rule) => {

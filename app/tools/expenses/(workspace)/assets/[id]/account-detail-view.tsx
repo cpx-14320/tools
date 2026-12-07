@@ -539,7 +539,7 @@ export function AccountDetailView({
           <NotebookHeading appearance="bookmark">明細</NotebookHeading>
         {visibleEntries.length === 0 ? (
           <EmptyListCard appearance="paper">
-            {transfersOnly ? "這段期間這個帳戶沒有轉帳紀錄。" : "這段期間這個帳戶還沒有掛任何交易或轉帳。"}
+            {transfersOnly ? "此帳戶在所選期間尚無轉帳紀錄" : "此帳戶在所選期間尚無收支或轉帳紀錄"}
           </EmptyListCard>
         ) : (
           <div className="flex flex-col gap-4">

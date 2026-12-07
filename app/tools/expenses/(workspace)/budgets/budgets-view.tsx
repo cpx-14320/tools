@@ -268,7 +268,7 @@ export function BudgetsView({ initialCategories, initialRules }: { initialCatego
       <ConfirmModal
         open={deleteRule !== null}
         title="刪除這筆預算設定？"
-        message={deleteRule ? formatYearMonth(deleteRule.effectiveFrom) + " 起的設定將刪除，各月份會依其他既有設定計算預算。消費紀錄會保留。" : ""}
+        message={deleteRule ? formatYearMonth(deleteRule.effectiveFrom) + " 起的設定將永久刪除，無法還原；各月份會依其他既有設定計算預算。消費紀錄會保留。" : ""}
         onConfirm={async () => { if (deleteRule) await handleDeleteRule(deleteRule.id); }}
         onClose={() => setDeleteRule(null)}
       />
@@ -276,7 +276,7 @@ export function BudgetsView({ initialCategories, initialRules }: { initialCatego
       <ConfirmModal
         open={clearConfirm}
         title={`清除 ${selection.selectedIds.size} 個分類的預算`}
-        message="選到的分類設過的每一筆預算都會刪掉，變回「未設定」。已經記下的消費不會動到，之後要用再重新設定。"
+        message="將永久刪除所選分類的所有預算設定，無法還原，分類變回「未設定」。已經記下的消費不會動到，之後要用再重新設定。"
         confirmLabel="清除"
         onConfirm={handleBatchClear}
         onClose={() => setClearConfirm(false)}

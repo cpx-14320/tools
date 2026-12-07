@@ -6,7 +6,7 @@ import { SelectionBar, SelectionDot, SelectionToggle, useSelection } from "@/com
 import { ConfirmModal } from "@/components/expenses/confirm-modal";
 import { useBusy } from "@/components/expenses/busy";
 import { TRASH_RESTORE_NOTE } from "@/lib/expenses/trash";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { SegmentedControl } from "@/components/expenses/button";
 import { StickyToolbar } from "@/components/expenses/sticky-toolbar";
 import { Card, CardBody } from "@/components/expenses/card";
@@ -77,6 +77,8 @@ export function TransactionsView({
   // 首頁那幾個區塊的「查看全部」會帶 ?kind=收入 過來、點某一類的列會再多帶
   // &categoryId=xxx，直接幫使用者切到對的分頁並且篩好分類，不用進來之後再點一次。
   const searchParams = useSearchParams();
+  const router = useRouter();
+  const requestedEditId = searchParams.get("edit") ?? "";
   const initialKind: CategoryKind = searchParams.get("kind") === "收入" ? "收入" : "支出";
   // ?month=YYYY-MM 不在這裡處理——它要在伺服器算繪的那一輪就生效，所以讀的地方是
   // DateFilterProvider 的 useState 初始值（見 date-filter-context.tsx）。
@@ -120,7 +122,20 @@ export function TransactionsView({
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   // 這頁現在只處理既有紀錄的編輯（新增交易改到首頁的浮動按鈕），所以只需要存「正在編輯
   // 哪一筆」，不用再分 create/edit 兩種模式。
-  const [modal, setModal] = useState<TransactionDTO | null>(null);
+  const [modal, setModal] = useState<TransactionDTO | null>(() => initialTransactions.find(t => t.id === requestedEditId) ?? null);
+  const [appliedEditId, setAppliedEditId] = useState(requestedEditId);
+  if (appliedEditId !== requestedEditId) {
+    setAppliedEditId(requestedEditId);
+    setModal(transactions.find(t => t.id === requestedEditId) ?? null);
+  }
+  function closeEdit() {
+    setModal(null);
+    if (requestedEditId) {
+      const params = new URLSearchParams(searchParams.toString());
+      params.delete("edit");
+      router.replace("/tools/expenses/transactions?" + params.toString(), { scroll: false });
+    }
+  }
   const [addOpen, setAddOpen] = useState(false);
   const isSearching = query.trim().length > 0;
   const range = dateFilterRange(filter);
@@ -230,7 +245,7 @@ export function TransactionsView({
       .catch(() => ({}));
     if (data.transactions) setTransactions(data.transactions);
     showToast(TOAST.saved);
-    setModal(null);
+    closeEdit();
   }
 
   async function handleCreate(draft: TransactionModalDraft) {
@@ -259,7 +274,7 @@ export function TransactionsView({
       const latest: { transactions?: TransactionDTO[] } = await fetch("/api/expenses/transactions").then((r) => r.json());
       if (latest.transactions) setTransactions(latest.transactions);
     });
-    setModal(null);
+    closeEdit();
   }
 
   // 逐筆依序 DELETE：API 一次只收一個 id，而且每次都回傳最新的完整清單，照順序打完
@@ -358,7 +373,7 @@ export function TransactionsView({
         transfers={transfers}
         defaultKind={kind}
         initial={modal ?? undefined}
-        onClose={() => setModal(null)}
+        onClose={closeEdit}
         onSave={handleSave}
         onDelete={handleDelete}
         onCategoriesChange={setCategories}
@@ -576,7 +591,7 @@ export function TransactionsView({
                     : "找不到符合的紀錄，試試其他關鍵字。"
                   : filterLabels.length > 0
                     ? "沒有符合篩選條件的紀錄。"
-                    : `這段期間還沒有${kind}紀錄。`}
+                    : `所選期間尚無${kind}紀錄`}
               </CardBody>
             </Card>
           ) : (

@@ -15,7 +15,7 @@ export function ListCard({ children, className = "", appearance = "default", emb
 
 /** 清單還沒有資料時擺在原地的那張卡——外框跟 ListCard 一模一樣，只是裡面放一行說明。
  *  空的時候整塊消失的話，版面會上下跳動，而且看不出「這裡本來有東西」。 */
-export function EmptyListCard({ children = "還沒有任何資料", appearance = "default" }: { children?: ReactNode; appearance?: "default" | "paper" }) {
+export function EmptyListCard({ children, appearance = "default" }: { children: ReactNode; appearance?: "default" | "paper" }) {
   return (
     <ListCard appearance={appearance}>
       <div className="p-4 py-6 text-center text-xs text-[#9C94C4]">{children}</div>

@@ -251,7 +251,7 @@ export function DashboardView({
           版面是「結論在上、組成在下」：結餘用大字獨佔一行，收入／支出在同一張卡裡分成
           左右兩半，中間一條分隔線。兩半各自可以點，帶同一個月份進到消費紀錄的對應分頁。
 
-          固定收支跟淨資產兩張卡移除：固定收支已經自動入帳、金額本來就含在收入／支出裡，
+          固定收支跟淨資產兩張卡移除：固定收支確認後才入帳、已確認的金額含在收入／支出裡，
           單獨再列一個數字只會讓人以為是另外一筆；淨資產是「現在總共有多少」，跟這一頁
           「這個月進出多少」不是同一種數字，在帳戶總表（有月份、有各類型佔比）看才完整。 */}
       {/* 同一張卡分兩欄：左邊收入、右邊支出，中間一條細線分開。
@@ -270,7 +270,7 @@ export function DashboardView({
       <ConfirmModal
         open={demoNoticeOpen}
         title="目前顯示的是範例資料"
-        message="帳本中的收支紀錄、預算與存錢目標皆為系統預先建立的範例，用於呈現各項功能的實際樣貌。開始記錄前，請至「設定」清除範例資料；收支分類、帳戶類型等基本設定不會一併清除。"
+        message="目前顯示範例收支、預算與存錢目標，可先試用。準備開始自己的帳本時，請前往「設定 → 清除全部資料」。系統預設的分類、帳戶與帳戶類型會保留；養成進度預設保留，可在確認視窗中選擇是否一併清除。"
         danger={false}
         confirmLabel="前往設定"
         cancelLabel="知道了"
@@ -317,7 +317,7 @@ export function DashboardView({
               </Link>
             </div>
             {incomeRows.length === 0 ? (
-              <EmptyListCard appearance="paper" />
+              <EmptyListCard appearance="paper">所選月份尚無收入紀錄</EmptyListCard>
             ) : (
             <ListCard appearance="paper">
               {(incomeRowsExpanded ? incomeRows : incomeRows.slice(0, SUMMARY_LIMIT)).map((row) => (
@@ -508,11 +508,11 @@ export function DashboardView({
             {/* 「查看全部」帶的是現在看的那個月，跟上面兩區一致。這一區的內容允許跨月
                 （見上面 recentEnd 的說明），但「全部」指的是這個月的全部。 */}
             <Link href={`/tools/expenses/transactions?${budgetDetailQuery}`} className="text-xs text-[#9C94C4]">
-              查看全部
+              查看當月明細
             </Link>
           </div>
           {recentGroups.length === 0 ? (
-            <EmptyListCard appearance="paper" />
+            <EmptyListCard appearance="paper">截至所選期間尚無支出紀錄</EmptyListCard>
           ) : (
             // 版面跟「查看全部」進去的消費紀錄頁一樣：日期當小標、右邊掛當天小計，底下才是
             // 那一天的明細（標題是備註/分類、副標是分類路徑）。
@@ -540,7 +540,7 @@ export function DashboardView({
                           // 點 10/30 那一筆卻跳到 11 月的清單，等於找不到剛剛點的東西。
                           <ListItem
                             key={t.id}
-                            href={`/tools/expenses/transactions?kind=支出&month=${t.date.slice(0, 7)}`}
+                            href={`/tools/expenses/transactions?kind=支出&month=${t.date.slice(0, 7)}&edit=${encodeURIComponent(t.id)}`}
                             appearance="paper"
                           >
                             <TransactionRowLabel

@@ -450,7 +450,7 @@ export function CategoriesView({
                 </button>
               );
             })}
-            {accounts.length === 0 && <p className={text.faint}>還沒有任何帳戶</p>}
+            {accounts.length === 0 && <p className={text.faint}>尚未建立帳戶</p>}
           </div>
         </div>
       </Modal>
@@ -561,7 +561,7 @@ export function CategoriesView({
           // 篩掉之後變空的，要講清楚是「被篩掉」不是「沒有分類」——不然使用者會以為
           // 自己的分類不見了（明細頁踩過同一個坑）。
           <EmptyListCard appearance="paper">
-            {filterCount > 0 ? "沒有符合篩選條件的分類。" : `還沒有任何${kind}分類，點右下角的＋建立第一個`}
+            {filterCount > 0 ? "沒有符合篩選條件的分類。" : `尚未建立${kind}分類，點右下角的＋新增`}
           </EmptyListCard>
         ) : (
           <div className={`flex flex-col ${spacing.section}`}>

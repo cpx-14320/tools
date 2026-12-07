@@ -281,7 +281,7 @@ export function AccountTypesView({
 
       <NotebookSheet>
         {accountTypes.length === 0 ? (
-          <p className={text.faint}>還沒有任何帳戶類型，點右下角的＋新增</p>
+          <p className={text.faint}>尚未建立帳戶類型，點右下角的＋新增</p>
         ) : (
           <div className={`flex flex-col ${spacing.section}`}>
             {section("資產", assetTypes)}

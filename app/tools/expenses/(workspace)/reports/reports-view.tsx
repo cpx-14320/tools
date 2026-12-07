@@ -569,7 +569,7 @@ export function ReportsView({
                 <CardBody>
 
                   {assetTypeBreakdown.length === 0 ? (
-                    <p className={text.muted}>還沒有任何資產帳戶。</p>
+                    <p className={text.muted}>尚未建立資產帳戶</p>
                   ) : (
                     <div className="flex items-center gap-5">
                       <DonutChart responsive data={assetTypeDonutData} size={REPORT_DONUT_SIZE} thickness={REPORT_DONUT_THICKNESS} />
@@ -657,7 +657,7 @@ export function ReportsView({
                         </p>
                       </div>
                       {selectedAssetRows.length === 0 ? (
-                        <p className={`mt-4 ${text.muted}`}>那時候還沒有任何資產帳戶。</p>
+                        <p className={`mt-4 ${text.muted}`}>那時候尚未建立資產帳戶</p>
                       ) : (
                         <ListCard appearance="paper" embedded className="mt-4">
                           {selectedAssetRows.map((r) => (
@@ -754,7 +754,7 @@ export function ReportsView({
               <CardBody className={breakdown.length === 0 ? `py-6 text-center ${text.muted}` : ""}>
 
                 {breakdown.length === 0 ? (
-                  <>這段期間還沒有{kind}紀錄。</>
+                  <>所選期間尚無{kind}紀錄</>
                 ) : (
                   <>
                     <div className="flex items-center gap-5">

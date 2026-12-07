@@ -125,7 +125,7 @@ export async function updateRecurringRule(userId: ObjectId, id: string, input: R
   return listRecurringRules(userId);
 }
 
-/** 暫停／恢復規則，不刪除——暫停後往後不會再被自動入帳，但已經入帳過的交易紀錄不受
+/** 暫停／恢復規則，不刪除——暫停後往後不會再產生待確認項目，但已經入帳過的交易紀錄不受
  *  影響（那些是獨立快照，見 recurring-rules.ts 開頭的說明）。 */
 export async function setRecurringRuleActive(userId: ObjectId, id: string, active: boolean): Promise<RecurringRuleDTO[]> {
   const col = await collection();
@@ -133,7 +133,7 @@ export async function setRecurringRuleActive(userId: ObjectId, id: string, activ
   return listRecurringRules(userId);
 }
 
-/** 刪除規則本身——已經自動入帳的交易紀錄是獨立快照，不會被這個操作動到；還沒到期的
+/** 刪除規則本身——已經確認入帳的交易紀錄是獨立快照，不會被這個操作動到；還沒到期的
  *  期數本來就不是資料庫裡真的存在的資料（都是即時算出來的），刪除後自然就不會再被
  *  入帳，等同於「提前解約，之後的期數不用再管」。 */
 export async function deleteRecurringRule(userId: ObjectId, id: string): Promise<{ rules: RecurringRuleDTO[]; trashId?: string }> {

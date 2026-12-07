@@ -358,7 +358,7 @@ export function AssetsView({
         )}
 
         {accounts.length === 0 ? (
-          <p className={text.faint}>還沒有任何帳戶，點右下角的＋新增第一個</p>
+          <p className={text.faint}>尚未建立資產或負債帳戶，點右下角的＋新增</p>
         ) : (
           // 依「帳戶類型」分組：每個類型一列（金額＋佔同類型總額的進度條，本來在設定頁的
           // 帳戶類型那一頁），它底下的帳戶列在同一張卡裡。這樣「這類資產佔我多少」跟
@@ -392,7 +392,7 @@ export function AssetsView({
                 )}
               </div>
               {transferGroups.length === 0 ? (
-                <EmptyListCard appearance="paper">{orphanOnly ? "沒有對不到帳戶的轉帳。" : "還沒有任何轉帳紀錄，點右下角的圖示新增"}</EmptyListCard>
+                <EmptyListCard appearance="paper">{orphanOnly ? "沒有對不到帳戶的轉帳。" : "尚無轉帳紀錄，點右下角的轉帳圖示新增"}</EmptyListCard>
               ) : (
                 <>
                   <div className={`flex flex-col ${spacing.section}`}>

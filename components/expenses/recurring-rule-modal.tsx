@@ -42,7 +42,7 @@ const FREQUENCY_OPTIONS: { value: RecurrenceFrequencyUnit; label: string }[] = [
 ];
 
 /** 新增／編輯固定收支規則——跟 TransactionModal 共用「收支類型→分類」的篩選邏輯
- *  （同一個 CategoryGridPicker、同一個分類清單），差別只在於這裡多了頻率／循環次數／
+ *  （同一個 CategoryGridPicker、同一個分類清單），差別只在於這裡多了頻率／總期數／
  *  開始日期這組「排程」欄位。 */
 export function RecurringRuleModal({
   open,
@@ -273,18 +273,18 @@ export function RecurringRuleModal({
       <Field label="頻率">
         <SegmentedControl appearance="modal" className="self-start" value={frequencyUnit} onChange={setFrequencyUnit} options={FREQUENCY_OPTIONS} />
       </Field>
-      {/* 間隔跟循環次數兩欄一列：兩個都是「這條規則要重複幾次、隔多久」的數字，並排
+      {/* 間隔跟總期數兩欄一列：兩個都是「這條規則要重複幾次、隔多久」的數字，並排
           才看得出是一組；各佔一整列會把彈窗拉長到要捲動。標籤縮短成兩個字，不然兩欄
           各自會擠成兩行——詳細說明收到底下那行小字。 */}
       <div className="grid grid-cols-2 gap-3">
         <Field label="間隔" required>
           <input type="number" min={1} value={interval} onChange={(e) => setInterval_(e.target.value)} className={fieldInputClass} />
         </Field>
-        <Field label="循環次數">
+        <Field label="總期數">
           <input type="number" min={1} value={cycleCount} onChange={(e) => setCycleCount(e.target.value)} className={fieldInputClass} />
         </Field>
       </div>
-      <p className={`-mt-1 ${text.faint}`}>間隔決定每幾天、週或月重複一次。總期數留空會持續重複。</p>
+      <p className={`-mt-1 ${text.faint}`}>間隔決定每幾天、週或月重複一次。總期數留空表示持續到手動停止。</p>
 
       <Field label="開始日期" required>
         <DateField value={startDate} onChange={setStartDate} />
