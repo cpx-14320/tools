@@ -46,9 +46,9 @@
   --hub-note-content-padding: 20px;
   --hub-note-sheet-padding: 24px;
   --hub-note-bg: url("/hub/auth-notebook-bg.png");
-  --hub-note-paper-top: url("/hub/auth-paper-top.png");
-  --hub-note-paper-middle: url("/hub/auth-paper-middle.png");
-  --hub-note-paper-bottom: url("/hub/auth-paper-bottom.png");
+  --hub-note-paper-top: url("/expenses/setting-paper-top.png");
+  --hub-note-paper-middle: url("/expenses/setting-paper-middle.png");
+  --hub-note-paper-bottom: url("/expenses/setting-paper-bottom.png");
 
   /* 六色一起重新調過（2026-10），同一組彩度/亮度（OKLCH 驗證過色盲可辨識度），色相
      往記帳本品牌紫（brand #6F5FD6）靠攏，不再是一組彩度/亮度各自亂跳、顯得突兀的
@@ -187,19 +187,10 @@ body {
 .hub-notebook-hero > div { min-width: 0; }
 .hub-notebook-title { margin: 0; color: var(--ink); font-size: var(--hub-note-title-size); font-weight: 800; line-height: var(--hub-note-title-line-height); letter-spacing: .04em; -webkit-text-stroke: 4px var(--surface); paint-order: stroke fill; filter: drop-shadow(0 2px 1px #4a3b7c25); }
 .hub-notebook-description { margin-top: 6px; color: var(--hub-note-muted); font-size: var(--hub-note-hint-size); line-height: 1.7; }
-.hub-notebook-paper { position: relative; isolation: isolate; min-width: 0; margin: 0 3px 8px; }
-.hub-notebook-paper::before { content: ""; position: absolute; z-index: -1; inset: 7px -1px -5px 4px; border: 2px solid var(--hub-note-edge); border-radius: 16px 12px 16px 10px; background: var(--hub-note-layer); box-shadow: 0 0 0 3px var(--surface), 0 5px 6px #4a3b7c20; transform: skewY(.65deg); }
-.hub-notebook-paper__top, .hub-notebook-paper__bottom { display: block; height: var(--hub-note-paper-cap); background-size: 100% 100%; background-repeat: no-repeat; }
-.hub-notebook-paper__top { background-image: var(--hub-note-paper-top); }
-.hub-notebook-paper__bottom { background-image: var(--hub-note-paper-bottom); }
-.hub-notebook-paper__body { display: flex; min-width: 0; flex-direction: column; gap: var(--hub-note-section-gap); padding: 0 var(--hub-note-sheet-padding); background-image: var(--hub-note-paper-middle); background-size: 100% auto; background-repeat: repeat-y; }
+.hub-notebook-paper { min-width: 0; margin: 0 3px 8px; --paper-cap: var(--hub-note-paper-cap); --paper-top: var(--hub-note-paper-top); --paper-middle: var(--hub-note-paper-middle); --paper-bottom: var(--hub-note-paper-bottom); }
+.hub-notebook-paper__body { min-width: 0; gap: var(--hub-note-section-gap); padding: 0 var(--hub-note-sheet-padding); }
 .hub-notebook-paper__body > section { min-width: 0; }
-.hub-notebook-paper__rings { position: absolute; z-index: 2; pointer-events: none; top: 49px; bottom: 23px; left: -3px; width: 18px; background: radial-gradient(ellipse 8px 5px at 9px 7px, var(--hub-note-ring-paper) 0 45%, var(--hub-note-ring) 48% 72%, var(--surface) 75% 96%, transparent 100%) 0 0 / 18px 55px repeat-y; }
-.hub-notebook-paper__indexes { position: absolute; z-index: -1; top: 48px; right: -5px; bottom: 30px; width: 16px; display: flex; flex-direction: column; justify-content: space-around; pointer-events: none; }
-.hub-notebook-paper__indexes i { height: 38px; border: 2px solid var(--surface); border-radius: 0 5px 5px 0; background: var(--violet); box-shadow: 1px 2px 2px #4a3b7c20; }
-.hub-notebook-paper__indexes i:nth-child(2) { background: var(--hub-note-label); }
-.hub-notebook-paper__indexes i:nth-child(3) { background: var(--pink); }
-.hub-notebook-label { width: fit-content; max-width: 100%; margin: 0 0 10px -10px; padding: 5px 20px; border: 1px solid var(--hub-note-line); background: var(--hub-note-label); color: var(--ink); box-shadow: 2px 2px 0 var(--hub-note-line); font-size: var(--hub-note-label-size); font-weight: 500; line-height: 1.5; overflow-wrap: anywhere; }
+.hub-notebook-label { position: relative; z-index: 3; width: fit-content; max-width: 100%; margin: 0 0 10px -10px; padding: 5px 20px; border: 1px solid var(--hub-note-line); background: var(--hub-note-label); color: var(--ink); box-shadow: 2px 2px 0 var(--hub-note-line); font-size: var(--hub-note-label-size); font-weight: 500; line-height: 1.5; overflow-wrap: anywhere; }
 .hub-notebook-card { min-width: 0; overflow: hidden; border: 1px solid var(--hub-note-line); border-radius: 12px; background: var(--hub-note-paper); box-shadow: 0 3px 0 var(--hub-note-line), 0 7px 14px -9px #4a3b7c35; }
 .hub-notebook-list { display: flex; flex-direction: column; }
 .hub-notebook-list > .hub-notebook-row + .hub-notebook-row { border-top: 1px dashed var(--hub-note-line); }
@@ -269,3 +260,17 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .hub-notebook-row, .hub-auth-input { transition: none; }
 }
+
+/* 與記帳本一致的紙張切片、正圓孔洞及堆疊，只在此維護。 */
+.notebook-paper { position: relative; isolation: isolate; }
+.notebook-paper::before { content: ""; position: absolute; z-index: -1; inset: 7px -1px -5px 4px; border: 2px solid #b29bdc; border-radius: 18px 12px 18px 10px; background: #d8c9ef; box-shadow: 0 0 0 3px #fff, 0 5px 6px #89709d26; transform: skewY(.65deg); }
+.notebook-paper__top, .notebook-paper__bottom { display: block; height: var(--paper-cap, 24px); background-size: 100% 100%; background-repeat: no-repeat; }
+/* 上緣與中段共用全寬座標，避免固定寬切片造成左右框線偏移。 */
+.notebook-paper__top { background-image: var(--paper-top); }
+.notebook-paper__bottom { background-image: var(--paper-bottom); }
+.notebook-paper__body { display: flex; flex-direction: column; background-image: var(--paper-middle); background-size: 100% auto; background-repeat: repeat-y; }
+.notebook-paper__rings { position: absolute; z-index: 2; pointer-events: none; top: 80px; bottom: 32px; left: -3px; width: 18px; background: radial-gradient(circle 6px at 9px 7px, #f7f0ff 0 45%, #ab8bd9 48% 72%, white 75% 96%, transparent 100%) 0 0 / 18px 88px repeat-y; }
+.notebook-paper__indexes { position: absolute; z-index: -1; top: 48px; right: -4px; bottom: 30px; width: 17px; display: flex; flex-direction: column; justify-content: space-around; pointer-events: none; }
+.notebook-paper__indexes i { height: 40px; background: #c6b0ef; border: 2px solid white; border-radius: 0 6px 6px 0; box-shadow: 1px 2px 2px #8063a333; }
+.notebook-paper__indexes i:nth-child(2) { background: #ffe1a4; }
+.notebook-paper__indexes i:nth-child(3) { background: #efb9dc; }

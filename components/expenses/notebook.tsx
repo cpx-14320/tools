@@ -1,4 +1,5 @@
 import { expenseImageUrl } from "@/lib/expenses/image-url";
+import { PaperSheet } from "../paper-sheet";
 import type { ReactNode } from "react";
 
 /** 圖片只提供紙張與外框，標題、內容與操作維持 HTML。
@@ -29,15 +30,7 @@ export function NotebookHeader({ title, image = "/expenses/setting-hero.webp", c
 }
 
 export function NotebookSheet({ children }: { children: ReactNode }) {
-  return (
-    <div className="ex-notebook-sheet mx-0.75 mb-2">
-      <span aria-hidden="true" className="ex-notebook-sheet__top" />
-      <div className="ex-notebook-sheet__body gap-6 px-6">{children}</div>
-      <span aria-hidden="true" className="ex-notebook-sheet__bottom" />
-      <span aria-hidden="true" className="ex-notebook-sheet__rings" />
-      <span aria-hidden="true" className="ex-notebook-sheet__indexes"><i /><i /><i /></span>
-    </div>
-  );
+  return <PaperSheet className="ex-notebook-sheet mx-0.75 mb-2" classPrefix="ex-notebook-sheet" bodyClassName="gap-6 px-6">{children}</PaperSheet>;
 }
 
 export function NotebookLabel({ children, icon, plain = false, appearance = "default" }: { children: ReactNode; icon?: string; plain?: boolean; appearance?: "default" | "bookmark" }) {

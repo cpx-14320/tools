@@ -149,7 +149,7 @@ export function MoreView({
         </NotebookSection>
 
         {otherTools.length > 0 && (
-          <NotebookSection appearance="bookmark" title="其他小工具" action={<a href="https://tools-orpin-seven.vercel.app/" className="text-xs text-[#9C94C4]">總覽</a>}>
+          <NotebookSection appearance="bookmark" title="其他小工具" action={<a href="https://tools-orpin-seven.vercel.app/" className="text-xs text-[#9C94C4]">工具總覽</a>}>
             {otherTools.map((tool) => (
               <Link key={tool.toolId} href={tool.href} className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3">
                 <IconAvatar className="bg-cat-a-bg text-cat-a-fg" icon={tool.iconImage ?? ICON_PATHS.navSettings} />

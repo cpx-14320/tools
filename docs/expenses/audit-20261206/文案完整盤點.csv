@@ -46,7 +46,7 @@ components/expenses/category-modal.tsx:59
 components/expenses/category-modal.tsx:100
 app/tools/expenses/(workspace)/categories/categories-view.tsx:59
 app/tools/expenses/(workspace)/categories/categories-view.tsx:535
-app/tools/expenses/(workspace)/more/ai-drafts/[id]/ai-draft-detail-view.tsx:117
+app/tools/expenses/(workspace)/more/ai-drafts/[id]/ai-draft-detail-view.tsx:127
 components/expenses/recurring-rule-modal.tsx:220
 components/expenses/recurring-rule-modal.tsx:351
 app/tools/expenses/(workspace)/recurring/recurring-view.tsx:98
@@ -91,7 +91,7 @@ lib/expenses/pet-os.ts:133
 components/expenses/category-field-pickers.tsx:76
 components/expenses/category-batch-modal.tsx:140
 components/expenses/transaction-modal.tsx:248
-components/expenses/ai/ai-draft-list.tsx:49
+components/expenses/ai/ai-draft-list.tsx:54
 app/tools/expenses/(workspace)/dashboard-view.tsx:287
 components/expenses/reconcile-modal.tsx:88
 app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:235
@@ -1295,8 +1295,8 @@ lib/expenses/categories.server.ts:230"
 "API／伺服器提示","含 ${subCount} 個子項目","含 ${subCount} 個子項目","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","lib/expenses/categories.server.ts:356"
 "API／伺服器提示","含 ${budgetDocs.length} 筆預算","含 ${budgetDocs.length} 筆預算","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","lib/expenses/categories.server.ts:356"
 "介面文字／選項／動態片段","（沒有備註）","（沒有備註）","維持；需搭配執行情境判斷","lib/expenses/transactions.server.ts:125
-components/expenses/ai/ai-draft-list.tsx:57
-components/expenses/ai/ai-draft-list.tsx:73"
+components/expenses/ai/ai-draft-list.tsx:64
+components/expenses/ai/ai-draft-list.tsx:80"
 "介面文字／選項／動態片段","${draft.items.length} 筆 · 已全部寫入","${draft.items.length} 筆 · 已全部寫入","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","lib/expenses/ai-drafts.ts:69"
 "介面文字／選項／動態片段","${draft.items.length} 筆 · 已處理完","${draft.items.length} 筆 · 已處理完","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","lib/expenses/ai-drafts.ts:70"
 "介面文字／選項／動態片段","${pending.length} 筆待確認","${pending.length} 筆待確認","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","lib/expenses/ai-drafts.ts:71"
@@ -2063,7 +2063,7 @@ components/expenses/transaction-modal.tsx:322
 components/expenses/selection-bar.tsx:119
 app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:386
 app/tools/expenses/(workspace)/budgets/budgets-view.tsx:222
-app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:152
+app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:169
 app/tools/expenses/(workspace)/transactions/transactions-view.tsx:522"
 "介面文字／選項／動態片段","刪除中…","刪除中…","維持；需搭配執行情境判斷","components/expenses/modal.tsx:203
 components/expenses/confirm-modal.tsx:61
@@ -2075,7 +2075,7 @@ app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:200
 app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:253
 app/tools/expenses/(workspace)/categories/categories-view.tsx:186
 app/tools/expenses/(workspace)/goals/goals-view.tsx:121
-app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:155
+app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:172
 app/tools/expenses/(workspace)/more/trash/trash-view.tsx:323
 app/tools/expenses/(workspace)/recurring/recurring-view.tsx:202
 app/tools/expenses/(workspace)/transactions/transactions-view.tsx:268
@@ -2201,13 +2201,13 @@ components/expenses/transaction-breakdown.tsx:41"
 "介面文字／選項／動態片段","＋ 新增明細項目","＋ 新增明細項目","維持；需搭配執行情境判斷","components/expenses/transaction-modal.tsx:363"
 "介面文字／選項／動態片段","移除全部明細","移除全部明細","維持；需搭配執行情境判斷","components/expenses/transaction-modal.tsx:373"
 "介面文字／選項／動態片段","＋ 新增明細","＋ 新增明細","維持；需搭配執行情境判斷","components/expenses/transaction-modal.tsx:400"
-"介面文字／選項／動態片段","這一批都處理完了","這一批都處理完了","已調整：單行短提示省略句尾句號","components/expenses/ai/ai-draft-list.tsx:34
+"介面文字／選項／動態片段","這一批都處理完了","這一批都處理完了","已調整：單行短提示省略句尾句號","components/expenses/ai/ai-draft-list.tsx:28
 components/expenses/ai/ai-compose-modal.tsx:172
-app/tools/expenses/(workspace)/more/ai-drafts/[id]/ai-draft-detail-view.tsx:73"
-"介面文字／選項／動態片段","${hint.name} › 點一下選子項目","${hint.name} › 點一下選子項目","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","components/expenses/ai/ai-draft-list.tsx:63"
-"介面文字／選項／動態片段","尚未分類，點一下補上","尚未分類，點一下補上","維持；需搭配執行情境判斷","components/expenses/ai/ai-draft-list.tsx:63
-components/expenses/ai/ai-draft-list.tsx:103"
-"介面文字／選項／動態片段","略過","略過","維持；需搭配執行情境判斷","components/expenses/ai/ai-draft-list.tsx:83"
+app/tools/expenses/(workspace)/more/ai-drafts/[id]/ai-draft-detail-view.tsx:75"
+"介面文字／選項／動態片段","略過","略過","維持；需搭配執行情境判斷","components/expenses/ai/ai-draft-list.tsx:57"
+"介面文字／選項／動態片段","${hint.name} › 點一下選子項目","${hint.name} › 點一下選子項目","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","components/expenses/ai/ai-draft-list.tsx:70"
+"介面文字／選項／動態片段","尚未分類，點一下補上","尚未分類，點一下補上","維持；需搭配執行情境判斷","components/expenses/ai/ai-draft-list.tsx:70
+components/expenses/ai/ai-draft-list.tsx:109"
 "介面文字／選項／動態片段","找不到發票 QR 碼，請重新拍攝並讓兩個方形碼清晰入鏡，或改用文字輸入","找不到發票 QR 碼，請重新拍攝並讓兩個方形碼清晰入鏡，或改用文字輸入","目前使用文案；依情境判斷","components/expenses/ai/ai-compose-modal.tsx:96"
 "介面文字／選項／動態片段","發票解析失敗，再試一次","發票解析失敗，再試一次","維持；需搭配執行情境判斷","components/expenses/ai/ai-compose-modal.tsx:107"
 "介面文字／選項／動態片段","這張發票剛剛掃過了，直接沿用上一批","這張發票剛剛掃過了，直接沿用上一批","維持；需搭配執行情境判斷","components/expenses/ai/ai-compose-modal.tsx:111"
@@ -2221,7 +2221,7 @@ components/expenses/ai/ai-compose-modal.tsx:143"
 "介面文字／選項／動態片段","快速記帳","快速記帳","目前使用文案；依情境判斷","components/expenses/ai/ai-compose-modal.tsx:206"
 "介面文字／選項／動態片段","重新輸入","重新輸入","維持；需搭配執行情境判斷","components/expenses/ai/ai-compose-modal.tsx:214"
 "介面文字／選項／動態片段","寫入中…","寫入中…","維持；需搭配執行情境判斷","components/expenses/ai/ai-compose-modal.tsx:217
-app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:62"
+app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:70"
 "介面文字／選項／動態片段","寫入 ${pending.length} 筆","寫入 ${pending.length} 筆","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","components/expenses/ai/ai-compose-modal.tsx:217"
 "介面文字／選項／動態片段","解析中…","解析中…","維持；需搭配執行情境判斷","components/expenses/ai/ai-compose-modal.tsx:234"
 "介面文字／選項／動態片段","解析","解析","維持；需搭配執行情境判斷","components/expenses/ai/ai-compose-modal.tsx:234"
@@ -2244,7 +2244,7 @@ components/expenses/ai/ai-compose-modal.tsx:327"
 "介面文字／選項／動態片段","一次最多20筆、4000字，解析後請確認日期、金額、分類與帳戶，再確認入帳","一次最多20筆、4000字，解析後請確認日期、金額、分類與帳戶，再確認入帳","目前使用文案；依情境判斷","components/expenses/ai/ai-compose-modal.tsx:314"
 "介面文字／選項／動態片段","前往設定 API Key","前往設定 API Key","維持；需搭配執行情境判斷","components/expenses/ai/ai-compose-modal.tsx:318"
 "介面文字／選項／動態片段","待確認","待確認","維持；需搭配執行情境判斷","components/expenses/ai/ai-compose-modal.tsx:326
-app/tools/expenses/(workspace)/more/ai-drafts/[id]/ai-draft-detail-view.tsx:85
+app/tools/expenses/(workspace)/more/ai-drafts/[id]/ai-draft-detail-view.tsx:88
 app/tools/expenses/(workspace)/more/ai-drafts/[id]/page.tsx:12
 app/tools/expenses/(workspace)/recurring/recurring-view.tsx:345"
 "介面文字／選項／動態片段","筆","筆","維持；需搭配執行情境判斷","components/expenses/ai/ai-compose-modal.tsx:326
@@ -2255,15 +2255,16 @@ app/tools/expenses/(workspace)/recurring/recurring-view.tsx:345"
 "介面文字／選項／動態片段","AI 解析","AI 解析","目前使用文案；依情境判斷","components/expenses/ai/ai-compose-modal.tsx:327
 components/expenses/ai/ai-key-modal.tsx:112"
 "介面文字／選項／動態片段","有","有","維持；需搭配執行情境判斷","components/expenses/ai/ai-compose-modal.tsx:340
-app/tools/expenses/(workspace)/more/ai-drafts/[id]/ai-draft-detail-view.tsx:101
+app/tools/expenses/(workspace)/more/ai-drafts/[id]/ai-draft-detail-view.tsx:108
 app/tools/expenses/(workspace)/more/data/data-view.tsx:513"
-"介面文字／選項／動態片段","筆待補分類，請點該筆選擇分類或按「略過」","筆待補分類，請點該筆選擇分類或按「略過」","目前使用文案；依情境判斷","components/expenses/ai/ai-compose-modal.tsx:340"
+"介面文字／選項／動態片段","筆待補分類，請點該筆選擇分類或按「略過」","筆待補分類，請點該筆選擇分類或按「略過」","目前使用文案；依情境判斷","components/expenses/ai/ai-compose-modal.tsx:340
+app/tools/expenses/(workspace)/more/ai-drafts/[id]/ai-draft-detail-view.tsx:108"
 "介面文字／選項／動態片段","重試解析","重試解析","目前使用文案；依情境判斷","components/expenses/ai/ai-compose-modal.tsx:346"
 "介面文字／選項／動態片段","改用內建解析","改用內建解析","目前使用文案；依情境判斷","components/expenses/ai/ai-compose-modal.tsx:346"
 "介面文字／選項／動態片段","確認這一筆","確認這一筆","維持；需搭配執行情境判斷","components/expenses/ai/ai-compose-modal.tsx:355
-app/tools/expenses/(workspace)/more/ai-drafts/[id]/ai-draft-detail-view.tsx:110"
+app/tools/expenses/(workspace)/more/ai-drafts/[id]/ai-draft-detail-view.tsx:120"
 "介面文字／選項／動態片段","改好了","改好了","維持；需搭配執行情境判斷","components/expenses/ai/ai-compose-modal.tsx:356
-app/tools/expenses/(workspace)/more/ai-drafts/[id]/ai-draft-detail-view.tsx:111"
+app/tools/expenses/(workspace)/more/ai-drafts/[id]/ai-draft-detail-view.tsx:121"
 "介面文字／選項／動態片段","清除金鑰","清除金鑰","維持；需搭配執行情境判斷","components/expenses/ai/ai-key-modal.tsx:44"
 "介面文字／選項／動態片段","已設定（${maskKey(key)}）","已設定（${maskKey(key)}）","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","components/expenses/ai/ai-key-modal.tsx:72"
 "介面文字／選項／動態片段","尚未設定，可繼續使用內建解析","尚未設定，可繼續使用內建解析","目前使用文案；依情境判斷","components/expenses/ai/ai-key-modal.tsx:72"
@@ -2612,7 +2613,8 @@ components/expenses/ai/ai-settings-section.tsx:63"
 "介面文字／選項／動態片段","已設定","已設定","維持；需搭配執行情境判斷","components/expenses/ai/ai-settings-section.tsx:72"
 "介面文字／選項／動態片段","尚未設定","尚未設定","維持；需搭配執行情境判斷","components/expenses/ai/ai-settings-section.tsx:72"
 "介面文字／選項／動態片段","待確認的解析結果","待確認的解析結果","維持；需搭配執行情境判斷","components/expenses/ai/ai-settings-section.tsx:79
-app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:76
+app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:84
+app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:90
 app/tools/expenses/(workspace)/more/ai-drafts/page.tsx:6"
 "介面文字／選項／動態片段","分類、預算與帳戶","分類、預算與帳戶","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/more/more-view.tsx:31"
 "介面文字／選項／動態片段","管理支出與收入的分類、子項目","管理支出與收入的分類、子項目","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/more/more-view.tsx:33"
@@ -2637,7 +2639,7 @@ app/tools/expenses/(workspace)/more/trash/trash-view.tsx:159
 app/tools/expenses/(workspace)/more/trash/page.tsx:6"
 "介面文字／選項／動態片段","還原誤刪的紀錄，或永久清掉","還原誤刪的紀錄，或永久清掉","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/more/more-view.tsx:143"
 "介面文字／選項／動態片段","其他小工具","其他小工具","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/more/more-view.tsx:152"
-"介面文字／選項／動態片段","總覽","總覽","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/more/more-view.tsx:152"
+"介面文字／選項／動態片段","工具總覽","工具總覽","目前使用文案；依情境判斷","app/tools/expenses/(workspace)/more/more-view.tsx:152"
 "介面文字／選項／動態片段","帳號","帳號","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/more/more-view.tsx:165"
 "介面文字／選項／動態片段","登出","登出","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/more/more-view.tsx:169"
 "介面文字／選項／動態片段","清除資料","清除資料","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/more/more-view.tsx:175"
@@ -2654,20 +2656,20 @@ app/tools/expenses/(workspace)/more/more-view.tsx:193"
 "介面文字／選項／動態片段","清除全部","清除全部","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/more/more-view.tsx:205"
 "介面文字／選項／動態片段","清除紀錄","清除紀錄","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/more/more-view.tsx:205"
 "介面文字／選項／動態片段","清除完成","清除完成","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/more/more-view.tsx:216"
-"介面文字／選項／動態片段","已寫入 ${total} 筆","已寫入 ${total} 筆","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:65"
-"介面文字／選項／動態片段","每批代表一次快速記帳的解析結果，可逐筆修改分類或略過；勾選後按「確認」，才會寫入收支紀錄","每批代表一次快速記帳的解析結果，可逐筆修改分類或略過；勾選後按「確認」，才會寫入收支紀錄","目前使用文案；依情境判斷","app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:76"
-"介面文字／選項／動態片段","目前沒有待確認的解析結果","目前沒有待確認的解析結果","已調整：單行短提示省略句尾句號","app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:79"
-"介面文字／選項／動態片段","批","批","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:88"
-"介面文字／選項／動態片段","確認","確認","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:89"
-"介面文字／選項／動態片段","勾起來的批次裡還有沒分類的項目，確認會把那幾筆漏掉。點進去補上分類，或是把那一筆略過。","勾起來的批次裡還有沒分類的項目，確認會把那幾筆漏掉。點進去補上分類，或是把那一筆略過。","維持：多句說明保留標點","app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:97"
-"介面文字／選項／動態片段","選取「${d.inputSummary}」","選取「${d.inputSummary}」","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:110"
-"介面文字／選項／動態片段","待分類","待分類","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:134"
-"介面文字／選項／動態片段","刪除 ${chosen.length} 批","刪除 ${chosen.length} 批","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:150"
-"介面文字／選項／動態片段","刪除這一批","刪除這一批","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:150"
-"介面文字／選項／動態片段","將永久刪除選取的草稿批次。已入帳的紀錄會保留。","將永久刪除選取的草稿批次。已入帳的紀錄會保留。","維持：多句說明保留標點","app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:151"
-"介面文字／選項／動態片段","已刪除 ${chosen.length} 批","已刪除 ${chosen.length} 批","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:159"
-"介面文字／選項／動態片段","返回待確認清單","返回待確認清單","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/more/ai-drafts/[id]/ai-draft-detail-view.tsx:86"
-"介面文字／選項／動態片段","筆待補分類。點該筆選擇分類，或按「略過」。","筆待補分類。點該筆選擇分類，或按「略過」。","維持：多句說明保留標點","app/tools/expenses/(workspace)/more/ai-drafts/[id]/ai-draft-detail-view.tsx:101"
+"介面文字／選項／動態片段","已寫入 ${total} 筆","已寫入 ${total} 筆","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:73"
+"介面文字／選項／動態片段","每批代表一次快速記帳的解析結果，可逐筆修改分類或略過；勾選後按「確認」，才會寫入收支紀錄","每批代表一次快速記帳的解析結果，可逐筆修改分類或略過；勾選後按「確認」，才會寫入收支紀錄","目前使用文案；依情境判斷","app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:84
+app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:90"
+"介面文字／選項／動態片段","目前沒有待確認的解析結果","目前沒有待確認的解析結果","已調整：單行短提示省略句尾句號","app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:85"
+"介面文字／選項／動態片段","批","批","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:96"
+"介面文字／選項／動態片段","確認","確認","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:97"
+"介面文字／選項／動態片段","選取批次中有未分類項目，請先進入該批補上分類或略過，再確認入帳","選取批次中有未分類項目，請先進入該批補上分類或略過，再確認入帳","目前使用文案；依情境判斷","app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:106"
+"介面文字／選項／動態片段","選取「${d.inputSummary}」","選取「${d.inputSummary}」","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:123"
+"介面文字／選項／動態片段","待分類","待分類","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:147"
+"介面文字／選項／動態片段","刪除 ${chosen.length} 批","刪除 ${chosen.length} 批","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:167"
+"介面文字／選項／動態片段","刪除這一批","刪除這一批","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:167"
+"介面文字／選項／動態片段","將永久刪除選取的草稿批次。已入帳的紀錄會保留。","將永久刪除選取的草稿批次。已入帳的紀錄會保留。","維持：多句說明保留標點","app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:168"
+"介面文字／選項／動態片段","已刪除 ${chosen.length} 批","已刪除 ${chosen.length} 批","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:176"
+"介面文字／選項／動態片段","返回待確認清單","返回待確認清單","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/more/ai-drafts/[id]/ai-draft-detail-view.tsx:89"
 "介面文字／選項／動態片段","匯出","匯出","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/more/data/data-view.tsx:45"
 "介面文字／選項／動態片段","匯入","匯入","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/more/data/data-view.tsx:46"
 "介面文字／選項／動態片段","消費紀錄","收支紀錄","建議：縮短、使用者語言或統一術語（尚未套用）","app/tools/expenses/(workspace)/more/data/data-view.tsx:50

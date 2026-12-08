@@ -128,7 +128,7 @@ export const spacing = {
   page: "gap-4",
 } as const;
 
-/** 手帳頁共用色票與尺寸。紙張／貼紙的造型規則集中在 notebook.css，
+/** 手帳頁共用色票與尺寸。紙張幾何集中在 globals.css；貼紙與工具造型集中在 notebook.css，
  *  外殼一次注入這組 CSS 變數，設定、分類、資料頁一起使用。 */
 export const notebookTheme = {
   "--ex-bg": 'url("/expenses/setting-notebook-bg.png")',

@@ -7,7 +7,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { IconAvatar } from "@/components/expenses/icon-avatar";
 import { ICON_PATHS } from "@/components/expenses/icon-paths";
-import { ListCard } from "@/components/expenses/list-row";
+import { ListCard, ListItem, EmptyListCard } from "@/components/expenses/list-row";
+import { NotebookSheet } from "@/components/expenses/notebook";
 import { PageHeader } from "@/components/expenses/page-header";
 import { StickyToolbar } from "@/components/expenses/sticky-toolbar";
 import { SelectionBar, SelectionDot } from "@/components/expenses/selection-bar";
@@ -16,7 +17,7 @@ import { text } from "@/components/expenses/theme";
 import { useToast } from "@/components/expenses/toast";
 import { useBusy } from "@/components/expenses/busy";
 import { draftSummaryLine, pendingItems, unclassifiedItems, type AiDraftDTO } from "@/lib/expenses/ai-drafts";
-import { formatDate } from "@/lib/format";
+import { formatDateWithWeekday } from "@/lib/format";
 import { todayInTaipei } from "@/lib/expenses/date-filter";
 
 /** 「設定 › 待確認的解析結果」——先看有哪幾批，點進去處理其中一批。
@@ -38,6 +39,13 @@ export function AiDraftsView({ initialDrafts }: { initialDrafts: AiDraftDTO[] })
   const [deleteBatch, setDeleteBatch] = useState(false);
 
   const pendingDrafts = drafts.filter((d) => d.status === "pending" && pendingItems(d).length > 0);
+  const groups = new Map<string, AiDraftDTO[]>();
+  for (const draft of pendingDrafts) {
+    const date = todayInTaipei(new Date(draft.createdAt));
+    const group = groups.get(date) ?? [];
+    group.push(draft);
+    groups.set(date, group);
+  }
   const chosen = pendingDrafts.filter((d) => selected.has(d.id));
   // 勾起來的裡面只要有一批還有沒分類的項目就不給按：commit 只會寫「已經有分類」的那幾筆，
   // 卻會把整批標成 committed（見 ai-drafts.server.ts 的 closeAiDraft），沒分類的那幾筆就
@@ -71,15 +79,15 @@ export function AiDraftsView({ initialDrafts }: { initialDrafts: AiDraftDTO[] })
 
   return (
     <div className="flex flex-col gap-4">
-      {/* 標題不進釘住的區塊：底下那條工具列已經佔一列，標題再擠進去就要換行（這一頁的
-          標題有八個字，不像「最近刪除」那樣塞得下旁邊還有東西）。 */}
-      <PageHeader flush title="待確認的解析結果" help="每批代表一次快速記帳的解析結果，可逐筆修改分類或略過；勾選後按「確認」，才會寫入收支紀錄" />
-
       {pendingDrafts.length === 0 ? (
-        <p className={`px-1 ${text.faint}`}>目前沒有待確認的解析結果</p>
+        <>
+          <PageHeader flush title="待確認的解析結果" help="每批代表一次快速記帳的解析結果，可逐筆修改分類或略過；勾選後按「確認」，才會寫入收支紀錄" />
+          <NotebookSheet><EmptyListCard appearance="paper">目前沒有待確認的解析結果</EmptyListCard></NotebookSheet>
+        </>
       ) : (
         <>
-          <StickyToolbar>
+          <StickyToolbar appearance="notebook">
+            <PageHeader flush title="待確認的解析結果" help="每批代表一次快速記帳的解析結果，可逐筆修改分類或略過；勾選後按「確認」，才會寫入收支紀錄" />
             {/* 跟其他清單頁同一顆選取工具列：左邊全選＋已選幾批，右邊確認（淡紫膠囊）
                 跟刪除（紅字）。這一頁永遠處在選取狀態，所以沒有「選取」開關。 */}
             <SelectionBar
@@ -92,52 +100,61 @@ export function AiDraftsView({ initialDrafts }: { initialDrafts: AiDraftDTO[] })
             />
           </StickyToolbar>
 
-          {chosenHasUnclassified && (
-            <p className="rounded-2xl bg-[#FDF4E7] px-4 py-3 text-xs leading-relaxed text-[#9A7430]">
-              勾起來的批次裡還有沒分類的項目，確認會把那幾筆漏掉。點進去補上分類，或是把那一筆略過。
-            </p>
-          )}
+          <NotebookSheet>
+            {chosenHasUnclassified && (
+              <p className="rounded-2xl bg-[#FDF4E7] px-4 py-3 text-xs leading-relaxed text-[#9A7430]">
+                選取批次中有未分類項目，請先進入該批補上分類或略過，再確認入帳
+              </p>
+            )}
 
-          <ListCard>
-            {pendingDrafts.map((d) => (
-              <div key={d.id} className="flex w-full items-center gap-3 px-4 py-3.5 text-left">
-                {/* 勾選是為了批次確認／刪除用的，點列本身是進去處理那一批——兩個都是常用
-                    動作，所以勾選框另外給一個點擊區，不像最近刪除那樣整列都是勾選。 */}
-                <button
-                  type="button"
-                  role="checkbox"
-                  aria-checked={selected.has(d.id)}
-                  aria-label={`選取「${d.inputSummary}」`}
-                  onClick={() =>
-                    setSelected((set) => {
-                      const next = new Set(set);
-                      if (next.has(d.id)) next.delete(d.id);
-                      else next.add(d.id);
-                      return next;
-                    })
-                  }
-                  className="shrink-0"
-                >
-                  <SelectionDot selected={selected.has(d.id)} />
-                </button>
-                <Link href={`/tools/expenses/more/ai-drafts/${d.id}`} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-                  {/* 本來是 📄／💬 兩個 emoji 分 CSV 跟打字輸入，但使用者在這一頁要挑的是
-                      「哪一批還沒確認」，不是「它當初從哪裡來」——來源在點進去的詳情裡看得到。 */}
-                  <IconAvatar icon={ICON_PATHS.aiDraftItem} plain />
-                  <span className="min-w-0 flex-1">
-                    <span className={`block truncate ${text.body}`}>{d.inputSummary}</span>
-                    <span className={`block ${text.muted}`}>
-                      {formatDate(todayInTaipei(new Date(d.createdAt)))} · {draftSummaryLine(d)}
-                    </span>
-                  </span>
-                  {unclassifiedItems(d).length > 0 && (
-                    <span className="shrink-0 rounded-full bg-[#FDF4E7] px-2 py-0.5 text-xs font-bold text-[#9A7430]">待分類</span>
-                  )}
-                  <span className={text.faint}>›</span>
-                </Link>
-              </div>
-            ))}
-          </ListCard>
+            <div className="flex flex-col gap-4">
+              {[...groups.entries()].map(([date, dayDrafts]) => (
+                <div key={date}>
+                  <p className={"mb-1.5 px-1 " + text.muted}>{formatDateWithWeekday(date)}</p>
+                  <ListCard appearance="paper">
+                    {dayDrafts.map((d) => (
+                      <ListItem key={d.id} appearance="paper">
+                        {/* 勾選是為了批次確認／刪除用的，點列本身是進去處理那一批——兩個都是常用
+                            動作，所以勾選框另外給一個點擊區，不像最近刪除那樣整列都是勾選。 */}
+                        <button
+                          type="button"
+                          role="checkbox"
+                          aria-checked={selected.has(d.id)}
+                          aria-label={`選取「${d.inputSummary}」`}
+                          onClick={() =>
+                            setSelected((set) => {
+                              const next = new Set(set);
+                              if (next.has(d.id)) next.delete(d.id);
+                              else next.add(d.id);
+                              return next;
+                            })
+                          }
+                          className="shrink-0"
+                        >
+                          <SelectionDot selected={selected.has(d.id)} />
+                        </button>
+                        <Link href={`/tools/expenses/more/ai-drafts/${d.id}`} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+                          {/* 本來是 📄／💬 兩個 emoji 分 CSV 跟打字輸入，但使用者在這一頁要挑的是
+                              「哪一批還沒確認」，不是「它當初從哪裡來」——來源在點進去的詳情裡看得到。 */}
+                          <IconAvatar icon={ICON_PATHS.aiDraftItem} className="bg-cat-a-bg text-cat-a-fg" />
+                          <span className="min-w-0 flex-1">
+                            <span className={`block truncate ${text.rowTitle}`}>{d.inputSummary}</span>
+                            <span className="ex-notebook-row__description mt-1 text-xs font-normal">
+                              {draftSummaryLine(d)}
+                            </span>
+                          </span>
+                          {unclassifiedItems(d).length > 0 && (
+                            <span className="shrink-0 rounded-full bg-[#FDF4E7] px-2 py-0.5 text-xs font-bold text-[#9A7430]">待分類</span>
+                          )}
+                          <span aria-hidden className="ex-notebook-row__chevron text-2xl font-normal">›</span>
+                        </Link>
+                      </ListItem>
+                    ))}
+                  </ListCard>
+                </div>
+              ))}
+            </div>
+          </NotebookSheet>
         </>
       )}
 

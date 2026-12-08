@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import Link from "next/link";
+import { PaperSheet } from "./paper-sheet";
 
 /** hub 手帳頁的共用頁首與紙張結構，登入註冊、入口與後台皆沿用。 */
 export function NotebookHeader({ title, description }: { title: string; description?: ReactNode }) {
@@ -14,15 +15,7 @@ export function NotebookHeader({ title, description }: { title: string; descript
 }
 
 export function NotebookSheet({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return (
-    <div className={`hub-notebook-paper ${className}`}>
-      <span aria-hidden="true" className="hub-notebook-paper__top" />
-      <div className="hub-notebook-paper__body">{children}</div>
-      <span aria-hidden="true" className="hub-notebook-paper__bottom" />
-      <span aria-hidden="true" className="hub-notebook-paper__rings" />
-      <span aria-hidden="true" className="hub-notebook-paper__indexes"><i /><i /><i /></span>
-    </div>
-  );
+  return <PaperSheet className={`hub-notebook-paper ${className}`.trim()} classPrefix="hub-notebook-paper">{children}</PaperSheet>;
 }
 
 /** 入口頁、登入、註冊、管理後台、無權限畫面共用的一小套元件。

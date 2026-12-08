@@ -50,9 +50,9 @@ const pageNotes: Record<string, { structure: string; note: string }> = {
   goals: { structure: "PageHeader／StickyToolbar → NotebookSheet → ex-notebook-section → NotebookHeading + ListCard → ListItem → 目標進度內容", note: "分組容器已與固定收支規則一致；卡片內容是目標進度與綁定帳戶，適合保留專屬內容。" },
   recurring: { structure: "PageHeader／StickyToolbar → NotebookSheet → ex-notebook-section → NotebookHeading + Card → 嵌入 ListCard", note: "待確認清單使用 embedded + flush，列內容延伸滿版、無 hover 背景。規則卡與待確認共用標籤到內容的結構。" },
   data: { structure: "PageHeader → SegmentedControl（default）→ NotebookSheet → 資料種類切換 → NotebookSection → CardBody／DateField／原生選單／Button", note: "模式切換使用與報表相同的共用膠囊，位於紙張上方；主要按鈕與彈窗共用 Button；表單欄位共用 fieldInputClass；匯出與匯入是不同操作，不需要強行改成交易資料列。" },
-  trash: { structure: "PageHeader／StickyToolbar → ListCard → 手寫交易按鈕／ListRow + 還原／永久刪除", note: "清單外觀可共用；危險動作和還原確認保留語意與流程差異。" },
-  drafts: { structure: "PageHeader／StickyToolbar → SelectionBar → ListCard → 手寫批次按鈕 + IconAvatar", note: "批次解析結果的數量、狀態、確認能力與一般交易不同；可共用列容器和狀態槽位。" },
-  draftDetail: { structure: "PageHeader／BackLink → 頁面專用 AiDraftList → TransactionModal", note: "待確認項目需要校正資料；使用相同欄位和列容器，但不可視為已入帳交易。" },
+  trash: { structure: "StickyToolbar → PageHeader／SelectionBar → NotebookSheet → 日期分組 → ListCard／ListRow + 還原／永久刪除", note: "清單外觀可共用；危險動作和還原確認保留語意與流程差異。" },
+  drafts: { structure: "StickyToolbar → PageHeader／SelectionBar → NotebookSheet → 解析日期分組 → ListCard／ListItem + IconAvatar", note: "與最近刪除共用紙張、日期分組及固定工具列；批次勾選與進入詳情為獨立操作。" },
+  draftDetail: { structure: "StickyToolbar → PageHeader／BackLink → NotebookSheet → AiDraftList（記帳日期分組）→ TransactionModal", note: "AiDraftList與快速記帳共用紙張交易列，完整頁面依日期分組；略過與編輯是兄弟按鈕。" },
   pet: { structure: "養成場景 → PetSprite／養成操作 → 專用彈窗", note: "場景與動畫有不同用途，應保留專屬結構；一般按鈕、彈窗底層仍可共用。" },
 };
 

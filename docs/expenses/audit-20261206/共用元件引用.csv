@@ -376,6 +376,8 @@ app/tools/expenses/(workspace)/categories/categories-view.tsx
 app/tools/expenses/(workspace)/goals/goals-view.tsx
 components/expenses/ai/ai-settings-section.tsx
 app/tools/expenses/(workspace)/more/more-view.tsx
+app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx
+app/tools/expenses/(workspace)/more/ai-drafts/[id]/ai-draft-detail-view.tsx
 app/tools/expenses/(workspace)/more/data/data-view.tsx
 app/tools/expenses/(workspace)/more/trash/trash-view.tsx
 app/tools/expenses/(workspace)/recurring/recurring-view.tsx
@@ -600,6 +602,7 @@ app/tools/expenses/(workspace)/budgets/page.tsx
 app/tools/expenses/(workspace)/categories/page.tsx
 app/tools/expenses/(workspace)/goals/page.tsx
 app/tools/expenses/(workspace)/more/ai-drafts/page.tsx
+app/tools/expenses/(workspace)/more/ai-drafts/[id]/page.tsx
 app/tools/expenses/(workspace)/more/trash/page.tsx
 app/tools/expenses/(workspace)/recurring/page.tsx
 app/tools/expenses/(workspace)/reports/page.tsx
@@ -609,6 +612,7 @@ app/tools/expenses/(workspace)/budgets/budgets-view.tsx
 app/tools/expenses/(workspace)/categories/categories-view.tsx
 app/tools/expenses/(workspace)/goals/goals-view.tsx
 app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx
+app/tools/expenses/(workspace)/more/ai-drafts/[id]/ai-draft-detail-view.tsx
 app/tools/expenses/(workspace)/more/trash/trash-view.tsx
 app/tools/expenses/(workspace)/recurring/recurring-view.tsx
 app/tools/expenses/(workspace)/reports/reports-view.tsx

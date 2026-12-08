@@ -561,3 +561,10 @@ OptionChip統一使用softSelectedOption，與選擇年份的基準年一致：�
 帳戶編輯沿用Field／DateField；舊帳戶顯示沿用原本算法，新帳戶預設今天。AI記帳沿用SegmentedControl的modal外觀，顯示內建解析／AI解析（BYOK），原輸入與待確認清單共用；失敗訊息保留重試及手動切回內建入口，不自動替換結果。本輪未新增CSS檔或覆蓋既有字級／色票。
 
 匯出／匯入的長說明以section包覆標題與內文，區塊外層gap-4、內層gap-1分別控制；編號步驟使用ol／li，不設gap，避免全域彈窗間距同時拉開每段文字。
+
+解析批次清單與詳情比照最近刪除：StickyToolbar包住PageHeader及選取列，NotebookSheet內依日期分組，使用ListCard／ListItem paper資料列；空狀態也使用紙張外框。批次依台北解析日期分組，詳情依記帳日期分組。AiDraftList供頁面與快速記帳共用，完整頁面開啟groupByDate，彈窗保留列內日期；編輯與略過是兄弟按鈕。
+
+
+### 2026-12-09 共用紙張結構
+
+NotebookSheet改由中立的components/paper-sheet.tsx提供上、中、下、正圓孔洞及側標，原ex-notebook-sheet類別保留。幾何規則移至既有app/globals.css的notebook-paper*，notebook.css只映射工具素材變數；紙張內距px-6與gap-6保持。Hub登入、註冊、入口及後台沿用相同紙張切片與幾何，不互相引用工具色票。解析待確認清單及詳情都納入外殼手帳路徑，避免只有列表有主題變數、整張紙張卻沒有背景。

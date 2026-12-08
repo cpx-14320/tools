@@ -4,7 +4,9 @@ import { expenseFetch } from "@/lib/expenses/request";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { NotebookSheet } from "@/components/expenses/notebook";
 import { PageHeader } from "@/components/expenses/page-header";
+import { StickyToolbar } from "@/components/expenses/sticky-toolbar";
 import { BackLink } from "@/components/expenses/back-link";
 import { TransactionModal, type TransactionModalDraft } from "@/components/expenses/transaction-modal";
 import { AiDraftList } from "@/components/expenses/ai/ai-draft-list";
@@ -80,27 +82,34 @@ export function AiDraftDetailView({
     <div className="flex flex-col gap-4">
       {/* 這是第二層頁面，底部導覽的「設定」只回得到設定頁，回不到上一層的批次清單，
           所以標題列補一顆返回（跟帳戶明細頁同一顆 BackLink）。 */}
-      <PageHeader
-        flush
-        title="待確認"
-        actions={<BackLink href="/tools/expenses/more/ai-drafts" label="返回待確認清單" />}
-      />
+      <StickyToolbar appearance="notebook">
+        <PageHeader
+          flush
+          title="待確認"
+          actions={<BackLink href="/tools/expenses/more/ai-drafts" label="返回待確認清單" />}
+        />
+      </StickyToolbar>
 
       {/* 小標就是當初打進去的那句話——使用者認得的是自己寫的字，不是日期或模型名稱。 */}
-      <p className={text.sectionHeading}>「{draft.inputSummary}」</p>
+      <NotebookSheet>
+        <div className="flex flex-col gap-4">
+          <p className={`${text.muted} break-words`}>「{draft.inputSummary}」</p>
 
-      <AiDraftList
-        draft={draft}
-        categories={categories}
-        onEdit={setEditing}
-        onSkip={(item) => patchItem(item.key, { state: "skipped" })}
-      />
+          <AiDraftList
+            groupByDate
+            draft={draft}
+            categories={categories}
+            onEdit={setEditing}
+            onSkip={(item) => patchItem(item.key, { state: "skipped" })}
+          />
 
-      {unclassified.length > 0 && (
-        <p className="rounded-2xl bg-[#FDF4E7] px-4 py-3 text-xs leading-relaxed text-[#9A7430]">
-          有 {unclassified.length} 筆待補分類。點該筆選擇分類，或按「略過」。
-        </p>
-      )}
+          {unclassified.length > 0 && (
+            <p className="rounded-2xl bg-[#FDF4E7] px-4 py-3 text-xs leading-relaxed text-[#9A7430]">
+              有 {unclassified.length} 筆待補分類，請點該筆選擇分類或按「略過」
+            </p>
+          )}
+        </div>
+      </NotebookSheet>
 
       {/* 編輯用的是記帳本原本那個新增／編輯彈窗（跟 AI 記帳彈窗裡同一個），分類、
           名稱、日期、金額、帳戶全都能改，而且值已經帶好。 */}

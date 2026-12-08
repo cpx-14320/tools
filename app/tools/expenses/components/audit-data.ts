@@ -1,6 +1,6 @@
 // 元件及樣式盤點快照；展示元件本身仍直接引用正式共用元件。
 export const auditInfo = {
-  "date": "2026-12-07",
+  "date": "2026-12-09",
   "tailwind": "4.3.3",
   "scope": "notebook.css、theme.ts及16個記帳本頁面直接引用的元件；間距以根字級16px與一般畫面變數換算。"
 };
@@ -1857,7 +1857,7 @@ export const spacingAudit = [
     "value": "0 0 5px -9px",
     "resolved": "0 0 5px -9px",
     "classes": "mt-0 mr-0 mb-1.25 -ml-2.25",
-    "line": 28,
+    "line": 17,
     "media": ""
   },
   {
@@ -1866,7 +1866,7 @@ export const spacingAudit = [
     "value": "5px 0",
     "resolved": "5px 0",
     "classes": "py-1.25 px-0",
-    "line": 32,
+    "line": 21,
     "media": ""
   },
   {
@@ -1875,7 +1875,7 @@ export const spacingAudit = [
     "value": "0 0 8px",
     "resolved": "0 0 8px",
     "classes": "mt-0 mr-0 mb-2 ml-0",
-    "line": 37,
+    "line": 26,
     "media": ""
   },
   {
@@ -1884,7 +1884,7 @@ export const spacingAudit = [
     "value": "5px 12px",
     "resolved": "5px 12px",
     "classes": "py-1.25 px-3",
-    "line": 39,
+    "line": 28,
     "media": ""
   },
   {
@@ -1893,7 +1893,7 @@ export const spacingAudit = [
     "value": "0 0 8px",
     "resolved": "0 0 8px",
     "classes": "mt-0 mr-0 mb-2 ml-0",
-    "line": 42,
+    "line": 31,
     "media": ""
   },
   {
@@ -1902,7 +1902,7 @@ export const spacingAudit = [
     "value": "var(--ex-bookmark-padding-block) calc(var(--ex-bookmark-padding-inline) + var(--ex-bookmark-cut)) var(--ex-bookmark-padding-block) var(--ex-bookmark-padding-inline)",
     "resolved": "5px 22px 5px 12px",
     "classes": "pt-1.25 pr-5.5 pb-1.25 pl-3",
-    "line": 47,
+    "line": 36,
     "media": ""
   },
   {
@@ -1911,7 +1911,7 @@ export const spacingAudit = [
     "value": "var(--ex-nav-padding, 8px) var(--ex-nav-padding, 8px) calc(var(--ex-nav-padding, 8px) + env(safe-area-inset-bottom))",
     "resolved": "8px 8px calc(8px + env(safe-area-inset-bottom))",
     "classes": "pt-2 pr-2 pb-[calc(8px_+_env(safe-area-inset-bottom))] pl-2",
-    "line": 67,
+    "line": 56,
     "media": ""
   },
   {
@@ -1920,7 +1920,7 @@ export const spacingAudit = [
     "value": "0 0 0 -6px",
     "resolved": "0 0 0 -6px",
     "classes": "mt-0 mr-0 mb-0 -ml-1.5",
-    "line": 92,
+    "line": 81,
     "media": ""
   },
   {
@@ -1929,7 +1929,7 @@ export const spacingAudit = [
     "value": "5px",
     "resolved": "5px",
     "classes": "px-1.25",
-    "line": 103,
+    "line": 92,
     "media": ""
   },
   {
@@ -1938,7 +1938,7 @@ export const spacingAudit = [
     "value": "16px 12px",
     "resolved": "16px 12px",
     "classes": "py-4 px-3",
-    "line": 105,
+    "line": 94,
     "media": ""
   },
   {
@@ -1947,7 +1947,7 @@ export const spacingAudit = [
     "value": "calc(-1 * var(--ex-list-padding))",
     "resolved": "-12px",
     "classes": "-mx-3",
-    "line": 117,
+    "line": 106,
     "media": ""
   },
   {
@@ -1956,7 +1956,7 @@ export const spacingAudit = [
     "value": "calc(-4 * var(--spacing, .25rem))",
     "resolved": "-16px",
     "classes": "-mx-4",
-    "line": 119,
+    "line": 108,
     "media": ""
   },
   {
@@ -1965,7 +1965,7 @@ export const spacingAudit = [
     "value": "calc(4 * var(--spacing, .25rem))",
     "resolved": "16px",
     "classes": "px-4",
-    "line": 120,
+    "line": 109,
     "media": ""
   },
   {
@@ -1974,7 +1974,7 @@ export const spacingAudit = [
     "value": "0 var(--ex-list-padding) var(--ex-list-padding) calc(var(--ex-list-padding) + var(--ex-row-icon) / 2 - 1px)",
     "resolved": "0 12px 12px 31px",
     "classes": "mt-0 mr-3 mb-3 ml-7.75",
-    "line": 133,
+    "line": 122,
     "media": ""
   },
   {
@@ -1983,7 +1983,7 @@ export const spacingAudit = [
     "value": "0 -8px calc(-1 * var(--ex-header-paper-overlap))",
     "resolved": "0 -8px -24px",
     "classes": "mt-0 -mr-2 -mb-6 -ml-2",
-    "line": 163,
+    "line": 152,
     "media": ""
   },
   {
@@ -1992,7 +1992,7 @@ export const spacingAudit = [
     "value": "var(--ex-home-speech-offset)",
     "resolved": "24px",
     "classes": "mt-6",
-    "line": 164,
+    "line": 153,
     "media": ""
   },
   {
@@ -2001,7 +2001,7 @@ export const spacingAudit = [
     "value": "44px",
     "resolved": "44px",
     "classes": "依變數與狀態決定",
-    "line": 175,
+    "line": 164,
     "media": ""
   }
 ];
@@ -2409,7 +2409,7 @@ export const gapAudit = [
     "value": "6px",
     "resolved": "6px",
     "classes": "gap-1.5",
-    "line": 32,
+    "line": 21,
     "media": ""
   },
   {
@@ -2418,7 +2418,7 @@ export const gapAudit = [
     "value": "0",
     "resolved": "0",
     "classes": "gap-0",
-    "line": 68,
+    "line": 57,
     "media": ""
   },
   {
@@ -2427,7 +2427,7 @@ export const gapAudit = [
     "value": "8px",
     "resolved": "8px",
     "classes": "gap-2",
-    "line": 76,
+    "line": 65,
     "media": ""
   },
   {
@@ -2436,7 +2436,7 @@ export const gapAudit = [
     "value": "7px",
     "resolved": "7px",
     "classes": "gap-1.75",
-    "line": 89,
+    "line": 78,
     "media": ""
   },
   {
@@ -2445,7 +2445,7 @@ export const gapAudit = [
     "value": "8px",
     "resolved": "8px",
     "classes": "gap-2",
-    "line": 95,
+    "line": 84,
     "media": ""
   },
   {
@@ -2454,7 +2454,7 @@ export const gapAudit = [
     "value": "16px",
     "resolved": "16px",
     "classes": "gap-4",
-    "line": 101,
+    "line": 90,
     "media": ""
   },
   {
@@ -2463,7 +2463,7 @@ export const gapAudit = [
     "value": "var(--ex-section-gap)",
     "resolved": "16px",
     "classes": "gap-4",
-    "line": 104,
+    "line": 93,
     "media": ""
   },
   {
@@ -2472,7 +2472,7 @@ export const gapAudit = [
     "value": "10px",
     "resolved": "10px",
     "classes": "gap-2.5",
-    "line": 106,
+    "line": 95,
     "media": ""
   },
   {
@@ -2481,7 +2481,7 @@ export const gapAudit = [
     "value": "10px",
     "resolved": "10px",
     "classes": "gap-2.5",
-    "line": 109,
+    "line": 98,
     "media": ""
   },
   {
@@ -2490,7 +2490,7 @@ export const gapAudit = [
     "value": "var(--ex-list-padding)",
     "resolved": "12px",
     "classes": "gap-3",
-    "line": 129,
+    "line": 118,
     "media": ""
   },
   {
@@ -2499,7 +2499,7 @@ export const gapAudit = [
     "value": "8px",
     "resolved": "8px",
     "classes": "gap-2",
-    "line": 133,
+    "line": 122,
     "media": ""
   },
   {
@@ -2508,7 +2508,7 @@ export const gapAudit = [
     "value": "8px",
     "resolved": "8px",
     "classes": "gap-y-2",
-    "line": 147,
+    "line": 136,
     "media": ""
   },
   {
@@ -2517,7 +2517,7 @@ export const gapAudit = [
     "value": "12px",
     "resolved": "12px",
     "classes": "gap-3",
-    "line": 165,
+    "line": 154,
     "media": ""
   }
 ];
