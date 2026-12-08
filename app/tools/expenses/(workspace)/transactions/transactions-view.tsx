@@ -1,5 +1,7 @@
 "use client";
 
+import { FilterSummary } from "@/components/expenses/filter-summary";
+
 import { expenseFetch } from "@/lib/expenses/request";
 
 import { useState } from "react";
@@ -16,7 +18,7 @@ import { ListCard, ListItem } from "@/components/expenses/list-row";
 import { OptionGrid } from "@/components/expenses/option-grid";
 import { LineIconButton } from "@/components/expenses/line-icon-button";
 import { TransactionRowLabel } from "@/components/expenses/transaction-row-label";
-import { dangerText, statusPanel, panelShadow, text, spacing } from "@/components/expenses/theme";
+import { text, spacing } from "@/components/expenses/theme";
 import { DateFilterPicker } from "@/components/expenses/date-filter-picker";
 import { NotebookSheet } from "@/components/expenses/notebook";
 import { PageHeader } from "@/components/expenses/page-header";
@@ -29,7 +31,7 @@ import { FloatingAddButton } from "@/components/expenses/floating-add-button";
 import { AiEntryButton } from "@/components/expenses/ai/ai-entry-button";
 import { BreakdownToggle, TransactionBreakdown } from "@/components/expenses/transaction-breakdown";
 import { dateFilterRange, inDateRange } from "@/lib/expenses/date-filter";
-import { Modal, ModalFooter, fieldInputClass } from "@/components/expenses/modal";
+import { Modal, FilterModalFooter, fieldInputClass } from "@/components/expenses/modal";
 import {
   categoryById,
   categoryColorClass,
@@ -378,21 +380,13 @@ export function TransactionsView({
       />
 
       {/* 篩選條件有兩種（分類、金額區間），所以點了不會立刻關窗——要讓使用者兩個都設完
-          再按「套用」。「全部」是格子裡的第一格，跟其他分類長得一樣（跟新增交易彈窗的
+          按「完成」關閉；條件即時生效。「全部」是格子裡的第一格，跟其他分類長得一樣（跟新增交易彈窗的
           「＋新增」同一個位置、同一種形狀），不另外佔一整列。 */}
       <Modal
         open={filterOpen}
         onClose={() => setFilterOpen(false)}
         title="篩選"
-        footer={
-          <ModalFooter
-            onClose={() => setFilterOpen(false)}
-            onConfirm={() => setFilterOpen(false)}
-            // 清除條件是「把勾選的取消掉」，不是刪資料：走 secondary 而不是 onDelete，
-            // 才不會變成紅字、也不會跳「刪掉的東西會進最近刪除」那個二次確認。
-            secondary={filterCount > 0 ? { label: "清除條件", onClick: clearFilters } : undefined}
-          />
-        }
+        footer={<FilterModalFooter onClose={() => setFilterOpen(false)} hasFilters={filterCount > 0} onClear={clearFilters} />}
       >
         <div>
           <p className={`mb-2 ${text.label}`}>分類（可複選）</p>
@@ -532,17 +526,7 @@ export function TransactionsView({
 
           {/* 搜尋仍套用分類、金額與帳戶條件，摘要持續顯示避免隱藏生效條件。 */}
           {filterLabels.length > 0 && (
-            <div className={`flex flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2.5 ${statusPanel} ${panelShadow}`}>
-              <span className="shrink-0 text-xs text-[#9C94C4]">篩選中</span>
-              {/* 條件佔中間、可以換行；筆數跟「清除」釘在右邊——筆數接在條件後面的話會被
-                  讀成條件的一部分（「未指定帳戶 0 筆」看起來像在篩 0 筆的東西）。 */}
-              <span className={`min-w-0 flex-1 ${text.muted}`}>{filterLabels.join("・")}</span>
-              <span className={`shrink-0 tabular-nums ${text.muted}`}>{rows.length} 筆</span>
-              {/* 清除跟選取列的「刪除」「清除預算」是同一種動作，用同一顏色（dangerText）。 */}
-              <button type="button" onClick={clearFilters} className={`shrink-0 text-xs  ${dangerText}`}>
-                清除
-              </button>
-            </div>
+            <FilterSummary summary={filterLabels.join("・")} count={rows.length} onClear={clearFilters} />
           )}
 
           {isSearching ? (

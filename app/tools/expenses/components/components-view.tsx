@@ -1,5 +1,7 @@
 "use client";
 
+import { FilterSummary } from "@/components/expenses/filter-summary";
+
 import { ColorUsage } from "./color-usage";
 import { Suspense, useState, type ReactNode } from "react";
 import Link from "next/link";
@@ -28,7 +30,7 @@ import { PetSprite } from "@/components/expenses/pet-sprite";
 import { ExpensesMobileNav } from "@/components/expenses/expenses-mobile-nav";
 import { BusyProvider } from "@/components/expenses/busy";
 import { ToastProvider } from "@/components/expenses/toast";
-import { statusPanel, panelShadow, text } from "@/components/expenses/theme";
+import { text } from "@/components/expenses/theme";
 import { auditInfo, pageAudit, componentAudit, spacingAudit, fontAudit, typographyAudit, spacingMigrationAudit, gapAudit, gapScale, cssOverrideAudit } from "./audit-data";
 
 const food = "/expenses/expenses-category-food.png";
@@ -186,7 +188,7 @@ function Library() {
     <Block title="進度列與靠右分列" components={["ListProgressRow", "ListExpandIcon"]} note="同一 ListProgressRow；一般列沿用text.rowTitle（14px／500）；資產名稱使用text-sm font-normal text-[#4A3B7C]，stacked分列靠右。主列名稱與金額gap-1並靠右分列；主列點擊可收合／展開，箭頭共用ListExpandIcon；子帳戶與報表分類細項共用connected連線容器、12px文字及名稱左／餘額右的排列。"><ProgressSample /><div className="mt-4"><ProgressSample stacked /></div></Block>
     <Block title="欄位與選擇器" components={["Field","SelectField","DateField"]} note="正式 Field／SelectField／DateField，沿用 fieldInputClass；只修改展示資料。"><Card appearance="paper"><CardBody><FormSample /></CardBody></Card></Block>
     <Block title="下方導覽列" components={["ExpensesMobileNav"]} note="正式 ExpensesMobileNav；40px圖示，文字font-semibold，選中#665098、未選中#9C94C4；無上方圓角、無虛線。此對照路由沒有對應的選中項目，點入口會前往正式頁面。"><Card appearance="paper" className="mx-auto max-w-[430px]"><div className="relative h-24 transform-gpu overflow-hidden rounded-xl"><ExpensesMobileNav notebook /></div></Card><p className="mt-3 text-xs leading-6 text-[#82729E]">所有記帳本工作頁面共用，由ExpensesMobileShell引用；來源：components/expenses/expenses-mobile-nav.tsx。此元件不會列入頁面直接引用統計。</p></Block>
-    <Block title="清單空狀態與選取列" components={["EmptyListCard","SelectionBar","SelectionDot"]} note="正式EmptyListCard／SelectionBar／SelectionDot；勾選背景與邊框#6F5ED4、白色勾號。全選僅在本頁切換。"><EmptyListCard appearance="paper">沒有符合篩選條件的紀錄。</EmptyListCard><div className="mt-3 flex items-center gap-2 text-xs"><SelectionDot selected={false} /><span>未勾選</span><SelectionDot selected /><span>已勾選</span></div><div className="mt-4"><SelectionBar count={selected ? 2 : 0} total={2} onToggleAll={() => setSelected(!selected)} onDelete={() => setModal(true)} /></div><div className={`mt-4 flex flex-wrap items-center gap-2 px-4 py-2.5 text-xs ${statusPanel} ${panelShadow}`}><span className="text-[#9C94C4]">篩選中</span><span className="flex-1 text-[#9C94C4]">飲食</span><span>2 筆</span></div><p className="mt-2 text-xs text-[#82729E]">篩選摘要目前是共用樣式字串，尚非獨立元件。</p></Block>
+    <Block title="清單空狀態與選取列" components={["EmptyListCard","SelectionBar","SelectionDot"]} note="正式EmptyListCard／SelectionBar／SelectionDot；勾選背景與邊框#6F5ED4、白色勾號。全選僅在本頁切換。"><EmptyListCard appearance="paper">沒有符合篩選條件的紀錄。</EmptyListCard><div className="mt-3 flex items-center gap-2 text-xs"><SelectionDot selected={false} /><span>未勾選</span><SelectionDot selected /><span>已勾選</span></div><div className="mt-4"><SelectionBar count={selected ? 2 : 0} total={2} onToggleAll={() => setSelected(!selected)} onDelete={() => setModal(true)} /></div><div className="mt-4"><FilterSummary summary="飲食" count={2} onClear={() => setSelected(false)} /></div><p className="mt-2 text-xs text-[#82729E]">分類與明細共用FilterSummary，分類以分類數計算。</p></Block>
   </div><Block title="各頁共用元件引用表" note="以 16 個頁面 TSX 的直接 JSX 引用統計。未把元件內部再次引用展開；不能用引用數判斷完整 DOM 一致。"><div className="overflow-x-auto"><table className="w-full text-left text-xs leading-6"><thead><tr className="border-b border-[#D5C7ED]"><th className="p-2">共用元件</th><th className="p-2">使用頁面</th><th className="p-2">來源</th></tr></thead><tbody>{componentAudit.map(c => <tr key={c.name} className="border-b border-[#ECE4FA] align-top"><th className="p-2">{c.name}</th><td className="min-w-48 p-2">{c.pages.join("、")}</td><td className="p-2"><code className="break-all">{c.source}</code></td></tr>)}</tbody></table></div></Block><Modal open={modal} onClose={() => setModal(false)} title="共用彈窗展示" footer={<Button onClick={() => setModal(false)}>關閉展示</Button>}><p className="text-sm leading-6 text-[#82729E]">這是正式 Modal 元件；本頁操作僅使用展示資料。</p><SegmentedControl appearance="modal" className="self-start" value={value} onChange={setValue} options={["支出", "收入", "轉帳"].map(value => ({value, label: value}))} /></Modal></div>;
 }
 

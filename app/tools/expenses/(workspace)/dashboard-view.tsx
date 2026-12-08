@@ -486,7 +486,7 @@ export function DashboardView({
                       appearance="paper"
                     icon={goal.icon}
                       name={goal.name}
-                      amount={`${formatCurrency(goal.currentAmount)} / ${formatCurrency(goal.targetAmount)}`}
+                      amount={income.mask(`${formatCurrency(goal.currentAmount)} / ${formatCurrency(goal.targetAmount)}`)}
                       pct={pct}
                       pctLabel={achieved ? <span className="text-[#2FAE82]">已達成</span> : `${pct}%`}
                       // 顏色跟設定頁存錢目標卡同一套（ProgressBar 的 brand／positive 兩色）：

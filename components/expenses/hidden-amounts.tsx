@@ -24,11 +24,11 @@ const MaskedAmount = (
  *  `scope` 讓同一頁可以有好幾個互相獨立的開關（首頁的收入、支出各一顆眼睛，各自記各自
  *  的狀態）：只想遮薪水、不在意別人看到今天花了多少，這種情況比「全部一起遮」常見。
  *
- *  初始值一律是「不遮」、localStorage 等掛載後才讀：這頁在伺服器端也會先算繪一次，而
+ *  初始值一律先遮住、localStorage 等掛載後才讀：這頁在伺服器端也會先算繪一次，而
  *  伺服器沒有 localStorage，在 useState 的初始值裡讀會讓兩邊的 HTML 對不起來（hydration
  *  失敗）。同 date-filter-context.tsx 的處理。 */
 export function useHiddenAmounts(scope: string) {
-  const [hidden, setHidden] = useState(false);
+  const [hidden, setHidden] = useState(true);
   const storageKey = `${STORAGE_PREFIX}:${scope}`;
 
   useEffect(() => {
@@ -36,7 +36,7 @@ export function useHiddenAmounts(scope: string) {
       /* eslint-disable-next-line react-hooks/set-state-in-effect */
       setHidden(localStorage.getItem(storageKey) === "1");
     } catch {
-      /* 私密視窗等情況，忽略，用預設值 */
+      setHidden(false); // 無法讀取偏好時恢復一般顯示
     }
   }, [storageKey]);
 

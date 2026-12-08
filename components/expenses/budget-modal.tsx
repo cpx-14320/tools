@@ -89,7 +89,7 @@ export function BudgetModal({
 
       <p className={`${text.muted} leading-relaxed`}>
         從 <span className="font-bold text-[#4A3B7C]">{formatYearMonth(yearMonth)}</span> 起{mode === "none" ? "不編預算" : "每個月沿用這個金額"}，直到下一次設定
-        {mode === "none" && <span className="mt-1 block">先前月份的預算會保留；這與刪除設定不同</span>}
+        {mode === "none" && <span>，先前月份的預算會保留；這與刪除設定不同</span>}
       </p>
     </Modal>
   );

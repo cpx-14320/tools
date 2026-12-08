@@ -165,7 +165,7 @@ export function BudgetsView({ initialCategories, initialRules }: { initialCatego
           <SelectionBar
             count={selection.selectedIds.size}
             total={selection.total}
-            unit="個分類"
+            unit="項"
             actions={[{ label: "設定預算", onClick: () => setBatchOpen(true) }]}
             onToggleAll={selection.toggleAll}
             onDelete={() => setClearConfirm(true)}

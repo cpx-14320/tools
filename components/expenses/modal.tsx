@@ -280,3 +280,18 @@ export function ModalFooter({
     </>
   );
 }
+
+
+/** 篩選即時生效：完成只關閉彈窗，不提供暗示還原條件的取消按鈕。 */
+export function FilterModalFooter({ onClose, onClear, hasFilters }: {
+  onClose: () => void;
+  onClear: () => void;
+  hasFilters: boolean;
+}) {
+  return (
+    <div className="flex w-full items-center justify-between gap-2">
+      <Button variant="ghost" padding="none" onClick={onClear} disabled={!hasFilters}>清除條件</Button>
+      <Button variant="confirm" onClick={onClose}>完成</Button>
+    </div>
+  );
+}

@@ -261,11 +261,11 @@ export function NetTrendChart({
       </ChartScroller>
       <div className="mt-3 flex gap-3">
         <span className="flex items-center gap-1.5 text-[11px] text-[#4A3B7C]">
-          <span className="size-2 rounded-full" style={{ background: POSITIVE }} />
+          <span className="size-2 rounded-full" style={{ background: INCOME_SERIES }} />
           收入
         </span>
         <span className="flex items-center gap-1.5 text-[11px] text-[#4A3B7C]">
-          <span className="size-2 rounded-full" style={{ background: NEGATIVE }} />
+          <span className="size-2 rounded-full" style={{ background: EXPENSE_SERIES }} />
           支出
         </span>
       </div>

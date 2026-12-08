@@ -203,7 +203,7 @@ export function AiComposeModal({
         reset();
         onClose();
       }}
-      title="AI 記帳"
+      title="快速記帳"
       // 不吃滿版：這個彈窗的內容是「一個輸入框＋兩張輸入方式的卡」，撐到整個畫面高度的話
       // 底下會空一大片，而且解析完的待確認清單本來就有自己的捲動區，撐滿反而讓人分不出
       // 哪裡是可以捲的。半高（max-h-80%）會跟著內容長，短的時候就只有那麼高。
@@ -239,10 +239,8 @@ export function AiComposeModal({
     >
       {!draft && (
         <>
-          <SegmentedControl appearance="modal" className="self-start" value={parser} onChange={(mode) => { if (!busy) { setParser(mode); setError(null); } }} options={[{ value: "builtin", label: "內建解析" }, { value: "openai", label: "AI 解析（BYOK）" }]} />
-          <p className={`${text.muted} leading-relaxed`}>
-            {parser === "builtin" ? "不需 API Key，依金額與關鍵字整理收支，不產生 OpenAI 模型費用" : "使用自己的 OpenAI API Key。本次文字、分類與帳戶的名稱及識別碼會傳給 OpenAI，費用依模型與用量計算；結果仍需確認後才入帳。"}
-          </p>
+          <SegmentedControl appearance="modal" className="self-start" value={parser} onChange={(mode) => { if (!busy && !scanning) { if (mode === "openai" && speech.listening) speech.stop(); setParser(mode); setError(null); } }} options={[{ value: "builtin", label: "內建解析" }, { value: "openai", label: "AI解析" }]} />
+          {parser === "openai" && <p className={`${text.muted} leading-relaxed`}>使用自己的 OpenAI API Key。本次文字、分類與帳戶的名稱及識別碼會傳給 OpenAI，費用依模型與用量計算；結果仍需確認後才入帳。</p>}
           {/* 輸入框裡不再疊一顆麥克風：語音有自己的一塊（見下面），跟掃發票並排成兩種
               「不用自己打字」的入口。塞在輸入框角落的圖示按鈕既要佔走打字的位置
               （本來得留 pr-14），也看不出它跟掃發票是同一類的東西。 */}
@@ -257,13 +255,14 @@ export function AiComposeModal({
 
           {/* 掃發票：走統一發票上的 QR code，不是對照片做文字辨識——QR 裡本來就有金額跟
               日期，是讀出來的不是認出來的，而且整段解碼都在瀏覽器裡跑完，照片不會上傳。 */}
+          {parser === "builtin" && (<>
           <div className="flex flex-col gap-1.5 rounded-2xl border border-[#ECE4FA] bg-[#FBF9FE] px-4 py-3">
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center justify-between gap-4">
               <span className="min-w-0">
                 <span className={`block font-medium ${text.body}`}>掃統一發票</span>
                 <span className={`block ${text.muted}`}>直接從發票 QR code 讀取金額與日期，不使用 AI 解析</span>
               </span>
-              <Button variant="ghost" className="shrink-0 whitespace-nowrap" disabled={busy || scanning} onClick={() => fileRef.current?.click()}>
+              <Button variant="ghost" padding="none" className="shrink-0 whitespace-nowrap" disabled={busy || scanning} onClick={() => fileRef.current?.click()}>
                 {scanning ? "讀取中…" : "選照片"}
               </Button>
             </div>
@@ -282,13 +281,14 @@ export function AiComposeModal({
               }}
             />
           </div>
+          </>)}
 
           {/* 語音輸入：跟掃發票同一種卡片——兩個都是「不用自己打字」的輸入方式，長得一樣
               才看得出是同一類。瀏覽器不支援語音辨識時整塊不顯示（見 useSpeechInput），
               留一顆按了沒反應的按鈕比沒有更糟。 */}
-          {speech.supported && (
+          {parser === "builtin" && speech.supported && (
             <div className="flex flex-col gap-1.5 rounded-2xl border border-[#ECE4FA] bg-[#FBF9FE] px-4 py-3">
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center justify-between gap-4">
                 <span className="min-w-0">
                   <span className={`block font-medium ${text.body}`}>語音輸入</span>
                   <span className={`block ${text.muted}`}>
@@ -299,8 +299,9 @@ export function AiComposeModal({
                 </span>
                 <Button
                   variant="ghost"
+                  padding="none"
                   // 收音中換成紅字：麥克風開著是會讓人介意的狀態，要一眼看得出來。
-                  className={speech.listening ? "text-[#D1517E] hover:text-[#D1517E]" : ""}
+                  className={`shrink-0 whitespace-nowrap ${speech.listening ? "text-[#D1517E] hover:text-[#D1517E]" : ""}`}
                   onClick={speech.listening ? speech.stop : speech.start}
                 >
                   {speech.listening ? "停止收音" : "開麥"}
@@ -310,12 +311,12 @@ export function AiComposeModal({
           )}
 
           <p className={`${text.faint} leading-relaxed`}>
-            最多 20 筆、4000 字。內建解析請用逗號或換行分筆，可用「昨天」或「前天」；未填日期使用今天。請確認解析出的分類。
+            {parser === "builtin" ? "最多20筆、4000字，請用逗號或換行分筆。可用「昨天」或「前天」；未填日期使用今天。請確認解析出的分類。" : "最多20筆、4000字，請確認解析出的日期、金額、分類與帳戶後再入帳。"}
           </p>
           {/* 內建解析不需要金鑰；只在使用者選擇BYOK時使用已設定的金鑰。 */}
-          <button type="button" onClick={onOpenKeyModal} className="self-start text-xs text-[#9C94C4] underline underline-offset-2">
-            {hasKey ? "前往設定 API Key" : "使用 AI 解析：前往設定 API Key"}
-          </button>
+          {parser === "openai" && <button type="button" onClick={onOpenKeyModal} className="self-start text-xs text-[#9C94C4] underline underline-offset-2">
+            前往設定 API Key
+          </button>}
         </>
       )}
 

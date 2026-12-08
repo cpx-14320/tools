@@ -18,7 +18,7 @@ import { occurrencesUpTo, type RecurrenceFrequencyUnit, type RecurringTransfer }
 import type { AccountDTO } from "@/lib/expenses/accounts";
 import type { AccountTypeDTO } from "@/lib/expenses/account-types";
 import type { SavingsGoalDTO } from "@/lib/expenses/goals";
-import { InlineIcon } from "./icon-avatar";
+
 
 /** 這條規則記的是收支還是轉帳。轉帳不是支出也不是收入（錢只是從一個戶頭搬到另一個），
  *  所以它沒有分類，換成「從哪個帳戶、到哪個帳戶、手續費多少」。 */
@@ -248,7 +248,7 @@ export function RecurringRuleModal({
             onFocus={() => setAmountTarget("amount")}
             placeholder=""
           />
-          <AmountField label="手續費" value={feeNum} active={amountTarget === "fee"} onFocus={() => setAmountTarget("fee")} placeholder="沒有就留空" />
+          <AmountField placeholder="" label="手續費" value={feeNum} active={amountTarget === "fee"} onFocus={() => setAmountTarget("fee")} />
           <p className={`-mt-1 ${text.faint}`}>
             每一期入帳時會記成一筆轉帳，不算進支出或收入統計。有填手續費的話會另外記一筆掛在「手續費」分類的支出，從轉出帳戶扣——那是真的花掉的錢。
           </p>
@@ -305,17 +305,13 @@ export function RecurringRuleModal({
 
       {kind === "收入" && goals.length > 0 && (
         <Field label="確認入帳時增加目標已存金額（選填）">
-          {/* 這幾顆本來是手刻的，跟「項目」那一排長一樣卻各寫一份；換成共用的 OptionChip。
-              目標的 icon 存的是圖片路徑（例如 /expenses/expenses-category-travel.png），
-              本來直接 `{g.icon} {g.name}` 印出來，畫面上就是一整串路徑文字接著名稱。
-              改用 InlineIcon：是路徑就畫成圖，是 emoji 就原樣輸出。 */}
+          {/* 目標文字沿用共用選項，不顯示圖示。 */}
           <div className="flex flex-wrap gap-2">
             <OptionChip active={!linkedGoalId} onClick={() => setLinkedGoalId("")}>
               不連動目標
             </OptionChip>
             {goals.map((g) => (
               <OptionChip key={g.id} active={linkedGoalId === g.id} onClick={() => setLinkedGoalId(g.id)}>
-                <InlineIcon icon={g.icon} />
                 {g.name}
               </OptionChip>
             ))}

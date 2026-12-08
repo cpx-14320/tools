@@ -277,14 +277,12 @@ components/expenses/list-progress-row.tsx
 components/expenses/kpi-card.tsx
 app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx
 components/expenses/budget-batch-modal.tsx
-components/expenses/goal-modal.tsx
 app/tools/expenses/(workspace)/goals/goals-view.tsx
 components/expenses/ai/ai-settings-section.tsx
 app/tools/expenses/(workspace)/more/more-view.tsx
 app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx
 components/expenses/pet-shop.tsx
 components/expenses/pet-buy-result-modal.tsx
-components/expenses/recurring-rule-modal.tsx
 app/tools/expenses/(workspace)/recurring/recurring-view.tsx","已跨頁共用"
 "components/expenses/list-row.tsx","app/tools/expenses/(workspace)/page.tsx
 app/tools/expenses/(workspace)/account-types/page.tsx
@@ -409,6 +407,7 @@ components/expenses/transaction-modal.tsx
 components/expenses/transfer-modal.tsx
 app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx
 components/expenses/category-modal.tsx
+components/expenses/goal-modal.tsx
 components/expenses/recurring-rule-modal.tsx","已跨頁共用"
 "components/expenses/date-field.tsx","app/tools/expenses/(workspace)/page.tsx
 app/tools/expenses/(workspace)/assets/page.tsx
@@ -662,6 +661,9 @@ app/tools/expenses/(workspace)/transactions/page.tsx","app/tools/expenses/(works
 app/tools/expenses/(workspace)/transactions/transactions-view.tsx","已跨頁共用"
 "components/expenses/budget-modal.tsx","app/tools/expenses/(workspace)/budgets/page.tsx","app/tools/expenses/(workspace)/budgets/budgets-view.tsx","功能專屬元件，避免硬併"
 "components/expenses/budget-batch-modal.tsx","app/tools/expenses/(workspace)/budgets/page.tsx","app/tools/expenses/(workspace)/budgets/budgets-view.tsx","功能專屬元件，避免硬併"
+"components/expenses/filter-summary.tsx","app/tools/expenses/(workspace)/categories/page.tsx
+app/tools/expenses/(workspace)/transactions/page.tsx","app/tools/expenses/(workspace)/categories/categories-view.tsx
+app/tools/expenses/(workspace)/transactions/transactions-view.tsx","已跨頁共用"
 "components/expenses/category-modal.tsx","app/tools/expenses/(workspace)/categories/page.tsx","app/tools/expenses/(workspace)/categories/categories-view.tsx","功能專屬元件，避免硬併"
 "components/expenses/progress-bar.tsx","app/tools/expenses/(workspace)/goals/page.tsx
 app/tools/expenses/(workspace)/recurring/page.tsx","app/tools/expenses/(workspace)/goals/goals-view.tsx

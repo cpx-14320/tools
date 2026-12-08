@@ -328,7 +328,7 @@ export function RecurringView({
       <ConfirmModal
         open={deleteConfirm !== null}
         title="確定要刪除固定收支嗎？"
-        message="將永久刪除所選規則。之後不再產生待確認項目，已入帳紀錄會保留。"
+        message="將永久刪除所選規則，不再產生待確認項目；已入帳紀錄會保留"
         onConfirm={handleConfirmedDelete}
         onClose={() => setDeleteConfirm(null)}
       />

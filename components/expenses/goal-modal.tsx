@@ -7,10 +7,10 @@ import { AmountField, AmountKeypad, evaluateExpr } from "./amount-keypad";
 import { AccountPickerModal } from "./account-picker-modal";
 import { GoalIconPicker, DEFAULT_PICKER_ICON } from "./category-field-pickers";
 import { SegmentedControl } from "./button";
-import { PickerIcon } from "./icon-avatar";
+import { SelectField } from "./select-field";
 import { text } from "./theme";
 import type { AccountDTO } from "@/lib/expenses/accounts";
-import { accountTypeById, type AccountTypeDTO } from "@/lib/expenses/account-types";
+import { type AccountTypeDTO } from "@/lib/expenses/account-types";
 
 export interface GoalModalDraft {
   name: string;
@@ -125,15 +125,14 @@ export function GoalModal({
           <input value={name} onChange={(e) => setName(e.target.value)} className={fieldInputClass} />
         </Field>
         <GoalIconPicker value={icon} onChange={setIcon} required />
-        {/* placeholder 留空：欄位本來就標著「目標金額」，再寫一次「點這裡用下方鍵盤輸入」
-            只是把同一件事說兩遍。 */}
+        {/* 金額尚未輸入時與目前存款欄位一致顯示NT$ 0。 */}
         <AmountField
           label="目標金額"
           required
           value={targetAmountNum}
           active={bound || target === "target"}
           onFocus={() => setTarget("target")}
-          placeholder=""
+          placeholder="NT$ 0"
         />
 
         <Field label="進度如何計算" required>
@@ -155,16 +154,7 @@ export function GoalModal({
         {bound ? (
           <>
             <Field label="綁定的帳戶" required>
-              <button type="button" onClick={() => setPickerOpen(true)} className={`${fieldInputClass} flex items-center gap-2 text-left`}>
-                {account ? (
-                  <>
-                    <PickerIcon icon={accountTypeById(accountTypes, account.accountTypeId)?.icon ?? ""} />
-                    <span>{account.name}</span>
-                  </>
-                ) : (
-                  <span className={text.faint}>選一個帳戶</span>
-                )}
-              </button>
+              <SelectField value={account?.name} placeholder="選一個帳戶" onClick={() => setPickerOpen(true)} />
             </Field>
             <p className={`-mt-1 ${text.faint}`}>
               以所選帳戶的餘額計算進度。多個目標綁定同一帳戶時，各自使用相同餘額。
@@ -192,10 +182,10 @@ export function GoalModal({
             ——「可不填」三個字統一收到下面那行說明。 */}
         <div className="grid grid-cols-2 gap-3">
           <Field label="開始日期">
-            <DateField value={startDate} onChange={setStartDate} placeholder="不設定" />
+            <DateField clearable value={startDate} onChange={setStartDate} placeholder="不設定" />
           </Field>
           <Field label="目標日期">
-            <DateField value={targetDate} onChange={setTargetDate} placeholder="不設期限" />
+            <DateField clearable value={targetDate} onChange={setTargetDate} placeholder="不設期限" />
           </Field>
         </div>
         <p className={`-mt-1 ${text.faint}`}>兩欄皆可留空。目標日期會用來估算每週所需存款。</p>

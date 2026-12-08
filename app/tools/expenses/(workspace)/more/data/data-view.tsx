@@ -149,13 +149,13 @@ export function DataView({
 
             <p className={text.sectionHeading}>重複匯入會怎樣</p>
             <p className={`${text.muted} leading-relaxed`}>
-              <span className="font-bold text-[#4A3B7C]">消費紀錄</span>：日期、分類、金額、備註、明細、帳戶全都一樣的會被當成已經有了，自動略過，所以同一份檔案重匯兩次不會變成兩筆。
+              <span className="text-[#9C94C4]">消費紀錄</span>：日期、分類、金額、備註、明細、帳戶全都一樣的會被當成已經有了，自動略過，所以同一份檔案重匯兩次不會變成兩筆。
             </p>
             <p className={`${text.muted} leading-relaxed`}>
-              <span className="font-bold text-[#4A3B7C]">收支分類</span>：同名的分類會跳過不建。
+              <span className="text-[#9C94C4]">收支分類</span>：同名分類會略過
             </p>
             <p className={`${text.muted} leading-relaxed`}>
-              <span className="font-bold text-[#4A3B7C]">預算設定</span>：同一個「分類＋生效月份」是覆蓋舊的，不會變成兩筆。
+              <span className="text-[#9C94C4]">預算設定</span>：相同分類與生效月份會更新原設定，不會重複新增
             </p>
 
             <p className={`${text.faint} leading-relaxed`}>
@@ -272,19 +272,19 @@ function ExportPanel({
                   {rangeStart} ～ {rangeEnd}
                 </p>
                 <p className="mt-1 text-sm text-[#4A3B7C]">
-                  共 <span className="font-bold tabular-nums">{rows.length}</span> 筆，合計{" "}
-                  <span className="font-bold tabular-nums">{formatCurrency(total)}</span>
+                  共 <span className="font-medium tabular-nums">{rows.length}</span> 筆，合計{" "}
+                  <span className="font-medium tabular-nums">{formatCurrency(total)}</span>
                 </p>
               </>
             )}
             {kind === "categories" && (
               <p className="text-sm text-[#4A3B7C]">
-                共 <span className="font-bold tabular-nums">{categories.length}</span> 個分類（含子項目）
+                共 <span className="font-medium tabular-nums">{categories.length}</span> 個分類（含子項目）
               </p>
             )}
             {kind === "budgets" && (
               <p className="text-sm text-[#4A3B7C]">
-                共 <span className="font-bold tabular-nums">{budgetRules.length}</span> 筆預算調整紀錄
+                共 <span className="font-medium tabular-nums">{budgetRules.length}</span> 筆預算調整紀錄
               </p>
             )}
             <p className={`mt-1 ${text.faint}`}>{FIELD_HINT[kind]}</p>
@@ -478,16 +478,16 @@ function ImportPanel({
             <p className={`truncate ${text.body}`}>{fileName}</p>
             <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
               <p className="text-[#4A3B7C]">
-                可匯入 <span className="font-bold text-[#2FAE82]">{validCount}</span> {unitLabel}
+                可匯入 <span className="font-medium text-[#2FAE82]">{validCount}</span> {unitLabel}
               </p>
               {skipped.length > 0 && (
                 <p className="text-[#4A3B7C]">
-                  已經有了 <span className="font-bold text-[#9C94C4]">{skipped.length}</span> 列
+                  已經有了 <span className="font-medium text-[#9C94C4]">{skipped.length}</span> 列
                 </p>
               )}
               {problems.length > 0 && (
                 <p className="text-[#4A3B7C]">
-                  有問題 <span className="font-bold text-[#D1517E]">{problems.length}</span> 列
+                  有問題 <span className="font-medium text-[#D1517E]">{problems.length}</span> 列
                 </p>
               )}
             </div>
@@ -497,7 +497,7 @@ function ImportPanel({
         {problems.length > 0 && (
           <Card appearance="notebook">
             <CardBody>
-              <p className="text-sm font-bold text-[#D1517E]">以下列無法匯入。請依各列提示修正檔案後重試。</p>
+              <p className="text-sm font-medium text-[#D1517E]">以下資料列無法匯入，請依提示修正檔案後重試</p>
               <ul className="mt-2 flex flex-col divide-y divide-[#F2EEFA]">
                 {problems.map((r) => (
                   <li key={r.row} className="py-2 text-sm text-[#4A3B7C]">
@@ -557,7 +557,7 @@ function ImportPanel({
       {/* items-start＋靠左：這張卡是「準備要做一件事」的說明，不是成果頁。置中又配
           一顆大圖示會讓它看起來像空狀態插圖，而且說明文字一置中就很難掃讀。 */}
       <CardBody className="flex flex-col items-start gap-4">
-        <ol className="ex-notebook-import-hints pl-4.5 text-xs [&>li::marker]:font-bold">
+        <ol className="flex list-decimal flex-col pl-4.5 text-xs font-normal text-[#9C94C4] leading-relaxed">
             {FORMAT_HINT[kind].map((line) => (
               <li key={line}>{line}</li>
             ))}
@@ -566,7 +566,7 @@ function ImportPanel({
           <Button pressEffect={false} variant="confirm" onClick={() => fileRef.current?.click()}>選擇檔案</Button>
           {/* 還沒有任何資料時，先下載範本在試算表裡排好再匯入，比在手機上一個一個
               點彈窗建立快得多；範本裡的範例列可以直接改成自己的資料。 */}
-          <button type="button" onClick={handleDownloadTemplate} className="text-xs font-bold text-[#9C94C4] hover:underline">
+          <button type="button" onClick={handleDownloadTemplate} className="text-xs font-medium text-[#9C94C4] hover:underline">
             下載範本 CSV
           </button>
         </div>

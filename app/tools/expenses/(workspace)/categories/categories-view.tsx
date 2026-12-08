@@ -1,5 +1,7 @@
 "use client";
 
+import { FilterSummary } from "@/components/expenses/filter-summary";
+
 import { createExpenseBatch, expenseFetch, expenseEvent } from "@/lib/expenses/request";
 
 import { useEffect, useRef, useState } from "react";
@@ -13,7 +15,7 @@ import { CategoryModal, type CategoryModalDraft } from "@/components/expenses/ca
 import { CategoryBatchModal, type CategoryBatchItem } from "@/components/expenses/category-batch-modal";
 import { AccountPickerModal } from "@/components/expenses/account-picker-modal";
 import { LineIconButton } from "@/components/expenses/line-icon-button";
-import { Modal, ModalFooter } from "@/components/expenses/modal";
+import { Modal, FilterModalFooter } from "@/components/expenses/modal";
 import { ConfirmModal } from "@/components/expenses/confirm-modal";
 import { useBusy } from "@/components/expenses/busy";
 import { TRASH_RESTORE_NOTE } from "@/lib/expenses/trash";
@@ -434,17 +436,12 @@ export function CategoriesView({
       {/* 兩件事分開講：子分類會跟著一起消失、既有紀錄會被改掛到「未分類」。
           兩種情況可能同時發生，所以訊息是組出來的，不是二選一。 */}
       {/* 篩選：帳戶清單 ＋「只看未指定」。點了不立刻關窗——跟明細頁的篩選一樣，
-          要讓使用者設完再按套用。 */}
+          條件即時生效，完成只關閉彈窗。 */}
       <Modal
         open={filterOpen}
         onClose={() => setFilterOpen(false)}
         title="篩選"
-        footer={
-          // 不放「清除條件」：這裡只有兩個互斥的開關，再點一次那顆亮著的就關掉了，
-          // 多一顆清除鍵等於同一件事提供兩個入口。（明細頁有分類多選＋金額區間，一個一個
-          // 關很煩，那裡才需要。）
-          <ModalFooter onClose={() => setFilterOpen(false)} onConfirm={() => setFilterOpen(false)} />
-        }
+        footer={<FilterModalFooter onClose={() => setFilterOpen(false)} hasFilters={filterCount > 0} onClear={() => { setAccountFilter(""); setUnassignedOnly(false); }} />}
       >
         <div>
           {/* 沒設預設帳戶的分類，記帳時不會自動帶帳戶。沒有這個開關的話，要找出「哪幾個
@@ -592,6 +589,7 @@ export function CategoriesView({
       )}
       </StickyToolbar>
 
+      {filterCount > 0 && <FilterSummary summary={unassignedOnly ? "未指定預設帳戶的分類" : (accounts.find(a => a.id === accountFilter)?.name ?? "指定帳戶")} count={parents.length} unit="個分類" onClear={() => { setAccountFilter(""); setUnassignedOnly(false); }} />}
       <NotebookSheet>
         {parents.length === 0 ? (
           // 篩掉之後變空的，要講清楚是「被篩掉」不是「沒有分類」——不然使用者會以為
@@ -604,7 +602,7 @@ export function CategoriesView({
             {parents.map((c) => {
               const subs = subCategoriesOf(categories, c.id);
               const sortableIndex = sortable.indexOf(c);
-              const expanded = sorting || selection.selecting || expandedIds.has(c.id);
+              const expanded = sorting || (!selection.selecting && expandedIds.has(c.id));
               return (
                 // 排序／選取模式下系統分類整張淡掉：它們位置固定、也刪不掉，淡化是讓人
                 // 一眼看出「這張不用管」，而不是讓他去找為什麼那一列沒有箭頭／沒有勾選圈。
