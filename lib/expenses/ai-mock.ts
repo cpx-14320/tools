@@ -1,15 +1,9 @@
 import { categoryPath, topLevelCategories, subCategoriesOf, type CategoryDTO, type CategoryKind } from "./categories";
+import { isValidISODate } from "./csv";
 import { matchKeywordCategories } from "./ai-keywords";
 import type { AiDraftItemDTO } from "./ai-drafts";
 
-/** 還沒有 API 金鑰時用的「假解析」。
- *
- *  它刻意**真的去讀使用者打的句子**（切句、抓數字、用名稱關鍵字配分類），而不是回一組
- *  寫死的假資料：要驗收的是 UI 跟操作流程，而操作流程最重要的部分就是「打什麼會得到
- *  什麼、判錯了怎麼改」。回固定資料的話，使用者打什麼都一樣，等於什麼都沒測到。
- *
- *  配不到分類時回 `categoryId: null`——那是真實模型也會發生、而且一定要處理好的狀況
- *  （待確認區要擋住寫入、逼使用者自己補），用假資料時更要刻意製造出來。 */
+/** 內建規則解析：只供使用者選擇內建時呼叫，不影響BYOK結果；有歧義時保留待確認。 */
 
 /** 可以記帳的分類（葉節點）：沒有子分類的大分類 ＋ 所有子分類。
  *
@@ -46,8 +40,13 @@ function splitFragments(text: string): string[] {
  *  去刪的話，「7-11 買東西 50」會把 7 跟 11 一起刪掉，剩下一句「- 買東西」。 */
 function extractAmount(fragment: string): { amount: number; start: number; end: number } | null {
   // 全形數字也收（手機輸入法很容易打出「５０」），逗號分隔的千分位算同一個數字。
-  const matches = [...fragment.matchAll(/[0-9０-９][0-9０-９,，]*(?![0-9０-９,，a-zａ-ｚ])/gi)];
+  const normalized = fragment.normalize("NFKC");
+  if (["711", "55688"].includes(normalized.trim())) return null;
+  const ignored = [...normalized.matchAll(/7[- ]11|7-eleven|50嵐|85度c|iphone\s*\d+|\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d+(?:個|杯|份|張|罐|包|件|瓶|顆|筆|次|天|月|年)/gi)];
+  const matches = [...normalized.matchAll(/\d+(?:,\d{3})*(?:\.\d{1,2})?(?![\da-z])/gi)];
   for (const match of matches.reverse()) {
+    if (ignored.some(range => match.index >= range.index && match.index < range.index + range[0].length)) continue;
+    if (match[0] === "55688" && !/元|塊|金額|薪|收入|支出|費用|付款|總計/.test(fragment)) continue;
     const amount = Number(match[0].normalize("NFKC").replace(/[,，]/g, ""));
     if (Number.isFinite(amount) && amount > 0) {
       return { amount, start: match.index, end: match.index + match[0].length };
@@ -66,7 +65,10 @@ function shiftDays(todayISO: string, days: number): string {
 /** 從句子裡認日期。只認最常用的幾個相對說法——假解析不需要做到真模型那麼完整，
  *  但「昨天」這種一定要會，不然使用者第一次試就覺得它很笨。 */
 function extractDate(fragment: string, todayISO: string): string {
-  if (/前天/.test(fragment)) return shiftDays(todayISO, 2);
+  const explicit = /(\d{4})[-/](\d{1,2})[-/](\d{1,2})/.exec(fragment);
+  if (explicit) { const date = `${explicit[1]}-${explicit[2].padStart(2,"0")}-${explicit[3].padStart(2,"0")}`; if (isValidISODate(date)) return date; }
+  if (/大前天/.test(fragment)) return shiftDays(todayISO, 3);
+  if (/前天|前日/.test(fragment)) return shiftDays(todayISO, 2);
   if (/昨天|昨日/.test(fragment)) return shiftDays(todayISO, 1);
   return todayISO;
 }
@@ -218,7 +220,7 @@ export const AI_MAX_ITEMS = 20;
 function noteFromFragment(fragment: string, money: { start: number; end: number }, category: CategoryDTO | null): string {
   // 金額後面那個「元」「塊」也一起拿掉，不然會剩一個孤零零的量詞。
   let note = `${fragment.slice(0, money.start)}${fragment.slice(money.end).replace(/^\s*(元|塊錢|塊)/, "")}`;
-  note = note.replace(/前天|昨天|昨日|今天|今日/g, "");
+  note = note.replace(/大前天|前天|前日|昨天|昨日|今天|今日/g, "");
   if (category) {
     for (const { pattern, sub } of MEAL_BY_TIME) {
       if (sub !== category.name) continue;
@@ -232,12 +234,15 @@ function noteFromFragment(fragment: string, money: { start: number; end: number 
 export function mockParse(text: string, categories: CategoryDTO[], todayISO: string): AiDraftItemDTO[] {
   // 支出跟收入一起找。收支方向由「配到哪個分類」決定，不是另外問一次——多問一次就多
   // 一個會答錯的地方，而且使用者會先被迫自己做一次分類判斷，那正是 AI 該做的事。
-  const leaves = leafCategories(categories);
   const items: AiDraftItemDTO[] = [];
-  for (const fragment of splitFragments(text)) {
+  for (const fragment of splitFragments(text.normalize("NFKC"))) {
     const money = extractAmount(fragment);
     if (!money) continue; // 沒有金額就不是一筆帳
-    const guess = guessCategory(fragment, leaves, categories);
+    const uncertain = /退款|退貨|退費|退刷|刷退|轉帳|轉給|匯款|提款|提領|儲值|充值|借款|借錢|還款|還錢|代墊|分攤|報帳|房貸|車貸|學貸|貸款|帳單總額|信用卡繳款|信用卡還款/.test(fragment);
+    const incomeCue = /收入|薪水|薪資|月薪|獎金|年終|分紅|股利|股息|配息|利息|退稅|接案|稿費|補助|紅包收入|端午禮金|中秋禮金|聖誕禮金|生日禮金/.test(fragment);
+    const expenseCue = /支出|花了|花費|付款|支付|繳費|買了|消費|送紅包/.test(fragment);
+    const scoped = incomeCue && !expenseCue ? categories.filter(c => c.kind === "收入") : expenseCue && !incomeCue ? categories.filter(c => c.kind === "支出") : categories;
+    const guess = uncertain || (incomeCue && expenseCue) ? { category: null, hint: null } : guessCategory(fragment, leafCategories(scoped), scoped);
     // 名稱＝這一段扣掉「金額、日期、已經變成分類的餐別」之後剩下的字，見 noteFromFragment。
     const note = noteFromFragment(fragment, money, guess.category);
     items.push({

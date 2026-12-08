@@ -294,7 +294,7 @@ export function AssetsView({
       <PageHeader
         title="帳戶總表"
         flush
-        actions={<DateFilterPicker />}
+        actions={<DateFilterPicker records={transactions} />}
       />
 
       {/* 轉帳疊在「新增帳戶」正上方：兩個都是這一頁的新增動作，擺在同一個角落才找得到

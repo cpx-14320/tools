@@ -15,7 +15,7 @@ import { NotebookSheet, NotebookHeading } from "@/components/expenses/notebook";
 import { ListCard, ListItem, EmptyListCard } from "@/components/expenses/list-row";
 import { Card, CardBody } from "@/components/expenses/card";
 import { IconAvatar } from "@/components/expenses/icon-avatar";
-import { TransactionRowLabel } from "@/components/expenses/transaction-row-label";
+import { TransactionRowLabel, TransactionAmount } from "@/components/expenses/transaction-row-label";
 import { ICON_PATHS } from "@/components/expenses/icon-paths";
 import { text } from "@/components/expenses/theme";
 import { TOAST, useToast } from "@/components/expenses/toast";
@@ -334,7 +334,7 @@ export function AccountDetailView({
       <PageHeader
         title={account.name}
         actions={
-          <DateFilterPicker
+          <DateFilterPicker records={transactions}
             actions={<LineIconButton icon="pen" aria-label="編輯帳戶資料" onClick={() => setEditOpen(true)} />}
           />
         }
@@ -581,10 +581,7 @@ export function AccountDetailView({
                               subtitle={categoryPath(categories, t.categoryId)}
                             />
                             <div className="ex-paper-list__meta text-sm [.ex-paper-sublist--connected_&]:text-xs [.ex-paper-sublist--detail_&]:text-xs flex flex-col items-end">
-                              <span className={`tabular-nums font-bold text-[#4A3B7C] ${isIncome ? "text-[#2FAE82]" : ""}`}>
-                                {isIncome ? "＋" : "－"}
-                                {formatCurrency(t.amount)}
-                              </span>
+                              <TransactionAmount amount={t.amount} positive={isIncome} />
                               {balanceAfter !== undefined && <span className={`mt-0.5 tabular-nums ${text.faint}`}>餘額 {formatCurrency(balanceAfter)}</span>}
                             </div>
                           </ListItem>
@@ -620,17 +617,14 @@ export function AccountDetailView({
                               {/* 純文字標籤，沒有底色也沒有圓角——字級字重跟旁邊的標題
                                     一樣（text-sm font-medium，見 TransactionRowLabel），
                                     只有顏色不同。膠囊那種實心小方塊在一列裡太像一顆按鈕。 */}
-                              <span className="shrink-0 text-[#9A82C8]">轉帳</span>
+                              <span className="shrink-0">轉帳</span>
                               {transfer.note && <span className="min-w-0 truncate">{transfer.note}</span>}
                             </span>
                           }
                           subtitle={`${isOutgoing ? "轉到" : "來自"} ${otherAccount?.name ?? "（未知帳戶）"}`}
                         />
                         <div className="ex-paper-list__meta text-sm [.ex-paper-sublist--connected_&]:text-xs [.ex-paper-sublist--detail_&]:text-xs flex flex-col items-end">
-                          <span className="tabular-nums font-bold text-[#9A82C8]">
-                            {isOutgoing ? "－" : "＋"}
-                            {formatCurrency(transfer.amount)}
-                          </span>
+                          <TransactionAmount amount={transfer.amount} positive={!isOutgoing} />
                           {transferBalanceAfter !== undefined && (
                             <span className={`mt-0.5 tabular-nums ${text.faint}`}>餘額 {formatCurrency(transferBalanceAfter)}</span>
                           )}

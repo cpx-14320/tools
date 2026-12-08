@@ -389,7 +389,7 @@ export function CategoriesView({
       <PageHeader
         flush
         title="收支分類"
-        help="主分類可再分子項目。記帳時選子項目，報表仍會合計到主分類。主分類可設定預設帳戶。"
+        help="主分類可新增子項目、設定預設帳戶；記帳時選子項目，報表會合計至主分類"
         actions={
           <LineIconButton
             icon="filter"
@@ -589,8 +589,8 @@ export function CategoriesView({
       )}
       </StickyToolbar>
 
-      {filterCount > 0 && <FilterSummary summary={unassignedOnly ? "未指定預設帳戶的分類" : (accounts.find(a => a.id === accountFilter)?.name ?? "指定帳戶")} count={parents.length} unit="個分類" onClear={() => { setAccountFilter(""); setUnassignedOnly(false); }} />}
       <NotebookSheet>
+        {filterCount > 0 && <FilterSummary summary={unassignedOnly ? "未指定預設帳戶的分類" : (accounts.find(a => a.id === accountFilter)?.name ?? "指定帳戶")} count={parents.length} onClear={() => { setAccountFilter(""); setUnassignedOnly(false); }} />}
         {parents.length === 0 ? (
           // 篩掉之後變空的，要講清楚是「被篩掉」不是「沒有分類」——不然使用者會以為
           // 自己的分類不見了（明細頁踩過同一個坑）。

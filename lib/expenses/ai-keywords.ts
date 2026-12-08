@@ -1,8 +1,6 @@
 /** 記帳用語 → 分類的關鍵字對照表。
  *
- *  **這是給「沒有 API 金鑰時的模擬解析」用的，但它本身不是暫時的替代品。** 接上真模型
- *  之後它一樣有用：常見的店名跟用詞先在本地判掉，剩下真的看不懂的才送去問模型——每一次
- *  本地命中就是省下來的一次 API 費用。
+ *  供使用者主動選擇的內建解析使用，依用途、品項與品牌比對；不會替BYOK自動先跑或切換引擎。
  *
  *  **設計原則**
  *
@@ -81,7 +79,7 @@ const PURPOSE_CATEGORIES: KeywordCategories = {
   年終: ["年終", "薪水"],
   分紅: ["分紅", "薪水"],
   三節: ["薪水"],
-  禮金: ["其他獎金", "薪水", "社交"],
+  禮金: [], // 未說明收取或送出時不判斷方向
   特休換錢: ["特休換錢", "薪水"],
   利息: ["利息"],
   股利: ["投資", "利息"],
@@ -89,6 +87,116 @@ const PURPOSE_CATEGORIES: KeywordCategories = {
   配息: ["投資", "利息"],
   退稅: ["其他"],
 };
+
+
+Object.assign(PURPOSE_CATEGORIES, { 自來水: ["水費", "水電", "住家"], 水公司: ["水費", "水電", "住家"],
+  "電信帳單": [
+    "行動電話",
+    "電話費",
+    "電信"
+  ],
+  "手機月租": [
+    "行動電話",
+    "電話費",
+    "電信"
+  ],
+  "寬頻費": [
+    "網路費",
+    "電信"
+  ],
+  "垃圾袋": [
+    "日用品"
+  ],
+  "衛生紙": [
+    "日用品"
+  ],
+  "洗衣精": [
+    "日用品"
+  ],
+  "洗碗精": [
+    "日用品"
+  ],
+  "牙膏": [
+    "日用品"
+  ],
+  "洗髮精": [
+    "日用品"
+  ],
+  "洗面乳": [
+    "美妝保養",
+    "保養品"
+  ],
+  "牙醫": [
+    "醫療"
+  ],
+  "看診": [
+    "醫療"
+  ],
+  "掛號": [
+    "醫療"
+  ],
+  "處方藥": [
+    "醫療"
+  ],
+  "健身房月費": [
+    "運動",
+    "服務訂閱"
+  ],
+  "串流訂閱": [
+    "數位服務",
+    "服務訂閱"
+  ],
+  "外送平台費": [
+    "餐飲",
+    "飲食"
+  ],
+  "紅包收入": [
+    "其他"
+  ],
+  "接案收入": [
+    "其他"
+  ],
+  "稿費": [
+    "其他"
+  ],
+  "兼職薪資": [
+    "月薪",
+    "薪水"
+  ],
+  "退稅入帳": [
+    "其他"
+  ],
+  "補助入帳": [
+    "其他"
+  ],
+  "利息入帳": [
+    "利息"
+  ],
+  "股票配息": [
+    "投資",
+    "利息"
+  ],
+  "端午禮金": [
+    "端午禮金",
+    "其他獎金",
+    "薪水"
+  ],
+  "中秋禮金": [
+    "中秋禮金",
+    "其他獎金",
+    "薪水"
+  ],
+  "聖誕禮金": [
+    "聖誕禮金",
+    "其他獎金",
+    "薪水"
+  ],
+  "生日禮金": [
+    "生日禮金",
+    "其他獎金",
+    "薪水"
+  ]
+});
 
 /** 餐別：同時是子分類名稱，也是中文講一筆飯錢時幾乎一定會先講的那兩個字。
  *  它比品項可信——「晚餐吃便當」要記成晚餐，不是午餐。 */
@@ -425,6 +533,7 @@ const ITEM_CATEGORIES: KeywordCategories = {
 
 /** 模糊字詞：單獨出現時意思很廣（「書」可能是買書也可能是書桌），所以排在最後——
  *  只有整段話裡沒有別的線索時才用它。 */
+Object.assign(ITEM_CATEGORIES, { 手機: ["3C電器", "家電"], 筆電: ["3C電器", "家電"], 平板電腦: ["3C電器", "家電"], 藍牙耳機: ["3C電器", "家電"] });
 const VAGUE_CATEGORIES: KeywordCategories = {
   書: ["學習"],
   貓: ["寵物"],
@@ -449,12 +558,12 @@ const MERCHANT_GROUPS: { aliases: string[]; categories: readonly string[] }[] = 
     categories: [],
   },
   {
-    // 超市量販：主要是食材與日用品，兩者都很常見，所以兩個候選都給。
+    // 超市量販用途跨食材、日用品等，需有品項才能分類。
     aliases: [
       "全聯", "pxmart", "家樂福", "carrefour", "大潤發", "愛買", "好市多", "costco", "美廉社", "頂好", "楓康",
       "裕毛屋", "超市", "量販", "小北百貨", "無印良品", "muji",
     ],
-    categories: ["日用品", "食材"],
+    categories: [],
   },
   { aliases: ["ikea", "宜家"], categories: ["日用品", "家電", "3C電器"] },
   {
@@ -558,6 +667,26 @@ const MERCHANT_GROUPS: { aliases: string[]; categories: readonly string[] }[] = 
   { aliases: ["國泰人壽", "富邦人壽", "新光人壽", "南山人壽", "三商美邦", "全球人壽"], categories: ["保險"] },
 ];
 
+MERCHANT_GROUPS.push({ aliases: ["全國電子", "燦坤", "順發", "三井3c"], categories: ["3C電器", "家電"] },
+  {"aliases":["一沐日","鶴茶樓","茶的魔手","茶魔","五桐號","約翰紅茶","先喝道","十盛","迷客夏milksha","milksha"],"categories":["手搖飲","飲料","餐飲"]},
+  {"aliases":["全家霜淇淋","酷聖石","cold stone","哈根達斯","häagen-dazs","haagen-dazs"],"categories":["冰品","零食","零嘴"]},
+  {"aliases":["q burger","qb 早午餐","弘爺漢堡","早安美芝城","早安山丘","呷尚寶","麥町吐司工房"],"categories":["早餐","餐飲","飲食"]},
+  {"aliases":["すき家","sukiya","三媽臭臭鍋","六扇門","孫東寶","我家牛排","福勝亭","梁社漢","悟饕","鬍鬚張便當","mos burger","burger king","dominos"],"categories":["餐飲","飲食"]},
+  {"aliases":["全聯福利中心","家樂福超市","大買家","無印良品","muji"],"categories":[]},
+  {"aliases":["7-eleven","7 eleven","seven eleven","7－11","ok mart","全家便利商店","萊爾富便利商店","蝦皮店到店","line pay","街口支付","悠遊付","台灣pay","apple pay","google pay"],"categories":[]},
+  {"aliases":["55688計程車","大都會車隊","台灣代駕","bolt叫車"],"categories":["計程車","大眾交通","交通"]},
+  {"aliases":["台北捷運","臺北捷運","北捷","高捷","桃園捷運","桃捷","機捷","中捷"],"categories":["捷運","大眾交通","交通"]},
+  {"aliases":["俥亭","城市車旅","u-taggo停車","停車大聲公","路邊停車","停車繳費"],"categories":["停車費","開車","交通"]},
+  {"aliases":["台灣高鐵","臺灣高鐵"],"categories":["高鐵","大眾交通","交通"]},
+  {"aliases":["威秀影城","秀泰影城","國賓影城","in89","喜滿客","美麗華影城"],"categories":["電影","娛樂"]},
+  {"aliases":["disney+","disney plus","hbo max","max訂閱","巴哈動畫瘋","friday影音","line tv"],"categories":["數位服務","服務訂閱","娛樂"]},
+  {"aliases":["apple music","kkbox","youtube music"],"categories":["音樂","服務訂閱","娛樂"]},
+  {"aliases":["playstation plus","ps plus","nintendo switch online","xbox game pass","遊戲點數","遊戲儲值"],"categories":["遊戲","娛樂"]},
+  {"aliases":["icloud+","icloud","google one","dropbox","notion訂閱","chatgpt訂閱","canva訂閱","adobe訂閱","microsoft 365","office 365"],"categories":["服務訂閱","數位服務"]},
+  {"aliases":["讀墨電子書","readmoo","kobo電子書"],"categories":["學習"]},
+  {"aliases":["毛孩市集","汪喵星球","好味小姐飼料","貓砂補貨"],"categories":["寵物"]}
+);
+
 const MERCHANT_CATEGORIES: KeywordCategories = Object.fromEntries(
   MERCHANT_GROUPS.flatMap(({ aliases, categories }) => aliases.map((alias) => [alias, categories])),
 );
@@ -582,7 +711,7 @@ const KEYWORD_RULES = [PURPOSE_CATEGORIES, MEAL_CATEGORIES, ITEM_CATEGORIES, MER
       // 詞邊界只加在英數的那一端：`net` 不能中在 `netflix` 裡，但中文字不算 \w，
       // 「\b飲料\b」在「買飲料」裡會失效，所以中文那端不能加。
       const start = /^\w/.test(keyword) ? "\\b" : "";
-      const end = /\w$/.test(keyword) ? "\\b" : "";
+      const end = /[a-z]$/.test(keyword) ? "(?![a-z_])" : /\d$/.test(keyword) ? "\\b" : "";
       return { keyword, categories, priority, pattern: new RegExp(`${start}${escaped}${end}`, "g") };
     }),
   )
@@ -603,7 +732,7 @@ export function matchKeywordCategories(fragment: string): readonly string[] {
   for (const rule of KEYWORD_RULES) {
     if (!remaining.includes(rule.keyword)) continue;
     // 用 regex 再確認一次（詞邊界），順便把中到的部分換成不可能再被比對到的字元。
-    const masked = remaining.replace(rule.pattern, " ");
+    const masked = remaining.replace(rule.pattern, "\u0000");
     if (masked === remaining) continue;
     remaining = masked;
     if (!best || rule.priority < best.priority) best = rule;

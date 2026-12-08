@@ -496,7 +496,7 @@ export function ReportsView({
           資產分頁看的是「某一天當時有多少」而不是「一段期間內發生多少」，所以它對這段
           期間的解讀是「最後一天當時有多少」——切到 2026-09 就看九月底的淨資產，這樣才
           看得出每個月的成長或衰退。 */}
-      <PageHeader title="報表" flush actions={<DateFilterPicker />} />
+      <PageHeader title="報表" flush actions={<DateFilterPicker records={transactions} />} />
 
       {/* 分頁靠左、「跟誰比」靠右，同一列——跟上面「報表＋日期」那一列同一個分法，
           兩列的右邊界也對齊。「跟誰比」四個分頁共用一個設定（本來只有資產分頁裡面有

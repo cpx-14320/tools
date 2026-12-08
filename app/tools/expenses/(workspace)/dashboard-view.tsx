@@ -208,7 +208,7 @@ export function DashboardView({
   const osLines = petOsLines(transactions, categories, budgetRules, todayISO, osSeed);
 
   return (
-    <HeroShell lines={osLines} actions={<MonthFilterPicker filter={filter} onChange={setFilter} />}>
+    <HeroShell lines={osLines} actions={<MonthFilterPicker records={transactions} filter={filter} onChange={setFilter} />}>
       <div className={`flex flex-col ${spacing.section}`}>
 
       {/* key 跟著開關變動＝每次打開都重新掛載一個乾淨的彈窗：不這樣做的話，上一筆填過的
@@ -429,7 +429,7 @@ export function DashboardView({
           <div>
             <div className="flex items-center justify-between">
               <NotebookHeading appearance="bookmark">尚未設定預算</NotebookHeading>
-              <Link href="/tools/expenses/budgets" className="text-xs text-[#9A82C8]">
+              <Link href="/tools/expenses/budgets" className="text-xs text-[#9C94C4]">
                 去設定
               </Link>
             </div>

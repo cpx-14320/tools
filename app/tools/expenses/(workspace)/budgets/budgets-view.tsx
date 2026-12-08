@@ -154,7 +154,7 @@ export function BudgetsView({ initialCategories, initialRules }: { initialCatego
         <PageHeader
           flush
           title="預算設定"
-          help="選擇分類、起始月份和每月金額。之後沿用到下一次調整，過去月份保留原金額。"
+          help="選擇分類、起始月份與每月金額，預算會沿用至下次調整；過去月份保留原金額"
           actions={
             expenseCategories.length > 0 ? (
               <SelectionToggle selecting={selection.selecting} onToggle={selection.toggleMode} />

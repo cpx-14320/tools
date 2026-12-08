@@ -67,14 +67,14 @@ export function PetHelpModal({ open, onClose }: { open: boolean; onClose: () => 
       </div>
 
       <HelpRow icon="/expenses/pet-food-noodle.png" title="餵食與經驗">
-        把點心買進背包，再餵給角色。花 100 顆星星幣買的食物，餵下去會加 100 點經驗。
+        先在商店買點心放進背包，再餵給角色；花 100 顆星星幣買的食物，餵食後會增加 100 點經驗
       </HelpRow>
       <HelpRow icon="/expenses/pet-star.png" title="星星幣怎麼來">
         每日簽到 ＋{signinCoins(1)}（連續到第 {SIGNIN_STREAK_CAP} 天是 ＋{signinCoins(SIGNIN_STREAK_CAP)}）、每記一筆帳 ＋{ENTRY_COINS}、
-        上個月每個分類都沒超支 ＋{BUDGET_KEPT_COINS}。
+        上個月每個分類都沒超支 ＋{BUDGET_KEPT_COINS}
       </HelpRow>
       <HelpRow icon="/expenses/pet-rewardchest.png" title="孵化與換裝">
-        再餵幾口，等 {PET_HATCH_LEVEL} 級破殼！衣服可以先收進背包，解鎖後再換。
+        角色達到 {PET_HATCH_LEVEL} 級就會破殼；服裝可先買進背包，達到解鎖等級後再換上
       </HelpRow>
     </PetModal>
   );

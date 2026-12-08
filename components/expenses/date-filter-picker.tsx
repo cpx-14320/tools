@@ -1,5 +1,7 @@
 "use client";
 
+import { recordMonthBounds } from "@/lib/expenses/month-records";
+
 import { useState, type ReactNode } from "react";
 import { LineIconButton } from "@/components/expenses/line-icon-button";
 import { useDateFilter } from "@/components/expenses/date-filter-context";
@@ -144,8 +146,9 @@ function PeriodNav({
  *
  *  `actions` 是同一列最右邊可以外掛的按鈕（消費紀錄頁的篩選圖示）——那是「這份清單要
  *  看什麼」的開關，跟期間是一組的，擺同一列才不用再多一排。 */
-export function DateFilterPicker({ className = "", actions }: { className?: string; actions?: ReactNode }) {
-  const { filter, setFilter, earliestRecordDate } = useDateFilter();
+export function DateFilterPicker({ className = "", actions, records }: { className?: string; actions?: ReactNode; records?: readonly { date: string }[] }) {
+  const { filter, setFilter, earliestRecordDate: contextEarliest } = useDateFilter();
+  const earliestRecordDate = records ? recordMonthBounds(records).earliestDate : contextEarliest;
   const [modeOpen, setModeOpen] = useState(false);
   const [dayPickerOpen, setDayPickerOpen] = useState(false);
   const [monthPickerOpen, setMonthPickerOpen] = useState(false);
@@ -244,7 +247,7 @@ export function DateFilterPicker({ className = "", actions }: { className?: stri
       </Modal>
 
       {/* 天／週都是挑一個日期：天就是那一天，週是「那一天所在的那一週」。 */}
-      {(filter.mode === "day" || filter.mode === "week") && (
+      {(filter.mode === "day" || filter.mode === "week") && dayPickerOpen && (
         <DatePickerModal
           open={dayPickerOpen}
           initial={`${filter.year}-${pad2(filter.month)}-${pad2(filter.day)}`}
@@ -258,7 +261,7 @@ export function DateFilterPicker({ className = "", actions }: { className?: stri
       )}
 
       {/* granularity="month"：選年、選月兩步就結束，不會再跳到選日。 */}
-      {filter.mode === "month" && (
+      {filter.mode === "month" && monthPickerOpen && (
         <DatePickerModal
           open={monthPickerOpen}
           granularity="month"
@@ -301,14 +304,17 @@ export function DateFilterPicker({ className = "", actions }: { className?: stri
  *  翻到 2025/03 再回首頁，首頁該還是停在本月，不該被帶著走。 */
 export function MonthFilterPicker({
   filter,
+  records,
   onChange,
   className = "",
 }: {
   filter: DateFilter;
+  records?: readonly { date: string }[];
   onChange: (f: DateFilter) => void;
   className?: string;
 }) {
-  const { earliestRecordDate } = useDateFilter();
+  const { earliestRecordDate: contextEarliest } = useDateFilter();
+  const earliestRecordDate = records ? recordMonthBounds(records).earliestDate : contextEarliest;
   const [monthPickerOpen, setMonthPickerOpen] = useState(false);
   // 「這個月」掛載時算一次固定住——render 當中讀時鐘是不純的。
   const [nowYearMonth] = useState(() => {
@@ -333,7 +339,7 @@ export function MonthFilterPicker({
         onLabelClick={() => setMonthPickerOpen(true)}
       />
       {/* granularity="month"：選年、選月兩步就結束，不會再跳到選日。 */}
-      <DatePickerModal
+      {monthPickerOpen && (<DatePickerModal
         open={monthPickerOpen}
         granularity="month"
           earliestRecordDate={earliestRecordDate}
@@ -344,7 +350,7 @@ export function MonthFilterPicker({
           onChange({ ...filter, mode: "month", year: y, month: m });
           setMonthPickerOpen(false);
         }}
-      />
+      />)}
     </div>
   );
 }

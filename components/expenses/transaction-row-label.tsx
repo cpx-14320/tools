@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { IconAvatar } from "./icon-avatar";
+import { formatCurrency } from "@/lib/format";
 import { text, paperListTitle } from "./theme";
 
 /** 交易列的「圖示＋標題＋副標」文字區塊——首頁最近消費（標題＝備註/分類名稱，副標＝
@@ -34,4 +35,10 @@ export function TransactionRowLabel({
       </div>
     </>
   );
+}
+
+
+/** 帳戶流水的收支與轉帳共用金額方向及顏色。 */
+export function TransactionAmount({ amount, positive }: { amount: number; positive: boolean }) {
+  return <span className={`tabular-nums font-bold ${positive ? "text-[#2FAE82]" : "text-[#4A3B7C]"}`}>{positive ? "＋" : "－"}{formatCurrency(amount)}</span>;
 }

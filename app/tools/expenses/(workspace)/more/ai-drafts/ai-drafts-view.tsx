@@ -73,7 +73,7 @@ export function AiDraftsView({ initialDrafts }: { initialDrafts: AiDraftDTO[] })
     <div className="flex flex-col gap-4">
       {/* 標題不進釘住的區塊：底下那條工具列已經佔一列，標題再擠進去就要換行（這一頁的
           標題有八個字，不像「最近刪除」那樣塞得下旁邊還有東西）。 */}
-      <PageHeader flush title="待確認的解析結果" help="每一批是一次 AI 解析的結果。點進去可以逐筆調整分類或略過，勾起來按「確認」才會寫進消費紀錄。" />
+      <PageHeader flush title="待確認的解析結果" help="每批代表一次快速記帳的解析結果，可逐筆修改分類或略過；勾選後按「確認」，才會寫入收支紀錄" />
 
       {pendingDrafts.length === 0 ? (
         <p className={`px-1 ${text.faint}`}>目前沒有待確認的解析結果</p>

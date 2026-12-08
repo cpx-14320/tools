@@ -93,7 +93,7 @@ export function AiComposeModal({
       const invoice = await scanInvoiceQr(file);
       if (!invoice) {
         setScanning(false);
-        setError("找不到發票 QR 碼。請重新拍攝，讓兩個方形碼清晰入鏡，或改用文字輸入。");
+        setError("找不到發票 QR 碼，請重新拍攝並讓兩個方形碼清晰入鏡，或改用文字輸入");
         return;
       }
       const res = await expenseFetch("/api/expenses/ai/parse", {
@@ -240,7 +240,7 @@ export function AiComposeModal({
       {!draft && (
         <>
           <SegmentedControl appearance="modal" className="self-start" value={parser} onChange={(mode) => { if (!busy && !scanning) { if (mode === "openai" && speech.listening) speech.stop(); setParser(mode); setError(null); } }} options={[{ value: "builtin", label: "內建解析" }, { value: "openai", label: "AI解析" }]} />
-          {parser === "openai" && <p className={`${text.muted} leading-relaxed`}>使用自己的 OpenAI API Key。本次文字、分類與帳戶的名稱及識別碼會傳給 OpenAI，費用依模型與用量計算；結果仍需確認後才入帳。</p>}
+          {parser === "openai" && <p className={`${text.muted} leading-relaxed`}>使用自己的 OpenAI API Key 解析，本次文字、分類與帳戶的名稱及識別碼會傳給 OpenAI；費用依模型與用量計算，結果需確認後才入帳</p>}
           {/* 輸入框裡不再疊一顆麥克風：語音有自己的一塊（見下面），跟掃發票並排成兩種
               「不用自己打字」的入口。塞在輸入框角落的圖示按鈕既要佔走打字的位置
               （本來得留 pr-14），也看不出它跟掃發票是同一類的東西。 */}
@@ -249,7 +249,7 @@ export function AiComposeModal({
             onChange={(e) => setInput(e.target.value)}
             rows={4}
             maxLength={4000}
-            placeholder="範例：早餐飯糰50，午餐小火鍋200，昨天晚餐拉麵200"
+            placeholder={parser === "builtin" ? "範例：早餐飯糰50，午餐小火鍋200，昨天晚餐拉麵200" : "今天早餐買飯糰50元，中午吃便當120元，下班買了杯咖啡75元，幫我分成三筆支出"}
             className="w-full resize-none rounded-2xl border border-[#ECE4FA] bg-white px-4 py-3 text-sm text-[#4A3B7C] outline-none placeholder:text-[#9C94C4] focus:border-[#9A82C8]"
           />
 
@@ -293,7 +293,7 @@ export function AiComposeModal({
                   <span className={`block font-medium ${text.body}`}>語音輸入</span>
                   <span className={`block ${text.muted}`}>
                     {speech.listening
-                      ? "聆聽中。說完請按「停止收音」，系統會嘗試依金額分筆。請確認辨識文字。"
+                      ? "正在收音，說完請按「停止收音」；系統會嘗試依金額分筆，請確認辨識文字"
                       : "用講的，講到金額就自動算一筆"}
                   </span>
                 </span>
@@ -311,7 +311,7 @@ export function AiComposeModal({
           )}
 
           <p className={`${text.faint} leading-relaxed`}>
-            {parser === "builtin" ? "最多20筆、4000字，請用逗號或換行分筆。可用「昨天」或「前天」；未填日期使用今天。請確認解析出的分類。" : "最多20筆、4000字，請確認解析出的日期、金額、分類與帳戶後再入帳。"}
+            {parser === "builtin" ? "一次最多20筆、4000字，請用逗號或換行分筆；可用「昨天」或「前天」，未填日期使用今天，解析後請確認分類" : "一次最多20筆、4000字，解析後請確認日期、金額、分類與帳戶，再確認入帳"}
           </p>
           {/* 內建解析不需要金鑰；只在使用者選擇BYOK時使用已設定的金鑰。 */}
           {parser === "openai" && <button type="button" onClick={onOpenKeyModal} className="self-start text-xs text-[#9C94C4] underline underline-offset-2">
@@ -337,7 +337,7 @@ export function AiComposeModal({
 
           {unclassified.length > 0 && (
             <p className="rounded-2xl bg-[#FDF4E7] px-4 py-3 text-xs leading-relaxed text-[#9A7430]">
-              有 {unclassified.length} 筆待補分類。點該筆選擇分類，或按「略過」。
+              有 {unclassified.length} 筆待補分類，請點該筆選擇分類或按「略過」
             </p>
           )}
         </>

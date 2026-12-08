@@ -246,9 +246,9 @@ export function RecurringRuleModal({
             value={amountNum}
             active={amountTarget === "amount"}
             onFocus={() => setAmountTarget("amount")}
-            placeholder=""
+            placeholder="NT$ 0"
           />
-          <AmountField placeholder="" label="手續費" value={feeNum} active={amountTarget === "fee"} onFocus={() => setAmountTarget("fee")} />
+          <AmountField placeholder="NT$ 0" label="手續費" value={feeNum} active={amountTarget === "fee"} onFocus={() => setAmountTarget("fee")} />
           <p className={`-mt-1 ${text.faint}`}>
             每一期入帳時會記成一筆轉帳，不算進支出或收入統計。有填手續費的話會另外記一筆掛在「手續費」分類的支出，從轉出帳戶扣——那是真的花掉的錢。
           </p>

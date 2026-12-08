@@ -262,7 +262,7 @@ export function RecurringView({
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader flush title="固定收支" help="設定重複的收入、支出或轉帳。到期後先列入待確認，你可以修改本期金額、確認入帳或略過。" />
+      <PageHeader flush title="固定收支" help="設定重複收支或轉帳，到期後先列入待確認；可修改本期金額、確認入帳或略過" />
 
       {/* 新增搬到右下角的浮動按鈕，跟首頁新增交易、消費分類頁同一招。 */}
       {/* 等資料回來才出現：它是 fixed、不佔版面，所以不需要骨架，但資料還沒回來就先浮在

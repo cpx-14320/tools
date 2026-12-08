@@ -1,5 +1,8 @@
 "use client";
 
+import { todayInTaipei } from "@/lib/expenses/date-filter";
+import { recordMonthBounds } from "@/lib/expenses/month-records";
+
 import { expenseFetch, expenseEvent } from "@/lib/expenses/request";
 
 import { useMemo, useRef, useState } from "react";
@@ -86,8 +89,7 @@ const DONE_LINK: Record<DataKind, { href: string; label: string }> = {
 };
 
 function currentYearMonth(): string {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  return todayInTaipei().slice(0, 7);
 }
 
 /** 開頭加 UTF-8 BOM，不然 Windows 版 Excel 常常會把中文欄位猜成別的編碼，整份變亂碼。 */
@@ -128,40 +130,33 @@ export function DataView({
         flush
         title="匯出／匯入資料"
         help={
-          <>
-            <p className={`${text.muted} leading-relaxed`}>
-              三種資料各自一份 CSV：消費紀錄、收支分類、預算設定。可用試算表開啟與分別匯入，這三份 CSV 不包含整份帳本的資料。
-            </p>
-
-            <p className={text.sectionHeading}>換手機、還原備份的順序</p>
-            <p className={`${text.muted} leading-relaxed`}>
-              1. 先在「帳戶類型」和「帳戶總表」建立原帳戶類型與帳戶。匯入時以帳戶名稱對應。
-            </p>
-            <p className={`${text.muted} leading-relaxed`}>2. 匯入收支分類。</p>
-            <p className={`${text.muted} leading-relaxed`}>
-              3. 再匯入預算設定跟消費紀錄。這兩種都要分類已經存在才掛得上去，順序顛倒會整批失敗。
-            </p>
-
-            <p className={text.sectionHeading}>怎麼匯入</p>
-            <p className={`${text.muted} leading-relaxed`}>
-              選擇資料類型和 CSV 檔案，先查看預覽。確認匯入後才會寫入可匯入的資料列。
-            </p>
-
-            <p className={text.sectionHeading}>重複匯入會怎樣</p>
-            <p className={`${text.muted} leading-relaxed`}>
-              <span className="text-[#9C94C4]">消費紀錄</span>：日期、分類、金額、備註、明細、帳戶全都一樣的會被當成已經有了，自動略過，所以同一份檔案重匯兩次不會變成兩筆。
-            </p>
-            <p className={`${text.muted} leading-relaxed`}>
-              <span className="text-[#9C94C4]">收支分類</span>：同名分類會略過
-            </p>
-            <p className={`${text.muted} leading-relaxed`}>
-              <span className="text-[#9C94C4]">預算設定</span>：相同分類與生效月份會更新原設定，不會重複新增
-            </p>
-
-            <p className={`${text.faint} leading-relaxed`}>
-              圖示不走 CSV（檔案裡沒有這一欄），匯入後的分類會先用預設圖，在「設定 › 收支分類」點進去挑一張就好。
-            </p>
-          </>
+          <div className="flex flex-col gap-4">
+            <p className={`${text.muted} leading-relaxed`}>消費紀錄、收支分類與預算設定各自匯出一份 CSV，可用試算表開啟或分別匯入；這三份檔案並非完整帳本備份</p>
+            <section className="flex flex-col gap-1">
+              <h3 className={text.sectionHeading}>換手機、還原備份的順序</h3>
+              <ol className={`list-decimal pl-4.5 ${text.muted} leading-relaxed`}>
+                <li>先在「帳戶類型」與「帳戶總表」建立原有類型及帳戶，匯入時會依帳戶名稱對應</li>
+                <li>匯入收支分類</li>
+                <li>再匯入預算設定與消費紀錄，這兩種資料都需要先有對應分類</li>
+              </ol>
+            </section>
+            <section className="flex flex-col gap-1">
+              <h3 className={text.sectionHeading}>怎麼匯入</h3>
+              <p className={`${text.muted} leading-relaxed`}>選擇資料類型與 CSV 檔案後先查看預覽，按「確認匯入」才會寫入可匯入的資料列</p>
+            </section>
+            <section className="flex flex-col gap-1">
+              <h3 className={text.sectionHeading}>重複匯入會怎樣</h3>
+              <div className={`${text.muted} leading-relaxed`}>
+                <p>消費紀錄：日期、分類、金額、備註、明細及帳戶皆相同的紀錄會自動略過，避免重複匯入</p>
+                <p>收支分類：同名分類會略過</p>
+                <p>預算設定：相同分類與生效月份會更新原設定，不會重複新增</p>
+              </div>
+            </section>
+            <section className="flex flex-col gap-1">
+              <h3 className={text.sectionHeading}>分類圖示</h3>
+              <p className={`${text.muted} leading-relaxed`}>CSV 不包含圖示，匯入的分類會使用預設圖示；可到「設定 › 收支分類」修改</p>
+            </section>
+          </div>
         }
       />
 
@@ -204,9 +199,9 @@ function ExportPanel({
   // 的手動修改搶著寫同一個欄位）。
   const [startOverride, setStartOverride] = useState<string | null>(null);
   const [endOverride, setEndOverride] = useState<string | null>(null);
-  const months = transactions.map((t) => t.date.slice(0, 7)).sort();
-  const start = startOverride ?? months[0] ?? currentYearMonth();
-  const end = endOverride ?? months[months.length - 1] ?? currentYearMonth();
+  const bounds = recordMonthBounds(transactions);
+  const start = startOverride ?? bounds.firstMonth ?? currentYearMonth();
+  const end = endOverride ?? bounds.lastMonth ?? currentYearMonth();
   // 備份檔名的日期前綴，掛載時算一次固定住（render 當中讀時鐘是不純的）。
   const [backupStamp] = useState(() => {
     const d = new Date();
@@ -256,11 +251,11 @@ function ExportPanel({
             <div className="ex-notebook-data-dates">
               <label className="flex flex-col gap-1.5">
                 <span className={` ${text.muted}`}>起始月份</span>
-                <DateField value={start} onChange={setStartOverride} granularity="month" />
+                <DateField value={start} onChange={setStartOverride} granularity="month" earliestRecordDate={bounds.earliestDate} />
               </label>
               <label className="flex flex-col gap-1.5">
                 <span className={` ${text.muted}`}>結束月份</span>
-                <DateField value={end} onChange={setEndOverride} granularity="month" />
+                <DateField value={end} onChange={setEndOverride} granularity="month" earliestRecordDate={bounds.earliestDate} />
               </label>
             </div>
           )}

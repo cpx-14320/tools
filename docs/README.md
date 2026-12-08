@@ -90,7 +90,9 @@ upsert 進 `toolsRegistry` 集合，不是另外維護一份。
 | `npm run check:gamebundle` | 聚會遊戲室的純函式與素材清冊：入口管制九種組合、房間代碼與輸入驗證、分組與開局檢查、計分與速度加成、生命與淘汰、狀態機、猜拳、抽獎資格與抽樣、題庫驗證與快照、倒數校正、遊戲目錄、素材清冊（215 項） | 不用 |
 | `npm run check:expenses` | 記帳本的業務邏輯：建立真測試帳號跑過分類／帳戶／交易／轉帳／預算／目標／固定收支／垃圾桶／批次／CSV／AI 草稿／養成／偏好（127 項），預設跑完自己清乾淨 | **要** |
 | `npm run check:expenses:keep` | 同一套記帳本檢查，但保留專用帳號及測試後資料供人工查看；登入資料僅存本機暫存目錄 | **要** |
-| `npm run check:expenses:behavior` | 開始計算日期、請求錯誤與重試收據、批次部分成功、BYOK 輸出及傳送範圍（19 組；只使用模擬回應，不呼叫付費模型） | 不用 |
+| `npm run check:expenses:behavior` | 開始計算日期、請求錯誤與重試收據、批次部分成功、BYOK 輸出及傳送範圍（21 組；只使用模擬回應，不呼叫付費模型） | 不用 |
+| `npm run check:expenses:builtin` | 品牌別名、用途優先、收入方向、歧義保護、全形／小數／數字品牌、拆筆與自訂分類缺項（40 組） | 不用 |
+| `npm run check:expenses:ai-flow` | 模擬BYOK回應拆成三筆、待確認、確認寫入與已處理草稿防護；建立並保留專用QA帳號，不打付費服務 | **要** |
 | `npm run check:expenses:dates` | 台北午夜、跨年、閏日的純日期函式（6 項） | 不用 |
 | `npm run check:expenses:csv` | CSV 同名收支分類回讀、舊格式、錯誤類型／日期／金額、明細及帳戶往返（13 項） | 不用 |
 

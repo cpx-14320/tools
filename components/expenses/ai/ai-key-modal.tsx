@@ -94,22 +94,22 @@ function AiKeyModalBody({ open, onClose }: { open: boolean; onClose: () => void 
       <ul className={`flex list-disc flex-col gap-1.5 pl-4 font-medium ${text.faint} leading-relaxed`}>
         <li>
           金鑰只存在<span className="font-medium text-[#4A3B7C]">這台裝置的瀏覽器</span>
-          ，每次用到 AI 時才隨請求送出，伺服器不會留。換裝置或清掉瀏覽器資料要重貼一次。
+          ，僅在使用 AI解析時隨請求送出，伺服器不會儲存；換裝置或清除瀏覽器資料後，需重新貼上
         </li>
-        <li>費用直接算在你自己的 OpenAI 帳戶上，這個工具不會另外收費。</li>
+        <li>費用由你的 OpenAI 帳戶支付，這個工具不另外收費</li>
         <li>
-          還沒有金鑰？到{" "}
+          尚未建立金鑰可到{" "}
           <a href="https://platform.openai.com/api-keys" target="_blank" rel="noreferrer" className="text-[#9C94C4] underline">
             OpenAI API Keys
           </a>{" "}
-          建立一組，記得確認帳戶還有可用額度。
+          建立，並確認帳戶有可用額度
         </li>
-        <li>可在記帳彈窗自行選擇內建解析或 AI 解析；設定金鑰不會自動切換模式。</li>
+        <li>可在快速記帳選擇內建解析或 AI解析，設定金鑰不會自動切換模式</li>
       </ul>
 
       {/* 清楚區分金鑰設定與實際使用模式。 */}
       <p className={`rounded-2xl bg-[#F9F7FE] px-4 py-3 font-medium ${text.muted} leading-relaxed`}>
-        選擇<span className="font-medium text-[#4A3B7C]">AI 解析</span>時，本次文字、分類與帳戶的名稱及識別碼會傳給 OpenAI。選擇內建解析則不會呼叫 OpenAI；兩種結果都要確認後才入帳。
+        選擇<span className="font-medium text-[#4A3B7C]">AI 解析</span>時，本次文字、分類與帳戶的名稱及識別碼會傳給 OpenAI；內建解析不會呼叫 OpenAI，兩種結果都需確認後才入帳
       </p>
     </Modal>
   );

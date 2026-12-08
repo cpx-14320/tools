@@ -1,5 +1,6 @@
 "use client";
 
+import { todayInTaipei } from "@/lib/expenses/date-filter";
 import { useState } from "react";
 import { Modal, ModalFooter } from "./modal";
 import {
@@ -109,10 +110,13 @@ export function DatePickerModal({
           </>
         )}
       </div>
-      {granularity === "month" && earliestRecordDate !== undefined && (
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#9C94C4]">
-          <span>{earliestRecordDate ? `${earliestRecordLabel}：${earliestRecordDate.slice(0, 7).replace("-", "/")}` : emptyRecordLabel}</span>
-          {earliestRecordDate && <button type="button" className="underline underline-offset-2" onClick={() => { const first = parseISO(earliestRecordDate); setYear(first.year); setMonth(first.month); setDay(first.day); setView("month"); }}>前往最早月份</button>}
+      {granularity === "month" && (
+        <div className="flex items-center justify-between gap-2 text-xs text-[#9C94C4]">
+          {earliestRecordDate !== undefined && <span className="whitespace-nowrap">{earliestRecordDate ? `${earliestRecordLabel}：${earliestRecordDate.slice(0, 7).replace("-", "/")}` : emptyRecordLabel}</span>}
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+            {earliestRecordDate ? <button type="button" className="underline underline-offset-2" onClick={() => { const first = parseISO(earliestRecordDate); setYear(first.year); setMonth(first.month); setDay(first.day); setView("month"); }}>最早月份</button> : <span />}
+            <button type="button" className="shrink-0 underline underline-offset-2" onClick={() => { const current = parseISO(todayInTaipei()); setYear(current.year); setMonth(current.month); setDay(current.day); setView("month"); }}>當前月份</button>
+          </div>
         </div>
       )}
     </Modal>

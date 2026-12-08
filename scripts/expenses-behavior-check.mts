@@ -1,3 +1,4 @@
+import { recordMonthBounds } from "../lib/expenses/month-records";
 import assert from "node:assert/strict";
 import { ObjectId, type Db } from "mongodb";
 import { accountBalance, accountActiveOn, netWorthAt, sumByAccountType, transactionBalancesByAccount, type AccountDTO } from "../lib/expenses/accounts";
@@ -23,6 +24,15 @@ await test("歷史淨資產與配置不提早出現新帳戶", () => { assert.eq
 await test("交易後餘額略過開始日期前紀錄，保留原始收支資料", () => { const balances = transactionBalancesByAccount([account], types, txs, categories, transfers); assert.equal(balances.has("tx:1"), false); assert.equal(balances.get("tx:2"), 900); assert.equal(balances.get("transfer:4"), 1050); assert.equal(txs.length, 3); });
 await test("負債帳戶仍使用正確的收支方向", () => { assert.equal(accountBalance({ ...account, accountTypeId: "debt" }, types, txs, categories, [], "2026-06-02"), 900); });
 await test("未到開始日期的帳戶目前餘額為零", () => { assert.equal(accountBalance({ ...account, openingBalanceDate: "2999-01-01" }, types, [], categories, []), 0); });
+
+
+await test("月份範圍取所有資料首尾，不受排序及無效日期影響", () => {
+  assert.deepEqual(recordMonthBounds([{date:"2026-12-08"},{date:"2020-03-04"},{date:"invalid"},{date:"2026-02-30"}]), {earliestDate:"2020-03-04",latestDate:"2026-12-08",firstMonth:"2020-03",lastMonth:"2026-12"});
+});
+await test("無紀錄與新增較早紀錄會重新推導月份範圍", () => {
+  assert.equal(recordMonthBounds([]).earliestDate,null);
+  assert.equal(recordMonthBounds([{date:"2026-12-01"},{date:"2012-01-02"}]).firstMonth,"2012-01");
+});
 
 const originalFetch = globalThis.fetch;
 const json = (data: unknown, status = 200, headers?: HeadersInit) => new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json", ...headers } });

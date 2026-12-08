@@ -52,8 +52,8 @@ export async function PATCH(request: Request) {
 
 /** 把草稿裡還沒處理、而且已經分好類的那幾筆寫成真的交易紀錄。
  *
- *  走既有的 commitImportedTransactions（CSV 匯入也用它），所以「跟現有紀錄比對去重」
- *  這件事不用在這裡重寫一遍——同一批不小心按兩次確認，第二次會因為內容完全相同被擋掉。 */
+ *  共用CSV批次寫入函式；已處理草稿沒有pending項目，不能再確認寫入。
+ *  網路重試由操作收據保護，底層批次寫入本身不負責去重。 */
 async function handlePost(request: Request) {
   const user = await requireTool("expenses");
   if (user instanceof NextResponse) return user;

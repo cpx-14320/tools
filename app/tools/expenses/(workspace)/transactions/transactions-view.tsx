@@ -319,7 +319,7 @@ export function TransactionsView({
         title="明細"
         flush
         actions={
-          <DateFilterPicker
+          <DateFilterPicker records={transactions}
             actions={
               <LineIconButton
                 icon="filter"
