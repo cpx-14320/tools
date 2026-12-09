@@ -69,7 +69,7 @@ function AiKeyModalBody({ open, onClose }: { open: boolean; onClose: () => void 
       {/* 目前狀態擺最上面：打開這個彈窗的人第一個想知道的是「我到底設了沒」。 */}
       <div className={`flex items-center gap-2 rounded-2xl px-4 py-3 ${hasKey ? "bg-[#EAF7F1]" : "bg-[#FDF4E7]"}`}>
         <span className={`size-2 shrink-0 rounded-full ${hasKey ? "bg-[#2FAE82]" : "bg-[#E0A33E]"}`} />
-        <span className={text.body}>{hasKey ? `已設定（${maskKey(key)}）` : "尚未設定，可繼續使用內建解析"}</span>
+        <span className={text.body}>{hasKey ? `已設定（${maskKey(key)}）` : "尚未設定，可繼續使用文字解析"}</span>
       </div>
 
       <Field label="貼上 API Key">
@@ -104,12 +104,12 @@ function AiKeyModalBody({ open, onClose }: { open: boolean; onClose: () => void 
           </a>{" "}
           建立，並確認帳戶有可用額度
         </li>
-        <li>可在快速記帳選擇內建解析或 AI解析，設定金鑰不會自動切換模式</li>
+        <li>可在快速記帳選擇文字解析或 AI解析，設定金鑰不會自動切換模式</li>
       </ul>
 
       {/* 清楚區分金鑰設定與實際使用模式。 */}
       <p className={`rounded-2xl bg-[#F9F7FE] px-4 py-3 font-medium ${text.muted} leading-relaxed`}>
-        選擇<span className="font-medium text-[#4A3B7C]">AI 解析</span>時，本次文字、分類與帳戶的名稱及識別碼會傳給 OpenAI；內建解析不會呼叫 OpenAI，兩種結果都需確認後才入帳
+        選擇<span className="font-medium text-[#4A3B7C]">AI 解析</span>時，本次文字、分類與帳戶的名稱及識別碼會傳給 OpenAI；文字解析不會呼叫 OpenAI，兩種結果都需確認後才入帳
       </p>
     </Modal>
   );

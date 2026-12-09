@@ -52,13 +52,13 @@ export async function parseWithOpenAI({ text, apiKey, categories, accounts, toda
       }),
     });
   } catch {
-    throw new AiParseError("AI 解析連線中斷或逾時，輸入已保留，可重試或改用內建解析", 504);
+    throw new AiParseError("AI 解析連線中斷或逾時，輸入已保留，可重試或改用文字解析", 504);
   }
   if (!response.ok) {
     if (response.status === 401) throw new AiParseError("API Key 無效，請前往設定確認", 401);
     if (response.status === 403 || response.status === 404) throw new AiParseError("這組 API Key 無法使用目前模型，請確認模型權限", 403);
-    if (response.status === 429) throw new AiParseError("OpenAI 額度不足或請求過於頻繁，請稍後重試或改用內建解析", 429);
-    throw new AiParseError("AI 解析服務暫時無法完成，請重試或改用內建解析");
+    if (response.status === 429) throw new AiParseError("OpenAI 額度不足或請求過於頻繁，請稍後重試或改用文字解析", 429);
+    throw new AiParseError("AI 解析服務暫時無法完成，請重試或改用文字解析");
   }
   const payload: unknown = await response.json().catch(() => null);
   return { items: validateModelResponse(payload, categoryIds, accountIds), model };
@@ -66,14 +66,14 @@ export async function parseWithOpenAI({ text, apiKey, categories, accounts, toda
 
 /** 結構化輸出仍需檢查ID、金額、日期與拒答；不信任模型回傳的帳戶或分類。 */
 export function validateModelResponse(payload: unknown, categoryIds: Set<string>, accountIds: Set<string>): AiDraftItemDTO[] {
-  if (!payload || typeof payload !== "object") throw new AiParseError("AI 回傳格式無法讀取，請重試或改用內建解析");
+  if (!payload || typeof payload !== "object") throw new AiParseError("AI 回傳格式無法讀取，請重試或改用文字解析");
   const response = payload as { status?: string; output?: { content?: { type?: string; text?: string }[] }[] };
-  if (response.status !== "completed" || !Array.isArray(response.output)) throw new AiParseError("AI 尚未完成解析，請重試或改用內建解析");
+  if (response.status !== "completed" || !Array.isArray(response.output)) throw new AiParseError("AI 尚未完成解析，請重試或改用文字解析");
   const content = response.output.flatMap((output) => output && typeof output === "object" && Array.isArray(output.content) ? output.content.filter((part) => part && typeof part === "object") : []);
-  if (content.some((part) => part.type === "refusal")) throw new AiParseError("AI 無法解析這段內容，可調整文字或改用內建解析", 422);
+  if (content.some((part) => part.type === "refusal")) throw new AiParseError("AI 無法解析這段內容，可調整文字或改用文字解析", 422);
   let parsed: { items?: unknown[] };
   try { parsed = JSON.parse(content.filter((part) => part.type === "output_text").map((part) => part.text ?? "").join("")); }
-  catch { throw new AiParseError("AI 回傳格式無法讀取，請重試或改用內建解析"); }
+  catch { throw new AiParseError("AI 回傳格式無法讀取，請重試或改用文字解析"); }
   if (!Array.isArray(parsed?.items) || parsed.items.length > AI_MAX_ITEMS) throw new AiParseError("AI 回傳的紀錄格式不正確，請重試");
   return parsed.items.map((entry, index) => {
     if (!entry || typeof entry !== "object") throw new AiParseError("AI 回傳的紀錄格式不正確，請重試");

@@ -32,7 +32,7 @@ async function handlePost(request: Request) {
 
   const text = typeof body?.text === "string" ? body.text.trim() : "";
   const parser = body?.parser ?? "builtin";
-  if (parser !== "builtin" && parser !== "openai") return NextResponse.json({ error: "請選擇內建解析或 AI 解析" }, { status: 400 });
+  if (parser !== "builtin" && parser !== "openai") return NextResponse.json({ error: "請選擇文字解析或 AI 解析" }, { status: 400 });
   const apiKey = typeof body?.apiKey === "string" ? body.apiKey.trim() : "";
   if (!text) return NextResponse.json({ error: "請先輸入一段文字" }, { status: 400 });
   if (text.length > 4000) return NextResponse.json({ error: "一次最多輸入 4000 字，請分批解析" }, { status: 400 });
