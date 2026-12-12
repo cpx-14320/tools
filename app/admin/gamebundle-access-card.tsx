@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Card, CardBody, FaIcon, SectionLabel } from "@/components/ui";
+import { Card, CardBody, FaIcon, SectionLabel } from "@/components/portal/ui";
 import {
   DEFAULT_ACCESS,
   GATE_DESCRIPTIONS,
@@ -20,7 +20,7 @@ const GATES: GateName[] = ["play", "host", "banks"];
  * 這張卡放在帳號清單上面，因為它影響的是**還沒有帳號的人**進不進得來——
  * 跟下面那一堆「這個帳號能用哪些工具」是兩件事。
  *
- * 樣式走 hub 那套（components/ui.tsx ＋ globals.css），**不要 import
+ * 樣式使用 components/portal 的獨立元件與 CSS，**不要 import
  * components/gamebundle/theme.ts**：那套是深色底，放進後台會整張卡看不到字。
  *
  * 失敗時把膠囊改回原值並在卡片裡講出來——跟工具權限那邊同一個處理方式，
@@ -71,12 +71,12 @@ export function GamebundleAccessCard() {
   const current = access ?? DEFAULT_ACCESS;
 
   return (
-    <div className="hub-admin-gates">
+    <div className="portal-admin-gates">
       <div>
-        <SectionLabel appearance="notebook">聚會遊戲室的入口管制</SectionLabel>
+        <SectionLabel>聚會遊戲室的入口管制</SectionLabel>
       </div>
 
-      <Card appearance="notebook">
+      <Card>
         <CardBody className="flex flex-col gap-3">
           <p className="text-xs leading-relaxed text-muted">
             聚餐現場的玩家不一定有帳號。這裡決定三個入口分別要不要經過登入與權限檢查；
@@ -90,7 +90,7 @@ export function GamebundleAccessCard() {
                 <p className="text-sm font-medium text-ink">{GATE_DESCRIPTIONS[gate].title}</p>
                 <p className="text-xs text-muted">{GATE_DESCRIPTIONS[gate].note}</p>
               </div>
-              <div className="hub-admin-gate-options">
+              <div className="portal-admin-gate-options">
                 {MODES.map((mode) => {
                   const active = current[gate] === mode;
                   return (

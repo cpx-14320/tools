@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 
-/** hub 長清單的共用工具列；未釘住透明，貼齊捲動區頂端後才加不透明底色。 */
-export function HubNotebookToolbar({ children }: { children: ReactNode }) {
+/** 工具入口與帳號管理長清單的共用工具列；未釘住透明，貼齊捲動區頂端後才加不透明底色。 */
+export function PortalNotebookToolbar({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const target = ref.current;
@@ -14,5 +14,5 @@ export function HubNotebookToolbar({ children }: { children: ReactNode }) {
     observer.observe(target);
     return () => observer.disconnect();
   }, []);
-  return <div ref={ref} className="hub-notebook-toolbar" data-stuck="false">{children}</div>;
+  return <div ref={ref} className="portal-notebook-toolbar" data-stuck="false">{children}</div>;
 }

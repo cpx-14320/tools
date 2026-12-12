@@ -1,25 +1,26 @@
 # 入口與帳號 — 設計系統
 
-> **入口頁、登入、註冊、管理後台、無權限畫面、圖片壓縮的樣式唯一依據。**
+> **入口頁、登入、註冊與管理後台的設計規範。**
+> 2026-12-12：元件與手帳 CSS 已獨立至 `components/portal/`，細節見 [共用元件與數值](ui-components.md)。
+> 無權限與圖片壓縮維持 `components/ui.tsx`／`components/site-shell.tsx` 的一般外觀。
 > 2026-11-28 建立，內容整理自 `app/globals.css` 的 `:root` 色票與 `components/ui.tsx`
 > 的註解。跟 [rules](rules.md) · [status](status.md) · [history](history.md) 放在一起。
 
-程式裡的對應實作是兩個檔案：
+目前入口與帳號介面的維護位置：
 
 | 檔案 | 內容 |
 | --- | --- |
-| `app/globals.css` | `:root` 的 CSS 變數 ＋ `@theme inline` 把它們接成 Tailwind 的色名 |
-| `components/ui.tsx` | 共用元件（`Button`、`ListCard`、`ListRow`、`IconTile`、`SectionLabel`、`Badge`、`FaIcon`） |
+| `components/portal/portal.css` | `.portal-shell` 的專用色票、紙張幾何、標籤與搜尋列；`@theme inline` 仍由 globals.css 提供色名映射 |
+| `components/portal/ui.tsx` | 共用元件（`Button`、`ListCard`、`ListRow`、`SectionLabel`、`SearchField`、`Badge`、`FaIcon`） |
 
 > **這套跟三個工具各自的 `theme.ts` 是不同的東西。** 三者的 `ink`／`muted` 根本不是同一個
 > 顏色（雖然色碼有幾個剛好一樣），**不要互相 import**。記帳本改色票不會、也不應該影響登入頁。
 
 ---
 
-## 1. 色票（`:root` 的 CSS 變數）
+## 1. 色票（`.portal-shell` 的 CSS 變數）
 
-寫在 `globals.css`，經 `@theme inline` 變成 Tailwind 色名，所以畫面上寫的是
-`bg-brand-soft text-brand` 這種語意 class，**不要再寫 `bg-[#6F5FD6]` 這種任意值**。
+入口色票獨立寫在 `components/portal/portal.css` 的 `.portal-shell`，經全站 `@theme inline` 映射為 Tailwind 色名。既有元件可使用 `bg-brand-soft text-brand`；與記帳本對齊的元件也保留完整色碼 class，不能引用記帳本 theme。
 
 | 變數 | Tailwind | 色碼 | 用途 |
 | --- | --- | --- | --- |
@@ -35,7 +36,7 @@
 | `--negative` / `--negative-soft` | `text-negative` | `#D1517E` / `#FDEEF0` | 刪除、錯誤、未授權 |
 | `--icon` | — | `#ada0ff` | 線條圖示的預設色 |
 
-主要按鈕的漸層是 `linear-gradient(90deg, #8A7CEE, #6F5FD6)`（`PRIMARY_BG`）＋
+入口與帳號專用主要按鈕使用 `#8A7CEE`（`PRIMARY_BG`）＋
 `shadow-[0_8px_20px_-6px_rgba(111,95,214,0.6)]`。
 
 ### 分類色票（`--cat-a-*` ～ `--cat-m-*`）
@@ -48,7 +49,7 @@
 
 | variant | 長相 | 什麼時候用 |
 | --- | --- | --- |
-| `primary` | 漸層實心 ＋ 陰影 | 送出、主要動作 |
+| `primary` | `#8A7CEE` 實心 ＋ 陰影 | 送出、主要動作 |
 | `secondary` | 白底紫框 | 次要動作 |
 | `ghost` | 純文字 | 取消、關閉這類不想搶注意力的 |
 
@@ -57,7 +58,7 @@
 
 ## 3. 圖示一律 Font Awesome
 
-這幾頁用 `components/ui.tsx` 的 `FaIcon`（字型在 `app/layout.tsx` 全站 import），
+入口與帳號頁用 `components/portal/ui.tsx` 的 `FaIcon`（字型在 `app/layout.tsx` 全站 import），
 **不要用表情符號當圖示**：表情符號的長相由作業系統字型決定，大小與基線對不準旁邊的文字，
 跟工具自己的插畫（`public/hub/*.png`）也不是同一種畫風。
 
@@ -72,16 +73,15 @@
 
 ## 4. 版面：一種版型，不管螢幕多寬
 
-`SiteShell`：不管幾吋都是同一張置中的 **430px App 卡片**。卡片的尺寸／圓角／白邊／陰影／
+`PortalShell`：不管幾吋都是同一張置中的 **430px App 卡片**。卡片的尺寸／圓角／白邊／陰影／
 漸層底**刻意跟 `ExpensesMobileShell` 完全一致**（`h-dvh`、`sm:h-[850px]`、`max-w-[430px]`、
-`sm:border-[6px]`、同一條三段漸層），所以從登入頁按進記帳本時外框不會跳動。
+`sm:border-[6px]`、相同 App 外框），所以從登入頁按進記帳本時外框不會跳動。
 兩邊各自維護一份樣式字串，但**數字要對齊**——改一邊就要改另一邊。
 
 一般外觀的 `header` 不在捲動區裡，`main` 才是 `overflow-y-auto`。手帳版移除獨立品牌列，
 只保留內容中的主標題；管理後台在底部提供返回工具列表的連結。
 
-`IconTile`（清單列左邊那塊 40px 的圖示底）跟記帳本的 `IconAvatar` 同尺寸，所以兩邊的清單
-並排看起來是同一套。`tone` 只有 `brand`（紫）與 `negative`（紅）兩種，紅的給刪除、鎖定那類列。
+入口清單的 `ToolIcon` 以40px顯示，資料與插畫路徑由工具清單提供，元件仍獨立維護。
 
 ## 5. 圖片壓縮也走這一套
 
@@ -90,34 +90,26 @@
 
 ## 6. 入口、登入註冊與管理後台手帳版
 
-入口、登入、註冊與管理後台使用 `SiteShell` 的 `notebook` 外觀，對齊目前設定頁的紙張堆疊、裝訂環、
-淡黃色直線標籤與插畫條列。表單和標籤仍使用 HTML，紙張中段隨內容高度延伸。
-共用外殼在桌面會扣除外側留白，讓整張卡片保留在視窗內，內容由 `main` 捲動。
-
-| 維護位置 | 責任 |
-| --- | --- |
-| `app/globals.css` | hub 自有的手帳色彩、字級、尺寸與素材變數；`hub-notebook-*` 和 `hub-auth-*` 外觀 |
-| `components/site-shell.tsx` | 明確選用手帳背景與外殼；其他頁面預設保留一般外觀 |
-| `components/auth-panel.tsx` | 登入註冊的表單容器、欄位、提示與切換連結；頁首與紙張使用共用元件 |
-| `components/ui.tsx` | `NotebookHeader`、`NotebookSheet` 共用頁首與可延伸紙張；`Card`、`SectionLabel`、`ListCard`、`ListRow` 的可選手帳外觀；`ToolIcon` 可單獨顯示插畫 |
+入口、登入、註冊與後台共用 `components/portal/`；紙張、主標、書籤標籤、搜尋欄與表單均使用此模組。
+與記帳本使用相同視覺數值，但各自維護元件、CSS 類別及變數，禁止互相 import。
+詳細結構與對照表見 [ui-components.md](ui-components.md)。
 
 工具清單由 `TOOLS_REGISTRY` 提供，登入註冊與入口頁都採直向條列，列內顯示插畫、名稱與說明。
 登入註冊頁是工具預覽；入口頁維持原本的載入中、未登入與工具權限判定，依狀態決定能否點擊。
 欄位保留原生輸入框、聚焦樣式、必填、自動填入與原有長度限制，沒有用圖片模擬表單。
 
 手帳封面背景保留 `public/hub/auth-notebook-bg.png`；紙張上、中、下直接使用目前記帳本的 `/expenses/setting-paper-*.png`。
-紙張結構由中立的 `components/paper-sheet.tsx` 共用，幾何規則集中在 `app/globals.css` 的 `notebook-paper*`。
-Hub與記帳本各自的NotebookSheet只映射紙張素材、高度與內距，不互相匯入工具色票；保留既有類別名稱。
-正圓孔洞、孔距、紙張堆疊與接縫共用同一份規則，標籤層級高於孔洞。
+紙張使用 `components/portal/paper-sheet.tsx` 與 `portal-paper*`，不使用記帳本沿用的 `components/paper-sheet.tsx`／`notebook-paper*`。
+靜態紙張圖片可共用檔案，但正圓孔洞、孔距、堆疊、接縫及標籤層級在 portal.css 獨立維護。
 
 管理後台以帳號清單為主要工作區，統計置頂、入口管制放在清單之後。權限選項僅顯示插畫，以彩色代表啟用、灰階代表未啟用，不顯示文字、紫色勾選或啟用外框。
 工具名稱與狀態保留在滑入提示及原生 checkbox 的無障礙名稱／勾選值，鍵盤聚焦仍有外框，固定一列六個等寬欄位，圖示隨欄寬縮小，最多維持原尺寸。
-`HubNotebookToolbar` 共用搜尋與選取工具列，未固定透明、貼齊捲動區頂端後才加不透明背景；批次操作固定在底部。
+`PortalNotebookToolbar` 共用搜尋與選取工具列，未固定透明、貼齊捲動區頂端後才加不透明背景；批次操作固定在底部。
 搜尋僅在已載入的名稱與帳號中篩選，不更動資料；全選與取消全選只作用於目前結果，保留其他已選帳號並提示隱藏筆數。
 刪除前仍列出所有已選帳號名稱，自己不可選取，API 與權限判定沿用原流程。窄螢幕徽章可換行，不擠壓名稱。
 
 手帳版不顯示頂部品牌列與主標題旁的裝飾貼紙；入口不再顯示「一組帳號，一包小工具。」。
-背景與紙張內距對齊設定頁的配置，由 hub 自有間距變數管理，保留窄螢幕適配。
+背景與紙張內距對齊設定頁的配置，由 hub 自有間距變數管理，維持同一版型，不額外加入360px分支。
 入口、登入註冊與後台的共用主標題置中，標題區不設 padding 或固定高度，以共用行高隨文字自然延伸。
 頁首膠帶裝飾移除，標題與紙張間距由共用變數控制。
 
@@ -128,7 +120,7 @@ Hub與記帳本各自的NotebookSheet只映射紙張素材、高度與內距，�
 
 入口帳號卡不顯示「歡迎回來」，保留名稱、帳號與工具權限摘要。
 入口已登入時不顯示「工具會陸續增加，沒有權限的項目請找管理者開通。」頁尾文案。
-共用 .hub-notebook-label 內距為上下 5px、左右 20px，由同一條 CSS 規則管理。
+分組共用 `.portal-notebook-label` 書籤：text-sm／500、上下5px、左12px、右22px（含10px剪口），底部8px間距。後台搜尋使用 `SearchField`，與記帳本相同圓角、細框、陰影與內距。
 
 
 ### 設定與小工具圖示依40px統整

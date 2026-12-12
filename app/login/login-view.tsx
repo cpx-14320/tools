@@ -3,8 +3,8 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth-provider";
-import { Button } from "@/components/ui";
-import { AuthField, AuthPanel, AuthSwitchLink, authInputClass } from "@/components/auth-panel";
+import { Button } from "@/components/portal/ui";
+import { AuthField, AuthPanel, AuthSwitchLink, authInputClass } from "@/components/portal/auth-panel";
 
 export function LoginView() {
   const router = useRouter();
@@ -48,7 +48,7 @@ export function LoginView() {
         </>
       }
     >
-      <form onSubmit={handleSubmit} className="hub-auth-form">
+      <form onSubmit={handleSubmit} className="portal-auth-form">
         <AuthField label="帳號">
           <input
             type="text"
@@ -79,7 +79,7 @@ export function LoginView() {
           </p>
         )}
 
-        <Button type="submit" disabled={submitting} className="hub-auth-submit">
+        <Button type="submit" disabled={submitting} className="portal-auth-submit">
           {submitting ? "登入中…" : "登入"}
         </Button>
       </form>

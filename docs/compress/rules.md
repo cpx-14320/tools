@@ -24,7 +24,7 @@
 
 ## 2. 樣式
 
-走 `components/ui.tsx` ＋ `globals.css` 的那套（跟入口頁、登入、後台同一套），
+走 `components/ui.tsx` ＋ `globals.css` 的一般元件；入口／登入／後台另使用 `components/portal/`，
 **不是**三個工具各自的 `theme.ts`。這個工具只有一頁，不值得為它開第四套設計系統。
 色票與元件見 [../hub/design.md](../hub/design.md)（本地的 [design.md](design.md) 只是指路）。
 

@@ -43,7 +43,7 @@
 | 搭乘車查詢（transit）🟪 | `*/transit` | [rules](transit/rules.md) · [design](transit/design.md) · [status](transit/status.md) · [history](transit/history.md) |
 | 聚會遊戲室（gamebundle）🟦 | `app/party`、`app/display`、`*/gamebundle` | [rules](gamebundle/rules.md) · [design](gamebundle/design.md) · [status](gamebundle/status.md) · [history](gamebundle/history.md) |
 | 圖片壓縮（compress） | `app/tools/compress`、`lib/compress` | [rules](compress/rules.md) · [design](compress/design.md) · [status](compress/status.md) · [history](compress/history.md) |
-| 入口與帳號（hub） | `app/page.tsx`、`app/login`、`app/register`、`app/admin`、`components/ui.tsx` | [rules](hub/rules.md) · [design](hub/design.md) · [status](hub/status.md) · [history](hub/history.md) |
+| 入口與帳號（hub） | `app/page.tsx`、`app/login`、`app/register`、`app/admin`、`components/portal/` | [rules](hub/rules.md) · [design](hub/design.md) · [status](hub/status.md) · [history](hub/history.md) |
 
 工具清單本身在 `lib/tools-registry.ts`，那是**唯一來源**——`lib/mongodb.ts` 直接把它
 upsert 進 `toolsRegistry` 集合，不是另外維護一份。
@@ -60,7 +60,8 @@ upsert 進 `toolsRegistry` 集合，不是另外維護一份。
    | 記帳本（紫） | `components/expenses/theme.ts` | [expenses/design.md](expenses/design.md) |
    | 搭乘車（紫） | `components/transit/theme.ts` | [transit/design.md](transit/design.md) |
    | 聚會遊戲室（藍，**唯一深色底**） | `components/gamebundle/theme.ts` | [gamebundle/design.md](gamebundle/design.md) |
-   | 入口／登入／後台／圖片壓縮 | `app/globals.css` 的 `:root` ＋ `components/ui.tsx` | [hub/design.md](hub/design.md) |
+   | 入口／登入／註冊／後台 | `components/portal/portal.css` ＋ `components/portal/ui.tsx` | [hub/design.md](hub/design.md) · [元件](hub/ui-components.md) |
+   | 圖片壓縮／無權限 | `app/globals.css` 的 `:root` ＋ `components/ui.tsx` | [compress/design.md](compress/design.md) |
 
    記帳本與搭乘車的紫看起來很像但不是同一組，三者的 `ink`／`muted` 也不是同一個顏色。
    混用的結果是「看起來幾乎一樣但就是哪裡怪」。**改樣式前只讀你要動的那個工具那一份。**

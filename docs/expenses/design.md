@@ -14,7 +14,7 @@
 
 > **這套只給記帳本用**（`components/expenses/**`、`app/tools/expenses/**`）。搭乘車有自己的
 > `components/transit/theme.ts`、菜鳥買菜記有 `components/freshwise/theme.ts`，入口／登入／
-> 註冊／管理後台走 `components/ui.tsx` ＋ `globals.css` 那套。
+> 註冊／管理後台走 `components/portal/` 的獨立元件與 CSS。
 > **不要互相 import**——記帳本與搭乘車的紫看起來很像但不是同一組，混用的結果是「看起來
 > 幾乎一樣但就是哪裡怪」。
 

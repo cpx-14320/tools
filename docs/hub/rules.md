@@ -30,7 +30,7 @@
 ## 2. 圖示一律用 Font Awesome，不用表情符號
 
 表情符號的長相由作業系統字型決定，大小與基線對不準旁邊的文字，跟工具自己的插畫
-（`public/hub/*.png`）也不是同一種畫風。所以這幾頁走 `components/ui.tsx` 的 `FaIcon`。
+（`public/hub/*.png`）也不是同一種畫風。所以入口與帳號頁走 `components/portal/ui.tsx` 的 `FaIcon`。
 
 `lib/tools-registry.ts` 的 `icon`（emoji）只是沒有插畫時的墊底值，有 `iconImage` 就用圖、
 沒圖但想指定線條圖示就填 `faIcon`。
@@ -77,3 +77,9 @@ npx eslint app components lib
 
 人工要走的路徑：未登入看入口頁（工具列得出來、標著「請先登入」）→ 註冊 → 進一個有權限的
 工具 → 進一個沒權限的工具（要看到無權限畫面不是 500）→ 後台改權限 → 後台刪帳號。
+
+## 2026-12-12 元件邊界
+
+入口、登入、註冊與管理後台使用 `components/portal/`，不引用記帳本的元件、theme、CSS 或 --ex-* 變數。
+紙張圖片可共用靜態檔案；紙張 DOM 與 CSS 各自維護，數值對照見 [ui-components.md](ui-components.md)。
+一般工具的 `components/ui.tsx`／`site-shell.tsx` 不再提供手帳 appearance 分支。

@@ -1,30 +1,13 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import Link from "next/link";
-import { PaperSheet } from "./paper-sheet";
 
-/** hub 手帳頁的共用頁首與紙張結構，登入註冊、入口與後台皆沿用。 */
-export function NotebookHeader({ title, description }: { title: string; description?: ReactNode }) {
-  return (
-    <header className="hub-notebook-hero">
-      <div>
-        <h1 className="hub-notebook-title">{title}</h1>
-        {description && <p className="hub-notebook-description">{description}</p>}
-      </div>
-    </header>
-  );
-}
-
-export function NotebookSheet({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <PaperSheet className={`hub-notebook-paper ${className}`.trim()} classPrefix="hub-notebook-paper">{children}</PaperSheet>;
-}
-
-/** 入口頁、登入、註冊、管理後台、無權限畫面共用的一小套元件。
+/** 一般工具與無權限畫面共用的一小套元件。
  *
  *  色票走 globals.css 的共用 tokens（--brand／--ink／--muted／--line…），那組值本來就是
  *  照記帳本 components/expenses/theme.ts 對齊過的，所以這裡只要把「形狀」也對齊（圓角
  *  2xl、淡紫陰影、膠囊按鈕、漸層主按鈕），這幾頁看起來就跟記帳本是同一個 App。
  *
- *  記帳本／搭乘車各自有自己的元件庫，刻意不 import 這裡的東西，反之亦然。 */
+ *  入口／帳號介面使用 components/portal，記帳本／搭乘車各自有自己的元件庫，刻意不 import 這裡的東西，反之亦然。 */
 
 /** Font Awesome 圖示的薄包裝（字型本身在 app/layout.tsx 全站 import）。
  *
@@ -35,9 +18,9 @@ export function FaIcon({ icon, size = 14, className = "" }: { icon: string; size
   return <i aria-hidden="true" className={`fa-solid fa-${icon} ${className}`} style={{ fontSize: size, lineHeight: 1 }} />;
 }
 
-export function Card({ children, className = "", appearance = "default" }: { children: ReactNode; className?: string; appearance?: "default" | "notebook" }) {
+export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`${appearance === "notebook" ? "hub-notebook-card" : "overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_6px_20px_-8px_rgba(111,95,214,0.2)]"} ${className}`}>
+    <div className={`overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_6px_20px_-8px_rgba(111,95,214,0.2)] ${className}`}>
       {children}
     </div>
   );
@@ -49,15 +32,15 @@ export function CardBody({ children, className = "" }: { children: ReactNode; cl
 
 /** 一區清單上方那行小標題（「小工具」「帳號」…）。比照記帳本設定頁的分區排法：
  *  小標題 ＋ 一張把同類項目裝在一起的卡片，不要讓所有項目擠成一長條。 */
-export function SectionLabel({ children, appearance = "default" }: { children: ReactNode; appearance?: "default" | "notebook" }) {
-  return <p className={appearance === "notebook" ? "hub-notebook-label" : "mb-2 px-1 text-xs font-medium text-muted"}>{children}</p>;
+export function SectionLabel({ children }: { children: ReactNode }) {
+  return <p className="mb-2 px-1 text-xs font-medium text-muted">{children}</p>;
 }
 
 /** 清單卡片外框——列與列之間一條淡淡的分隔線，整組只有外面一圈圓角。 */
-export function ListCard({ children, className = "", appearance = "default" }: { children: ReactNode; className?: string; appearance?: "default" | "notebook" }) {
+export function ListCard({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <div
-      className={`${appearance === "notebook" ? "hub-notebook-card hub-notebook-list" : "flex flex-col divide-y divide-[#F2EEFA] overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_6px_20px_-8px_rgba(111,95,214,0.2)]"} ${className}`}
+      className={`flex flex-col divide-y divide-[#F2EEFA] overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_6px_20px_-8px_rgba(111,95,214,0.2)] ${className}`}
     >
       {children}
     </div>
@@ -78,7 +61,6 @@ export function ListRow({
   onClick,
   disabled = false,
   className = "",
-  appearance = "default",
 }: {
   /** 圖示本體（<IconTile>、工具插畫的 <img>…），尺寸由呼叫端決定，這裡只負責不被壓縮。 */
   icon?: ReactNode;
@@ -92,15 +74,14 @@ export function ListRow({
   /** 只對 onClick 那種列有意義（連結沒有 disabled 這回事）。 */
   disabled?: boolean;
   className?: string;
-  appearance?: "default" | "notebook";
 }) {
-  const base = `${appearance === "notebook" ? "hub-notebook-row" : "flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors"} ${className}`;
+  const base = `flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors ${className}`;
   const content = (
     <>
       {icon !== undefined && <span className="shrink-0">{icon}</span>}
       <span className="min-w-0 flex-1">
-        <span className={appearance === "notebook" ? "hub-notebook-row__title" : "block truncate text-sm font-medium text-ink"}>{title}</span>
-        {desc && <span className={appearance === "notebook" ? "hub-notebook-row__description" : "mt-0.5 block text-xs leading-snug text-muted"}>{desc}</span>}
+        <span className="block truncate text-sm font-medium text-ink">{title}</span>
+        {desc && <span className="mt-0.5 block text-xs leading-snug text-muted">{desc}</span>}
       </span>
       {right !== undefined && <span className="shrink-0">{right}</span>}
       {chevron && (

@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
-import { Badge, Button, ButtonLink, Card, CardBody, FaIcon, NotebookHeader, NotebookSheet, SectionLabel, ToolIcon } from "@/components/ui";
-import { HubNotebookToolbar } from "@/components/hub-notebook-toolbar";
+import { Badge, Button, ButtonLink, Card, CardBody, FaIcon, NotebookHeader, NotebookSheet, SectionLabel, SearchField, ToolIcon } from "@/components/portal/ui";
+import { PortalNotebookToolbar } from "@/components/portal/notebook-toolbar";
 import { TOOLS_REGISTRY } from "@/lib/tools-registry";
 import { GamebundleAccessCard } from "./gamebundle-access-card";
 
@@ -30,8 +30,7 @@ interface AdminUser {
  *  只是把畫面悄悄還原，看起來就像「按了沒反應」。現在不管是存權限還是刪帳號，失敗都會
  *  在畫面底部跳一則提示——那個位置不管捲到哪裡都看得到，不像頁首的錯誤訊息會被捲走。
  *
- *  **回得去**：入口在首頁的「帳號」區，出口有頁首左上角那顆「工具列表」（在外殼的
- *  header 裡、不跟著內容捲走，見 site-shell.tsx）跟清單最下面那顆按鈕。 */
+ *  **回得去**：入口在首頁的「帳號」區，出口在清單最下面的「回到工具列表」按鈕。 */
 export function AdminView() {
   const { user: me } = useAuth();
   const [users, setUsers] = useState<AdminUser[] | null>(null);
@@ -159,18 +158,18 @@ export function AdminView() {
   return (
     // 選取模式時底部多一條操作列（fixed、不佔版面），所以內容要多留一截，
     // 不然最後一張卡會被蓋住。
-    <div className={`hub-admin ${selecting ? "pb-20" : ""}`}>
+    <div className={`portal-admin ${selecting ? "pb-20" : ""}`}>
       <NotebookHeader title="管理後台" />
       <NotebookSheet>
 
         {/* 兩個數字擺在最上面：進這一頁最先想知道的就是「現在有幾個人」。 */}
         {users && (
-          <div className="hub-admin-stats">
+          <div className="portal-admin-stats">
             {[
               { label: "已註冊帳號", value: users.length },
               { label: "其中管理者", value: adminCount },
             ].map((stat) => (
-              <Card appearance="notebook" key={stat.label} className="hub-admin-stat">
+              <Card key={stat.label} className="portal-admin-stat">
                 <p className="text-xs text-muted">{stat.label}</p>
                 <p className="mt-0.5 text-xl font-bold tabular-nums text-ink">{stat.value}</p>
               </Card>
@@ -186,34 +185,31 @@ export function AdminView() {
         )}
 
         {!users ? (
-          <Card appearance="notebook">
+          <Card>
             <CardBody className="py-6 text-center text-xs text-muted">載入中…</CardBody>
           </Card>
         ) : (
-          <section className="hub-admin-account-section" aria-label="帳號與工具權限">
-            <HubNotebookToolbar>
-              <div className="hub-admin-list-heading">
-                <SectionLabel appearance="notebook">帳號與工具權限</SectionLabel>
+          <section className="portal-admin-account-section" aria-label="帳號與工具權限">
+            <PortalNotebookToolbar>
+              <div className="portal-admin-list-heading">
+                <SectionLabel>帳號與工具權限</SectionLabel>
                 {/* 只有自己一個帳號時不給「選取」：唯一能選的對象是自己，而自己不能刪。 */}
                 {deletable.length > 0 && (
                   <button
                     type="button"
                     onClick={() => (selecting ? leaveSelecting() : setSelecting(true))}
-                    className="hub-admin-select-toggle"
+                    className="portal-admin-select-toggle"
                   >
                     {selecting ? "取消選取" : "選取"}
                   </button>
                 )}
               </div>
-              <label className="hub-admin-search">
-                <span className="sr-only">搜尋帳號</span>
-                <input type="search" className="hub-auth-input" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="搜尋名稱或帳號" />
-              </label>
-              {query && <p className="hub-notebook-row__description">顯示 {visibleUsers.length} / {users.length} 個帳號</p>}
-              {selecting && hiddenSelectedCount > 0 && <p className="hub-notebook-row__description">已選項目中有 {hiddenSelectedCount} 個不在目前搜尋結果</p>}
-            </HubNotebookToolbar>
+              <SearchField label="搜尋帳號" value={query} onValueChange={setQuery} placeholder="搜尋名稱或帳號" />
+              {query && <p className="portal-notebook-row__description">顯示 {visibleUsers.length} / {users.length} 個帳號</p>}
+              {selecting && hiddenSelectedCount > 0 && <p className="portal-notebook-row__description">已選項目中有 {hiddenSelectedCount} 個不在目前搜尋結果</p>}
+            </PortalNotebookToolbar>
 
-            {visibleUsers.length === 0 && <Card appearance="notebook"><CardBody className="text-sm text-muted">沒有符合搜尋條件的帳號。</CardBody></Card>}
+            {visibleUsers.length === 0 && <Card><CardBody className="text-sm text-muted">沒有符合搜尋條件的帳號。</CardBody></Card>}
 
             <div className="flex flex-col gap-3">
               {visibleUsers.map((u) => {
@@ -221,8 +217,8 @@ export function AdminView() {
                 const saving = savingIds.has(u.id);
                 const picked = selectedIds.has(u.id);
                 return (
-                  <Card appearance="notebook" key={u.id} className={`hub-admin-user${picked ? " hub-admin-user--selected" : ""}`}>
-                    <div className="hub-admin-user__head">
+                  <Card key={u.id} className={`portal-admin-user${picked ? " portal-admin-user--selected" : ""}`}>
+                    <div className="portal-admin-user__head">
                       {/* 選取模式時整列（頭像那一行）都是選取鈕，不是只有左邊那個小圈圈
                           ——圈圈只有 24px，手指按不準。自己那一列不能刪，所以不給圈圈。 */}
                       {selecting && !isSelf && (
@@ -256,20 +252,20 @@ export function AdminView() {
                       {isSelf && <Badge tone="neutral">登入中</Badge>}
                     </div>
 
-                    <div className="hub-admin-user__tools">
+                    <div className="portal-admin-user__tools">
                       <p className="mb-2 text-xs font-medium text-muted">
                         可用工具
                         {saving && <span className="ml-1.5 text-brand">儲存中…</span>}
                       </p>
                       {/* 只顯示工具插畫，以彩色／灰階呈現權限狀態；名稱保留在提示與原生勾選框。 */}
-                      <div className="hub-admin-permissions">
+                      <div className="portal-admin-permissions">
                         {TOOLS_REGISTRY.map((tool) => {
                           const on = u.tools.includes(tool.toolId);
                           return (
                             <label
                               key={tool.toolId}
                               title={`${tool.name}（${on ? "已啟用" : "未啟用"}）`}
-                              className={`hub-admin-permission${saving ? " pointer-events-none opacity-50" : ""}`}
+                              className={`portal-admin-permission${saving ? " pointer-events-none opacity-50" : ""}`}
                             >
                               {/* 底下是一顆真的勾選框（sr-only，看不到但還在），鍵盤、讀螢幕
                                   軟體、表單語意全部照原生的來，不是系統預設的藍色方框。 */}
@@ -310,7 +306,7 @@ export function AdminView() {
       {/* 底下這幾塊都是 fixed——外殼那張卡片有 transform，所以 fixed 是貼著卡片邊界，
           不是整個瀏覽器視窗（跟記帳本底部導覽列同一招，見 expenses-mobile-nav.tsx）。 */}
       {selecting && (
-        <div className="hub-admin-selection-bar">
+        <div className="portal-admin-selection-bar">
           <span className="flex-1 text-xs font-medium text-muted tabular-nums">已選 {selected.length} 個帳號</span>
           <Button variant="ghost" disabled={visibleDeletable.length === 0} onClick={() => setSelectedIds((prev) => {
             const next = new Set(prev);
@@ -334,9 +330,9 @@ export function AdminView() {
       )}
 
       {confirmOpen && (
-        <div className="hub-admin-confirm-overlay">
-          <div className="hub-admin-confirm" role="dialog" aria-modal="true" aria-labelledby="hub-admin-delete-title">
-            <h2 id="hub-admin-delete-title" className="text-base font-bold text-ink">刪除 {selected.length} 個帳號？</h2>
+        <div className="portal-admin-confirm-overlay">
+          <div className="portal-admin-confirm" role="dialog" aria-modal="true" aria-labelledby="portal-admin-delete-title">
+            <h2 id="portal-admin-delete-title" className="text-base font-bold text-ink">刪除 {selected.length} 個帳號？</h2>
             {/* 把名字列出來再問一次：選取模式下勾了什麼很容易記錯，而這個動作沒有還原。 */}
             <p className="mt-2 text-xs leading-relaxed text-ink">{selected.map((u) => u.name).join("、")}</p>
             <p className="mt-2 text-xs leading-relaxed text-muted">
@@ -374,7 +370,7 @@ export function AdminView() {
 function UserLabel({ user }: { user: AdminUser }) {
   return (
     <>
-      <span className="hub-admin-user__identity">
+      <span className="portal-admin-user__identity">
         <span className="truncate text-sm font-semibold text-ink">{user.name}</span>
         {user.isAdmin && <Badge tone="brand">管理者</Badge>}
       </span>
