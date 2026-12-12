@@ -19,7 +19,8 @@
     "assets:expenses": "node scripts/optimize-tool-images.mjs --dir \"../小工具素材/記帳本/v2/素材/原始大圖\" --out-dir public/expenses --url-prefix /expenses --heroes setting-hero,main-kv-01 --hero-width 860 --manifest lib/expenses/optimized-images.json --write",
     "check:expenses:behavior": "tsx scripts/expenses-behavior-check.mts",
     "check:expenses:builtin": "tsx scripts/expenses-builtin-check.mts",
-    "check:expenses:ai-flow": "tsx scripts/expenses-ai-flow-check.mts"
+    "check:expenses:ai-flow": "tsx scripts/expenses-ai-flow-check.mts",
+    "check:expenses:demo": "node --import tsx --require tsx/cjs scripts/expenses-demo-check.cjs"
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^7.3.1",

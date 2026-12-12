@@ -6,6 +6,7 @@
 // 餘額（見 accounts.ts 的 accountBalance 現在也會吃這份 transfers 清單）。
 
 export interface TransferDTO {
+  demoSource?: "system" | "user" | "legacy-unclassified";
   id: string;
   fromAccountId: string;
   toAccountId: string;

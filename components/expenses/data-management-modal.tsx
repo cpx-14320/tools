@@ -6,7 +6,7 @@ import { Modal } from "./modal";
 import { Button, SegmentedControl } from "./button";
 
 type Book = "personal" | "demo";
-type Scope = "records" | "all";
+type Scope = "records" | "all" | "demo-added" | "demo-restore";
 type View = "switch" | "clear";
 
 export function DataManagementModal({ onClose, onContinue, activeBook, personalStarted }: {
@@ -19,9 +19,8 @@ export function DataManagementModal({ onClose, onContinue, activeBook, personalS
   const [book, setBook] = useState<Book>(activeBook);
   const [switching, setSwitching] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [scope, setScope] = useState<Scope>("records");
+  const [scope, setScope] = useState<Scope>(activeBook === "demo" ? "demo-added" : "records");
   const [pet, setPet] = useState(false);
-  const canClear = activeBook === "personal";
   const switchingBook = view === "switch";
   const label = switchingBook
     ? book === activeBook ? "使用中" : book === "personal" && !personalStarted ? "開始我的帳本" : "切換"
@@ -29,7 +28,7 @@ export function DataManagementModal({ onClose, onContinue, activeBook, personalS
 
   async function proceed() {
     if (!switchingBook) {
-      if (canClear) onContinue(scope, scope === "all" && pet);
+      onContinue(scope, scope === "all" && pet);
       return;
     }
     if (book === activeBook || switching) return;
@@ -51,7 +50,7 @@ export function DataManagementModal({ onClose, onContinue, activeBook, personalS
   return <Modal open onClose={() => { if (!switching) onClose(); }} title="帳本切換／資料清除" footer={
     <div className="flex w-full items-center justify-end gap-2">
       <Button variant="ghost" disabled={switching} onClick={onClose}>取消</Button>
-      <Button variant="confirm" disabled={switching || (switchingBook ? book === activeBook : !canClear)} onClick={proceed}>
+      <Button variant="confirm" disabled={switching || (switchingBook && book === activeBook)} onClick={proceed}>
         {switching ? "切換中…" : label}
       </Button>
     </div>
@@ -61,7 +60,7 @@ export function DataManagementModal({ onClose, onContinue, activeBook, personalS
       if (switching) return;
       setView(next);
       setError(null);
-      setScope("records");
+      setScope(activeBook === "demo" ? "demo-added" : "records");
       setPet(false);
     }} />
     {switchingBook ? <>
@@ -75,12 +74,15 @@ export function DataManagementModal({ onClose, onContinue, activeBook, personalS
           <span>{option.label}<span className="mt-1 block text-xs text-[#9C94C4]">{option.description}</span></span>
         </label>)}
       </fieldset>
-    </> : canClear ? <fieldset className="flex flex-col gap-3">
+    </> : <fieldset className="flex flex-col gap-3">
       <legend className="mb-2 text-sm font-medium text-[#4A3B7C]">清除範圍</legend>
-      {([
+      {((activeBook === "demo" ? [
+        { value: "demo-added", title: "清除範例帳本自行新增的資料", description: "清除自行新增的收支、轉帳、預算、目標、固定收支、待確認解析及最近刪除；保留系統範例、分類、帳戶與共用養成，無法辨識來源的舊資料會保留" },
+        { value: "demo-restore", title: "恢復原始範例", description: "恢復系統範例與相關最近刪除紀錄，保留原 ID、自行新增資料與共用養成；只有已記錄原稿的範例可恢復" },
+      ] : [
         { value: "records", title: "只清除收支與帳戶轉帳等資料", description: "清除全部收支與帳戶轉帳，保留分類、帳戶、預算、目標與固定收支" },
         { value: "all", title: "清除全部資料", description: "連同自訂分類、帳戶、類型、預算、目標、固定收支、待確認解析與最近刪除清除；保留系統預設分類與帳戶，期初金額歸零" },
-      ] as const).map(option => <div key={option.value} className="rounded-xl border border-[var(--ex-line,#D5C7ED)] bg-white p-3">
+      ]) as { value: Scope; title: string; description: string }[]).map(option => <div key={option.value} className="rounded-xl border border-[var(--ex-line,#D5C7ED)] bg-white p-3">
         <label className="flex items-start gap-3">
           <input type="radio" name="expense-reset-scope" checked={scope === option.value} onChange={() => { setScope(option.value); setPet(false); }} className="mt-1 accent-[#8A7CEE]" />
           <span><span className="block text-sm font-medium text-[#4A3B7C]">{option.title}</span><span className="mt-1 block text-xs text-[#9C94C4]">{option.description}</span></span>
@@ -90,10 +92,7 @@ export function DataManagementModal({ onClose, onContinue, activeBook, personalS
         </label>}
       </div>)}
       <p className="text-xs text-[#9C94C4]">下一步會再次確認，尚未確認前不會清除</p>
-    </fieldset> : <div className="flex flex-col gap-3">
-      <p className="text-sm font-medium text-[#4A3B7C]">範例帳本不能清除</p>
-      <p className="text-xs text-[#9C94C4]">請先到「帳本切換」選擇個人帳本；首次使用會從空白紀錄開始，不需要清除範例</p>
-    </div>}
+    </fieldset>}
     {error && <p role="alert" className="text-xs text-[#D1517E]">{error}</p>}
   </Modal>;
 }

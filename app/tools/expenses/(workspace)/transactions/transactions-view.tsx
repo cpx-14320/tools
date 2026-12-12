@@ -615,6 +615,7 @@ export function TransactionsView({
                                 appearance="paper"
                                 icon={category?.icon ?? ""}
                                 iconClassName={category ? categoryColorClass[category.color] : undefined}
+                                demoSource={t.demoSource}
                                 title={transactionDisplayName(t, categories)}
                                 subtitle={categoryPath(categories, t.categoryId)}
                               />

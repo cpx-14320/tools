@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { ObjectId, type Db } from "mongodb";
-import { requireTool } from "../auth";
+import { getSessionUser, requireTool } from "../auth";
 import { getDb } from "../mongodb";
 
 interface MutationReceipt {
@@ -51,5 +51,6 @@ export async function withExpenseMutation(request: Request, action: () => Promis
   if (!key) return action(); // 保留舊呼叫端相容；新版前端每筆POST都帶操作編號。
   if (!/^[a-f\d-]{36}$/i.test(key)) return NextResponse.json({ error: "操作編號格式不正確，請重新整理後再試" }, { status: 400 });
   const fingerprint = createHash("sha256").update(`${request.method}\n${new URL(request.url).pathname}\n${new URL(request.url).search}\n${await request.clone().text()}`).digest("hex");
-  return executeMutationOnce(await getDb(), new ObjectId(user.id), key, fingerprint, action);
+  const owner = new URL(request.url).pathname === "/api/expenses/pet" ? await getSessionUser() : null;
+  return executeMutationOnce(await getDb(), new ObjectId(owner?.id ?? user.id), key, fingerprint, action);
 }

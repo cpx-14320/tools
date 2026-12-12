@@ -2,15 +2,30 @@ import { createHash } from "node:crypto";
 import { ObjectId } from "mongodb";
 import { getDb } from "../mongodb";
 import { seedExpensesPresets } from "./presets.server";
+import { protectLegacyDemo, syncDemoDates } from "./demo-data.server";
 import { todayInTaipei } from "./date-filter";
 export type ExpenseBookMode="personal"|"demo";
 export async function expenseBookMode(ownerId:ObjectId):Promise<ExpenseBookMode>{const meta=await(await getDb()).collection("expenses.meta").findOne({userId:ownerId});return meta?.bookMode==="demo"?"demo":"personal";}
-/** 帳本範圍只能由已驗證的owner及伺服器當月推導，不能由請求傳入任意userId。 */
+/** 固定範例ID；優先接回舊範例，後續不依月份重建。 */
 export async function resolveExpenseBookId(ownerId:ObjectId):Promise<ObjectId>{
  if(await expenseBookMode(ownerId)!=="demo")return ownerId;
- const month=todayInTaipei().slice(0,7),bookId=new ObjectId(createHash("sha256").update("expense-demo-v1:"+ownerId.toHexString()+":"+month).digest("hex").slice(0,24));
- await(await getDb()).collection("expenses.demoBooks").updateOne({_id:bookId},{$setOnInsert:{ownerId,userId:bookId,month,createdAt:new Date()}},{upsert:true});
+ const db=await getDb(), meta=db.collection("expenses.meta"), month=todayInTaipei().slice(0,7);
+ let owner=await meta.findOne({userId:ownerId});
+ if(!owner?.demoBookId){
+   const current=await db.collection("expenses.demoBooks").findOne({ownerId,month});
+   const old=current??(await db.collection("expenses.demoBooks").find({ownerId}).sort({createdAt:-1}).limit(1).toArray())[0];
+   const candidate=old?._id??new ObjectId(createHash("sha256").update("expense-demo-v2:"+ownerId.toHexString()).digest("hex").slice(0,24));
+   await meta.updateOne({userId:ownerId,demoBookId:{$exists:false}},{$set:{demoBookId:candidate}});
+   owner=await meta.findOne({userId:ownerId});
+ }
+ const bookId=owner!.demoBookId as ObjectId;
+ await db.collection("expenses.demoBooks").updateOne({_id:bookId},{$setOnInsert:{ownerId,userId:bookId,month,createdAt:new Date()}},{upsert:true});
+ const existed=await db.collection("expenses.meta").findOne({userId:bookId});
  await seedExpensesPresets(bookId,{includeDemoData:true,rollingMonths:true});
+ if(existed&&!existed.demoSourceVersion){
+   await protectLegacyDemo(bookId);
+ }
+ await syncDemoDates(bookId);
  return bookId;
 }
 

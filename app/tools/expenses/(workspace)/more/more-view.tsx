@@ -45,7 +45,7 @@ const GROUPS: { heading: string; items: SettingItem[] }[] = [
   },
 ];
 
-type ResetScope = "records" | "all";
+type ResetScope = "records" | "all" | "demo-added" | "demo-restore";
 
 /** 這一頁所屬的工具，用來把自己從「其他小工具」的清單裡排除。 */
 const CURRENT_TOOL_ID = "expenses";
@@ -95,7 +95,7 @@ export function MoreView({
     const response = await expenseFetch("/api/expenses/reset", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ scope, includePet: scope === "all" && resetPet }),
+      body: JSON.stringify({ scope, expectedBook: bookMode, includePet: scope === "all" && resetPet }),
     });
     const data: { total?: number; error?: string } = await response.json().catch(() => {
       throw new Error("清除失敗，伺服器回應異常，請稍後再試");
@@ -103,7 +103,7 @@ export function MoreView({
     if (!response.ok || typeof data.total !== "number") {
       throw new Error(data.error || "清除失敗，請稍後再試");
     }
-    setResult(`已清除 ${data.total} 筆資料。`);
+    setResult(scope === "demo-restore" ? `已恢復 ${data.total} 筆系統範例` : `已清除 ${data.total} 筆資料`);
     router.refresh();
   }
 
@@ -189,19 +189,19 @@ export function MoreView({
       {managementOpen && <DataManagementModal personalStarted={personalStarted} activeBook={bookMode} onClose={()=>setManagementOpen(false)} onContinue={(scope, pet)=>{setManagementOpen(false);setResetPet(pet);setResetScope(scope);}} />}
       <ConfirmModal
         open={resetScope !== null}
-        title={resetScope === "all" ? "清除全部資料" : "清除所有收支與帳戶轉帳"}
+        title={resetScope === "demo-restore" ? "恢復原始範例" : resetScope === "demo-added" ? "清除範例帳本自行新增的資料" : resetScope === "all" ? "清除全部資料" : "清除所有收支與帳戶轉帳"}
         message={
-          resetScope === "all"
+          resetScope === "demo-restore" ? "將還原有原稿的系統範例，覆蓋其手動修改並補回已刪除的項目；自行新增的資料、個人帳本與共用養成會保留。" : resetScope === "demo-added" ? "將永久清除範例帳本自行新增的記帳資料、待確認解析與最近刪除；系統範例、分類、帳戶、個人帳本與共用養成保留，未知來源的舊資料不會清除。" : resetScope === "all"
             ? "將永久清除收支、帳戶轉帳、自訂分類、帳戶與類型、目標、固定收支、預算、待確認解析及最近刪除；系統預設分類、帳戶與類型保留，帳戶期初金額歸零。"
             : "將永久刪除所有收入、支出和轉帳紀錄。分類、帳戶、預算、目標、固定收支與養成資料會保留。"
         }
         option={
           resetScope === "all"
-            ? { label: "一併清除養成進度（星星幣、等級、買過的服裝背景、簽到紀錄）", checked: resetPet, onChange: setResetPet }
+            ? { label: "一併清除帳號共用養成（影響範例與個人模式的星星、等級、物品及簽到）", checked: resetPet, onChange: setResetPet }
             : undefined
         }
-        confirmLabel="確定清除"
-        requireText={resetScope === "all" ? "清除全部" : "清除紀錄"}
+        confirmLabel={resetScope === "demo-restore" ? "確定恢復" : "確定清除"}
+        requireText={resetScope === "demo-restore" ? "恢復範例" : resetScope === "all" ? "清除全部" : "清除紀錄"}
         onConfirm={async () => {
           if (resetScope) await handleReset(resetScope);
         }}

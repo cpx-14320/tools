@@ -2,6 +2,7 @@ import { withExpenseMutation } from "@/lib/expenses/mutation.server";
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getSessionUser, requireTool } from "@/lib/auth";
+import { DemoDataConflict, clearDemoAddedData, restoreDemoSystemData } from "@/lib/expenses/demo-data.server";
 import { expenseBookMode } from "@/lib/expenses/book-source.server";
 import { getDb } from "@/lib/mongodb";
 import { markDataCleared } from "@/lib/expenses/presets.server";
@@ -43,8 +44,21 @@ async function handlePost(request: Request) {
   if (user instanceof NextResponse) return user;
 
   const owner = await getSessionUser();
-  if (!owner || owner.id !== user.id || await expenseBookMode(new ObjectId(owner.id)) !== "personal") return NextResponse.json({ error: "範例帳本不能清除，請先切換為個人帳本" }, { status: 403 });
+  if (!owner) return NextResponse.json({ error: "請先登入" }, { status: 401 });
   const body = await request.json().catch(() => null);
+  const mode = await expenseBookMode(new ObjectId(owner.id));
+  if (body?.expectedBook !== mode) return NextResponse.json({ error: "帳本已切換，請重新開啟資料管理再確認" }, { status: 409 });
+  if (body?.scope === "demo-added" || body?.scope === "demo-restore") {
+    if (mode !== "demo" || owner.id === user.id) return NextResponse.json({ error: "請先切換為範例帳本" }, { status: 403 });
+    try {
+      const total = body.scope === "demo-added" ? await clearDemoAddedData(new ObjectId(user.id)) : await restoreDemoSystemData(new ObjectId(user.id));
+      return NextResponse.json({ scope: body.scope, total });
+    } catch (cause) {
+      if (cause instanceof DemoDataConflict) return NextResponse.json({error:cause.message},{status:409});
+      throw cause;
+    }
+  }
+  if (mode !== "personal" || owner.id !== user.id) return NextResponse.json({ error: "個人資料只能在個人帳本清除" }, { status: 403 });
   const scope = body?.scope === "all" ? "all" : body?.scope === "records" ? "records" : null;
   if (!scope) return NextResponse.json({ error: "scope 只能是 records 或 all" }, { status: 400 });
   // 只有「清除全部資料」才談得上要不要連養成一起清——只清紀錄的那一個本來就不該動它。
@@ -91,6 +105,6 @@ async function handlePost(request: Request) {
 export async function POST(request: Request) {
   const owner = await getSessionUser();
   if (!owner) return NextResponse.json({ error: "請先登入" }, { status: 401 });
-  if (await expenseBookMode(new ObjectId(owner.id)) === "demo") return NextResponse.json({ error: "範例帳本不能清除，請先切換為個人帳本" }, { status: 403 });
+
   return withExpenseMutation(request, () => handlePost(request));
 }

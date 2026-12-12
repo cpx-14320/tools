@@ -1,4 +1,5 @@
 import { MongoServerError, ObjectId } from "mongodb";
+import { insertDemoDocuments } from "./demo-data.server";
 import { getDb } from "../mongodb";
 import { PRESET_ACCOUNTS, PRESET_EXPENSE_CATEGORIES, PRESET_INCOME_CATEGORIES, expenseCategoryIcon, type PresetCategorySeed } from "./presets";
 import type { CategoryKind } from "./categories";
@@ -19,6 +20,8 @@ interface PresetMetaDoc {
   hasClearedData?: boolean;
   demoNoticeDismissed?: boolean;
   bookMode?: "personal" | "demo";
+  seedInitialization?: "pending" | "complete";
+  seedLeaseUntil?: Date;
   /** 使用者自己建過至少一筆交易／預算／存錢目標（手動新增、CSV 匯入、AI 記帳寫入都算，
    *  見 markHasOwnData 的呼叫端）。**刻意不會因為後來刪掉而重設回 false**——「新增過
    *  又刪掉」仍然代表這個人已經操作過真正的功能，不是還沒碰過的新帳號。 */
@@ -109,15 +112,30 @@ export async function seedExpensesPresets(userId: ObjectId, options: { includeDe
   // 所以吞掉直接 return——往上拋會讓那個平行的請求整個 500。
   let result;
   try {
-    result = await meta.updateOne({ userId }, { $setOnInsert: { userId, presetsSeededAt: new Date(), seedKind: options.includeDemoData === true ? (options.rollingMonths ? "rolling-demo-v1" : "legacy-demo-v1") : "personal-v1", ...(options.includeDemoData !== true ? { bookMode: "demo" } : {}) } }, { upsert: true });
+    result = await meta.updateOne({ userId }, { $setOnInsert: { userId, presetsSeededAt: new Date(), seedInitialization: "pending", seedLeaseUntil: new Date(Date.now()+300_000), seedKind: options.includeDemoData === true ? (options.rollingMonths ? "rolling-demo-v1" : "legacy-demo-v1") : "personal-v1", ...(options.includeDemoData !== true ? { bookMode: "demo" } : {}) } }, { upsert: true });
   } catch (error) {
-    if (error instanceof MongoServerError && error.code === 11000) return;
+    if (error instanceof MongoServerError && error.code === 11000) return seedExpensesPresets(userId, options);
     throw error;
   }
-  if (!result.upsertedId) return;
+  if (!result.upsertedId) {
+    for (let retry=0; retry<100; retry++) {
+      const current=await meta.findOne({userId});
+      if (!current) return seedExpensesPresets(userId, options);
+      if (current.seedInitialization !== "pending") return;
+      if (current.seedLeaseUntil && current.seedLeaseUntil < new Date()) {
+        await meta.deleteOne({userId,seedInitialization:"pending",seedLeaseUntil:{$lt:new Date()}});
+        return seedExpensesPresets(userId,options);
+      }
+      await new Promise(resolve=>setTimeout(resolve,50));
+    }
+    throw new Error("帳本正在初始化，請稍後重新開啟");
+  }
 
   const db = await getDb();
+  const session = db.client.startSession();
+  try { await session.withTransaction(async () => {
   const now = new Date();
+  const insert = async (name: string, docs: Record<string, unknown>[]) => options.includeDemoData === true ? insertDemoDocuments(name, userId, docs, now, session) : db.collection(name).insertMany(docs, { session });
 
   // ── 分類（含子分類）──────────────────────────────────────────────────────
   // 父分類跟子分類一起組好再一次 insertMany：子分類的 parentId 要指向父分類，所以父的
@@ -159,7 +177,7 @@ export async function seedExpensesPresets(userId: ObjectId, options: { includeDe
   };
   pushCategories(PRESET_EXPENSE_CATEGORIES, "支出");
   pushCategories(PRESET_INCOME_CATEGORIES, "收入");
-  if (categoryDocs.length > 0) await db.collection("expenses.categories").insertMany(categoryDocs);
+  if (categoryDocs.length > 0) await insert("expenses.categories", categoryDocs);
 
   // ── 帳戶類型（＋部分類型配一個同名帳戶）────────────────────────────────
   // 資產、負債兩邊的常見類型都先建好，省得每個人都要自己補一輪。只有 withAccount 的
@@ -197,10 +215,18 @@ export async function seedExpensesPresets(userId: ObjectId, options: { includeDe
       isPreset: true,
     });
   });
-  if (accountTypeDocs.length > 0) await db.collection("expenses.accountTypes").insertMany(accountTypeDocs);
-  if (accountDocs.length > 0) await db.collection("expenses.accounts").insertMany(accountDocs);
+  if (accountTypeDocs.length > 0) await insert("expenses.accountTypes", accountTypeDocs);
+  if (accountDocs.length > 0) await insert("expenses.accounts", accountDocs);
 
-  if (options.includeDemoData === true) await seedDemoTransactions(db, userId, categoryDocs, accountDocs, now, options.rollingMonths === true);
+  if (options.includeDemoData === true) {
+    for (const [name, docs] of Object.entries(buildDemoRecords(userId, categoryDocs, accountDocs, now, options.rollingMonths === true))) await insert(name, docs);
+    await meta.updateOne({ userId }, { $set: { demoSourceVersion: 2 } }, { session });
+  }
+  await meta.updateOne({ userId }, { $set: { seedInitialization: "complete" } }, { session });
+  }, { timeoutMS: 60_000 }); } catch (cause) {
+    await meta.deleteOne({userId,seedInitialization:"pending"});
+    throw cause;
+  } finally { await session.endSession(); }
 }
 
 /** 每個月都會發生的那幾筆示範資料。`day` 是當月第幾天，金額會依月份小幅浮動（見
@@ -281,14 +307,13 @@ const GOAL_SEEDS: { name: string; icon: string; targetAmount: number; currentAmo
  *
  *  金額刻意抓得零碎（185、1,250 這種），不要用 100、500 這種整數——整數看起來就是
  *  假資料，零碎的數字才像真的在記帳，使用者也才看得出報表那些百分比是會動的。 */
-async function seedDemoTransactions(
-  db: Awaited<ReturnType<typeof getDb>>,
+export function buildDemoRecords(
   userId: ObjectId,
   categoryDocs: Record<string, unknown>[],
   accountDocs: Record<string, unknown>[],
   now: Date,
   rollingMonths = false,
-): Promise<void> {
+): Record<string, Record<string, unknown>[]> {
   /** 用名稱找剛建好的那筆分類／帳戶的 _id。找不到就跳過那一筆，不要讓示範資料擋住流程。 */
   const idOf = (docs: Record<string, unknown>[], name: string) => docs.find((d) => d.name === name)?._id as ObjectId | undefined;
   const cash = idOf(accountDocs, "現金錢包");
@@ -366,8 +391,7 @@ async function seedDemoTransactions(
   if (rollingMonths) {
     for(const records of [txDocs,transferDocs]) for(const record of records){if(typeof record.date==="string"&&record.date>taipeiToday)record.date=taipeiToday;}
   }
-  if (txDocs.length > 0) await db.collection("expenses.transactions").insertMany(txDocs);
-  if (transferDocs.length > 0) await db.collection("expenses.transfers").insertMany(transferDocs);
+
 
   // 預算規則：從最早那一年的一月起生效，所以不管使用者把月份切到哪一年都看得到預算。
   // 「從某個月起每月多少」只要一筆，之後的月份會沿用（見 lib/expenses/budgets.ts）。
@@ -385,7 +409,7 @@ async function seedDemoTransactions(
       },
     ];
   });
-  if (budgetDocs.length > 0) await db.collection("expenses.budgets").insertMany(budgetDocs);
+
 
   // 存錢目標：跟交易、預算不一樣的是這幾筆完全不需要分類／帳戶才能建，不用查 idOf。
   const goalDocs = GOAL_SEEDS.map((seed) => ({
@@ -399,7 +423,7 @@ async function seedDemoTransactions(
     ...(seed.monthsFromNow ? { targetDate: isoMonthsFromNow(now, seed.monthsFromNow) } : {}),
     createdAt: now,
   }));
-  await db.collection("expenses.goals").insertMany(goalDocs);
+  return { "expenses.transactions": txDocs, "expenses.transfers": transferDocs, "expenses.budgets": budgetDocs, "expenses.goals": goalDocs };
 }
 
 /** 從 `base` 這個時間點往後推 `months`個月，算成 `YYYY-MM-DD`（取當天的日）。

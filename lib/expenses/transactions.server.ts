@@ -1,3 +1,4 @@
+import { pinDemoDateChanges } from "./demo-data.server";
 import { ObjectId } from "mongodb";
 import { getDb } from "../mongodb";
 import { breakdownNet, type BreakdownItem, type TransactionDTO, type TransactionInput } from "./transactions";
@@ -7,6 +8,7 @@ import { formatDate } from "../format";
 import type { CategoryColor } from "./categories";
 
 interface TransactionDoc {
+  demoSource?: "system" | "user" | "legacy-unclassified";
   _id: ObjectId;
   userId: ObjectId;
   categoryId: ObjectId;
@@ -27,6 +29,7 @@ interface TransactionDoc {
 
 function toDTO(doc: TransactionDoc): TransactionDTO {
   return {
+    demoSource: doc.demoSource,
     id: doc._id.toHexString(),
     categoryId: doc.categoryId.toHexString(),
     amount: doc.amount,
@@ -53,7 +56,8 @@ function collection() {
 export async function listTransactions(userId: ObjectId): Promise<TransactionDTO[]> {
   const col = await collection();
   const docs = await col.find({ userId }).sort({ date: -1 }).toArray();
-  return docs.map(toDTO);
+  const demo = await (await getDb()).collection("expenses.demoBooks").findOne({_id:userId});
+  return docs.map(doc => toDTO(demo && !doc.demoSource ? {...doc,demoSource:"user"} : doc));
 }
 
 export async function createTransaction(
@@ -81,6 +85,7 @@ export async function createTransaction(
 }
 
 export async function updateTransaction(userId: ObjectId, id: string, input: TransactionInput): Promise<TransactionDTO[]> {
+  await pinDemoDateChanges(userId,"expenses.transactions",new ObjectId(id),{date:input.date});
   const col = await collection();
   await col.updateOne(
     { _id: new ObjectId(id), userId },

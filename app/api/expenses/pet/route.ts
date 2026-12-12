@@ -1,8 +1,8 @@
 import { withExpenseMutation } from "@/lib/expenses/mutation.server";
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
-import { requireTool } from "@/lib/auth";
-import { buyFood, buyWearable, equipWearable, feedPet, redeemCode, settlePetRewards, signInToday, toggleState } from "@/lib/expenses/pet.server";
+import { getSessionUser, requireTool } from "@/lib/auth";
+import { buyFood, buyWearable, equipWearable, feedPet, redeemCode, settlePetRewards, signInToday, toggleState, todayInTaipei } from "@/lib/expenses/pet.server";
 import { petItemById } from "@/lib/expenses/pet";
 
 /** GET 會順便結算一次獎勵——養成頁本身就是使用者會回來看「我賺到幾顆星星幣」的地方，
@@ -16,7 +16,7 @@ export async function GET(request: Request) {
   const today = searchParams.get("today") ?? "";
   if (!/^\d{4}-\d{2}-\d{2}$/.test(today)) return NextResponse.json({ error: "today 格式要是 YYYY-MM-DD" }, { status: 400 });
 
-  const pet = await settlePetRewards(new ObjectId(user.id), today);
+  const pet = await settlePetRewards(new ObjectId((await getSessionUser())!.id), today);
   return NextResponse.json({ pet });
 }
 
@@ -42,14 +42,14 @@ async function handlePost(request: Request) {
 
   const body = await request.json().catch(() => null);
   const action = body?.action;
-  const userId = new ObjectId(user.id);
+  const userId = new ObjectId((await getSessionUser())!.id);
 
   // 簽到沒有品項，只有「今天」——日期由前端傳，伺服器時區不一定跟使用者同一個（跟 GET
   // 同一個理由）。
   if (action === "signin") {
     const today = typeof body?.today === "string" ? body.today : "";
     if (!/^\d{4}-\d{2}-\d{2}$/.test(today)) return NextResponse.json({ error: "today 格式要是 YYYY-MM-DD" }, { status: 400 });
-    const result = await signInToday(userId, today);
+    const result = await signInToday(userId, todayInTaipei());
     if ("error" in result) return NextResponse.json(result, { status: 409 });
     return NextResponse.json({ pet: result });
   }

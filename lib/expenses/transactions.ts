@@ -16,6 +16,7 @@ export interface BreakdownItem {
 }
 
 export interface TransactionDTO {
+  demoSource?: "system" | "user" | "legacy-unclassified";
   id: string;
   categoryId: string;
   amount: number;

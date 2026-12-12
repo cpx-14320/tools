@@ -1,3 +1,4 @@
+import { pinDemoDateChanges } from "./demo-data.server";
 import { ObjectId } from "mongodb";
 import { getDb } from "../mongodb";
 import type { TransferDTO, TransferInput } from "./transfers";
@@ -6,6 +7,7 @@ import { ensureFeeCategory } from "./categories.server";
 import { formatDate } from "../format";
 
 interface TransferDoc {
+  demoSource?: "system" | "user" | "legacy-unclassified";
   _id: ObjectId;
   userId: ObjectId;
   fromAccountId: ObjectId;
@@ -23,6 +25,7 @@ interface TransferDoc {
 
 function toDTO(doc: TransferDoc): TransferDTO {
   return {
+    demoSource: doc.demoSource,
     id: doc._id.toHexString(),
     fromAccountId: doc.fromAccountId.toHexString(),
     toAccountId: doc.toAccountId.toHexString(),
@@ -61,7 +64,7 @@ async function syncFeeTransaction(userId: ObjectId, transfer: TransferDoc): Prom
   await col.updateOne(
     { userId, sourceTransferId: transfer._id },
     {
-      $set: { categoryId, amount: fee, date: transfer.date, accountId: transfer.fromAccountId, note: "轉帳手續費" },
+      $set: { categoryId, amount: fee, date: transfer.date, accountId: transfer.fromAccountId, note: "轉帳手續費", ...(transfer.demoSource ? {demoSource:transfer.demoSource} : {}) },
       $setOnInsert: { _id: new ObjectId(), userId, sourceTransferId: transfer._id, createdAt: new Date() },
     },
     { upsert: true },
@@ -71,7 +74,8 @@ async function syncFeeTransaction(userId: ObjectId, transfer: TransferDoc): Prom
 export async function listTransfers(userId: ObjectId): Promise<TransferDTO[]> {
   const col = await collection();
   const docs = await col.find({ userId }).sort({ date: -1 }).toArray();
-  return docs.map(toDTO);
+  const demo = await (await getDb()).collection("expenses.demoBooks").findOne({_id:userId});
+  return docs.map(doc => toDTO(demo && !doc.demoSource ? {...doc,demoSource:"user"} : doc));
 }
 
 export async function createTransfer(
@@ -97,6 +101,7 @@ export async function createTransfer(
 }
 
 export async function updateTransfer(userId: ObjectId, id: string, input: TransferInput): Promise<TransferDTO[]> {
+  await pinDemoDateChanges(userId,"expenses.transfers",new ObjectId(id),{date:input.date});
   const col = await collection();
   const _id = new ObjectId(id);
   await col.updateOne(

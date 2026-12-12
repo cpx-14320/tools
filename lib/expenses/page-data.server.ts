@@ -49,23 +49,9 @@ export const expensesUserId = cache(async (): Promise<ObjectId> => {
 /** 這個 server 行程裡已經確認建過預設資料的 userId。 */
 const seeded = new Set<string>();
 
-/** 養成獎勵的結算（每記一筆、每日簽到、守住預算）。
- *
- *  刻意**不**放進 expensesUserId：沒有任何頁面讀的資料取決於結算結果（只有養成頁要），
- *  把它擋在每一頁的資料讀取前面，等於每一次頁面算繪都先多花一輪 DB 來回。改成由 layout
- *  去跑——layout 跟 page 是平行算繪的，所以它不會拖慢頁面——養成頁自己 await 這一支拿
- *  結算結果。
- *
- *  cache() 在這裡是必要的，不只是省時間：結算是「發過就不再發」的，兩邊各跑一次的話
- *  justEarned 會被先跑完的那一邊吃掉，「獲得 N 顆星星幣」那句提示就不會出現。包起來
- *  之後兩邊拿到的是同一個 promise、同一批 justEarned。
- *
- *  先 await expensesUserId() 是為了順序確定：新帳號的示範交易是 seed 建的，結算要在
- *  那之後跑，不然「每記一筆 ＋100」會因為先後順序不同而時有時無。
- *
- *  日期用台北時間，跟 pet.server.ts 內部的判斷同一套——用伺服器本地時間的話，部署在
- *  別的時區時會跟養成頁自己算的日期差一天，簽到連續天數就會對不上。 */
+/** 養成固定以真實登入帳號讀取，與範例／個人帳本來源無關；只檢查孵化，不自動發幣。 */
 export const expensesPetState = cache(async (): Promise<PetStateDTO | null> => {
-  const userId = await expensesUserId();
-  return settlePetRewards(userId, todayInTaipei()).catch(() => null);
+  const user = await getSessionUser();
+  if (!user || !hasToolAccess(user, "expenses")) return null;
+  return settlePetRewards(new ObjectId(user.id), todayInTaipei()).catch(() => null);
 });

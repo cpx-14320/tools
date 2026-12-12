@@ -279,9 +279,6 @@ export interface PetReward {
 export const SIGNIN_STEP_COINS = 100;
 /** 連續簽到最多累加到第幾天——第八天之後一律照第七天的金額給，不會無限長大。 */
 export const SIGNIN_STREAK_CAP = 7;
-/** 每記一筆帳給多少。 */
-export const ENTRY_COINS = 100;
-export const BUDGET_KEPT_COINS = 50;
 
 /** 連續簽到第 n 天當天拿多少：1→100、2→300、3→600……7→2800，第八天之後維持 2800。
  *
@@ -320,34 +317,4 @@ export function signinStreakDay(claimedKeys: Set<string>, today: string): number
     days += 1;
   }
   return Math.max(days, 1);
-}
-
-/**
- * 算出「這次結算應該發哪些還沒發過的獎勵」。
- *
- * 這裡只處理「打開記帳本就該自動結算」的那一種：上個月每個有編預算的分類都沒超支
- * （每個月一次）。另外兩種各有自己的路——「每記一筆」要數筆數不是日期，用計數器處理
- * （見 pet.server.ts 的 settlePetRewards）；「每日簽到」要使用者自己按按鈕
- * （見 pet.server.ts 的 signInToday）。
- *
- * budgetKeptMonth 傳 null 代表「上個月沒有編任何預算」或「有超支」，就不發這筆。
- */
-export function pendingRewards({
-  budgetKeptMonth,
-  claimedKeys,
-}: {
-  budgetKeptMonth: string | null;
-  claimedKeys: Set<string>;
-}): PetReward[] {
-  const rewards: PetReward[] = [];
-
-  // 簽到不在這裡發：它改成要自己按「今日簽到」那顆按鈕（見 pet.server.ts 的 signInToday）。
-  // 本來是「打開記帳本就自動算你簽到」，但那樣簽到彈窗裡那顆按鈕永遠是已簽到的狀態，
-  // 使用者沒有「今天我來簽個到」這個動作可做，連續天數也只是被動長出來的數字。
-
-  if (budgetKeptMonth) {
-    rewards.push({ key: `budget:${budgetKeptMonth}`, coins: BUDGET_KEPT_COINS, label: `${budgetKeptMonth} 沒有超支` });
-  }
-
-  return rewards.filter((r) => !claimedKeys.has(r.key));
 }

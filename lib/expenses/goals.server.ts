@@ -1,3 +1,4 @@
+import { pinDemoDateChanges } from "./demo-data.server";
 import { ObjectId } from "mongodb";
 import { getDb } from "../mongodb";
 import { withAccountBalances, type SavingsGoalDTO } from "./goals";
@@ -122,6 +123,7 @@ export interface UpdateGoalInput {
 }
 
 export async function updateGoal(userId: ObjectId, id: string, input: UpdateGoalInput): Promise<SavingsGoalDTO[]> {
+  await pinDemoDateChanges(userId,"expenses.goals",new ObjectId(id),{startDate:input.startDate,targetDate:input.targetDate});
   const col = await collection();
   const { accountId, ...rest } = input;
 

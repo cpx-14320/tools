@@ -18,6 +18,7 @@ export function TransactionRowLabel({
   title,
   subtitle,
   appearance = "default",
+  demoSource,
 }: {
   icon: string;
   /** IconAvatar 的底色/字色 class（例如 categoryColorClass[color]）；不傳就用預設淡紫底。 */
@@ -25,13 +26,14 @@ export function TransactionRowLabel({
   title: ReactNode;
   subtitle: ReactNode;
   appearance?: "default" | "paper";
+  demoSource?: "system" | "user" | "legacy-unclassified";
 }) {
   return (
     <>
       <IconAvatar icon={icon} className={iconClassName} />
       <div className="min-w-0 flex-1">
         <p className={appearance === "paper" ? paperListTitle : `truncate ${text.rowTitle}`}>{title}</p>
-        <p className={appearance === "paper" ? "ex-notebook-row__description mt-1 text-xs font-normal" : `mt-1 truncate ${text.muted}`}>{subtitle}</p>
+        <p className={appearance === "paper" ? "ex-notebook-row__description mt-1 text-xs font-normal" : `mt-1 truncate ${text.muted}`}>{subtitle}{demoSource && <span className="ml-2 text-[10px] text-[#9C94C4]">{demoSource === "system" ? "系統範例" : demoSource === "user" ? "自行新增" : "舊版資料"}</span>}</p>
       </div>
     </>
   );

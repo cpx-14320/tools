@@ -22,5 +22,5 @@ export default async function ExpensesLayout({ children }: { children: ReactNode
   const user = await getSessionUser();
   const earliestRecordDate = user && user.tools.includes("expenses") ? await earliestTransactionDate(await expensesUserId()) : null;
   const isDemo = user ? (await expenseBookMode(new ObjectId(user.id))) === "demo" : false;
-  return <ExpensesShell earliestRecordDate={earliestRecordDate} userId={user?.id ?? ""}>{isDemo && <DemoBookBanner />}{children}</ExpensesShell>;
+  return <ExpensesShell bookId={(await expensesUserId()).toHexString()} earliestRecordDate={earliestRecordDate} userId={user?.id ?? ""}>{isDemo && <DemoBookBanner />}{children}</ExpensesShell>;
 }

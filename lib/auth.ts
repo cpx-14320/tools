@@ -1,6 +1,6 @@
 import { randomBytes } from "crypto";
 import { cache } from "react";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import bcrypt from "bcryptjs";
@@ -38,7 +38,10 @@ export async function requireTool(toolId: string): Promise<SessionUser | NextRes
   if (!hasToolAccess(user, toolId)) return NextResponse.json({ error: "沒有這個工具的使用權限" }, { status: 403 });
   if (toolId === "expenses") {
     const { resolveExpenseBookId } = await import("./expenses/book-source.server");
-    return { ...user, id: (await resolveExpenseBookId(new ObjectId(user.id))).toHexString() };
+    const id = (await resolveExpenseBookId(new ObjectId(user.id))).toHexString();
+    const expected = (await headers()).get("X-Expense-Book-Id");
+    if (expected && expected !== id) return NextResponse.json({error:"帳本已在其他分頁切換，請重新整理後再操作"},{status:409});
+    return { ...user, id };
   }
   return user;
 }

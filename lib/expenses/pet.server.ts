@@ -1,21 +1,15 @@
 import { todayInTaipei } from "./date-filter";
 import { ObjectId } from "mongodb";
 import { getDb } from "../mongodb";
-import { budgetForMonth, withLegacyCategoryBudgets } from "./budgets";
-import { listBudgetRules } from "./budgets.server";
-import { listCategories } from "./categories.server";
-import { topLevelCategoryId } from "./categories";
 import {
   DEFAULT_BACKGROUND_ID,
   DEFAULT_HATCHED_OUTFIT_ID,
   DEFAULT_OUTFIT_ID,
   EGG_OUTFIT_ID,
-  ENTRY_COINS,
   PET_HATCH_LEVEL,
   PET_ITEMS,
   levelFromXp,
   outfitUnlocked,
-  pendingRewards,
   petItemById,
   signinCoins,
   signinKey,
@@ -45,13 +39,6 @@ interface PetDoc {
   activeStateIds?: string[];
   /** 已經發過的獎勵 key——結算每次進記帳本都會跑，靠這個確保同一筆獎勵只發一次。 */
   claimedKeys: string[];
-  /** 已經發過「每記一筆」獎勵的交易筆數。
-   *
-   *  這一項不走 claimedKeys：那是一筆一個 key，記了幾千筆之後這個陣列會大到離譜，而且
-   *  每次結算都要比對整份。改成只記「發到第幾筆為止」，每次結算拿現在的總筆數減掉它就是
-   *  這次要補發的量。舊文件沒有這個欄位，第一次結算時直接對齊當下的筆數——不回頭補發
-   *  歷史紀錄，不然改版當天會一次灌進幾萬顆星星。 */
-  rewardedEntryCount?: number;
   createdAt: Date;
 }
 
@@ -121,7 +108,7 @@ async function ensurePet(userId: ObjectId): Promise<PetDoc> {
   const existing = await col.findOne({ userId });
   if (existing) return dropRetiredFoods(existing);
   const doc: PetDoc = {
-    _id: new ObjectId(),
+    _id: userId,
     userId,
     coins: 0,
     xp: 0,
@@ -135,95 +122,16 @@ async function ensurePet(userId: ObjectId): Promise<PetDoc> {
     claimedKeys: [],
     createdAt: new Date(),
   };
-  await col.insertOne(doc);
-  return doc;
+  await col.updateOne({ _id: userId, userId }, { $setOnInsert: doc }, { upsert: true });
+  return (await col.findOne({ userId })) ?? doc;
 }
 
-/** 上個月是不是「每個有編預算的分類都沒超支」——是的話回傳那個月份，否則回傳 null。
- *
- *  沒有編任何預算的話也回傳 null：沒設目標就稱不上守住目標，發獎金說不過去。 */
-async function budgetKeptMonth(userId: ObjectId, today: string): Promise<string | null> {
-  const [year, month] = today.slice(0, 7).split("-").map(Number);
-  const prev = new Date(year, month - 2, 1);
-  const prevMonth = `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, "0")}`;
-
-  const [categories, rules] = await Promise.all([listCategories(userId), listBudgetRules(userId)]);
-  const effectiveRules = withLegacyCategoryBudgets(rules, categories);
-  const budgeted = categories.filter((c) => !c.parentId && c.kind === "支出" && (budgetForMonth(effectiveRules, c.id, prevMonth) ?? 0) > 0);
-  if (budgeted.length === 0) return null;
-
-  const db = await getDb();
-  const txs = await db
-    .collection<{ categoryId: ObjectId; amount: number; date: string }>("expenses.transactions")
-    .find({ userId, date: { $gte: `${prevMonth}-01`, $lte: `${prevMonth}-31` } })
-    .toArray();
-
-  const spentByTop = new Map<string, number>();
-  for (const t of txs) {
-    const topId = topLevelCategoryId(categories, t.categoryId.toHexString());
-    spentByTop.set(topId, (spentByTop.get(topId) ?? 0) + t.amount);
-  }
-
-  const allKept = budgeted.every((c) => (spentByTop.get(c.id) ?? 0) <= (budgetForMonth(effectiveRules, c.id, prevMonth) ?? 0));
-  return allKept ? prevMonth : null;
-}
-
-/** 結算獎勵：算出還沒發過的獎勵，把幣加上去、把 key 記起來。
- *
- *  掛在每次進記帳本時跑（跟固定收支自動入帳同一個時機），而且進養成頁時 API 還會再跑
- *  一次，所以必須是冪等的——同一筆獎勵不管結算幾次都只能發一次。
- *
- *  每一筆獎勵各自用一次「條件更新」寫入：條件是「claimedKeys 裡還沒有這個 key」，所以
- *  檢查跟寫入是同一個原子操作。先前是「先讀出 claimedKeys 比對、再一次寫回」，兩個請求
- *  同時進來時會雙雙通過比對、各發一次（實際資料裡已經出現重複的 key 跟多發的星星幣）。
- *  modifiedCount 是 0 就代表這一筆被別人搶先發掉了，不算在這次的 justEarned 裡。 */
+/** 養成與帳本無關：只有主動簽到發星星，讀取不結算收支／預算獎勵。 */
 export async function settlePetRewards(userId: ObjectId, today: string): Promise<PetStateDTO> {
   const pet = await ensurePet(userId);
-
-  const db = await getDb();
-  const col = await collection();
-  const granted: PetReward[] = [];
-
-  // ── 每記一筆 ──────────────────────────────────────────────────────────────
-  // 用計數器而不是一筆一個 key（理由見 PetDoc.rewardedEntryCount）。條件更新：只有在
-  // rewardedEntryCount 還停在我們讀到的那個值時才寫進去，兩個請求同時進來不會各發一次。
-  const entryCount = await db.collection("expenses.transactions").countDocuments({ userId });
-  const rewardedSoFar = pet.rewardedEntryCount ?? entryCount;
-  const newEntries = Math.max(0, entryCount - rewardedSoFar);
-  if (newEntries > 0 || pet.rewardedEntryCount === undefined) {
-    const res = await col.updateOne(
-      { _id: pet._id, rewardedEntryCount: pet.rewardedEntryCount ?? { $exists: false } },
-      { $inc: { coins: newEntries * ENTRY_COINS }, $set: { rewardedEntryCount: entryCount } },
-    );
-    if (res.modifiedCount === 1 && newEntries > 0) {
-      granted.push({ key: `entry:${today}:${entryCount}`, coins: newEntries * ENTRY_COINS, label: `記了 ${newEntries} 筆` });
-    }
-  }
-
-  // ── 簽到／預算 ────────────────────────────────────────────────────────────
-  const rewards = pendingRewards({
-    budgetKeptMonth: await budgetKeptMonth(userId, today),
-    claimedKeys: new Set(pet.claimedKeys),
-  });
-  for (const reward of rewards) {
-    const res = await col.updateOne(
-      { _id: pet._id, claimedKeys: { $ne: reward.key } },
-      { $inc: { coins: reward.coins }, $push: { claimedKeys: reward.key } },
-    );
-    if (res.modifiedCount === 1) granted.push(reward);
-  }
-  // ── 孵化 ──────────────────────────────────────────────────────────────────
-  // 第一次到 Lv.PET_HATCH_LEVEL 時，把身上的蛋換成預設造型——不換的話到了孵化等級
-  // 畫面上還是一顆蛋，使用者不會知道自己已經可以換裝了。只做這一次（用 claimedKeys
-  // 記，跟獎勵同一套冪等做法），所以之後想換回蛋，換了就會留著。
-  // 條件裡同時要求「身上還是蛋」：已經自己挑過造型的人不要被蓋掉。
   const hatched = await maybeHatch(pet);
-
-  if (granted.length === 0 && !hatched) return toDTO(pet);
-
-  // 重新讀一次，拿到真正寫進去的幣數（這次結算可能只發了其中幾筆）跟換好的造型。
-  const updated = await col.findOne({ _id: pet._id });
-  return toDTO(updated ?? pet, granted, todayInTaipei(), hatched);
+  const updated = hatched ? await (await collection()).findOne({ _id: pet._id }) : pet;
+  return toDTO(updated ?? pet, [], today, hatched);
 }
 
 /** 孵化那一次的自動換裝（見 settlePetRewards 裡的說明）。回傳有沒有真的換到。 */
@@ -253,7 +161,7 @@ async function maybeHatch(pet: PetDoc): Promise<boolean> {
 // 就不會有任何一筆被改到，回傳的 matchedCount 是 0，那時才回報錯誤。findOneAndUpdate
 // 一併把更新後的文件拿回來，不用自己在記憶體裡算一份可能已經過期的狀態。
 
-/** 今日簽到——按鈕按下去才發，不是打開記帳本就自動算（見 pet.ts 的 pendingRewards）。
+/** 今日簽到——按鈕按下去才發，不是打開記帳本就自動算。
  *
  *  「還沒簽過」寫進 updateOne 的 filter 裡，由資料庫在同一個原子操作判斷：連點兩下的
  *  第二下匹配不到（第一下已經把 key push 進去了），不會重複加幣。拿到的幣數看的是
@@ -404,26 +312,9 @@ export async function equipWearable(userId: ObjectId, itemId: string): Promise<P
   return toDTO({ ...pet, [fields.current]: itemId });
 }
 
-/** 活動序號可以換到的星星幣。 */
-export const REDEEM_COINS = 100_000;
-
-/** 目前有效的活動序號。寫成一組而不是一個字串：之後要發第二組、或把舊的停掉，
- *  改這一份就好，不用動底下的邏輯。比對一律轉小寫＋去頭尾空白——使用者是用手打的，
- *  大小寫跟多打一個空格不該算錯。 */
-const REDEEM_CODES = new Set(["cpx1104"]);
-
-/** 輸入活動序號換星星幣。
- *
- *  **刻意可以重複輸入**：這組序號是自己人在用的（調整存量、試畫面用），不是對外的
- *  一次性兌換碼，所以不記「誰換過了」。真的要做成一人一次的活動碼時，再在 pet 文件上
- *  加一個 redeemedCodes 陣列、用 `$ne` 當條件擋重複（做法跟簽到的 claimedKeys 一樣）。 */
-export async function redeemCode(userId: ObjectId, code: string): Promise<PetStateDTO | { error: string }> {
-  const normalized = code.trim().toLowerCase();
-  if (!normalized) return { error: "請輸入活動序號" };
-  if (!REDEEM_CODES.has(normalized)) return { error: "序號不正確" };
-
-  const pet = await ensurePet(userId);
-  const col = await collection();
-  const updated = await col.findOneAndUpdate({ _id: pet._id }, { $inc: { coins: REDEEM_COINS } }, { returnDocument: "after" });
-  return toDTO(updated ?? pet);
+/** 舊版兌換入口相容回應；現在星星只由簽到取得。 */
+export async function redeemCode(_userId: ObjectId, _code: string): Promise<PetStateDTO | { error: string }> {
+  void _userId;
+  void _code;
+  return { error: "目前僅開放每日簽到獲得星星幣" };
 }

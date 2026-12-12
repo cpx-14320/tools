@@ -2,9 +2,9 @@
 
 import { PetModal, PetModalButton } from "./pet-modal";
 import {
-  BUDGET_KEPT_COINS,
+
   EGG_HATCH_SPRITE,
-  ENTRY_COINS,
+
   PET_HATCH_LEVEL,
   SIGNIN_STREAK_CAP,
   SPRITE_COLS,
@@ -70,8 +70,7 @@ export function PetHelpModal({ open, onClose }: { open: boolean; onClose: () => 
         先在商店買點心放進背包，再餵給角色；花 100 顆星星幣買的食物，餵食後會增加 100 點經驗
       </HelpRow>
       <HelpRow icon="/expenses/pet-star.png" title="星星幣怎麼來">
-        每日簽到 ＋{signinCoins(1)}（連續到第 {SIGNIN_STREAK_CAP} 天是 ＋{signinCoins(SIGNIN_STREAK_CAP)}）、每記一筆帳 ＋{ENTRY_COINS}、
-        上個月每個分類都沒超支 ＋{BUDGET_KEPT_COINS}
+        每日簽到 ＋{signinCoins(1)}（連續到第 {SIGNIN_STREAK_CAP} 天是 ＋{signinCoins(SIGNIN_STREAK_CAP)}）；收支與預算操作不影響星星幣
       </HelpRow>
       <HelpRow icon="/expenses/pet-rewardchest.png" title="孵化與換裝">
         角色達到 {PET_HATCH_LEVEL} 級就會破殼；服裝可先買進背包，達到解鎖等級後再換上

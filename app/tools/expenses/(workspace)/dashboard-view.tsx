@@ -272,7 +272,7 @@ export function DashboardView({
       <ConfirmModal
         open={demoNoticeOpen}
         title="使用說明"
-        message="目前是範例帳本，可先試用各項功能。想記自己的帳，請到「設定 → 帳本切換／資料清除」選擇個人帳本，再按「開始我的帳本」；範例資料會保留，隨時可以切回查看。"
+        message="目前顯示系統範例，可自由試用；在這裡新增的資料只保留於範例帳本，不會帶入個人帳本。準備正式記帳時，請到「設定 → 帳本切換／資料清除」切換為個人帳本；養成進度共用，只有簽到會增加星星幣。"
         danger={false}
         option={{ label: "不再提醒", checked: dismissDemoNotice, onChange: setDismissDemoNotice }}
         confirmLabel="前往設定"
@@ -550,7 +550,8 @@ export function DashboardView({
                               appearance="paper"
                               icon={cat?.icon ?? "🏷️"}
                               iconClassName={cat ? categoryColorClass[cat.color] : undefined}
-                              title={transactionDisplayName(t, categories)}
+                              demoSource={t.demoSource}
+                                title={transactionDisplayName(t, categories)}
                               subtitle={categoryPath(categories, t.categoryId)}
                             />
                             <span className="shrink-0 tabular-nums font-bold text-[#4A3B7C]">

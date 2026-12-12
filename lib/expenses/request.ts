@@ -40,6 +40,8 @@ export async function expenseFetch(url: string, init: ExpenseRequestInit = {}): 
   const { allowConflict = false, ...options } = init;
   const method = (options.method ?? "GET").toUpperCase();
   const headers = new Headers(options.headers);
+  const bookId = typeof document !== "undefined" ? document.querySelector<HTMLElement>("[data-expense-book-id]")?.dataset.expenseBookId : undefined;
+  if (bookId) headers.set("X-Expense-Book-Id", bookId);
   let signature: string | undefined;
   if (method === "POST" && typeof options.body === "string") {
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${method}\n${url}\n${options.body}`));

@@ -42,6 +42,7 @@ const USER_DATA_COLLECTIONS = [
   "transit.weekendTrips",
   "transit.heroBanners",
   "transit.memos",
+  "expenses.demoTemplates",
   "expenses.accounts",
   "expenses.accountTypes",
   "expenses.aiDrafts",
