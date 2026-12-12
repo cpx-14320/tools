@@ -739,6 +739,15 @@ try {
 
     const badCode = await petSrv.redeemCode(userId, "這組序號不存在");
     check("亂打的活動序號會被擋下", "error" in badCode);
+    const beforeRedeem = await petSrv.settlePetRewards(userId, todayISO);
+    const emptyCode = await petSrv.redeemCode(userId, "  ");
+    check("空白序號不加幣", "error" in emptyCode && (await petSrv.settlePetRewards(userId, todayISO)).coins === beforeRedeem.coins);
+    const redeemed = await petSrv.redeemCode(userId, " CPX1104 ");
+    check("有效活動序號忽略大小寫與首尾空白並增加100000星星幣", !("error" in redeemed) && redeemed.coins === beforeRedeem.coins + petSrv.REDEEM_COINS);
+    const repeated = await petSrv.redeemCode(userId, "cpx1104");
+    check("沿用活動序號可再次主動兌換的規則", !("error" in repeated) && repeated.coins === beforeRedeem.coins + 2 * petSrv.REDEEM_COINS);
+    check("兌換結果重新讀取仍保留", (await petSrv.settlePetRewards(userId, todayISO)).coins === beforeRedeem.coins + 2 * petSrv.REDEEM_COINS);
+
   });
 
   // ── 十四、記帳本偏好設定 ────────────────────────────────────────────────────

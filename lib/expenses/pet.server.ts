@@ -52,8 +52,7 @@ export interface PetStateDTO {
   foodCounts: Record<string, number>;
   ownedStateIds: string[];
   activeStateIds: string[];
-  /** 今天是連續簽到的第幾天（含今天）。簽到是進頁面就自動結算的，所以畫面上這個數字
-   *  一定已經包含今天那一次。 */
+  /** 今天已簽到時是連續簽到的第幾天；尚未主動簽到為0，讀取不會自動發獎勵。 */
   signinStreak: number;
   /** 這一次結算剛發出去的獎勵，給畫面上跳提示用。 */
   justEarned: PetReward[];
@@ -126,7 +125,7 @@ async function ensurePet(userId: ObjectId): Promise<PetDoc> {
   return (await col.findOne({ userId })) ?? doc;
 }
 
-/** 養成與帳本無關：只有主動簽到發星星，讀取不結算收支／預算獎勵。 */
+/** 養成與帳本無關：簽到與活動序號由各自操作發星星，讀取不結算收支／預算獎勵。 */
 export async function settlePetRewards(userId: ObjectId, today: string): Promise<PetStateDTO> {
   const pet = await ensurePet(userId);
   const hatched = await maybeHatch(pet);
@@ -312,9 +311,27 @@ export async function equipWearable(userId: ObjectId, itemId: string): Promise<P
   return toDTO({ ...pet, [fields.current]: itemId });
 }
 
-/** 舊版兌換入口相容回應；現在星星只由簽到取得。 */
-export async function redeemCode(_userId: ObjectId, _code: string): Promise<PetStateDTO | { error: string }> {
-  void _userId;
-  void _code;
-  return { error: "目前僅開放每日簽到獲得星星幣" };
+/** 活動序號可以換到的星星幣。 */
+export const REDEEM_COINS = 100_000;
+
+/** 目前有效的活動序號。寫成一組而不是一個字串：之後要發第二組、或把舊的停掉，
+ *  改這一份就好，不用動底下的邏輯。比對一律轉小寫＋去頭尾空白——使用者是用手打的，
+ *  大小寫跟多打一個空格不該算錯。 */
+const REDEEM_CODES = new Set(["cpx1104"]);
+
+/** 輸入活動序號換星星幣。
+ *
+ *  **刻意可以重複輸入**：這組序號是自己人在用的（調整存量、試畫面用），不是對外的
+ *  一次性兌換碼，所以不記「誰換過了」。真的要做成一人一次的活動碼時，再在 pet 文件上
+ *  加一個 redeemedCodes 陣列、用 `$ne` 當條件擋重複（做法跟簽到的 claimedKeys 一樣）。 */
+export async function redeemCode(userId: ObjectId, code: string): Promise<PetStateDTO | { error: string }> {
+  const normalized = code.trim().toLowerCase();
+  if (!normalized) return { error: "請輸入活動序號" };
+  if (!REDEEM_CODES.has(normalized)) return { error: "序號不正確" };
+
+  const pet = await ensurePet(userId);
+  const col = await collection();
+  const updated = await col.findOneAndUpdate({ _id: pet._id }, { $inc: { coins: REDEEM_COINS } }, { returnDocument: "after" });
+  if (!updated) return { error: "兌換失敗，請稍後再試" };
+  return toDTO(updated);
 }

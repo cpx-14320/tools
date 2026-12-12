@@ -9,6 +9,7 @@ import { PetBuyResultModal } from "@/components/expenses/pet-buy-result-modal";
 import { PetBagModal } from "@/components/expenses/pet-bag-modal";
 import { PetSigninModal } from "@/components/expenses/pet-signin-modal";
 import { PetHelpModal } from "@/components/expenses/pet-help-modal";
+import { PetRedeemModal } from "@/components/expenses/pet-redeem-modal";
 import { IconImg } from "@/components/expenses/icon-img";
 import { ICON_PATHS } from "@/components/expenses/icon-paths";
 import { useToast } from "@/components/expenses/toast";
@@ -206,6 +207,7 @@ export function PetView({ initialPet }: { initialPet: PetState | null }) {
   const [shopOpen, setShopOpen] = useState(false);
   const [signinOpen, setSigninOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [redeemOpen, setRedeemOpen] = useState(false);
   // 背包的頁籤狀態放在這裡：「衣服」跟「背景」是兩顆不同的入口，各自要開在對應的那一頁。
   const [bagOpen, setBagOpen] = useState(false);
   const [bagKind, setBagKind] = useState<Exclude<PetItemKind, "食物">>("服裝");
@@ -359,7 +361,9 @@ export function PetView({ initialPet }: { initialPet: PetState | null }) {
               不用另外在場地上多擺一顆平常用不到的按鈕。 */}
           <button
             type="button"
-            aria-label="星星幣餘額"
+            onClick={() => setRedeemOpen(true)}
+            aria-label="輸入活動序號"
+            aria-haspopup="dialog"
             className="flex shrink-0 items-center gap-1.5 text-sm font-bold tabular-nums text-[#8A5A2B] transition-transform active:scale-95"
             // minWidth 放寬一點：星星幣是會累積的數字，十萬～百萬位（七位數）才是常態的
             // 上限。框太窄的話每多一位就要往左長一截，整排跟著抖；先留到放得下七位數。
@@ -514,7 +518,21 @@ export function PetView({ initialPet }: { initialPet: PetState | null }) {
 
       <PetSigninModal open={signinOpen} onClose={() => setSigninOpen(false)} streak={streak} onSignIn={signIn} />
 
-
+      <PetRedeemModal
+        open={redeemOpen}
+        onClose={() => setRedeemOpen(false)}
+        onRedeem={async (code) => {
+          const res = await expenseFetch("/api/expenses/pet", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "redeem", code }),
+          });
+          const data: { pet?: PetState; error?: string } = (await res?.json()) ?? {};
+          if (!data.pet) return data.error ?? "兌換失敗，請稍後再試";
+          setPet(data.pet);
+          return null;
+        }}
+      />
 
     </div>
   );

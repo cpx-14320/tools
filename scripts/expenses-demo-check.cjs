@@ -127,6 +127,15 @@ const req=body=>new Request('http://localhost/api/expenses/reset',{method:'POST'
  await db.collection('expenses.meta').updateOne({userId:owner},{$set:{bookMode:'demo'}});
  const demoState=await (await petRoute.GET(new Request('http://localhost/api/expenses/pet?today=2027-01-01'))).json();
  assert.equal(demoState.pet.coins,personalState.pet.coins);assert.deepEqual(demoState.pet.foodCounts,personalState.pet.foodCounts);
- console.log('PASS: 固定ID、36月平移、月底閏年、手動日期保留、清除/還原隔離、未知舊資料保護、帳號共用零初始養成、簽到唯一發幣與跨分頁檢查');
+ const coinBase=(await pet.settlePetRewards(owner,'2027-01-01')).coins;
+ const invalid=await petRoute.POST(req({action:'redeem',code:'not-a-real-code'}));assert.equal(invalid.status,409);
+ assert.equal((await pet.settlePetRewards(owner,'2027-01-01')).coins,coinBase);
+ await db.collection('expenses.meta').updateOne({userId:owner},{$set:{bookMode:'demo'}});
+ const redeemed=await petRoute.POST(req({action:'redeem',code:' CPX1104 '}));assert.equal(redeemed.status,200);assert.equal((await redeemed.json()).pet.coins,coinBase+pet.REDEEM_COINS);
+ await db.collection('expenses.meta').updateOne({userId:owner},{$set:{bookMode:'personal'}});
+ const again=await petRoute.POST(req({action:'redeem',code:'cpx1104'}));assert.equal(again.status,200);assert.equal((await again.json()).pet.coins,coinBase+2*pet.REDEEM_COINS);
+ assert.equal(list('expenses.pet').filter(r=>eq(r.userId,owner)).length,1,'兩份帳本兌換使用同一份養成');
+ assert.equal(list('expenses.pet').some(r=>eq(r.userId,book)),false,'不建立範例帳本養成');
+ console.log('PASS: 固定ID、36月平移、月底閏年、手動日期保留、清除/還原隔離、未知舊資料保護、帳號共用零初始養成、簽到/活動序號加幣、跨帳本共用與跨分頁檢查');
  mock.timers.reset();
 })().catch(e=>{mock.timers.reset();console.error(e);process.exitCode=1;});

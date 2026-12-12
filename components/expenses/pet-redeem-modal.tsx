@@ -73,6 +73,7 @@ export function PetRedeemModal({
         onKeyDown={(e) => {
           if (e.key === "Enter") void submit();
         }}
+        aria-label="活動序號"
         placeholder="請輸入序號"
         autoComplete="off"
         spellCheck={false}
