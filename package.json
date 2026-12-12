@@ -22,7 +22,8 @@
     "check:expenses:ai-flow": "tsx scripts/expenses-ai-flow-check.mts",
     "check:expenses:demo": "node --import tsx --require tsx/cjs scripts/expenses-demo-check.cjs",
     "check:expenses:period-picker": "node --import tsx --require tsx/cjs scripts/expenses-period-picker-check.cjs",
-    "check:mongodb": "node scripts/mongodb-recovery-check.mjs"
+    "check:mongodb": "node scripts/mongodb-recovery-check.mjs",
+    "check:expenses:filters": "node scripts/expenses-transaction-filter-check.mjs"
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^7.3.1",

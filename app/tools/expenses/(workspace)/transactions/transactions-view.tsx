@@ -465,7 +465,12 @@ export function TransactionsView({
             ——兩頁的「支出／收入」是同一件事，不該一邊白底紫字、一邊實心紫。 */}
         <SegmentedControl
           value={kind}
-          onChange={setKind}
+          onChange={(next) => {
+            if (next === kind) return;
+            setKind(next);
+            // 收入與支出是不同分類樹；跨類型保留舊分類會把清單篩成空白。
+            setCategoryFilters([]);
+          }}
           options={[
             { value: "支出", label: "支出" },
             { value: "收入", label: "收入" },
