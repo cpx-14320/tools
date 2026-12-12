@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes, ComponentPropsWithoutRef, ReactNode } from "react";
 import Link from "next/link";
-import { tabActiveSolid, softSelectedOption, controlHover, controlBackgroundHover, controlSurface, segmentedControlSurface, modalTabs, gradient } from "./theme";
+import { tabActiveSolid, softSelectedOption, controlHover, controlBackgroundHover, controlSurface, segmentedControlSurface, modalTabs, petTabs, gradient } from "./theme";
 
 type Variant = "primary" | "confirm" | "secondary" | "ghost" | "dashed";
 
@@ -104,7 +104,7 @@ export interface SegmentOption<T extends string> {
 
 /** 分頁式切換（支出/收入、加項/扣項、vs上月/vs去年同月/自訂…）：
  *  頁面外框與選取按鈕共用白底及淡紫細框，選中項目使用tabActiveSolid實心紫底白字。
- *  彈窗使用appearance="modal"，沿用modalTabs淡紫底、白底選中與陰影。 */
+ *  彈窗使用appearance="modal"；養成商店／背包使用appearance="pet"，白底、紫色選中且無陰影。 */
 export function SegmentedControl<T extends string>({
   options,
   value,
@@ -124,18 +124,20 @@ export function SegmentedControl<T extends string>({
    *  "lg"（報表頁那組主分頁），但那組已經改回預設尺寸跟消費紀錄頁對齊，沒人用了就拿掉
    *  ——留著一個沒有呼叫端的尺寸，下次有人要調大小時會先猜錯該改哪裡。 */
   size?: "xs" | "sm";
-  appearance?: "default" | "modal";
+  appearance?: "default" | "modal" | "pet";
 }) {
+  const themedTabs = appearance !== "default";
+  const tabs = appearance === "pet" ? petTabs : modalTabs;
   const sizeClass = size === "xs" ? "px-2.5 py-1.5 text-xs" : "px-3.5 py-1.5 text-xs";
   return (
-    <div className={`${fullWidth ? "flex" : "inline-flex"} items-center gap-0.5 ${appearance === "modal" ? modalTabs.surface : segmentedControlSurface} ${className}`.trim()}>
+    <div className={`${fullWidth ? "flex" : "inline-flex"} items-center gap-0.5 ${themedTabs ? tabs.surface : segmentedControlSurface} ${className}`.trim()}>
       {options.map((o) => (
         <button
           key={o.value}
           type="button"
           onClick={() => onChange(o.value)}
           aria-pressed={value === o.value}
-          className={`${fullWidth ? "flex-1" : ""} rounded-full ${appearance === "modal" ? "font-medium" : ""} transition-colors ${sizeClass} ${value === o.value ? (appearance === "modal" ? modalTabs.active : tabActiveSolid) : (appearance === "modal" ? modalTabs.inactive : "text-[#9C94C4]")}`.trim()}
+          className={`${fullWidth ? "flex-1" : ""} rounded-full ${themedTabs ? "font-medium" : ""} transition-colors ${sizeClass} ${value === o.value ? (themedTabs ? tabs.active : tabActiveSolid) : (themedTabs ? tabs.inactive : "text-[#9C94C4]")}`.trim()}
         >
           {o.label}
         </button>

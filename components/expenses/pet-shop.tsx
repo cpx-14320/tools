@@ -18,7 +18,7 @@ interface ShopPetState {
 }
 
 /** 服裝跟背景在商店裡的行為一樣（買過就永久擁有，但不會自動換上），差別只在看哪個
- *  欄位。食物可重複購買，因此不以持有數量判定已購買。
+ *  欄位。食物可重複購買，因此不以持有數量判定已擁有。
  *
  *  免費的那一件一律算已擁有，跟後端 ownedList() 同一套規則——兩邊判斷不一致的話，
  *  畫面會顯示「可購買」但送出去被擋下來。 */
@@ -30,7 +30,7 @@ function itemOwned(item: PetItem, pet: ShopPetState): boolean {
 }
 
 /** 商店彈窗——比照一般換裝類手遊的商店版面：角色預覽＋星星幣餘額在上面，分類頁籤＋
- *  格狀商品卡在下面（圖＋名稱＋價格，服裝／背景用文字標示已購買，食物用
+ *  格狀商品卡在下面（圖＋名稱＋價格，服裝／背景用文字標示已擁有，食物用
  *  名稱旁的持有數量）。
  *
  *  **這裡只負責買**，不負責換裝：已經擁有的服裝／背景點了不做事，連買完當下也不會
@@ -243,7 +243,7 @@ function ShopTile({
   const locked = item.kind === "服裝" && !outfitUnlocked(item, level);
 
   return (
-    <button type="button" onClick={onClick} disabled={owned} className={petTileClass({ selected: selected && !owned })}>
+    <button type="button" onClick={onClick} disabled={owned} className={petTileClass({ selected: selected && !owned, locked: owned })}>
       {/* 背景跟服裝的縮圖都是那張大圖裁出來的（背景置中裁成方形、服裝取精靈圖的第一格），
           不走 IconImg——IconImg 是 contain，整張塞進方框會留白或縮成一排小人。
           寬度跟著格子走（兩欄的格子比食物那欄寬很多），高度用 aspect-square 鎖住比例。 */}
@@ -259,7 +259,7 @@ function ShopTile({
       </span>
       <span className={petTileNoteClass}>
         {owned
-          ? <span className="rounded-full bg-[#F3EFFC] px-2 py-0.5 text-[#9C94C4]">{item.price === 0 ? "已擁有" : "已購買"}{locked ? ` · Lv.${PET_HATCH_LEVEL}解鎖` : ""}</span>
+          ? <span className="rounded-full bg-[#F3EFFC] px-2 py-0.5 text-[#9C94C4]">已擁有{locked ? ` · Lv.${PET_HATCH_LEVEL}解鎖` : ""}</span>
           : item.price === 0 ? "免費" : <StarAmount amount={item.price} />}
       </span>
     </button>

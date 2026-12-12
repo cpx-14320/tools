@@ -7,7 +7,7 @@ import { SegmentedControl } from "./button";
  *  **為什麼不直接用記帳本那套**：養成頁是一整張插畫遊戲畫面，彈窗的框是畫出來的
  *  （見 pet-modal.tsx）。把記帳本的白底卡片、淡紫膠囊原封不動放進那個框裡，看起來就像
  *  在遊戲畫面上開了一張表單——商店、背包以前就是那樣（整個白色 Modal 蓋上來），跟隔壁的
- *  簽到、說明完全是兩個 App。格子與說明文字保留插畫色票；頁籤沿用共用SegmentedControl彈窗外觀。
+ *  簽到、說明完全是兩個 App。格子與說明文字保留插畫色票；頁籤沿用共用SegmentedControl的養成專用外觀。
  *
  *  色票（跟 pet-signin-modal.tsx 的內容一致）：
  *    #5B3B8C  標題／格子名稱
@@ -16,8 +16,7 @@ import { SegmentedControl } from "./button";
  *    #EFC14F / #FDF2DA  金色強調（簽到的大獎那一條）
  *    #9B7BD6 / #F1E7FD  選取、使用中 */
 
-/** 彈窗裡的分類頁籤。做成一整條淡紫色的軌道＋選中那格白底，跟記帳本的 SegmentedControl
- *  同一種操作；外觀直接沿用共用彈窗頁籤。 */
+/** 商店與背包共用頁籤：白底、紫色選中、白字且無陰影；不修改一般彈窗外觀。 */
 export function PetTabs<T extends string>({
   value,
   onChange,
@@ -29,7 +28,7 @@ export function PetTabs<T extends string>({
   options: { value: T; label: string }[];
   className?: string;
 }) {
-  return <SegmentedControl appearance="modal" fullWidth size="xs" value={value} onChange={onChange} options={options} className={className} />;
+  return <SegmentedControl appearance="pet" fullWidth size="xs" value={value} onChange={onChange} options={options} className={className} />;
 }
 
 /** 格狀清單裡的一格（商店的商品、背包的服裝／背景）。

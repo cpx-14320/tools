@@ -195,6 +195,13 @@ export const modalTabs = {
   inactive: "text-[#9C94C4]",
 } as const;
 
+/** 養成商店／背包頁籤專用；白底沿用 Tailwind bg-white，不影響一般彈窗。 */
+export const petTabs = {
+  surface: "rounded-full bg-white p-1",
+  active: "bg-[#9B7BD6] text-white shadow-none",
+  inactive: "text-[#9C94C4]",
+} as const;
+
 /** 彈窗選項與使用中標記共用的強調色，與頁面品牌紫分開。 */
 export const modalAccent = {
   text: "text-[#8A7CEE]",
