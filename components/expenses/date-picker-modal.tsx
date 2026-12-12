@@ -16,7 +16,7 @@ import {
   toISO,
 } from "./calendar";
 
-export type DateGranularity = "day" | "month";
+export type DateGranularity = "day" | "month" | "year";
 
 type View = "year" | "month" | "day";
 
@@ -47,7 +47,7 @@ export function DatePickerModal({
   const [year, setYear] = useState(parsed.year);
   const [month, setMonth] = useState(parsed.month);
   const [day, setDay] = useState(parsed.day);
-  const [view, setView] = useState<View>(granularity === "month" ? "month" : "day");
+  const [view, setView] = useState<View>(granularity);
 
   const currentYear = Number(todayInTaipei().slice(0, 4));
   const minMonthYear = earliestRecordDate ? Number(earliestRecordDate.slice(0, 4)) : currentYear - 2;
@@ -66,7 +66,7 @@ export function DatePickerModal({
 
   function pickYear(y: number) {
     setYear(y);
-    setView(granularity === "month" ? "month" : "day");
+    setView(granularity);
   }
 
   function pickMonth(m: number) {
@@ -79,17 +79,17 @@ export function DatePickerModal({
     <Modal
       open={open}
       onClose={onClose}
-      title={granularity === "month" ? "選擇月份" : "選擇日期"}
+      title={granularity === "year" ? "選擇年份" : granularity === "month" ? "選擇月份" : "選擇日期"}
       footer={
         <ModalFooter
           onClose={onClose}
-          onConfirm={() => onSave(granularity === "month" ? `${year}-${pad2(month)}` : toISO(year, month, day))}
+          onConfirm={() => onSave(granularity === "year" ? String(year) : granularity === "month" ? `${year}-${pad2(month)}` : toISO(year, month, day))}
         />
       }
     >
       <div className="flex flex-col items-center gap-4">
         {view === "year" ? (
-          <YearGrid year={year} onSelect={pickYear} minYear={granularity === "month" ? minMonthYear : undefined} maxYear={granularity === "month" ? maxMonthYear : undefined} />
+          <YearGrid year={year} onSelect={pickYear} minYear={granularity !== "day" ? minMonthYear : undefined} maxYear={granularity !== "day" ? maxMonthYear : undefined} />
         ) : granularity === "month" || view === "month" ? (
           <MonthGrid year={year} month={month} onSelectYear={() => setView("year")} onSelectMonth={pickMonth} />
         ) : (

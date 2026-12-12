@@ -20,7 +20,8 @@
     "check:expenses:behavior": "tsx scripts/expenses-behavior-check.mts",
     "check:expenses:builtin": "tsx scripts/expenses-builtin-check.mts",
     "check:expenses:ai-flow": "tsx scripts/expenses-ai-flow-check.mts",
-    "check:expenses:demo": "node --import tsx --require tsx/cjs scripts/expenses-demo-check.cjs"
+    "check:expenses:demo": "node --import tsx --require tsx/cjs scripts/expenses-demo-check.cjs",
+    "check:expenses:period-picker": "node --import tsx --require tsx/cjs scripts/expenses-period-picker-check.cjs"
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^7.3.1",

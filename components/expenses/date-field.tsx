@@ -6,6 +6,7 @@ import { SelectField } from "./select-field";
 
 function formatLabel(value: string, granularity: DateGranularity): string {
   const [y, m, d] = value.split("-");
+  if (granularity === "year") return y ? `${y} 年` : "";
   if (!y || !m) return "";
   return granularity === "month" ? `${y} 年 ${Number(m)} 月` : `${y}/${m}/${d ?? ""}`;
 }

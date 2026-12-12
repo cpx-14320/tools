@@ -15,6 +15,7 @@ import {
   dateFilterPresetOf,
   dateFilterRange,
   weekRangeOf,
+  shiftMonths as shiftDateMonths,
   type DateFilter,
   type DateFilterPreset,
 } from "@/lib/expenses/date-filter";
@@ -152,6 +153,7 @@ export function DateFilterPicker({ className = "", actions, records }: { classNa
   const [modeOpen, setModeOpen] = useState(false);
   const [dayPickerOpen, setDayPickerOpen] = useState(false);
   const [monthPickerOpen, setMonthPickerOpen] = useState(false);
+  const [yearPickerOpen, setYearPickerOpen] = useState(false);
   const [rangePickerOpen, setRangePickerOpen] = useState(false);
   // 「今天」掛載時算一次固定住——render 當中讀時鐘是不純的，而且伺服器端跟瀏覽器端
   // 算出不同的日期時 hydration 會對不起來。
@@ -164,6 +166,10 @@ export function DateFilterPicker({ className = "", actions, records }: { classNa
   function choosePreset(preset: DateFilterPreset) {
     setFilter(applyDateFilterPreset(filter, preset, today));
     setModeOpen(false);
+    setDayPickerOpen(false);
+    setMonthPickerOpen(false);
+    setYearPickerOpen(false);
+    setRangePickerOpen(false);
     // 自訂範圍本來就是「我要自己挑起訖」，選完單位還要再點一次膠囊才跳出選擇器是多一步。
     if (preset === "custom") setRangePickerOpen(true);
   }
@@ -173,6 +179,12 @@ export function DateFilterPicker({ className = "", actions, records }: { classNa
   const shiftMonths = (delta: number) => {
     const d = new Date(filter.year, filter.month - 1 + delta, 1);
     setFilter({ ...filter, year: d.getFullYear(), month: d.getMonth() + 1 });
+  };
+
+  const range = dateFilterRange(filter);
+  const moveRollingPeriod = (delta: number) => {
+    const [year, month, day] = shiftDateMonths(`${filter.year}-${pad2(filter.month)}-${pad2(filter.day)}`, delta).split("-").map(Number);
+    setFilter({ ...filter, year, month, day });
   };
 
   const nav = (() => {
@@ -190,13 +202,17 @@ export function DateFilterPicker({ className = "", actions, records }: { classNa
         return {
           onPrev: () => setFilter({ ...filter, year: filter.year - 1 }),
           onNext: () => setFilter({ ...filter, year: filter.year + 1 }),
+          onLabelClick: () => setYearPickerOpen(true),
         };
       case "all":
+        // 全部沒有上／下一期，但文字仍可開年月選擇器，確認後改看指定月份。
+        return { onPrev: () => {}, onNext: () => {}, disabled: true, onLabelClick: () => setMonthPickerOpen(true) };
       case "recent3":
-      case "recent6":
-        // 箭頭留著位子但按不動。「全部」本來就沒有上下一期；「近 3／6 個月」是從今天
-        // 往回算的滾動視窗，翻走之後就不是「近」了，膠囊上那四個字會變成謊話。
-        return { onPrev: () => {}, onNext: () => {}, disabled: true };
+      case "recent6": {
+        // 膠囊已顯示實際起訖，可依相同長度前後移動；不再冒稱是以今天為基準的預設。
+        const months = filter.mode === "recent3" ? 3 : 6;
+        return { onPrev: () => moveRollingPeriod(-months), onNext: () => moveRollingPeriod(months), onLabelClick: () => setRangePickerOpen(true) };
+      }
       case "custom":
         // 箭頭留著位子但按不動（跟「全部」一樣）：自訂區間的長度是使用者自己挑的，
         // 「往前一期」要移幾天沒有合理的答案。整個箭頭不畫的話膠囊會比其他模式窄一截，
@@ -261,7 +277,7 @@ export function DateFilterPicker({ className = "", actions, records }: { classNa
       )}
 
       {/* granularity="month"：選年、選月兩步就結束，不會再跳到選日。 */}
-      {filter.mode === "month" && monthPickerOpen && (
+      {(filter.mode === "month" || filter.mode === "all") && monthPickerOpen && (
         <DatePickerModal
           open={monthPickerOpen}
           granularity="month"
@@ -270,20 +286,31 @@ export function DateFilterPicker({ className = "", actions, records }: { classNa
           onClose={() => setMonthPickerOpen(false)}
           onSave={(v) => {
             const [y, m] = v.split("-").map(Number);
-            setFilter({ ...filter, year: y, month: m });
+            setFilter({ ...filter, mode: "month", year: y, month: m });
             setMonthPickerOpen(false);
           }}
         />
       )}
 
-      {filter.mode === "custom" && (
+      {yearPickerOpen && filter.mode === "year" && (
+        <DatePickerModal
+          open
+          granularity="year"
+          earliestRecordDate={earliestRecordDate}
+          initial={`${filter.year}-01-01`}
+          onClose={() => setYearPickerOpen(false)}
+          onSave={(value) => { setFilter({ ...filter, year: Number(value) }); setYearPickerOpen(false); }}
+        />
+      )}
+
+      {rangePickerOpen && (
         <DateRangePickerModal
           open={rangePickerOpen}
-          initialStart={filter.customStart}
-          initialEnd={filter.customEnd}
+          initialStart={range?.start ?? filter.customStart}
+          initialEnd={range?.end ?? filter.customEnd}
           onClose={() => setRangePickerOpen(false)}
           onSave={(start, end) => {
-            setFilter({ ...filter, ...yearMonthOf(start), customStart: start, customEnd: end });
+            setFilter({ ...filter, mode: "custom", ...yearMonthOf(start), customStart: start, customEnd: end });
             setRangePickerOpen(false);
           }}
         />

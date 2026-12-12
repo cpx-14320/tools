@@ -534,7 +534,7 @@ lib/expenses/date-filter.ts:314"
 "介面文字／選項／動態片段","全部","全部","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:514
 app/tools/expenses/(workspace)/more/trash/trash-view.tsx:166
 app/tools/expenses/(workspace)/transactions/transactions-view.tsx:410
-components/expenses/date-filter-picker.tsx:77
+components/expenses/date-filter-picker.tsx:78
 lib/expenses/date-filter.ts:324"
 "介面文字／選項／動態片段","自訂範圍","自訂範圍","維持；需搭配執行情境判斷","lib/expenses/date-filter.ts:325"
 "介面文字／選項／動態片段","（未分類）","（未分類）","維持；需搭配執行情境判斷","lib/expenses/transactions.ts:54"
@@ -2127,25 +2127,25 @@ components/expenses/calendar.tsx:159"
 "介面文字／選項／動態片段","目前尚無收支紀錄","目前尚無收支紀錄","維持；需搭配執行情境判斷","components/expenses/date-picker-modal.tsx:35"
 "介面文字／選項／動態片段","選擇月份","選擇月份","維持；需搭配執行情境判斷","components/expenses/date-picker-modal.tsx:82"
 "介面文字／選項／動態片段","選擇日期","選擇日期","維持；需搭配執行情境判斷","components/expenses/account-modal.tsx:212
-components/expenses/date-field.tsx:19
+components/expenses/date-field.tsx:20
 components/expenses/date-picker-modal.tsx:82"
 "介面文字／選項／動態片段","最早月份","最早月份","目前使用文案；依情境判斷","components/expenses/date-picker-modal.tsx:121"
 "介面文字／選項／動態片段","當前月份","當前月份","目前使用文案；依情境判斷","components/expenses/date-picker-modal.tsx:122"
 "介面文字／選項／動態片段","選擇區間","選擇區間","維持；需搭配執行情境判斷","components/expenses/date-range-picker-modal.tsx:70"
 "介面文字／選項／動態片段","上一期","上一期","維持；需搭配執行情境判斷","components/expenses/compare-picker.tsx:13
-components/expenses/date-filter-picker.tsx:114"
-"介面文字／選項／動態片段","下一期","下一期","維持；需搭配執行情境判斷","components/expenses/date-filter-picker.tsx:130"
-"介面文字／選項／動態片段","選擇期間","選擇期間","維持；需搭配執行情境判斷","components/expenses/date-filter-picker.tsx:217"
-"介面文字／選項／動態片段","選擇日期範圍","選擇日期範圍","維持；需搭配執行情境判斷","components/expenses/date-filter-picker.tsx:226"
+components/expenses/date-filter-picker.tsx:115"
+"介面文字／選項／動態片段","下一期","下一期","維持；需搭配執行情境判斷","components/expenses/date-filter-picker.tsx:131"
+"介面文字／選項／動態片段","選擇期間","選擇期間","維持；需搭配執行情境判斷","components/expenses/date-filter-picker.tsx:233"
+"介面文字／選項／動態片段","選擇日期範圍","選擇日期範圍","維持；需搭配執行情境判斷","components/expenses/date-filter-picker.tsx:242"
 "介面文字／選項／動態片段","使用中","使用中","維持；需搭配執行情境判斷","components/expenses/compare-picker.tsx:71
 components/expenses/data-management-modal.tsx:26
-components/expenses/date-filter-picker.tsx:241
+components/expenses/date-filter-picker.tsx:257
 components/expenses/pet-bag-modal.tsx:153"
 "介面文字／選項／動態片段","未指定帳戶的紀錄仍會計入收支，但不會改變帳戶餘額。可到「設定 › 收支分類」設定分類預設帳戶。","未指定帳戶的紀錄仍會計入收支，但不會改變帳戶餘額。可到「設定 › 收支分類」設定分類預設帳戶。","目前使用文案；依情境判斷","components/expenses/unassigned-account-hint.tsx:7"
-"介面文字／選項／動態片段","${y} 年 ${Number(m)} 月","${y} 年 ${Number(m)} 月","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","components/expenses/date-field.tsx:10"
-"介面文字／選項／動態片段","清除日期","清除日期","目前使用文案；依情境判斷","components/expenses/date-field.tsx:47"
+"介面文字／選項／動態片段","${y} 年 ${Number(m)} 月","${y} 年 ${Number(m)} 月","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","components/expenses/date-field.tsx:11"
+"介面文字／選項／動態片段","清除日期","清除日期","目前使用文案；依情境判斷","components/expenses/date-field.tsx:48"
 "介面文字／選項／動態片段","清除","清除","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/budgets/budgets-view.tsx:284
-components/expenses/date-field.tsx:47
+components/expenses/date-field.tsx:48
 components/expenses/filter-summary.tsx:17"
 "介面文字／選項／動態片段","選擇帳戶","選擇帳戶","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:348
 components/expenses/account-picker-modal.tsx:19
@@ -2867,7 +2867,8 @@ components/expenses/year-picker-modal.tsx:85"
 "介面文字／選項／動態片段","支出 ${formatValue(exp.total)}","支出 ${formatValue(exp.total)}","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","components/expenses/trend-bar-chart.tsx:236"
 "介面文字／選項／動態片段","${i + 1}月","${i + 1}月","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","components/expenses/year-compare-table.tsx:15"
 "介面文字／選項／動態片段","無法計算","無法計算","維持；需搭配執行情境判斷","components/expenses/year-compare-table.tsx:37"
-"介面文字／選項／動態片段","選擇年份","選擇年份","維持；需搭配執行情境判斷","components/expenses/year-compare-table.tsx:80
+"介面文字／選項／動態片段","選擇年份","選擇年份","維持；需搭配執行情境判斷","components/expenses/date-picker-modal.tsx:82
+components/expenses/year-compare-table.tsx:80
 components/expenses/year-picker-modal.tsx:64"
 "介面文字／選項／動態片段","還沒有可以比較的年份","還沒有可以比較的年份","已調整：單行短提示省略句尾句號","components/expenses/year-compare-table.tsx:94"
 "介面文字／選項／動態片段","月份","月份","維持；需搭配執行情境判斷","components/expenses/year-compare-table.tsx:102"
@@ -3001,3 +3002,4 @@ components/expenses/data-management-modal.tsx:70"
 "API／伺服器提示","有自行新增或改名的分類／帳戶與原始範例同名，請先調整名稱再恢復","有自行新增或改名的分類／帳戶與原始範例同名，請先調整名稱再恢復","2026-12-12 現用文案；未另提改寫","lib/expenses/demo-data.server.ts:158"
 "API／伺服器提示","目前僅開放每日簽到獲得星星幣","目前僅開放每日簽到獲得星星幣","2026-12-12 現用文案；未另提改寫","lib/expenses/pet.server.ts:319"
 "API／伺服器提示","帳本正在初始化，請稍後重新開啟","帳本正在初始化，請稍後重新開啟","2026-12-12 現用文案；未另提改寫","lib/expenses/presets.server.ts:131"
+"介面文字／選項／動態片段","${y} 年","${y} 年","2026-12-12 現用文案；含插值樣板，需依情境判斷","components/expenses/date-field.tsx:9"
