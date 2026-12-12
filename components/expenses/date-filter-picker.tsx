@@ -11,6 +11,7 @@ import { Modal } from "@/components/expenses/modal";
 import { controlHover, controlSurface, modalAccent } from "@/components/expenses/theme";
 import {
   DATE_FILTER_PRESETS,
+  todayInTaipei,
   applyDateFilterPreset,
   dateFilterPresetOf,
   dateFilterRange,
@@ -157,10 +158,7 @@ export function DateFilterPicker({ className = "", actions, records }: { classNa
   const [rangePickerOpen, setRangePickerOpen] = useState(false);
   // 「今天」掛載時算一次固定住——render 當中讀時鐘是不純的，而且伺服器端跟瀏覽器端
   // 算出不同的日期時 hydration 會對不起來。
-  const [today] = useState(() => {
-    const d = new Date();
-    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-  });
+  const [today] = useState(todayInTaipei);
   const activePreset = dateFilterPresetOf(filter, today);
 
   function choosePreset(preset: DateFilterPreset) {
@@ -265,7 +263,9 @@ export function DateFilterPicker({ className = "", actions, records }: { classNa
       {/* 天／週都是挑一個日期：天就是那一天，週是「那一天所在的那一週」。 */}
       {(filter.mode === "day" || filter.mode === "week") && dayPickerOpen && (
         <DatePickerModal
+          purpose="filter"
           open={dayPickerOpen}
+          earliestRecordDate={earliestRecordDate}
           initial={`${filter.year}-${pad2(filter.month)}-${pad2(filter.day)}`}
           onClose={() => setDayPickerOpen(false)}
           onSave={(v) => {
@@ -279,6 +279,7 @@ export function DateFilterPicker({ className = "", actions, records }: { classNa
       {/* granularity="month"：選年、選月兩步就結束，不會再跳到選日。 */}
       {(filter.mode === "month" || filter.mode === "all") && monthPickerOpen && (
         <DatePickerModal
+          purpose="filter"
           open={monthPickerOpen}
           granularity="month"
           earliestRecordDate={earliestRecordDate}
@@ -294,6 +295,7 @@ export function DateFilterPicker({ className = "", actions, records }: { classNa
 
       {yearPickerOpen && filter.mode === "year" && (
         <DatePickerModal
+          purpose="filter"
           open
           granularity="year"
           earliestRecordDate={earliestRecordDate}
@@ -306,6 +308,7 @@ export function DateFilterPicker({ className = "", actions, records }: { classNa
       {rangePickerOpen && (
         <DateRangePickerModal
           open={rangePickerOpen}
+          earliestRecordDate={earliestRecordDate}
           initialStart={range?.start ?? filter.customStart}
           initialEnd={range?.end ?? filter.customEnd}
           onClose={() => setRangePickerOpen(false)}
@@ -367,9 +370,10 @@ export function MonthFilterPicker({
       />
       {/* granularity="month"：選年、選月兩步就結束，不會再跳到選日。 */}
       {monthPickerOpen && (<DatePickerModal
+        purpose="filter"
         open={monthPickerOpen}
         granularity="month"
-          earliestRecordDate={earliestRecordDate}
+        earliestRecordDate={earliestRecordDate}
         initial={`${filter.year}-${pad2(filter.month)}`}
         onClose={() => setMonthPickerOpen(false)}
         onSave={(value) => {

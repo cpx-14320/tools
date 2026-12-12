@@ -251,11 +251,11 @@ function ExportPanel({
             <div className="ex-notebook-data-dates">
               <label className="flex flex-col gap-1.5">
                 <span className={` ${text.muted}`}>起始月份</span>
-                <DateField value={start} onChange={setStartOverride} granularity="month" earliestRecordDate={bounds.earliestDate} />
+                <DateField purpose="filter" value={start} onChange={setStartOverride} granularity="month" earliestRecordDate={bounds.earliestDate} />
               </label>
               <label className="flex flex-col gap-1.5">
                 <span className={` ${text.muted}`}>結束月份</span>
-                <DateField value={end} onChange={setEndOverride} granularity="month" earliestRecordDate={bounds.earliestDate} />
+                <DateField purpose="filter" value={end} onChange={setEndOverride} granularity="month" earliestRecordDate={bounds.earliestDate} />
               </label>
             </div>
           )}

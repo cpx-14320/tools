@@ -108,6 +108,7 @@ export function ComparePicker({ className = "" }: { className?: string }) {
           <div>
             <p className={`mb-2 ${text.label}`}>平移到哪個年月</p>
             <DateField
+              purpose="filter"
               value={customYearMonth}
               granularity="month"
               onChange={(yearMonth) => {

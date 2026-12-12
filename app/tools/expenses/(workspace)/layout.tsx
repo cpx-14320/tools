@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { ExpensesShell } from "@/components/expenses/expenses-shell";
 import { ObjectId } from "mongodb";
-import { earliestTransactionDate } from "@/lib/expenses/transactions.server";
+import { earliestExpenseRecordDate } from "@/lib/expenses/transactions.server";
 import { getSessionUser } from "@/lib/auth";
 import { DemoBookBanner } from "@/components/expenses/demo-book-banner";
 import { expenseBookMode } from "@/lib/expenses/book-source.server";
@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: "記帳本" };
 export default async function ExpensesLayout({ children }: { children: ReactNode }) {
   await expensesPetState();
   const user = await getSessionUser();
-  const earliestRecordDate = user && user.tools.includes("expenses") ? await earliestTransactionDate(await expensesUserId()) : null;
+  const earliestRecordDate = user && user.tools.includes("expenses") ? await earliestExpenseRecordDate(await expensesUserId()) : null;
   const isDemo = user ? (await expenseBookMode(new ObjectId(user.id))) === "demo" : false;
   return <ExpensesShell bookId={(await expensesUserId()).toHexString()} earliestRecordDate={earliestRecordDate} userId={user?.id ?? ""}>{isDemo && <DemoBookBanner />}{children}</ExpensesShell>;
 }

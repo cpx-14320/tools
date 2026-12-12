@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { DatePickerModal, type DateGranularity } from "./date-picker-modal";
+import { DatePickerModal, type DateGranularity, type DatePickerPurpose } from "./date-picker-modal";
 import { SelectField } from "./select-field";
 
 function formatLabel(value: string, granularity: DateGranularity): string {
@@ -17,6 +17,7 @@ export function DateField({
   value,
   onChange,
   granularity = "day",
+  purpose = "entry",
   placeholder = "選擇日期",
   disabled = false,
   clearable = false,
@@ -28,6 +29,7 @@ export function DateField({
   value: string;
   onChange: (value: string) => void;
   granularity?: DateGranularity;
+  purpose?: DatePickerPurpose;
   placeholder?: string;
   disabled?: boolean;
   clearable?: boolean;
@@ -54,6 +56,7 @@ export function DateField({
         <DatePickerModal
           open
           granularity={granularity}
+          purpose={purpose}
           initial={value}
           earliestRecordDate={earliestRecordDate}
           earliestRecordLabel={earliestRecordLabel}

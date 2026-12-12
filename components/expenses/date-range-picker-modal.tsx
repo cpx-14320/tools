@@ -1,8 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { todayInTaipei } from "@/lib/expenses/date-filter";
+import { recordYearBounds } from "@/lib/expenses/month-records";
+import { useOptionalDateFilter } from "./date-filter-context";
 import { Modal, ModalFooter } from "./modal";
-import { CalendarGrid, CalendarHeader, MonthGrid, YearGrid, dayButtonClass, parseISO, shiftMonth, toISO } from "./calendar";
+import { CalendarGrid, CalendarHeader, MonthGrid, YearGrid, dayButtonClass, parseISO, shiftMonth } from "./calendar";
 
 /** 起訖日期選擇器——同一個彈窗裡選完起訖，不用分開跳兩次窗。第一下點選起始日，第二下
  *  點選結束日（點到比起始日早的話自動對調），選定的區間用連續色塊呈現（起訖兩端是
@@ -14,12 +17,14 @@ export function DateRangePickerModal({
   open,
   initialStart,
   initialEnd,
+  earliestRecordDate,
   onClose,
   onSave,
 }: {
   open: boolean;
   initialStart: string;
   initialEnd: string;
+  earliestRecordDate?: string | null;
   onClose: () => void;
   onSave: (start: string, end: string) => void;
 }) {
@@ -36,11 +41,14 @@ export function DateRangePickerModal({
   // 這之間畫面上先當成「單一天」的選取狀態顯示。
   const [anchor, setAnchor] = useState<string | null>(null);
 
-  const now = new Date();
-  const todayStr = toISO(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  const context = useOptionalDateFilter();
+  const firstRecord = earliestRecordDate === undefined ? context?.earliestRecordDate ?? null : earliestRecordDate;
+  const yearBounds = recordYearBounds(firstRecord);
+  const todayStr = todayInTaipei();
 
   function changeMonth(delta: number) {
     const next = shiftMonth(viewYear, viewMonth, delta);
+    if (next.year < yearBounds.minYear || next.year > yearBounds.maxYear) return;
     setViewYear(next.year);
     setViewMonth(next.month);
   }
@@ -74,6 +82,7 @@ export function DateRangePickerModal({
         {view === "year" ? (
           <YearGrid
             year={viewYear}
+            {...yearBounds}
             onSelect={(y) => {
               setViewYear(y);
               // 挑完年份回到月份格：接著就是挑月，不用再點一次標題。
@@ -95,6 +104,8 @@ export function DateRangePickerModal({
             <CalendarHeader
               year={viewYear}
               month={viewMonth}
+              prevDisabled={shiftMonth(viewYear, viewMonth, -1).year < yearBounds.minYear}
+              nextDisabled={shiftMonth(viewYear, viewMonth, 1).year > yearBounds.maxYear}
               onPrev={() => changeMonth(-1)}
               onNext={() => changeMonth(1)}
               onSelectYear={() => setView("year")}

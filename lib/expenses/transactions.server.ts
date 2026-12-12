@@ -209,9 +209,11 @@ export async function countByCategory(userId: ObjectId): Promise<Record<string, 
   return Object.fromEntries(rows.map((r) => [r._id.toHexString(), r.count]));
 }
 
-/** 帳本最早收支日期，僅供提示，不限制日期選擇範圍。 */
-export async function earliestTransactionDate(userId: ObjectId): Promise<string | null> {
-  const col = await collection();
-  const first = await col.findOne({ userId }, { sort: { date: 1 }, projection: { date: 1 } });
-  return first?.date ?? null;
+/** 共用日期選單的最早已存日期，包含收支與帳戶轉帳。 */
+export async function earliestExpenseRecordDate(userId: ObjectId): Promise<string | null> {
+  const db = await getDb();
+  const first = await Promise.all(["expenses.transactions", "expenses.transfers"].map(name =>
+    db.collection<{ date: string }>(name).findOne({ userId }, { sort: { date: 1 }, projection: { date: 1 } }),
+  ));
+  return first.flatMap(record => record?.date ? [record.date] : []).sort()[0] ?? null;
 }

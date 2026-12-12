@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { recordYearBounds } from "@/lib/expenses/month-records";
 import { tabActiveSolid, modalAccent } from "./theme";
 
 /** 日期選擇器共用的那一套月曆零件——單日選擇（DatePickerModal）跟區間選擇
@@ -10,8 +11,6 @@ import { tabActiveSolid, modalAccent } from "./theme";
 
 export const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
 export const MONTHS = ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"];
-/** 年份列表往前往後各抓幾年，中間夾著目前選到的那年。 */
-export const YEAR_GRID_SPAN = 12;
 
 export function pad2(n: number): string {
   return String(n).padStart(2, "0");
@@ -57,15 +56,19 @@ export function shiftMonth(year: number, month: number, delta: number): { year: 
   return { year: next.getFullYear(), month: next.getMonth() + 1 };
 }
 
-/** 年份選擇格——點了標題列的年份就切來這一層，不是只能用 ‹ › 一年一年翻。以目前瀏覽的
- *  年份為中心，前後各抓 YEAR_GRID_SPAN 年，4 欄排列，可以上下捲動。 */
-export function YearGrid({ year, onSelect, minYear, maxYear }: { year: number; onSelect: (year: number) => void; minYear?: number; maxYear?: number }) {
-  const start = minYear ?? year - YEAR_GRID_SPAN;
-  const end = maxYear ?? year + YEAR_GRID_SPAN;
+/** 所有日期使用同一份年份格；上下限由查詢／新增編輯的共用規則提供。 */
+function scrollYearGridToBottom(node: HTMLDivElement | null) {
+  if (node) node.scrollTop = node.scrollHeight;
+}
+
+export function YearGrid({ year, onSelect, minYear, maxYear, scrollToBottom = false }: { year: number; onSelect: (year: number) => void; minYear?: number; maxYear?: number; scrollToBottom?: boolean }) {
+  const fallback = recordYearBounds();
+  const start = minYear ?? fallback.minYear;
+  const end = maxYear ?? fallback.maxYear;
   const years = Array.from({ length: Math.max(0, end - start + 1) }, (_, i) => start + i);
   return (
-    <div className="max-h-[320px] w-full overflow-y-auto">
-      <div className="grid grid-cols-4 gap-2">
+    <div className="w-full">
+      <div ref={scrollToBottom ? scrollYearGridToBottom : undefined} className="max-h-[320px] overflow-y-auto"><div className="grid grid-cols-4 gap-2">
         {years.map((y) => (
           <button
             key={y}
@@ -78,7 +81,7 @@ export function YearGrid({ year, onSelect, minYear, maxYear }: { year: number; o
             {y}
           </button>
         ))}
-      </div>
+      </div></div>
     </div>
   );
 }
@@ -136,9 +139,13 @@ export function CalendarHeader({
   onNext,
   onSelectYear,
   onSelectMonth,
+  prevDisabled = false,
+  nextDisabled = false,
 }: {
   year: number;
   month: number;
+  prevDisabled?: boolean;
+  nextDisabled?: boolean;
   onPrev: () => void;
   onNext: () => void;
   onSelectYear: () => void;
@@ -149,8 +156,9 @@ export function CalendarHeader({
       <button
         type="button"
         onClick={onPrev}
+        disabled={prevDisabled}
         aria-label="上個月"
-        className="grid size-8 shrink-0 place-items-center rounded-full text-[#9A82C8] hover:bg-[#F3EFFC]"
+        className="grid size-8 shrink-0 place-items-center rounded-full text-[#9A82C8] hover:bg-[#F3EFFC] disabled:pointer-events-none disabled:opacity-40"
       >
         ‹
       </button>
@@ -169,8 +177,9 @@ export function CalendarHeader({
       <button
         type="button"
         onClick={onNext}
+        disabled={nextDisabled}
         aria-label="下個月"
-        className="grid size-8 shrink-0 place-items-center rounded-full text-[#9A82C8] hover:bg-[#F3EFFC]"
+        className="grid size-8 shrink-0 place-items-center rounded-full text-[#9A82C8] hover:bg-[#F3EFFC] disabled:pointer-events-none disabled:opacity-40"
       >
         ›
       </button>

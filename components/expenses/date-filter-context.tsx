@@ -69,8 +69,13 @@ export function DateFilterProvider({ children, earliestRecordDate = null }: { ch
   return <DateFilterContext.Provider value={{ earliestRecordDate, filter, setFilter, compare, setCompare }}>{children}</DateFilterContext.Provider>;
 }
 
+/** 日期欄位也能在獨立展示頁使用；沒有帳本容器時由日期用途決定預設年份範圍。 */
+export function useOptionalDateFilter() {
+  return useContext(DateFilterContext);
+}
+
 export function useDateFilter() {
-  const ctx = useContext(DateFilterContext);
+  const ctx = useOptionalDateFilter();
   if (!ctx) throw new Error("useDateFilter must be used inside DateFilterProvider");
   return ctx;
 }
