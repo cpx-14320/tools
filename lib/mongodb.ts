@@ -13,7 +13,11 @@ declare global {
 function createClientPromise(): Promise<MongoClient> {
   const uri = process.env.MONGODB_URI;
   if (!uri) throw new Error("缺少 MONGODB_URI 環境變數");
-  return new MongoClient(uri).connect();
+  const client = new MongoClient(uri);
+  return client.connect().catch(async (error: unknown) => {
+    await client.close().catch(() => undefined);
+    throw error;
+  });
 }
 
 // 故意不在模組頂層就建立連線——Next.js build 階段（`next build`）會匯入、分析這個模組
@@ -23,13 +27,18 @@ function getClientPromise(): Promise<MongoClient> {
   if (!globalThis._mongoClientPromise) {
     globalThis._mongoClientPromise = createClientPromise();
   }
-  return globalThis._mongoClientPromise;
+  const pending = globalThis._mongoClientPromise;
+  return pending.catch((error: unknown) => {
+    // 包含熱重載前留下的 rejected promise；只清除本次失敗的那一份。
+    if (globalThis._mongoClientPromise === pending) globalThis._mongoClientPromise = undefined;
+    throw error;
+  });
 }
 
 let indexesReady: Promise<void> | null = null;
 
-// 這幾個 index 只要存在就會被當成已經建立（createIndex 是 idempotent 操作），
-// 所以每次拿 db 都呼叫一次也沒關係，不會重複建立或壞資料。
+// 同一個模組共用一次索引初始化；createIndex 可安全重跑。
+// 連線或初始化失敗時保留原錯誤並移除失敗快取，讓下一次請求能重試。
 async function ensureIndexes(db: Db): Promise<void> {
   await Promise.all([
     db.collection("expenses.demoTemplates").createIndex({ userId: 1 }),
@@ -135,7 +144,12 @@ async function ensureIndexes(db: Db): Promise<void> {
 export async function getDb(): Promise<Db> {
   const client = await getClientPromise();
   const db = client.db(DB_NAME);
-  indexesReady ??= ensureIndexes(db);
-  await indexesReady;
+  const pending = indexesReady ??= ensureIndexes(db);
+  try {
+    await pending;
+  } catch (error) {
+    if (indexesReady === pending) indexesReady = null;
+    throw error;
+  }
   return db;
 }

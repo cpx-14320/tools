@@ -27,6 +27,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(async () => {
     const res = await fetch("/api/auth/me");
+    if (!res.ok) throw new Error("無法讀取登入狀態");
     const data: { user?: AuthUser | null } = await res.json();
     setUser(data.user ?? null);
   }, []);
@@ -35,7 +36,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // 掛載時查一次目前的登入狀態，查完（不管成功與否）才把 loading 關掉；
     // 這是掛載時的一次性初始化，不是在訂閱外部事件，屬於這個規則容許的例外。
     /* eslint-disable react-hooks/set-state-in-effect */
-    refresh().finally(() => setLoading(false));
+    refresh().catch(() => {
+      // 初次查詢遇到斷線時不留下未處理的 rejection，也不冒充成功登入。
+      console.warn("暫時無法讀取登入狀態，請重新整理後再試");
+    }).finally(() => setLoading(false));
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [refresh]);
 
