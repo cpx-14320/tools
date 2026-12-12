@@ -4,6 +4,9 @@ import { ExpensesShell } from "@/components/expenses/expenses-shell";
 import { ObjectId } from "mongodb";
 import { earliestTransactionDate } from "@/lib/expenses/transactions.server";
 import { getSessionUser } from "@/lib/auth";
+import { DemoBookBanner } from "@/components/expenses/demo-book-banner";
+import { expenseBookMode } from "@/lib/expenses/book-source.server";
+import { expensesPetState, expensesUserId } from "@/lib/expenses/page-data.server";
 
 export const metadata: Metadata = { title: "記帳本" };
 
@@ -15,7 +18,9 @@ export const metadata: Metadata = { title: "記帳本" };
  *  讀不到使用者就傳空字串，不要在這裡 redirect：page 那邊已經會導，這裡再導一次只是
  *  兩個地方做同一件事。 */
 export default async function ExpensesLayout({ children }: { children: ReactNode }) {
+  await expensesPetState();
   const user = await getSessionUser();
-  const earliestRecordDate = user && user.tools.includes("expenses") ? await earliestTransactionDate(new ObjectId(user.id)) : null;
-  return <ExpensesShell earliestRecordDate={earliestRecordDate} userId={user?.id ?? ""}>{children}</ExpensesShell>;
+  const earliestRecordDate = user && user.tools.includes("expenses") ? await earliestTransactionDate(await expensesUserId()) : null;
+  const isDemo = user ? (await expenseBookMode(new ObjectId(user.id))) === "demo" : false;
+  return <ExpensesShell earliestRecordDate={earliestRecordDate} userId={user?.id ?? ""}>{isDemo && <DemoBookBanner />}{children}</ExpensesShell>;
 }

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { getSessionUser, hasToolAccess } from "@/lib/auth";
-import { expensesPetState } from "@/lib/expenses/page-data.server";
+
 
 /** 包住 (workspace) 底下所有記帳本頁面，在這一層統一擋工具權限。
  *
@@ -20,10 +20,6 @@ export default async function ExpensesToolLayout({ children }: { children: React
   const user = await getSessionUser();
   if (!user) redirect("/login");
   if (!hasToolAccess(user, "expenses")) redirect("/");
-  // 養成的星星幣結算掛在 layout 而不是每一頁：使用者可能先記完帳就離開、沒進養成頁，
-  // 獎勵還是要算到。擺在這裡的好處是 layout 跟 page 平行算繪，它不會拖慢頁面本身的
-  // 資料讀取（養成頁自己會 await 同一支拿結算結果，見 page-data.server.ts）。
-  // expensesUserId() 它內部就會呼叫，這裡不用再叫一次。
-  await expensesPetState();
+  // 個人帳本初始化與養成結算只在(workspace)執行；獨立範例不寫入個人資料。
   return children;
 }

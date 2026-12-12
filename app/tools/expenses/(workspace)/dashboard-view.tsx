@@ -1,6 +1,6 @@
 "use client";
 
-import { expenseFetch } from "@/lib/expenses/request";
+import { expenseFetch, expenseEvent } from "@/lib/expenses/request";
 
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -111,6 +111,7 @@ export function DashboardView({
   // props 變動重新打開（這一頁本來就不會在使用者停留期間重新拿到新的 showDemoDataNotice，
   // 除非整頁重新整理，到時候 state 本來就會重新初始化）。
   const [demoNoticeOpen, setDemoNoticeOpen] = useState(showDemoDataNotice);
+  const [dismissDemoNotice, setDismissDemoNotice] = useState(false);
   const router = useRouter();
   const [recentExpanded, setRecentExpanded] = useState(false);
   // 在外面看記帳本時把金額遮起來，記在這台裝置上（見 hidden-amounts.tsx）。
@@ -270,13 +271,14 @@ export function DashboardView({
           一個——這是記帳本本體的頁面，不是養成頁那種插畫畫面，沒有理由換一套視覺。 */}
       <ConfirmModal
         open={demoNoticeOpen}
-        title="目前顯示的是範例資料"
-        message="目前顯示範例收支、預算與存錢目標，可先試用。準備開始自己的帳本時，請前往「設定 → 清除全部資料」。系統預設的分類、帳戶與帳戶類型會保留；養成進度預設保留，可在確認視窗中選擇是否一併清除。"
+        title="使用說明"
+        message="目前是範例帳本，可先試用各項功能。想記自己的帳，請到「設定 → 帳本切換／資料清除」選擇個人帳本，再按「開始我的帳本」；範例資料會保留，隨時可以切回查看。"
         danger={false}
+        option={{ label: "不再提醒", checked: dismissDemoNotice, onChange: setDismissDemoNotice }}
         confirmLabel="前往設定"
         cancelLabel="知道了"
-        onConfirm={() => router.push("/tools/expenses/more")}
-        onClose={() => setDemoNoticeOpen(false)}
+        onConfirm={async () => { if (dismissDemoNotice) await expenseFetch("/api/expenses/demo-notice", { method: "POST" }); router.push("/tools/expenses/more"); }}
+        onClose={() => expenseEvent(async () => { if (dismissDemoNotice) await expenseFetch("/api/expenses/demo-notice", { method: "POST" }); setDemoNoticeOpen(false); })()}
       />
 
       <NotebookSheet>

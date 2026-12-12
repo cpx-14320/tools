@@ -17,6 +17,8 @@ interface PresetMetaDoc {
   /** 使用者按過「清除所有消費紀錄」或「清除所有資料」——不管清的是哪個範圍，都代表
    *  這個人已經在認真打理自己的帳本，不該再被提醒「這是示範資料」。 */
   hasClearedData?: boolean;
+  demoNoticeDismissed?: boolean;
+  bookMode?: "personal" | "demo";
   /** 使用者自己建過至少一筆交易／預算／存錢目標（手動新增、CSV 匯入、AI 記帳寫入都算，
    *  見 markHasOwnData 的呼叫端）。**刻意不會因為後來刪掉而重設回 false**——「新增過
    *  又刪掉」仍然代表這個人已經操作過真正的功能，不是還沒碰過的新帳號。 */
@@ -67,8 +69,8 @@ async function hasDataCreatedAfterSeeding(userId: ObjectId, seededAt: Date): Pro
 }
 
 /** 首頁那個「目前顯示的是範例資料」的提示要不要出現：鋪過範例資料、使用者還沒清過、也還沒
- *  自己動手記過帳，三個條件同時成立才出現。沒有另外存一個「使用者關掉過提示」的旗標
- *  ——只要這三個條件還成立，代表帳本裡還是那份系統鋪的假資料，每次進首頁都該提醒，
+ *  自己動手記過帳，三個條件同時成立才出現。另以demoNoticeDismissed記錄「不再提醒」；未勾選時仍沿用原判斷
+ *  ——未勾選不再提醒且三個條件仍成立時，每次進首頁仍顯示，
  *  不是關掉一次就永遠不再講。
  *
  *  **hasOwnData 旗標比它要判斷的事情晚出現**：在那之前就開始記帳的帳號（例如 cpx1104）
@@ -79,7 +81,7 @@ export async function shouldShowDemoDataNotice(userId: ObjectId): Promise<boolea
   const meta = await metaCollection();
   const doc = await meta.findOne({ userId });
   if (!doc?.presetsSeededAt) return false;
-  if (doc.hasClearedData || doc.hasOwnData) return false;
+  if (doc.bookMode === "personal" || doc.demoNoticeDismissed || doc.hasClearedData || doc.hasOwnData) return false;
 
   if (await hasDataCreatedAfterSeeding(userId, doc.presetsSeededAt)) {
     await markHasOwnData(userId);
@@ -93,7 +95,7 @@ export async function shouldShowDemoDataNotice(userId: ObjectId): Promise<boolea
  *  只會跑一次（靠 expenses.meta 的標記判斷），而且是「盡力而為」——這支失敗不該擋住頁面
  *  渲染，呼叫端（layout）會把錯誤吞掉。所有建立出來的文件都帶 isPreset: true，讓
  *  「清除全部資料」略過它們。 */
-export async function seedExpensesPresets(userId: ObjectId): Promise<void> {
+export async function seedExpensesPresets(userId: ObjectId, options: { includeDemoData?: boolean; rollingMonths?: boolean } = {}): Promise<void> {
   const meta = await metaCollection();
   // upsert 當成「只做一次」的閘門：第一個進來的請求才會拿到 upsertedId，第二個會因為
   // 文件已存在而拿到 null，不會建出兩份預設資料。
@@ -107,7 +109,7 @@ export async function seedExpensesPresets(userId: ObjectId): Promise<void> {
   // 所以吞掉直接 return——往上拋會讓那個平行的請求整個 500。
   let result;
   try {
-    result = await meta.updateOne({ userId }, { $setOnInsert: { userId, presetsSeededAt: new Date() } }, { upsert: true });
+    result = await meta.updateOne({ userId }, { $setOnInsert: { userId, presetsSeededAt: new Date(), seedKind: options.includeDemoData === true ? (options.rollingMonths ? "rolling-demo-v1" : "legacy-demo-v1") : "personal-v1", ...(options.includeDemoData !== true ? { bookMode: "demo" } : {}) } }, { upsert: true });
   } catch (error) {
     if (error instanceof MongoServerError && error.code === 11000) return;
     throw error;
@@ -198,7 +200,7 @@ export async function seedExpensesPresets(userId: ObjectId): Promise<void> {
   if (accountTypeDocs.length > 0) await db.collection("expenses.accountTypes").insertMany(accountTypeDocs);
   if (accountDocs.length > 0) await db.collection("expenses.accounts").insertMany(accountDocs);
 
-  await seedDemoTransactions(db, userId, categoryDocs, accountDocs, now);
+  if (options.includeDemoData === true) await seedDemoTransactions(db, userId, categoryDocs, accountDocs, now, options.rollingMonths === true);
 }
 
 /** 每個月都會發生的那幾筆示範資料。`day` 是當月第幾天，金額會依月份小幅浮動（見
@@ -285,6 +287,7 @@ async function seedDemoTransactions(
   categoryDocs: Record<string, unknown>[],
   accountDocs: Record<string, unknown>[],
   now: Date,
+  rollingMonths = false,
 ): Promise<void> {
   /** 用名稱找剛建好的那筆分類／帳戶的 _id。找不到就跳過那一筆，不要讓示範資料擋住流程。 */
   const idOf = (docs: Record<string, unknown>[], name: string) => docs.find((d) => d.name === name)?._id as ObjectId | undefined;
@@ -297,6 +300,10 @@ async function seedDemoTransactions(
   // 近 24 個月也不會有空段。
   const thisYear = now.getFullYear();
   const years = [thisYear - 2, thisYear - 1, thisYear];
+  const taipeiToday = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+  const [baseYear, baseMonth] = taipeiToday.split("-").map(Number);
+  const firstMonth = new Date(Date.UTC(baseYear, baseMonth - 36, 1)).toISOString().slice(0,7);
+  const months = rollingMonths ? Array.from({length:36},(_,i)=>{const d=new Date(Date.UTC(baseYear,baseMonth-36+i,1));return {year:d.getUTCFullYear(),month:d.getUTCMonth()+1};}) : years.flatMap(year=>Array.from({length:12},(_,i)=>({year,month:i+1})));
   const iso = (y: number, m: number, d: number) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 
   /** 金額依「第幾個月」小幅浮動（±12% 以內），但同一個帳號每次算出來都一樣——用的是
@@ -309,9 +316,7 @@ async function seedDemoTransactions(
   const txDocs: Record<string, unknown>[] = [];
   const transferDocs: Record<string, unknown>[] = [];
 
-  years.forEach((year, yearIndex) => {
-    for (let month = 1; month <= 12; month++) {
-      const monthIndex = yearIndex * 12 + month;
+  months.forEach(({year,month}, monthIndex) => {
 
       for (const [i, seed] of MONTHLY_SEEDS.entries()) {
         const categoryId = idOf(categoryDocs, seed.category);
@@ -357,9 +362,10 @@ async function seedDemoTransactions(
           createdAt: now,
         });
       }
-    }
   });
-
+  if (rollingMonths) {
+    for(const records of [txDocs,transferDocs]) for(const record of records){if(typeof record.date==="string"&&record.date>taipeiToday)record.date=taipeiToday;}
+  }
   if (txDocs.length > 0) await db.collection("expenses.transactions").insertMany(txDocs);
   if (transferDocs.length > 0) await db.collection("expenses.transfers").insertMany(transferDocs);
 
@@ -373,7 +379,7 @@ async function seedDemoTransactions(
         _id: new ObjectId(),
         userId,
         categoryId,
-        effectiveFrom: `${years[0]}-01`,
+        effectiveFrom: rollingMonths ? firstMonth : `${years[0]}-01`,
         amount: seed.amount,
         createdAt: now,
       },
@@ -389,7 +395,7 @@ async function seedDemoTransactions(
     icon: seed.icon,
     targetAmount: seed.targetAmount,
     currentAmount: seed.currentAmount,
-    startDate: iso(years[0], 1, 1),
+    startDate: rollingMonths ? firstMonth+"-01" : iso(years[0], 1, 1),
     ...(seed.monthsFromNow ? { targetDate: isoMonthsFromNow(now, seed.monthsFromNow) } : {}),
     createdAt: now,
   }));

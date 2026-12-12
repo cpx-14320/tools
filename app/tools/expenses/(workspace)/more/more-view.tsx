@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth-provider";
 import { ICON_PATHS } from "@/components/expenses/icon-paths";
+import { DataManagementModal } from "@/components/expenses/data-management-modal";
 import { ConfirmModal } from "@/components/expenses/confirm-modal";
 import { TOOLS_REGISTRY } from "@/lib/tools-registry";
 import { AiSettingsSection } from "@/components/expenses/ai/ai-settings-section";
@@ -50,6 +51,8 @@ type ResetScope = "records" | "all";
 const CURRENT_TOOL_ID = "expenses";
 
 export function MoreView({
+  bookMode,
+  personalStarted,
   /** 固定收支有幾期到期還沒確認——只拿來在那一列右邊掛一顆數字徽章。到期的那幾期現在
    *  不會自動入帳（見 recurring-rules.server.ts 的 listPendingOccurrences），不在這裡提示
    *  的話，使用者要自己想到去固定收支頁才看得到。
@@ -61,6 +64,8 @@ export function MoreView({
   aiDraftCount,
   trashCount,
 }: {
+  bookMode: "personal" | "demo";
+  personalStarted: boolean;
   pendingCount: number;
   /** AI 記帳整區的狀態。整個功能在這一頁的接觸點只有下面那一行 <AiSettingsSection />，
    *  不要的話刪那一行＋刪 components/expenses/ai/ 資料夾就乾淨了。 */
@@ -75,6 +80,7 @@ export function MoreView({
   const router = useRouter();
   const { user, logout } = useAuth();
   const otherTools = TOOLS_REGISTRY.filter((t) => t.toolId !== CURRENT_TOOL_ID && (user?.tools ?? []).includes(t.toolId));
+  const [managementOpen, setManagementOpen] = useState(false);
   const [resetScope, setResetScope] = useState<ResetScope | null>(null);
   // 預設不勾：清資料多半是想重新記帳，不是想放棄養成進度。
   const [resetPet, setResetPet] = useState(false);
@@ -135,6 +141,11 @@ export function MoreView({
             </span>
             <span aria-hidden="true" className="ex-notebook-row__chevron text-2xl font-normal">›</span>
           </Link>
+          <button type="button" onClick={()=>setManagementOpen(true)} className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3">
+            <IconAvatar className="bg-cat-a-bg text-cat-a-fg" icon={ICON_PATHS.settingTrash} />
+            <span className="ex-notebook-row__copy"><span className={`ex-notebook-row__title ${text.rowTitle}`}>帳本切換／資料清除</span><span className="ex-notebook-row__description mt-1 text-xs font-normal">切換個人與範例帳本，或清除個人帳本資料</span></span><span aria-hidden="true" className="ex-notebook-row__chevron text-2xl">›</span>
+          </button>
+
           {trashCount > 0 && (
             <Link href="/tools/expenses/more/trash" className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3">
               <IconAvatar className="bg-cat-a-bg text-cat-a-fg" icon={ICON_PATHS.settingTrash} />
@@ -162,7 +173,7 @@ export function MoreView({
           </NotebookSection>
         )}
 
-        <NotebookSection appearance="bookmark" title="帳號">
+        <NotebookSection appearance="bookmark" title="帳號" action={<span className="text-xs text-[#9C94C4]" title={user ? `登入帳號：${user.username}` : undefined}>{user?.username}</span>}>
           <button type="button" onClick={() => expenseEvent(handleLogout)()} className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3">
             <IconAvatar className="bg-cat-a-bg text-cat-a-fg" icon={ICON_PATHS.settingLogout} />
             <span className="ex-notebook-row__copy">
@@ -172,28 +183,16 @@ export function MoreView({
           </button>
         </NotebookSection>
 
-        <NotebookSection appearance="bookmark" title="清除資料" danger>
-          <button type="button" onClick={() => setResetScope("records")} className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3">
-            <span className="ex-notebook-row__copy">
-              <span className={`ex-notebook-row__title ${text.rowTitle}`}>清除所有交易與轉帳</span>
-              <span className="ex-notebook-row__description mt-1 text-xs font-normal">只刪交易與轉帳，分類、帳戶、目標都保留</span>
-            </span>
-          </button>
-          <button type="button" onClick={() => setResetScope("all")} className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3">
-            <span className="ex-notebook-row__copy">
-              <span className={`ex-notebook-row__title ${text.rowTitle}`}>清除全部資料</span>
-              <span className="ex-notebook-row__description mt-1 text-xs font-normal">清除自訂分類、帳戶、類型、目標、固定收支與預算。系統預設資料保留；養成進度預設保留，可於確認時一併清除。</span>
-            </span>
-          </button>
-        </NotebookSection>
+
       </NotebookSheet>
 
+      {managementOpen && <DataManagementModal personalStarted={personalStarted} activeBook={bookMode} onClose={()=>setManagementOpen(false)} onContinue={(scope, pet)=>{setManagementOpen(false);setResetPet(pet);setResetScope(scope);}} />}
       <ConfirmModal
         open={resetScope !== null}
-        title={resetScope === "all" ? "清除全部資料" : "清除所有交易與轉帳"}
+        title={resetScope === "all" ? "清除全部資料" : "清除所有收支與帳戶轉帳"}
         message={
           resetScope === "all"
-            ? "將永久清除交易、轉帳、自訂分類、自訂帳戶、自訂帳戶類型、目標、固定收支與預算。系統預設資料會保留。養成進度僅在勾選下方選項時清除。"
+            ? "將永久清除收支、帳戶轉帳、自訂分類、帳戶與類型、目標、固定收支、預算、待確認解析及最近刪除；系統預設分類、帳戶與類型保留，帳戶期初金額歸零。"
             : "將永久刪除所有收入、支出和轉帳紀錄。分類、帳戶、預算、目標、固定收支與養成資料會保留。"
         }
         option={

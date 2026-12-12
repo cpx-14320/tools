@@ -8,6 +8,7 @@ import { TOOLS_REGISTRY } from "@/lib/tools-registry";
 import { GamebundleAccessCard } from "./gamebundle-access-card";
 
 interface AdminUser {
+  lastLoginAt?: string | null;
   id: string;
   username: string;
   name: string;
@@ -378,6 +379,7 @@ function UserLabel({ user }: { user: AdminUser }) {
         {user.isAdmin && <Badge tone="brand">管理者</Badge>}
       </span>
       <span className="block truncate text-xs text-muted">@{user.username}</span>
+      <span className="block text-xs text-muted">最後登入：{user.lastLoginAt ? new Intl.DateTimeFormat("zh-TW", { timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(new Date(user.lastLoginAt)) : "尚無紀錄"}</span>
     </>
   );
 }

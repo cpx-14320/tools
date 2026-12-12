@@ -91,6 +91,7 @@ export function ConfirmModal({
             </Button>
           )}
           <Button
+            variant="confirm"
             disabled={!canConfirm || confirmAction.busy}
             onClick={() => expenseEvent(confirmAction.run)()}
             className={danger && !onlyAcknowledge ? "!shadow-none" : undefined}
@@ -109,7 +110,7 @@ export function ConfirmModal({
             type="checkbox"
             checked={option.checked}
             onChange={(e) => option.onChange(e.target.checked)}
-            className="mt-0.5 size-4 shrink-0 accent-[#6F5ED4]"
+            className="mt-0.5 size-4 shrink-0 accent-[#8A7CEE]"
           />
           <span className={text.body}>{option.label}</span>
         </label>

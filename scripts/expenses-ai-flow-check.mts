@@ -17,7 +17,7 @@ const db = await getDb();
 const username = `qa-expenses-ai-flow-${Date.now()}`;
 const { insertedId: userId } = await db.collection("users").insertOne({ username, passwordHash: await bcrypt.hash(randomBytes(24).toString("base64url"), 10), name: "AI模擬拆筆測試（可安全刪除）", tools: ["expenses"], isAdmin: false });
 try {
-  await seedExpensesPresets(userId);
+  await seedExpensesPresets(userId, { includeDemoData: true });
   const categories = await listCategories(userId);
   const leaves = leafCategories(categories).filter(c => c.kind === "支出");
   assert.ok(leaves.length);

@@ -2,6 +2,7 @@ import { cache } from "react";
 import { ObjectId } from "mongodb";
 import { redirect } from "next/navigation";
 import { getSessionUser, hasToolAccess } from "../auth";
+import { resolveExpenseBookId } from "./book-source.server";
 import { seedExpensesPresets } from "./presets.server";
 import { settlePetRewards, todayInTaipei, type PetStateDTO } from "./pet.server";
 
@@ -38,11 +39,11 @@ export const expensesUserId = cache(async (): Promise<ObjectId> => {
   if (!seeded.has(user.id)) {
     // 盡力而為：這一支失敗不該擋住頁面渲染——所以只有真的成功才記下來，失敗的話
     // 下一次請求會再試一次。
-    await seedExpensesPresets(userId)
+    await seedExpensesPresets(userId, { includeDemoData: false })
       .then(() => seeded.add(user.id))
       .catch(() => {});
   }
-  return userId;
+  return resolveExpenseBookId(userId);
 });
 
 /** 這個 server 行程裡已經確認建過預設資料的 userId。 */

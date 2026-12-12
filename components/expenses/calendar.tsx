@@ -59,8 +59,10 @@ export function shiftMonth(year: number, month: number, delta: number): { year: 
 
 /** 年份選擇格——點了標題列的年份就切來這一層，不是只能用 ‹ › 一年一年翻。以目前瀏覽的
  *  年份為中心，前後各抓 YEAR_GRID_SPAN 年，4 欄排列，可以上下捲動。 */
-export function YearGrid({ year, onSelect }: { year: number; onSelect: (year: number) => void }) {
-  const years = Array.from({ length: YEAR_GRID_SPAN * 2 + 1 }, (_, i) => year - YEAR_GRID_SPAN + i);
+export function YearGrid({ year, onSelect, minYear, maxYear }: { year: number; onSelect: (year: number) => void; minYear?: number; maxYear?: number }) {
+  const start = minYear ?? year - YEAR_GRID_SPAN;
+  const end = maxYear ?? year + YEAR_GRID_SPAN;
+  const years = Array.from({ length: Math.max(0, end - start + 1) }, (_, i) => start + i);
   return (
     <div className="max-h-[320px] w-full overflow-y-auto">
       <div className="grid grid-cols-4 gap-2">

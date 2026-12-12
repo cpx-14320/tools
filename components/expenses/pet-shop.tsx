@@ -8,37 +8,30 @@ import { IconButton } from "./icon-button";
 import { IconImg } from "./icon-img";
 import { InlineIcon } from "./icon-avatar";
 import { ICON_PATHS } from "./icon-paths";
-import { PET_ITEMS, PET_HATCH_LEVEL, effectiveOutfitId, outfitUnlocked, petItemById, petItemThumb, type PetItem, type PetItemKind } from "@/lib/expenses/pet";
+import { PET_ITEMS, PET_HATCH_LEVEL, outfitUnlocked, petItemById, petItemThumb, type PetItem, type PetItemKind } from "@/lib/expenses/pet";
 
 interface ShopPetState {
   coins: number;
-  outfitId: string;
   ownedOutfitIds: string[];
-  backgroundId: string;
   ownedBackgroundIds: string[];
-  ownedStateIds: string[];
   foodCounts: Record<string, number>;
 }
 
 /** 服裝跟背景在商店裡的行為一樣（買過就永久擁有，但不會自動換上），差別只在看哪個
- *  欄位。食物不走這條（可以重複買、會被吃掉），所以回傳 null。
+ *  欄位。食物可重複購買，因此不以持有數量判定已購買。
  *
  *  免費的那一件一律算已擁有，跟後端 ownedList() 同一套規則——兩邊判斷不一致的話，
  *  畫面會顯示「可購買」但送出去被擋下來。 */
-function wearableState(item: PetItem, pet: ShopPetState, level: number): { owned: boolean; equipped: boolean } | null {
-  // 狀態買一次就永久擁有，但它是複選的、沒有「正在使用」這回事（勾選在背包裡做）。
-  if (item.kind === "狀態") return { owned: pet.ownedStateIds.includes(item.id), equipped: false };
-  if (item.kind === "服裝") {
-    // equipped 比的是畫面上實際穿著的那套（等級不夠時是蛋），理由同 pet-bag-modal 的 ownedState。
-    return { owned: item.price === 0 || pet.ownedOutfitIds.includes(item.id), equipped: effectiveOutfitId(pet.outfitId, level) === item.id };
-  }
-  if (item.kind === "背景") return { owned: item.price === 0 || pet.ownedBackgroundIds.includes(item.id), equipped: pet.backgroundId === item.id };
-  return null;
+type ShopItemKind = Exclude<PetItemKind, "狀態">;
+function itemOwned(item: PetItem, pet: ShopPetState): boolean {
+  if (item.kind === "服裝") return item.price === 0 || pet.ownedOutfitIds.includes(item.id);
+  if (item.kind === "背景") return item.price === 0 || pet.ownedBackgroundIds.includes(item.id);
+  return false;
 }
 
 /** 商店彈窗——比照一般換裝類手遊的商店版面：角色預覽＋星星幣餘額在上面，分類頁籤＋
- *  格狀商品卡在下面（圖＋名稱＋價格，服裝／背景已擁有的用勾勾徽章＋格子變色，食物用
- *  左上角的持有數量徽章）。
+ *  格狀商品卡在下面（圖＋名稱＋價格，服裝／背景用文字標示已購買，食物用
+ *  名稱旁的持有數量）。
  *
  *  **這裡只負責買**，不負責換裝：已經擁有的服裝／背景點了不做事，連買完當下也不會
  *  自動換上——要換裝一律去背包（PetBagModal）。拆開之後商店裡的每一格一定是花錢、
@@ -64,15 +57,14 @@ export function PetShopModal({
   /** 食物可以一次買好幾份，count 只對食物有意義（服裝／背景固定一份）。 */
   onAct: (action: "buy", itemId: string, count?: number) => void;
 }) {
-  const [kind, setKind] = useState<PetItemKind>("食物");
+  const [kind, setKind] = useState<ShopItemKind>("食物");
   const [selected, setSelected] = useState<string | null>(null);
   // 要買幾份（只有食物會用到）。選別的品項時歸 1，不要把上一個品項的數量帶過去。
   const [qty, setQty] = useState(1);
   // 直接打數字用的小鍵盤彈窗——不用原生 <input type="number">：它在手機上會跳出系統鍵盤，
   // 跟記帳本其他輸入金額的地方（新增交易、存入、對帳）用的自製鍵盤長得完全不一樣。
   const [qtyKeypadOpen, setQtyKeypadOpen] = useState(false);
-  // 狀態只賣「動作狀態」：孵化那種紀念狀態是等級解鎖的，不賣（見 lib/expenses/pet.ts）。
-  const items = PET_ITEMS.filter((i) => i.kind === kind && (i.kind !== "狀態" || i.action));
+  const items = PET_ITEMS.filter((i) => i.kind === kind);
   const selectedItem = selected ? petItemById(selected) : undefined;
   const selectedThumb = selectedItem ? petItemThumb(selectedItem) : null;
   const isFood = selectedItem?.kind === "食物";
@@ -84,7 +76,7 @@ export function PetShopModal({
     // 已經買過的服裝／背景在商店裡只是標示「已擁有」，點了不做事——換裝是背包的工作
     // （見 PetBagModal）。本來點了會直接換上，結果同一個格子有時候扣錢有時候換裝，
     // 差別只在這件有沒有買過，猜錯就是星星幣飛走。
-    if (wearableState(item, pet, level)?.owned) return;
+    if (itemOwned(item, pet)) return;
     setSelected(item.id);
     setQty(1);
   }
@@ -161,14 +153,12 @@ export function PetShopModal({
           { value: "食物", label: "食物" },
           { value: "服裝", label: "服裝" },
           { value: "背景", label: "背景" },
-          { value: "狀態", label: "狀態" },
         ]}
       />
 
       {/* 食物三欄（圖小、只要看得出是哪一種），服裝跟背景兩欄——它們的縮圖是整張場景圖
           跟整個角色，裁進三欄的小格子裡看不出差別（跟背包同一個理由）。 */}
       {items.length === 0 ? (
-        // 目前只有狀態會是空的：圖還在畫，先讓這一頁存在，使用者知道之後會有東西。
         <p className="text-center text-xs text-[#9C7FC0]">準備中</p>
       ) : (
         <div className={`grid gap-2 ${kind === "食物" ? "grid-cols-3" : "grid-cols-2"}`}>
@@ -246,23 +236,14 @@ function ShopTile({
   selected: boolean;
   onClick: () => void;
 }) {
-  const wearable = wearableState(item, pet, level);
-  const owned = wearable?.owned ?? false;
-  const equipped = wearable?.equipped ?? false;
+  const owned = itemOwned(item, pet);
   const count = item.kind === "食物" ? (pet.foodCounts[item.id] ?? 0) : 0;
   const thumb = petItemThumb(item);
   // 還沒孵化的造型照樣買得到（先買起來放），只是買完不會自動換上，格子上標幾級才穿得上。
   const locked = item.kind === "服裝" && !outfitUnlocked(item, level);
 
   return (
-    <button type="button" onClick={onClick} disabled={equipped} className={petTileClass({ selected: equipped || selected })}>
-      {(owned || equipped) && (
-        <span className="absolute right-1.5 top-1.5 grid size-5 place-items-center rounded-full bg-[#9B7BD6] text-white">
-          <span aria-hidden className="text-[10px] leading-none">
-            ✓
-          </span>
-        </span>
-      )}
+    <button type="button" onClick={onClick} disabled={owned} className={petTileClass({ selected: selected && !owned })}>
       {/* 背景跟服裝的縮圖都是那張大圖裁出來的（背景置中裁成方形、服裝取精靈圖的第一格），
           不走 IconImg——IconImg 是 contain，整張塞進方框會留白或縮成一排小人。
           寬度跟著格子走（兩欄的格子比食物那欄寬很多），高度用 aspect-square 鎖住比例。 */}
@@ -277,19 +258,9 @@ function ShopTile({
         {count > 0 && <span className="tabular-nums"> ×{count}</span>}
       </span>
       <span className={petTileNoteClass}>
-        {item.kind === "狀態" && owned
-          ? "可在背包勾選"
-          : owned && locked
-          ? `Lv.${PET_HATCH_LEVEL} 解鎖`
-          : owned
-            ? // 已經買過的服裝／背景：換裝是背包的事，這裡不重複寫「點擊換上」「穿著中」
-              // ／「使用中」，右上角的勾勾徽章跟格子本身的變色（petTileClass 的 selected）
-              // 已經講了「有／正在用」，文字留一個不斷行空格撐住高度，不然這一格會比
-              // 旁邊還在賣的格子矮一截，整排高低不齊。
-              " "
-            : item.price === 0
-              ? "免費"
-              : <StarAmount amount={item.price} />}
+        {owned
+          ? <span className="rounded-full bg-[#F3EFFC] px-2 py-0.5 text-[#9C94C4]">{item.price === 0 ? "已擁有" : "已購買"}{locked ? ` · Lv.${PET_HATCH_LEVEL}解鎖` : ""}</span>
+          : item.price === 0 ? "免費" : <StarAmount amount={item.price} />}
       </span>
     </button>
   );

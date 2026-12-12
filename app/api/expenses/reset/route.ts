@@ -1,7 +1,8 @@
 import { withExpenseMutation } from "@/lib/expenses/mutation.server";
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
-import { requireTool } from "@/lib/auth";
+import { getSessionUser, requireTool } from "@/lib/auth";
+import { expenseBookMode } from "@/lib/expenses/book-source.server";
 import { getDb } from "@/lib/mongodb";
 import { markDataCleared } from "@/lib/expenses/presets.server";
 
@@ -18,6 +19,8 @@ const ALL_COLLECTIONS = [
   "expenses.goals",
   "expenses.recurringRules",
   "expenses.budgets",
+  "expenses.aiDrafts",
+  "expenses.trash",
 ];
 
 /** 養成進度（星星幣、經驗值、買過的服裝背景、已領的簽到紀錄）。
@@ -39,6 +42,8 @@ async function handlePost(request: Request) {
   const user = await requireTool("expenses");
   if (user instanceof NextResponse) return user;
 
+  const owner = await getSessionUser();
+  if (!owner || owner.id !== user.id || await expenseBookMode(new ObjectId(owner.id)) !== "personal") return NextResponse.json({ error: "範例帳本不能清除，請先切換為個人帳本" }, { status: 403 });
   const body = await request.json().catch(() => null);
   const scope = body?.scope === "all" ? "all" : body?.scope === "records" ? "records" : null;
   if (!scope) return NextResponse.json({ error: "scope 只能是 records 或 all" }, { status: 400 });
@@ -56,6 +61,25 @@ async function handlePost(request: Request) {
     deleted[name] = result.deletedCount;
   }
 
+  if (scope === "all") {
+    // 保留預設結構但清掉金額與自訂帳戶連結，避免清空後仍有資產或失效參照。
+    const types = await db.collection("expenses.accountTypes").find({ userId, isPreset: true }).toArray();
+    const ids = types.map(type => type._id);
+    const fallback = types.find(type => type.kind === "asset") ?? types[0];
+    if (fallback) await db.collection("expenses.accounts").updateMany(
+      { userId, isPreset: true, accountTypeId: { $nin: ids } },
+      { $set: { accountTypeId: fallback._id } },
+    );
+    await db.collection("expenses.accounts").updateMany(
+      { userId, isPreset: true },
+      { $set: { openingBalance: 0 }, $unset: { openingBalanceDate: "" } },
+    );
+    await db.collection("expenses.categories").updateMany(
+      { userId, isPreset: true },
+      { $unset: { defaultAccountId: "", budgetAmount: "" } },
+    );
+  }
+
   // 不管清的是哪個範圍，都是使用者主動做的清理——首頁那個「目前是示範資料」的提示
   // 不該再出現（見 shouldShowDemoDataNotice）。
   await markDataCleared(userId);
@@ -65,5 +89,8 @@ async function handlePost(request: Request) {
 
 
 export async function POST(request: Request) {
+  const owner = await getSessionUser();
+  if (!owner) return NextResponse.json({ error: "請先登入" }, { status: 401 });
+  if (await expenseBookMode(new ObjectId(owner.id)) === "demo") return NextResponse.json({ error: "範例帳本不能清除，請先切換為個人帳本" }, { status: 403 });
   return withExpenseMutation(request, () => handlePost(request));
 }

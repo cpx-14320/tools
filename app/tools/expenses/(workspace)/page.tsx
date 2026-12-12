@@ -1,3 +1,5 @@
+import { getSessionUser } from "@/lib/auth";
+import { ObjectId } from "mongodb";
 import { DashboardView } from "./dashboard-view";
 import { expensesUserId } from "@/lib/expenses/page-data.server";
 import { listCategories } from "@/lib/expenses/categories.server";
@@ -24,7 +26,7 @@ export default async function ExpensesDashboardPage() {
     listBudgetRules(userId),
     listGoalsWithProgress(userId),
     getExpensesSettings(userId),
-    shouldShowDemoDataNotice(userId),
+    getSessionUser().then(user => user ? shouldShowDemoDataNotice(new ObjectId(user.id)) : false),
   ]);
   return (
     <DashboardView

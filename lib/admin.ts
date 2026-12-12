@@ -3,6 +3,7 @@ import { getDb } from "./mongodb";
 import type { UserDoc } from "./auth";
 
 export interface AdminUserDTO {
+  lastLoginAt: string | null;
   id: string;
   username: string;
   name: string;
@@ -11,7 +12,7 @@ export interface AdminUserDTO {
 }
 
 function toAdminUserDTO(doc: UserDoc): AdminUserDTO {
-  return { id: doc._id.toHexString(), username: doc.username, name: doc.name, tools: doc.tools, isAdmin: !!doc.isAdmin };
+  return { lastLoginAt: doc.lastLoginAt?.toISOString() ?? null, id: doc._id.toHexString(), username: doc.username, name: doc.name, tools: doc.tools, isAdmin: !!doc.isAdmin };
 }
 
 export async function listUsersForAdmin(): Promise<AdminUserDTO[]> {
@@ -65,8 +66,11 @@ const USER_DATA_COLLECTIONS = [
 
 export async function deleteUserCascade(userId: ObjectId): Promise<void> {
   const db = await getDb();
+  const demoBooks = await db.collection<{ _id: ObjectId; ownerId: ObjectId }>("expenses.demoBooks").find({ ownerId: userId }).toArray();
+  const expenseIds = [userId, ...demoBooks.map(book => book._id)];
   await Promise.all([
+    db.collection("expenses.demoBooks").deleteMany({ ownerId: userId }),
     db.collection("users").deleteOne({ _id: userId }),
-    ...USER_DATA_COLLECTIONS.map((name) => db.collection(name).deleteMany({ userId })),
+    ...USER_DATA_COLLECTIONS.map((name) => db.collection(name).deleteMany(name.startsWith("expenses.") ? { userId: { $in: expenseIds } } : { userId })),
   ]);
 }

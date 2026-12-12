@@ -344,7 +344,7 @@ function ownedList(pet: PetDoc, kind: keyof typeof WEARABLES): string[] {
  *  不該因為等級還沒到就連買都不能買；等孵化了再去背包換上。 */
 export async function buyWearable(userId: ObjectId, itemId: string): Promise<PetStateDTO | { error: string }> {
   const item = petItemById(itemId);
-  if (item?.kind !== "服裝" && item?.kind !== "背景" && item?.kind !== "狀態") return { error: "找不到這個商品" };
+  if (item?.kind !== "服裝" && item?.kind !== "背景") return { error: "找不到這個商品" };
   const fields = WEARABLES[item.kind];
 
   const pet = await ensurePet(userId);

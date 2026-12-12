@@ -45,6 +45,8 @@ export function DatePickerModal({
 }) {
   const parsed = parseISO(initial);
   const [year, setYear] = useState(parsed.year);
+  const [otherYears, setOtherYears] = useState(false);
+  const [otherYearCenter, setOtherYearCenter] = useState(parsed.year);
   const [month, setMonth] = useState(parsed.month);
   const [day, setDay] = useState(parsed.day);
   const [view, setView] = useState<View>(granularity === "month" ? "month" : "day");
@@ -85,7 +87,14 @@ export function DatePickerModal({
     >
       <div className="flex flex-col items-center gap-4">
         {view === "year" ? (
-          <YearGrid year={year} onSelect={pickYear} />
+          <div className="flex w-full flex-col gap-3">
+            <YearGrid year={year} onSelect={pickYear} minYear={granularity === "month" && !otherYears ? Math.min(Number((earliestRecordDate || todayInTaipei()).slice(0,4)), Number(todayInTaipei().slice(0,4))) : otherYears ? Math.max(1, otherYearCenter-12) : undefined} maxYear={granularity === "month" && !otherYears ? Number(todayInTaipei().slice(0,4))+2 : otherYears ? Math.min(9999,otherYearCenter+12) : undefined} />
+            {granularity === "month" && <div className="flex items-center justify-between gap-3 text-xs text-[#9C94C4]">
+              {otherYears && <button type="button" onClick={() => setOtherYearCenter(y=>Math.max(13,y-24))}>更早年份</button>}
+              <button type="button" className="underline underline-offset-2" onClick={()=>{setOtherYears(v=>!v);setOtherYearCenter(year);}}>{otherYears ? "常用年份" : "其他年份"}</button>
+              {otherYears && <button type="button" onClick={() => setOtherYearCenter(y=>Math.min(9987,y+24))}>更晚年份</button>}
+            </div>}
+          </div>
         ) : granularity === "month" || view === "month" ? (
           <MonthGrid year={year} month={month} onSelectYear={() => setView("year")} onSelectMonth={pickMonth} />
         ) : (

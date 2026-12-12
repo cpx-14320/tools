@@ -234,7 +234,7 @@ export function PetView({ initialPet }: { initialPet: PetState | null }) {
   // 動作的結果**大多不另外用文字講**：換衣服、換場地、餵食的結果畫面上直接看得到（角色
   // 換了一套、場地換了一張、經驗條往前跑），再疊一塊「場地換成星空書房」的訊息框只是把
   // 商店彈窗的第一行佔掉。失敗一律走共用的提示（useToast）。
-  // 「買」是這條原則唯一的例外——錢扣了、東西進背包，畫面上除了一個勾勾徽章看不出
+  // 「買」是這條原則唯一的例外——錢扣了、東西進背包，畫面上除了已購買文字看不出
   // 任何變化，所以刻意保留一個購買成功的回饋（PetBuyResultModal，見 buyResult）。
   const showToast = useToast();
 
@@ -272,7 +272,7 @@ export function PetView({ initialPet }: { initialPet: PetState | null }) {
         setEatingFoodId(itemId);
         setFeedNonce((n) => n + 1);
       }
-      // 買到東西本身在畫面上看不出變化（商店格子只是多一個勾勾），跳一次回饋講清楚
+      // 買到東西本身在畫面上看不出變化（商店格子標示已購買），跳一次回饋講清楚
       // 花了多少、東西去哪了（見 PetBuyResultModal）。
       if (action === "buy") {
         const item = petItemById(itemId);
@@ -482,11 +482,8 @@ export function PetView({ initialPet }: { initialPet: PetState | null }) {
         level={level.level}
         pet={{
           coins: pet?.coins ?? 0,
-          outfitId: pet?.outfitId ?? "",
           ownedOutfitIds: pet?.ownedOutfitIds ?? [],
-          backgroundId: pet?.backgroundId ?? "",
           ownedBackgroundIds: pet?.ownedBackgroundIds ?? [],
-          ownedStateIds: pet?.ownedStateIds ?? [],
           foodCounts: pet?.foodCounts ?? {},
         }}
         onAct={act}

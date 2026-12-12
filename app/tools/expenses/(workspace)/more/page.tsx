@@ -1,3 +1,6 @@
+import { getSessionUser } from "@/lib/auth";
+import { ObjectId } from "mongodb";
+import { expenseBookMode, hasStartedPersonalBook } from "@/lib/expenses/book-source.server";
 import type { Metadata } from "next";
 import { MoreView } from "./more-view";
 import { expensesUserId } from "@/lib/expenses/page-data.server";
@@ -25,5 +28,8 @@ export default async function MorePage() {
   ]);
   // 只數「還沒處理完」的批次，跟待確認頁列出來的那幾批同一條規則。
   const aiDraftCount = aiDrafts.filter((d) => d.status === "pending" && pendingItems(d).length > 0).length;
-  return <MoreView pendingCount={pending.length} aiEnabled={settings.aiEnabled} aiDraftCount={aiDraftCount} trashCount={trashCount} />;
+  const owner = await getSessionUser();
+  const bookMode = owner ? await expenseBookMode(new ObjectId(owner.id)) : "personal";
+  const personalStarted = owner ? await hasStartedPersonalBook(new ObjectId(owner.id)) : false;
+  return <MoreView personalStarted={personalStarted} bookMode={bookMode} pendingCount={pending.length} aiEnabled={settings.aiEnabled} aiDraftCount={aiDraftCount} trashCount={trashCount} />;
 }

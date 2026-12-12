@@ -68,7 +68,7 @@ async function handlePost(request: Request) {
   // 一個打錯的數字就會把星星幣全部花光。服裝／背景本來就只能有一份，忽略 count。
   const count = Math.min(99, Math.max(1, Math.floor(Number(body?.count) || 1)));
   // 「買」這個動作食物跟服裝／背景是兩條不同的路：食物買了先進背包（buyFood），服裝跟
-  // 背景買了直接換上（buyWearable）——由品項自己的 kind 決定要呼叫哪一個，前端不用分開傳。
+  // 背景買進背包（buyWearable），不自動換上——由品項自己的 kind 決定要呼叫哪一個，前端不用分開傳。
   const item = petItemById(itemId);
   const result =
     action === "feed"

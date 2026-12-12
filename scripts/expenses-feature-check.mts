@@ -132,7 +132,7 @@ const ids: Record<string, string> = {};
 try {
   // ── 一、新帳號第一次進記帳本：預設資料 ─────────────────────────────────────
   await run("新帳號預設資料（seedExpensesPresets）", async () => {
-    await presets.seedExpensesPresets(userId);
+    await presets.seedExpensesPresets(userId, { includeDemoData: true });
     const [cats, accountTypes, accounts, txs, transfers] = await Promise.all([
       categoriesSrv.listCategories(userId),
       accountTypesSrv.listAccountTypes(userId),
@@ -151,7 +151,7 @@ try {
     check("新帳號還沒有「未分類」分類（要等第一次強制刪除分類才會建）", !cats.some((c) => c.isUncategorized));
 
     // 重複呼叫要是冪等的（layout 跟 page 平行算繪時會同時打進來，見 presets.server.ts 的說明）。
-    await presets.seedExpensesPresets(userId);
+    await presets.seedExpensesPresets(userId, { includeDemoData: true });
     const catsAgain = await categoriesSrv.listCategories(userId);
     check("重複呼叫預設資料不會建兩份", catsAgain.length === cats.length, `原本 ${cats.length}，重跑後 ${catsAgain.length}`);
   });

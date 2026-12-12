@@ -36,10 +36,15 @@ export async function requireTool(toolId: string): Promise<SessionUser | NextRes
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "請先登入" }, { status: 401 });
   if (!hasToolAccess(user, toolId)) return NextResponse.json({ error: "沒有這個工具的使用權限" }, { status: 403 });
+  if (toolId === "expenses") {
+    const { resolveExpenseBookId } = await import("./expenses/book-source.server");
+    return { ...user, id: (await resolveExpenseBookId(new ObjectId(user.id))).toHexString() };
+  }
   return user;
 }
 
 export interface UserDoc {
+  lastLoginAt?: Date;
   _id: ObjectId;
   username: string;
   passwordHash: string;
@@ -74,6 +79,7 @@ export async function createSession(userId: ObjectId): Promise<void> {
   const token = randomBytes(32).toString("hex");
   const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
   await db.collection<SessionDoc>("sessions").insertOne({ _id: token, userId, expiresAt });
+  await db.collection<UserDoc>("users").updateOne({ _id: userId }, { $set: { lastLoginAt: new Date() } });
 
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE, token, {
