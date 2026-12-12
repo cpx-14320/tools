@@ -8,7 +8,7 @@ import { IconButton } from "./icon-button";
 import { IconImg } from "./icon-img";
 import { InlineIcon } from "./icon-avatar";
 import { ICON_PATHS } from "./icon-paths";
-import { PET_ITEMS, PET_HATCH_LEVEL, outfitUnlocked, petItemById, petItemThumb, type PetItem, type PetItemKind } from "@/lib/expenses/pet";
+import { PET_ITEMS, outfitUnlocked, petItemById, petItemThumb, type PetItem, type PetItemKind } from "@/lib/expenses/pet";
 
 interface ShopPetState {
   coins: number;
@@ -236,30 +236,36 @@ function ShopTile({
   selected: boolean;
   onClick: () => void;
 }) {
-  const owned = itemOwned(item, pet);
+  const pendingReward = item.kind === "服裝" && item.price === 0 && !outfitUnlocked(item, level);
+  const owned = itemOwned(item, pet) && !pendingReward;
   const count = item.kind === "食物" ? (pet.foodCounts[item.id] ?? 0) : 0;
   const thumb = petItemThumb(item);
   // 還沒孵化的造型照樣買得到（先買起來放），只是買完不會自動換上，格子上標幾級才穿得上。
-  const locked = item.kind === "服裝" && !outfitUnlocked(item, level);
+  const unavailable = owned || pendingReward;
 
   return (
-    <button type="button" onClick={onClick} disabled={owned} className={petTileClass({ selected: selected && !owned, locked: owned })}>
+    <button type="button" onClick={onClick} disabled={unavailable} className={petTileClass({ selected: selected && !unavailable, locked: unavailable })}>
       {/* 背景跟服裝的縮圖都是那張大圖裁出來的（背景置中裁成方形、服裝取精靈圖的第一格），
           不走 IconImg——IconImg 是 contain，整張塞進方框會留白或縮成一排小人。
           寬度跟著格子走（兩欄的格子比食物那欄寬很多），高度用 aspect-square 鎖住比例。 */}
-      {thumb ? (
-        <span className={petThumbClass} style={{ background: thumb }} />
-      ) : (
-        <IconImg src={item.image} alt={item.name} size={52} />
-      )}
+      <span className="relative block w-full">
+        {thumb ? (
+          <span className={"block " + petThumbClass} style={{ background: thumb }} />
+        ) : (
+          <IconImg src={item.image} alt={item.name} size={52} />
+        )}
+        {item.kind === "服裝" && item.minLevel && (
+          <span className="absolute right-1.5 top-1.5 rounded-full bg-[#5B3B8C]/75 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">Lv.{item.minLevel}</span>
+        )}
+      </span>
       <span className={petTileLabelClass}>
         {item.name}
         {/* 持有數量接在名稱後面（飯糰 ×3），不另外做徽章——跟養成頁那排食物同一個寫法。 */}
         {count > 0 && <span className="tabular-nums"> ×{count}</span>}
       </span>
       <span className={petTileNoteClass}>
-        {owned
-          ? <span className="rounded-full bg-[#F3EFFC] px-2 py-0.5 text-[#9C94C4]">已擁有{locked ? ` · Lv.${PET_HATCH_LEVEL}解鎖` : ""}</span>
+        {pendingReward ? `Lv.${item.minLevel}獲得` : owned
+          ? <span className="rounded-full bg-[#F3EFFC] px-2 py-0.5 text-[#9C94C4]">已擁有</span>
           : item.price === 0 ? "免費" : <StarAmount amount={item.price} />}
       </span>
     </button>
