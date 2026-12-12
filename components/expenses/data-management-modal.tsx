@@ -75,7 +75,6 @@ export function DataManagementModal({ onClose, onContinue, activeBook, personalS
           <span>{option.label}<span className="mt-1 block text-xs text-[#9C94C4]">{option.description}</span></span>
         </label>)}
       </fieldset>
-      <p className="text-xs text-[#9C94C4]">兩份帳本各自保留資料；若個人帳本仍有舊範例，請先確認內容，再到「資料清除」處理</p>
     </> : canClear ? <fieldset className="flex flex-col gap-3">
       <legend className="mb-2 text-sm font-medium text-[#4A3B7C]">清除範圍</legend>
       {([
