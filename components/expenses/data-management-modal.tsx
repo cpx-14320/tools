@@ -77,8 +77,8 @@ export function DataManagementModal({ onClose, onContinue, activeBook, personalS
     </> : <fieldset className="flex flex-col gap-3">
       <legend className="mb-2 text-sm font-medium text-[#4A3B7C]">清除範圍</legend>
       {((activeBook === "demo" ? [
-        { value: "demo-added", title: "清除範例帳本自行新增的資料", description: "清除自行新增的收支、轉帳、預算、目標、固定收支、待確認解析及最近刪除；保留系統範例、分類、帳戶與共用養成，無法辨識來源的舊資料會保留" },
-        { value: "demo-restore", title: "恢復原始範例", description: "恢復系統範例與相關最近刪除紀錄，保留原 ID、自行新增資料與共用養成；只有已記錄原稿的範例可恢復" },
+        { value: "demo-added", title: "清除自行新增資料", description: "保留系統範例與養成進度" },
+        { value: "demo-restore", title: "恢復原始範例", description: "還原修改或刪除的範例，保留自行新增資料與養成進度" },
       ] : [
         { value: "records", title: "只清除收支與帳戶轉帳等資料", description: "清除全部收支與帳戶轉帳，保留分類、帳戶、預算、目標與固定收支" },
         { value: "all", title: "清除全部資料", description: "連同自訂分類、帳戶、類型、預算、目標、固定收支、待確認解析與最近刪除清除；保留系統預設分類與帳戶，期初金額歸零" },

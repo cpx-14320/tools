@@ -47,6 +47,7 @@ export const ICON_PATHS = {
   aiKey: "/expenses/setting-key.png",
   aiDrafts: "/expenses/setting-uncategorized.png",
   aiDraftItem: "/expenses/expenses-category-bill.png",
+  settingBookManagement: "/expenses/setting-book-management.png",
   settingTrash: "/expenses/setting-delete.png",
   settingExport: "/expenses/setting-export.png",
   settingImport: "/expenses/setting-import.png",

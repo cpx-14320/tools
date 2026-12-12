@@ -142,8 +142,8 @@ export function MoreView({
             <span aria-hidden="true" className="ex-notebook-row__chevron text-2xl font-normal">›</span>
           </Link>
           <button type="button" onClick={()=>setManagementOpen(true)} className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3">
-            <IconAvatar className="bg-cat-a-bg text-cat-a-fg" icon={ICON_PATHS.settingTrash} />
-            <span className="ex-notebook-row__copy"><span className={`ex-notebook-row__title ${text.rowTitle}`}>帳本切換／資料清除</span><span className="ex-notebook-row__description mt-1 text-xs font-normal">切換個人與範例帳本，或清除個人帳本資料</span></span><span aria-hidden="true" className="ex-notebook-row__chevron text-2xl">›</span>
+            <IconAvatar className="bg-cat-a-bg text-cat-a-fg" icon={ICON_PATHS.settingBookManagement} />
+            <span className="ex-notebook-row__copy"><span className={`ex-notebook-row__title ${text.rowTitle}`}>帳本切換／資料清除</span><span className="ex-notebook-row__description mt-1 text-xs font-normal">切換帳本，或清除與還原資料</span></span><span aria-hidden="true" className="ex-notebook-row__chevron text-2xl">›</span>
           </button>
 
           {trashCount > 0 && (
@@ -189,9 +189,9 @@ export function MoreView({
       {managementOpen && <DataManagementModal personalStarted={personalStarted} activeBook={bookMode} onClose={()=>setManagementOpen(false)} onContinue={(scope, pet)=>{setManagementOpen(false);setResetPet(pet);setResetScope(scope);}} />}
       <ConfirmModal
         open={resetScope !== null}
-        title={resetScope === "demo-restore" ? "恢復原始範例" : resetScope === "demo-added" ? "清除範例帳本自行新增的資料" : resetScope === "all" ? "清除全部資料" : "清除所有收支與帳戶轉帳"}
+        title={resetScope === "demo-restore" ? "恢復原始範例" : resetScope === "demo-added" ? "清除自行新增資料" : resetScope === "all" ? "清除全部資料" : "清除所有收支與帳戶轉帳"}
         message={
-          resetScope === "demo-restore" ? "將還原有原稿的系統範例，覆蓋其手動修改並補回已刪除的項目；自行新增的資料、個人帳本與共用養成會保留。" : resetScope === "demo-added" ? "將永久清除範例帳本自行新增的記帳資料、待確認解析與最近刪除；系統範例、分類、帳戶、個人帳本與共用養成保留，未知來源的舊資料不會清除。" : resetScope === "all"
+          resetScope === "demo-restore" ? "將還原修改或刪除的系統範例；自行新增資料、個人帳本與養成進度會保留。" : resetScope === "demo-added" ? "將永久清除範例帳本自行新增的收支、轉帳、預算、目標、固定收支、解析草稿及最近刪除；系統範例、分類、帳戶、個人帳本與養成進度會保留。" : resetScope === "all"
             ? "將永久清除收支、帳戶轉帳、自訂分類、帳戶與類型、目標、固定收支、預算、待確認解析及最近刪除；系統預設分類、帳戶與類型保留，帳戶期初金額歸零。"
             : "將永久刪除所有收入、支出和轉帳紀錄。分類、帳戶、預算、目標、固定收支與養成資料會保留。"
         }

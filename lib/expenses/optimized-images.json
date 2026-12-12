@@ -111,7 +111,8 @@
     "/expenses/side-expense.png": "/expenses/side-expense.webp",
     "/expenses/side-income.png": "/expenses/side-income.webp",
     "/expenses/side-liabilities.png": "/expenses/side-liabilities.webp",
-    "/expenses/side-net-assets.png": "/expenses/side-net-assets.webp"
+    "/expenses/side-net-assets.png": "/expenses/side-net-assets.webp",
+    "/expenses/setting-book-management.png": "/expenses/setting-book-management.webp"
   },
   "records": [
     {
@@ -1681,6 +1682,20 @@
       "sourceSha256": "8ee8cad52caa2925e8a597d458b35383ae9ee231a2ba8b7418d1ab609fc1dcbb",
       "outputSha256": "6888b2aba3615b73968a6fbecfda7403052760c4f67d86d4c6ac2dad23209355",
       "sourceFile": "../小工具素材/記帳本/v2/素材/原始大圖/side-net-assets.png"
+    },
+    {
+      "name": "setting-book-management.png",
+      "outputName": "setting-book-management.webp",
+      "kind": "icon",
+      "width": 256,
+      "height": 256,
+      "sourceWidth": 1254,
+      "sourceHeight": 1254,
+      "sourceBytes": 1184460,
+      "outputBytes": 15750,
+      "sourceSha256": "fff19bcf6c63d2c77a319a2b73593e19c18afe675ec5debdf274a2fef66e0e91",
+      "outputSha256": "8ae0d0805bcd0e5dd7b605ab7b1e22ffe702a5132202ead0cad29c558ae0a2bf",
+      "sourceFile": "../小工具素材/記帳本/v2/素材/原始大圖/setting-book-management.png"
     }
   ]
 }
