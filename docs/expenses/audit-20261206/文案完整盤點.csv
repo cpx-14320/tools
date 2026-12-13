@@ -365,6 +365,7 @@ components/expenses/transfer-modal.tsx:131"
 "介面文字／選項／動態片段","確定要刪除選取的紀錄嗎？${TRASH_RESTORE_NOTE}","確定要刪除選取的紀錄嗎？${TRASH_RESTORE_NOTE}","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:385
 app/tools/expenses/(workspace)/transactions/transactions-view.tsx:550"
 "介面文字／選項／動態片段","刪除","刪除","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:386
+app/tools/expenses/(workspace)/budgets/budgets-view.tsx:172
 app/tools/expenses/(workspace)/budgets/budgets-view.tsx:222
 app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:169
 app/tools/expenses/(workspace)/transactions/transactions-view.tsx:551
@@ -432,7 +433,6 @@ app/tools/expenses/(workspace)/more/more-view.tsx:35"
 components/expenses/selection-bar.tsx:114"
 "介面文字／選項／動態片段","設定預算","設定預算","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/budgets/budgets-view.tsx:169
 components/expenses/budget-modal.tsx:54"
-"介面文字／選項／動態片段","刪除預算","刪除預算","2026-12-13 現用文案；未另提改寫","app/tools/expenses/(workspace)/budgets/budgets-view.tsx:172"
 "介面文字／選項／動態片段","沒有可設定預算的支出分類。先到「收支分類」新增。","沒有可設定預算的支出分類。先到「收支分類」新增。","維持：多句說明保留標點","app/tools/expenses/(workspace)/budgets/budgets-view.tsx:179"
 "介面文字／選項／動態片段","未設定預算","未設定預算","目前使用文案；依情境判斷","app/tools/expenses/(workspace)/budgets/budgets-view.tsx:196"
 "介面文字／選項／動態片段","本月起不編預算","本月起不編預算","目前使用文案；依情境判斷","app/tools/expenses/(workspace)/budgets/budgets-view.tsx:196"
@@ -1090,19 +1090,18 @@ components/expenses/ai/ai-settings-section.tsx:63"
 "介面文字／選項／動態片段","＋ 新增一則","＋ 新增一則","維持；需搭配執行情境判斷","components/expenses/batch-draft-list.tsx:17"
 "介面文字／選項／動態片段","則","則","維持；需搭配執行情境判斷","components/expenses/batch-draft-list.tsx:30"
 "介面文字／選項／動態片段","批次設定預算（${categories.length} 個分類）","批次設定預算（${categories.length} 個分類）","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","components/expenses/budget-batch-modal.tsx:66"
-"介面文字／選項／動態片段","改一下金額才有東西可以存","改一下金額才有東西可以存","維持；需搭配執行情境判斷","components/expenses/budget-batch-modal.tsx:74"
-"介面文字／選項／動態片段","從哪個月開始","從哪個月開始","維持；需搭配執行情境判斷","components/expenses/budget-batch-modal.tsx:79
+"介面文字／選項／動態片段","從哪個月開始","從哪個月開始","維持；需搭配執行情境判斷","components/expenses/budget-batch-modal.tsx:78
 components/expenses/budget-modal.tsx:88"
-"介面文字／選項／動態片段","最早預算設定","最早預算設定","維持；需搭配執行情境判斷","components/expenses/budget-batch-modal.tsx:80
+"介面文字／選項／動態片段","最早預算設定","最早預算設定","維持；需搭配執行情境判斷","components/expenses/budget-batch-modal.tsx:79
 components/expenses/budget-modal.tsx:89"
-"介面文字／選項／動態片段","目前尚無預算設定","目前尚無預算設定","維持；需搭配執行情境判斷","components/expenses/budget-batch-modal.tsx:80
+"介面文字／選項／動態片段","目前尚無預算設定","目前尚無預算設定","維持；需搭配執行情境判斷","components/expenses/budget-batch-modal.tsx:79
 components/expenses/budget-modal.tsx:89"
-"介面文字／選項／動態片段","從","從","維持；需搭配執行情境判斷","components/expenses/budget-batch-modal.tsx:84
+"介面文字／選項／動態片段","從","從","維持；需搭配執行情境判斷","components/expenses/budget-batch-modal.tsx:83
 components/expenses/budget-modal.tsx:93"
-"介面文字／選項／動態片段","起沿用這些金額至下次調整；填 0 表示不編預算，留空則不更動","起沿用這些金額至下次調整；填 0 表示不編預算，留空則不更動","2026-12-13 現用文案；未另提改寫","components/expenses/budget-batch-modal.tsx:84"
-"介面文字／選項／動態片段","全部設成同一個金額","全部設成同一個金額","維持；需搭配執行情境判斷","components/expenses/budget-batch-modal.tsx:99"
-"介面文字／選項／動態片段","一次填入","一次填入","維持；需搭配執行情境判斷","components/expenses/budget-batch-modal.tsx:108"
-"介面文字／選項／動態片段","未設定","未設定","維持；需搭配執行情境判斷","components/expenses/budget-batch-modal.tsx:124"
+"介面文字／選項／動態片段","起沿用這些金額至下次調整；填 0 表示不編預算，留空則不更動","起沿用這些金額至下次調整；填 0 表示不編預算，留空則不更動","2026-12-13 現用文案；未另提改寫","components/expenses/budget-batch-modal.tsx:83"
+"介面文字／選項／動態片段","全部設成同一個金額","全部設成同一個金額","維持；需搭配執行情境判斷","components/expenses/budget-batch-modal.tsx:98"
+"介面文字／選項／動態片段","一次填入","一次填入","維持；需搭配執行情境判斷","components/expenses/budget-batch-modal.tsx:107"
+"介面文字／選項／動態片段","未設定","未設定","維持；需搭配執行情境判斷","components/expenses/budget-batch-modal.tsx:123"
 "介面文字／選項／動態片段","編輯預算 ${category.name}","編輯預算 ${category.name}","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","components/expenses/budget-modal.tsx:54"
 "介面文字／選項／動態片段","每月預算","每月預算","維持；需搭配執行情境判斷","components/expenses/budget-modal.tsx:55
 lib/expenses/csv.ts:487

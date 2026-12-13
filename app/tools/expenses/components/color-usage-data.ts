@@ -1333,16 +1333,6 @@ export const colorUsageAudit = [
         ]
       },
       {
-        "source": "components/expenses/budget-batch-modal.tsx",
-        "line": 84,
-        "detail": "BudgetBatchModal · font-bold text-[#4A3B7C]",
-        "kind": "頁面或元件",
-        "pages": [
-          "budgets"
-        ],
-        "directPages": []
-      },
-      {
         "source": "components/expenses/account-type-modal.tsx",
         "line": 65,
         "detail": "AccountTypeModal · text-sm text-[#4A3B7C]",
@@ -3152,7 +3142,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/budget-batch-modal.tsx",
-        "line": 106,
+        "line": 105,
         "detail": "BudgetBatchModal · shrink-0 rounded-full bg-[#F3EFFC] px-3.5 py-2 text-xs text-[#9A82C8] disabled:opacity-40",
         "kind": "頁面或元件",
         "pages": [
@@ -4209,6 +4199,40 @@ export const colorUsageAudit = [
         "directPages": []
       },
       {
+        "source": "components/expenses/account-picker-modal.tsx",
+        "line": 113,
+        "detail": "AccountPickerModal · mt-1 px-1 [&]:text-[#9C94C4]",
+        "kind": "頁面或元件",
+        "pages": [
+          "home",
+          "assets",
+          "detail",
+          "transactions",
+          "categories",
+          "goals",
+          "recurring",
+          "draftDetail"
+        ],
+        "directPages": []
+      },
+      {
+        "source": "components/expenses/account-picker-modal.tsx",
+        "line": 122,
+        "detail": "AccountPickerModal · mt-1 px-1 [&]:text-[#9C94C4]",
+        "kind": "頁面或元件",
+        "pages": [
+          "home",
+          "assets",
+          "detail",
+          "transactions",
+          "categories",
+          "goals",
+          "recurring",
+          "draftDetail"
+        ],
+        "directPages": []
+      },
+      {
         "source": "components/expenses/batch-draft-list.tsx",
         "line": 30,
         "detail": "BatchDraftList · text-xs text-[#9C94C4]",
@@ -4927,6 +4951,16 @@ export const colorUsageAudit = [
         "source": "components/expenses/budget-modal.tsx",
         "line": 93,
         "detail": "BudgetModal · font-medium text-[#9C94C4]",
+        "kind": "頁面或元件",
+        "pages": [
+          "budgets"
+        ],
+        "directPages": []
+      },
+      {
+        "source": "components/expenses/budget-batch-modal.tsx",
+        "line": 83,
+        "detail": "BudgetBatchModal · font-medium text-[#9C94C4]",
         "kind": "頁面或元件",
         "pages": [
           "budgets"
@@ -7573,7 +7607,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/budget-batch-modal.tsx",
-        "line": 113,
+        "line": 112,
         "detail": "BudgetBatchModal · flex flex-col divide-y divide-[#F2EEFA] overflow-hidden rounded-2xl border border-[#ECE4FA] bg-white",
         "kind": "頁面或元件",
         "pages": [
@@ -8217,7 +8251,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/budget-batch-modal.tsx",
-        "line": 113,
+        "line": 112,
         "detail": "BudgetBatchModal · flex flex-col divide-y divide-[#F2EEFA] overflow-hidden rounded-2xl border border-[#ECE4FA] bg-white",
         "kind": "頁面或元件",
         "pages": [
@@ -8731,7 +8765,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/budget-batch-modal.tsx",
-        "line": 106,
+        "line": 105,
         "detail": "BudgetBatchModal · shrink-0 rounded-full bg-[#F3EFFC] px-3.5 py-2 text-xs text-[#9A82C8] disabled:opacity-40",
         "kind": "頁面或元件",
         "pages": [
@@ -12202,7 +12236,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/budget-batch-modal.tsx",
-        "line": 113,
+        "line": 112,
         "detail": "BudgetBatchModal · flex flex-col divide-y divide-[#F2EEFA] overflow-hidden rounded-2xl border border-[#ECE4FA] bg-white",
         "kind": "頁面或元件",
         "pages": [

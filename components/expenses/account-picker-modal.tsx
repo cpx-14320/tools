@@ -110,7 +110,7 @@ export function AccountPickerModal({
 
         {assets.length > 0 && (
           <>
-            <FieldLabel as="p" className="mt-1 px-1">資產</FieldLabel>
+            <FieldLabel as="p" className={title === "切換帳戶" ? "mt-1 px-1 [&]:text-[#9C94C4]" : "mt-1 px-1"}>資產</FieldLabel>
             {assets.map((a) => (
               <Row key={a.id} account={a} />
             ))}
@@ -119,7 +119,7 @@ export function AccountPickerModal({
 
         {liabilities.length > 0 && (
           <>
-            <FieldLabel as="p" className="mt-1 px-1">負債</FieldLabel>
+            <FieldLabel as="p" className={title === "切換帳戶" ? "mt-1 px-1 [&]:text-[#9C94C4]" : "mt-1 px-1"}>負債</FieldLabel>
             {liabilities.map((a) => (
               <Row key={a.id} account={a} />
             ))}

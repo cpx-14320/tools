@@ -169,7 +169,7 @@ export function BudgetsView({ initialCategories, initialRules }: { initialCatego
             actions={[{ label: "設定預算", onClick: () => setBatchOpen(true) }]}
             onToggleAll={selection.toggleAll}
             onDelete={() => setClearConfirm(true)}
-            deleteLabel="刪除預算"
+            deleteLabel="刪除"
           />
         )}
       </StickyToolbar>

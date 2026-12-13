@@ -71,7 +71,6 @@ export function BudgetBatchModal({
           // 期間鎖住儲存鍵。
           onConfirm={() => onSave(yearMonth, items)}
           confirmDisabled={items.length === 0}
-          disabledHint={items.length === 0 ? "改一下金額才有東西可以存" : undefined}
         />
       }
     >
@@ -81,7 +80,7 @@ export function BudgetBatchModal({
       </Field>
 
       <p className={`${text.fieldHint}`}>
-        從 <span className="font-bold text-[#4A3B7C]">{formatYearMonth(yearMonth)}</span> 起沿用這些金額至下次調整；填 0 表示不編預算，留空則不更動
+        從 <span className="font-medium text-[#9C94C4]">{formatYearMonth(yearMonth)}</span> 起沿用這些金額至下次調整；填 0 表示不編預算，留空則不更動
       </p>
           </div>
 
