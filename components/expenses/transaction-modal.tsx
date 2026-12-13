@@ -211,7 +211,7 @@ export function TransactionModal({
       open={open}
       onClose={onClose}
       // 「收支」不是「消費」：同一個彈窗也用來記收入（上面的支出／收入分頁），
-      // 寫成「消費紀錄」會讓人以為記收入要去別的地方。
+      // 寫成「收支紀錄」會讓人以為記收入要去別的地方。
       title={title ?? (initial ? "編輯收支紀錄" : "新增收支紀錄")}
       fullHeight
       // 小鍵盤固定在彈窗最下面不跟著捲動，使用者可以一邊捲上面的分類／日期／帳戶，
@@ -252,7 +252,7 @@ export function TransactionModal({
 
       <div>
         <div className="mb-2 flex items-center justify-between">
-          <span className="text-xs text-[#9C94C4]">
+          <span className={text.modalLabel}>
             分類
             <RequiredMark />
           </span>

@@ -25,7 +25,7 @@ export interface TransferModalDraft {
   fee?: number;
 }
 
-/** 資產帳戶之間搬錢（提款存進戶頭、信用卡還款……）——跟一般消費紀錄是兩回事：不選
+/** 資產帳戶之間搬錢（提款存進戶頭、信用卡還款……）——跟一般收支紀錄是兩回事：不選
  *  分類，不算進支出/收入統計，只影響轉出/轉入這兩個帳戶各自的餘額（見 accounts.ts
  *  的 accountBalance）。比照新增交易彈窗同一套「主彈窗＋最多一層」原則：轉出/轉入
  *  帳戶各自用同一個 AccountPickerModal（唯一允許的第二層），金額用共用的小算盤，
@@ -78,17 +78,12 @@ export function TransferModal({
   const feeNum = evaluateExpr(feeExpr);
   const canSave = !!fromAccountId && !!toAccountId && fromAccountId !== toAccountId && Number.isFinite(amountNum) && amountNum > 0 && !!date;
 
-  // 兩邊的帳戶選單都列出全部帳戶，不把對面選到的那個藏起來——藏起來的話，選完才發現
-  // 「錢其實在另一個帳戶裡」時，那個帳戶已經從轉出的清單裡消失了，等於要重新整理才能改。
-  // 選到跟對面同一個帳戶時直接對調兩邊，這也正好是使用者想做的事（轉錯方向）。
+  // 選單與事件都排除另一端，避免舊事件或點選造成兩端相同；API 仍有最後驗證。
   function pickFrom(id: string) {
-    if (id && id === toAccountId) setToAccountId(fromAccountId);
-    setFromAccountId(id);
+    if (id !== toAccountId) setFromAccountId(id);
   }
-
   function pickTo(id: string) {
-    if (id && id === fromAccountId) setFromAccountId(toAccountId);
-    setToAccountId(id);
+    if (id !== fromAccountId) setToAccountId(id);
   }
 
   return (
@@ -141,7 +136,7 @@ export function TransferModal({
           手續費之後就非得有一個「切回去編轉帳金額」的入口。 */}
       <AmountField label="轉帳金額" required value={amountNum} active={target === "amount"} onFocus={() => setTarget("amount")} placeholder="NT$ 0" />
       <AmountField placeholder="NT$ 0" label="手續費" value={feeNum} active={target === "fee"} onFocus={() => setTarget("fee")} />
-      <p className={`-mt-1 ${text.faint}`}>
+      <p className={`-mt-1 ${text.modalDescription}`}>
         轉帳會將金額由轉出帳戶移至轉入帳戶；手續費另從轉出帳戶扣除，並記為支出
       </p>
 
@@ -160,6 +155,7 @@ export function TransferModal({
         transactions={transactions}
         categories={categories}
         transfers={transfers}
+        excludeAccountId={toAccountId || undefined}
         value={fromAccountId || undefined}
         allowUnset={false}
         onClose={() => setPickingFrom(false)}
@@ -173,6 +169,7 @@ export function TransferModal({
         transactions={transactions}
         categories={categories}
         transfers={transfers}
+        excludeAccountId={fromAccountId || undefined}
         value={toAccountId || undefined}
         allowUnset={false}
         onClose={() => setPickingTo(false)}

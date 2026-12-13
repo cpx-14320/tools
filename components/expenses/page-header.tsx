@@ -53,7 +53,7 @@ export function PageHeader({
             />
           )}
         </div>
-        {description && <p className={`mt-1 ${text.muted}`}>{description}</p>}
+        {description && <p className={`mt-1 ${text.modalDescription}`}>{description}</p>}
       </div>
       {actions}
       {appearance === "notebook" && icon && <span className="ex-notebook-page-header__art"><NotebookIcon src={icon} /></span>}
@@ -61,7 +61,7 @@ export function PageHeader({
       {help && (
         <Modal open={helpOpen} onClose={() => setHelpOpen(false)} title={title}>
           {/* 字串直接包成一段；要分段或放清單的頁面自己傳 JSX 進來。 */}
-          {typeof help === "string" ? <p className={`${text.muted} leading-relaxed`}>{help}</p> : help}
+          {typeof help === "string" ? <p className={`${text.modalDescription}`}>{help}</p> : help}
         </Modal>
       )}
     </div>

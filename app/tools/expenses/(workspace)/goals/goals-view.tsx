@@ -106,7 +106,7 @@ export function GoalsView({
         const fresh: { goals?: SavingsGoalDTO[] } = await expenseFetch("/api/expenses/goals").then((r) => r.json());
         if (fresh.goals) setGoals(fresh.goals);
       },
-      ids.length === 1 ? TOAST.deleted : `已刪除 ${ids.length} 筆`,
+      ids.length === 1 ? TOAST.deleted : `刪除成功，共 ${ids.length} 筆`,
     );
   }
 

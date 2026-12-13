@@ -94,7 +94,7 @@ export function DashboardView({
    *  關著的話那顆鈕跟它底下的彈窗完全不會出現，手動記帳不受影響。 */
   aiEnabled: boolean;
 }) {
-  // 首頁的期間自己拿著，不接共用的 DateFilterContext——其他頁（報表、消費紀錄、帳戶
+  // 首頁的期間自己拿著，不接共用的 DateFilterContext——其他頁（報表、收支紀錄、帳戶
   // 明細）仍然共用一個篩選器，但首頁刻意獨立：它問的是「我這個月花得怎麼樣」，去報表頁
   // 翻到 2025/03 或切成「全部」之後回首頁，首頁該還是停在本月。而且永遠是「月」模式
   // （見 MonthFilterPicker），不會出現「全部期間」。
@@ -217,7 +217,7 @@ export function DashboardView({
   // 現在 11/2 還沒記帳時會顯示 10/27–10/31 那幾天，月份照樣跟著上面的篩選器走。
   const recentEnd = range?.end ?? todayISO;
   const expenseTx = transactions.filter((t) => t.date <= recentEnd && categoryById(categories, t.categoryId)?.kind === "支出");
-  // 依日期分組（新的在上面），跟消費紀錄頁同一種版面。
+  // 依日期分組（新的在上面），跟收支紀錄頁同一種版面。
   const sortedExpenses = [...expenseTx].sort((a, b) => (a.date < b.date ? 1 : -1));
   const recentCutoff = sortedExpenses.length > 0 ? shiftDays(sortedExpenses[0].date, -6) : "";
   const recentGroups = groupByDate(sortedExpenses.filter((t) => t.date >= recentCutoff));
@@ -352,7 +352,7 @@ export function DashboardView({
           最近消費全被擠出第一屏。
 
           版面是「結論在上、組成在下」：結餘用大字獨佔一行，收入／支出在同一張卡裡分成
-          左右兩半，中間一條分隔線。兩半各自可以點，帶同一個月份進到消費紀錄的對應分頁。
+          左右兩半，中間一條分隔線。兩半各自可以點，帶同一個月份進到收支紀錄的對應分頁。
 
           固定收支跟淨資產兩張卡移除：固定收支確認後才入帳、已確認的金額含在收入／支出裡，
           單獨再列一個數字只會讓人以為是另外一筆；淨資產是「現在總共有多少」，跟這一頁
@@ -365,7 +365,7 @@ export function DashboardView({
           眼睛各一顆、就放在金額右邊，兩邊各自記各自的狀態。金額那一行用 min-h 卡住高度：
           遮起來時星號的字級比數字小，沒卡住的話按一下卡片會抽動一下。 */}
       {/* 新帳號第一次看到的畫面是系統鋪好的示範資料（見 presets.server.ts），不講清楚的話
-          使用者會對著一堆自己沒記過的消費紀錄滿頭問號。只在「鋪過示範資料、還沒清過、
+          使用者會對著一堆自己沒記過的收支紀錄滿頭問號。只在「鋪過示範資料、還沒清過、
           也還沒自己記過帳」三個條件同時成立時出現（shouldShowDemoDataNotice），使用者
           清過資料或自己記過一筆之後就不會再看到。
           用共用的 ConfirmModal（跟記帳本其他地方的確認彈窗同一套樣式），不是另外設計
@@ -373,7 +373,7 @@ export function DashboardView({
       <ConfirmModal
         open={demoNoticeOpen}
         title="使用說明"
-        messageClassName="text-xs text-[#9C94C4] leading-relaxed"
+        messageClassName={text.modalDescription}
         message="範例帳本可自由試用，新增資料不會帶入個人帳本；正式記帳請到「設定 → 帳本切換／資料清除」切換為個人帳本。養成進度共用，星星幣可透過簽到與活動序號取得"
         danger={false}
         option={{ appearance: "plain", label: "不再提醒", checked: dismissDemoNotice, onChange: setDismissDemoNotice }}
@@ -399,7 +399,7 @@ export function DashboardView({
                   <KpiLabel icon={icon}>{label}</KpiLabel>
                   <HiddenAmountsToggle hidden={state.hidden} onToggle={state.toggle} />
                 </div>
-                {/* 數字本身可以點，帶同一個月份進到消費紀錄的對應分頁。 */}
+                {/* 數字本身可以點，帶同一個月份進到收支紀錄的對應分頁。 */}
                 <Link
                   href={`/tools/expenses/transactions?kind=${label}&month=${budgetYearMonth}`}
                   className={`block break-words ${text.summaryValue}`}
@@ -412,7 +412,7 @@ export function DashboardView({
         </Card>
 
         {/* 收入來源擺在支出上方：先知道「這個月進來多少、從哪來」，再往下看花到哪去。
-            每一列都可以點，帶著同一個月份導到消費紀錄的收入分頁並篩好那個分類——
+            每一列都可以點，帶著同一個月份導到收支紀錄的收入分頁並篩好那個分類——
             收入這邊本來沒有任何入口可以點進明細。 */}
         <div>
             <div className="flex items-center justify-between">
@@ -618,7 +618,7 @@ export function DashboardView({
           {recentGroups.length === 0 ? (
             <EmptyListCard appearance="paper">截至所選期間尚無支出紀錄</EmptyListCard>
           ) : (
-            // 版面跟「查看全部」進去的消費紀錄頁一樣：日期當小標、右邊掛當天小計，底下才是
+            // 版面跟「查看全部」進去的收支紀錄頁一樣：日期當小標、右邊掛當天小計，底下才是
             // 那一天的明細（標題是備註/分類、副標是分類路徑）。
             //
             // 收合連結刻意放在共用區塊間距那層的外面，跟上面「本月預算支出」一樣直接接在清單

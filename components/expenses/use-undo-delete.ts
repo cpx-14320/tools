@@ -1,7 +1,7 @@
 "use client";
 
 import { expenseFetch } from "@/lib/expenses/request";
-import { useToast } from "./toast";
+import { TOAST, useToast } from "./toast";
 import { useBusy } from "./busy";
 
 /** 刪除之後跳一個帶「復原」的提示。
@@ -24,7 +24,7 @@ export function useUndoDelete() {
   return function showDeleteToast(
     trashIds: (string | undefined)[] | string | undefined,
     onRestored: () => void | Promise<unknown>,
-    message = "已刪除",
+    message: string = TOAST.deleted,
   ) {
     const ids = (Array.isArray(trashIds) ? trashIds : [trashIds]).filter((id): id is string => !!id);
     if (ids.length === 0) {

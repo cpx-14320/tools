@@ -3,11 +3,12 @@ import Link from "next/link";
 import { DashedActionButton } from "./dashed-action-button";
 import { tabActiveSolid, softSelectedOption, controlHover, controlBackgroundHover, controlSurface, segmentedControlSurface, modalTabs, petTabs, gradient } from "./theme";
 
-type Variant = "primary" | "confirm" | "secondary" | "ghost" | "dashed";
+type Variant = "primary" | "confirm" | "danger" | "secondary" | "ghost" | "dashed";
 
 const VARIANT_CLASS: Record<Variant, string> = {
   primary: "rounded-full text-sm font-bold text-white shadow-[0_8px_20px_-6px_rgba(154,130,200,0.6)]",
   confirm: "rounded-full bg-[#8A7CEE] text-sm font-medium text-white shadow-[0_8px_20px_-6px_rgba(154,130,200,0.6)]",
+  danger: "rounded-full bg-[#D1517E] text-sm font-medium text-white shadow-none",
   secondary: `${controlSurface} ${controlHover} text-sm font-bold text-[#9A82C8]`,
   ghost: "rounded-full text-sm  text-[#9C94C4] hover:text-[#9A82C8]",
   dashed: "rounded-xl border border-dashed border-[#ECE4FA] text-sm text-[#9C94C4]",
@@ -16,6 +17,7 @@ const VARIANT_CLASS: Record<Variant, string> = {
 const VARIANT_PADDING: Record<Variant, string> = {
   primary: "px-5 py-2.5",
   confirm: "px-4 py-2",
+  danger: "px-4 py-2",
   secondary: "px-5 py-2.5",
   ghost: "px-4 py-2",
   dashed: "px-4 py-2.5",
@@ -24,6 +26,7 @@ const VARIANT_PADDING: Record<Variant, string> = {
 /** 記帳本共用按鈕：primary＝頁面漸層實心、confirm＝彈窗儲存純色#8A7CEE，
  *  secondary＝白底紫框（次要操作），ghost＝純文字（取消；要做成刪除這種警示動作時
  *  另外傳 `className="text-[#D1517E]"` 蓋色就好，不用再開一個 variant），
+ *  danger＝刪除確認（與confirm相同字重、內距，既有negative色且不縮放），
  *  dashed＝虛線框（新增一列這類附加動作）。 */
 export function Button({
   children,
@@ -31,7 +34,7 @@ export function Button({
   className = "",
   type = "button",
   padding = "default",
-  pressEffect = variant !== "confirm",
+  pressEffect = variant !== "confirm" && variant !== "danger",
   style,
   ...rest
 }: {
@@ -62,7 +65,7 @@ export function ButtonLink({
   href,
   variant = "primary",
   className = "",
-  pressEffect = variant !== "confirm",
+  pressEffect = variant !== "confirm" && variant !== "danger",
 }: {
   children: ReactNode;
   href: string;
@@ -123,7 +126,7 @@ export function SegmentedControl<T extends string>({
   /** 容器改用 flex＋每個選項 flex-1，選項會平均等分寬度，不是跟著文字內容走。 */
   fullWidth?: boolean;
   /** "xs" 比預設左右再收窄一點，給「要跟旁邊的東西擠在同一列」的情況用。原本還有一階
-   *  "lg"（報表頁那組主分頁），但那組已經改回預設尺寸跟消費紀錄頁對齊，沒人用了就拿掉
+   *  "lg"（報表頁那組主分頁），但那組已經改回預設尺寸跟收支紀錄頁對齊，沒人用了就拿掉
    *  ——留著一個沒有呼叫端的尺寸，下次有人要調大小時會先猜錯該改哪裡。 */
   size?: "xs" | "sm";
   appearance?: "default" | "modal" | "pet";
@@ -216,7 +219,7 @@ export function ChoiceChip({
 }
 
 /** 跟 SegmentedControl（size="sm"）等高（36px）的獨立膠囊按鈕——要跟分頁切換並排在
- *  同一列時用（消費紀錄的「篩選」、比較基準、分類頁的「選取」…）。SegmentedControl 是
+ *  同一列時用（收支紀錄的「篩選」、比較基準、分類頁的「選取」…）。SegmentedControl 是
  *  「一定會有一個選中」的互斥切換，這個則是單獨一顆可開可關的按鈕。
  *  未選中時與日期膠囊共用白底淡紫細框，選中時維持實心紫底。 */
 export function PillButton({

@@ -186,7 +186,7 @@ export function RecurringView({
         if (fresh.rules) setRules(fresh.rules);
         await refreshPending();
       },
-      ids.length === 1 ? TOAST.deleted : `已刪除 ${ids.length} 筆`,
+      ids.length === 1 ? TOAST.deleted : `刪除成功，共 ${ids.length} 筆`,
     );
     await refreshPending();
   }
@@ -370,7 +370,7 @@ export function RecurringView({
                 <p className={text.muted}>
                   {pendingSelected.size > 0
                     ? "只會處理勾起來的那幾筆"
-                    : "確認後才會寫進消費紀錄"}
+                    : "確認後才會寫進收支紀錄"}
                 </p>
 
                 <ListCard appearance="paper" embedded className="ex-paper-list--flush mt-3">

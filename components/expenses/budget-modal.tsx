@@ -75,7 +75,7 @@ export function BudgetModal({
         />
       }
     >
-      {error && <p role="alert" className="text-xs text-[#D1517E]">{error}</p>}
+      {error && <p role="alert" className="text-sm text-[#D1517E]">{error}</p>}
       <div role="group" aria-label="預算方式" className="flex flex-col gap-1.5">
         <p className={text.label}>預算方式</p>
         <SegmentedControl appearance="modal" className="self-start" value={mode} onChange={setMode} options={[
@@ -87,7 +87,7 @@ export function BudgetModal({
         <DateField value={yearMonth} onChange={setYearMonth} granularity="month" earliestRecordDate={earliestYearMonth ? earliestYearMonth + "-01" : null} earliestRecordLabel="最早預算設定" emptyRecordLabel="目前尚無預算設定" />
       </Field>
 
-      <p className={`${text.muted} leading-relaxed`}>
+      <p className={`${text.modalDescription}`}>
         從 <span className="font-bold text-[#4A3B7C]">{formatYearMonth(yearMonth)}</span> 起{mode === "none" ? "不編預算" : "每個月沿用這個金額"}，直到下一次設定
         {mode === "none" && <span>，先前月份的預算會保留；這與刪除設定不同</span>}
       </p>

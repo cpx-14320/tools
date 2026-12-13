@@ -249,11 +249,11 @@ export function AiComposeModal({
             rows={4}
             maxLength={4000}
             placeholder={parser === "builtin" ? "範例：早餐飯糰50，午餐小火鍋200，昨天晚餐拉麵200" : "今天早餐買飯糰50元，中午吃便當120元，下班買了杯咖啡75元，幫我分成三筆支出"}
-            className="w-full resize-none rounded-2xl border border-[#ECE4FA] bg-white px-4 py-3 text-xs text-[#4A3B7C] outline-none placeholder:text-[#9C94C4] focus:border-[#9A82C8]"
+            className="w-full resize-none rounded-2xl border border-[#ECE4FA] bg-white px-4 py-3 text-sm text-[#4A3B7C] outline-none placeholder:text-[#9C94C4] focus:border-[#9A82C8]"
           />
 
           {parser === "openai" && (
-            <p className={`${text.muted} leading-relaxed`}>
+            <p className={`${text.modalDescription}`}>
               使用自己的 OpenAI API Key，將本次文字、可選分類與帳戶的名稱及識別碼傳至 OpenAI；費用依模型與用量計算，解析結果需確認後才入帳
             </p>
           )}
@@ -265,7 +265,7 @@ export function AiComposeModal({
             <div className="flex items-center justify-between gap-4">
               <span className="min-w-0">
                 <span className={`block font-medium ${text.body}`}>掃統一發票</span>
-                <span className={`block ${text.muted}`}>直接從發票 QR code 讀取金額與日期，不使用 AI 解析</span>
+                <span className={`block ${text.modalHint}`}>直接從發票 QR code 讀取金額與日期，不使用 AI 解析</span>
               </span>
               <Button variant="ghost" padding="none" className="shrink-0 whitespace-nowrap" disabled={busy || scanning} onClick={() => fileRef.current?.click()}>
                 {scanning ? "讀取中…" : "選照片"}
@@ -296,7 +296,7 @@ export function AiComposeModal({
               <div className="flex items-center justify-between gap-4">
                 <span className="min-w-0">
                   <span className={`block font-medium ${text.body}`}>語音輸入</span>
-                  <span className={`block ${text.muted}`}>
+                  <span className={`block ${text.modalHint}`}>
                     {speech.listening
                       ? "正在收音，說完請按「停止收音」；系統會嘗試依金額分筆，請確認辨識文字"
                       : "用講的，講到金額就自動算一筆"}
@@ -315,7 +315,7 @@ export function AiComposeModal({
             </div>
           )}
 
-          <p className={`${text.faint} leading-relaxed`}>
+          <p className={`${text.modalDescription}`}>
             {parser === "builtin" ? "一次最多20筆、4000字，請用逗號或換行分筆；可用「昨天」或「前天」，未填日期使用今天，解析後請確認分類" : "一次最多20筆、4000字，解析後請確認日期、金額、分類與帳戶，再確認入帳"}
           </p>
           {/* 文字解析不需要金鑰；只在使用者選擇BYOK時使用已設定的金鑰。 */}
@@ -331,7 +331,7 @@ export function AiComposeModal({
             <p className={text.sectionHeading}>待確認 {pending.length} 筆</p>
             <span className={text.faint}>{draft.model === "mock" ? "文字解析" : draft.parser === "openai" ? "AI 解析" : draft.model}</span>
           </div>
-          <p className={`-mt-1 ${text.muted} leading-relaxed`}>「{draft.inputSummary}」</p>
+          <p className={`-mt-1 ${text.modalDescription}`}>「{draft.inputSummary}」</p>
 
           <AiDraftList
             draft={draft}
@@ -341,14 +341,14 @@ export function AiComposeModal({
           />
 
           {unclassified.length > 0 && (
-            <p className="rounded-2xl bg-[#FDF4E7] px-4 py-3 text-xs leading-relaxed text-[#9A7430]">
+            <p className="rounded-2xl bg-[#FDF4E7] px-4 py-3 text-sm leading-relaxed text-[#9A7430]">
               有 {unclassified.length} 筆待補分類，請點該筆選擇分類或按「略過」
             </p>
           )}
         </>
       )}
 
-      {error && <div role="alert" className="flex flex-col gap-2 rounded-2xl bg-[#FDEEF0] px-4 py-3 text-xs leading-relaxed text-[#D1517E]"><p>{error}</p>{!draft && <div className="flex gap-3"><button type="button" disabled={busy} className="underline underline-offset-2" onClick={() => parseWithMode()}>重試解析</button>{parser === "openai" && <button type="button" disabled={busy} className="underline underline-offset-2" onClick={() => parseWithMode("builtin")}>改用文字解析</button>}</div>}</div>}
+      {error && <div role="alert" className="flex flex-col gap-2 rounded-2xl bg-[#FDEEF0] px-4 py-3 text-sm leading-relaxed text-[#D1517E]"><p>{error}</p>{!draft && <div className="flex gap-3"><button type="button" disabled={busy} className="underline underline-offset-2" onClick={() => parseWithMode()}>重試解析</button>{parser === "openai" && <button type="button" disabled={busy} className="underline underline-offset-2" onClick={() => parseWithMode("builtin")}>改用文字解析</button>}</div>}</div>}
 
       {/* 編輯用的是記帳本原本那個新增／編輯彈窗——分類、名稱、日期、金額、帳戶全部都在，
           而且值已經帶好。不要為了草稿另外刻一份只能改分類的簡化版：使用者看到 AI 把金額

@@ -51,7 +51,7 @@ function collection() {
   return getDb().then((db) => db.collection<TransactionDoc>("expenses.transactions"));
 }
 
-/** 一次撈該使用者全部消費紀錄，交給前端依日期篩選器／搜尋框自行篩——帳本是個人使用，
+/** 一次撈該使用者全部收支紀錄，交給前端依日期篩選器／搜尋框自行篩——帳本是個人使用，
  *  筆數規模不需要伺服器端分頁，搜尋也才能像原本的設計一樣「不限篩選區間」。 */
 export async function listTransactions(userId: ObjectId): Promise<TransactionDTO[]> {
   const col = await collection();
@@ -200,7 +200,7 @@ export async function commitImportedTransactions(
   return result.insertedCount;
 }
 
-/** 每個分類（含子分類）目前有幾筆消費紀錄——分類管理頁顯示筆數用，不受日期篩選器影響。 */
+/** 每個分類（含子分類）目前有幾筆收支紀錄——分類管理頁顯示筆數用，不受日期篩選器影響。 */
 export async function countByCategory(userId: ObjectId): Promise<Record<string, number>> {
   const col = await collection();
   const rows = await col

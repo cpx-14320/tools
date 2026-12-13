@@ -63,7 +63,7 @@ export function AiDraftsView({ initialDrafts }: { initialDrafts: AiDraftDTO[] })
     return data;
   }
 
-  /** 批次確認：勾起來的那幾批逐批寫入消費紀錄。跟批次刪除同一個寫法——API 一次只收
+  /** 批次確認：勾起來的那幾批逐批寫入收支紀錄。跟批次刪除同一個寫法——API 一次只收
    *  一個 draftId，每次都回傳最新的完整清單。 */
   async function confirmChosen() {
     const targets = chosen;
@@ -160,7 +160,7 @@ export function AiDraftsView({ initialDrafts }: { initialDrafts: AiDraftDTO[] })
 
       {/* 按鈕寫「刪除」就真的刪掉（API 的 delete），不是標成不處理的 discard——後者會
           把文件永遠留在資料庫裡、畫面上又看不到，使用者以為刪掉了其實沒有。
-          不進垃圾桶：這是還沒寫進消費紀錄的暫存解析結果，重跑一次就有，救它不划算
+          不進垃圾桶：這是還沒寫進收支紀錄的暫存解析結果，重跑一次就有，救它不划算
           （跟存錢目標、固定收支同一個判斷）。 */}
       <ConfirmModal
         open={deleteBatch}
@@ -173,7 +173,7 @@ export function AiDraftsView({ initialDrafts }: { initialDrafts: AiDraftDTO[] })
             for (const d of chosen) await post({ action: "delete", draftId: d.id });
           });
           setSelected(new Set());
-          showToast(`已刪除 ${chosen.length} 批`);
+          showToast(`刪除成功，共 ${chosen.length} 批`);
         }}
         onClose={() => setDeleteBatch(false)}
       />

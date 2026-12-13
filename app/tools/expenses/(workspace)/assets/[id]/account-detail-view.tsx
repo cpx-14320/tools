@@ -269,7 +269,7 @@ export function AccountDetailView({
         const fresh: { transactions?: TransactionDTO[] } = await expenseFetch("/api/expenses/transactions").then((r) => r.json());
         if (fresh.transactions) setTransactions(fresh.transactions);
       },
-      `已刪除 ${selection.selectedIds.size} 筆`,
+      `刪除成功，共 ${selection.selectedIds.size} 筆`,
     );
     setBulkDeleteConfirm(null);
     selection.exit();
@@ -540,7 +540,7 @@ export function AccountDetailView({
           <div className="flex flex-col gap-4">
             {[...groups.entries()].map(([date, items]) => (
               <div key={date}>
-                {/* 日期標頭比照首頁「最近消費」跟消費紀錄頁：日期帶星期幾、右邊掛當天
+                {/* 日期標頭比照首頁「最近消費」跟收支紀錄頁：日期帶星期幾、右邊掛當天
                       小計。這一頁的明細混了支出、收入跟轉帳，所以小計是「這一天這個帳戶
                       淨進出多少」，正負號跟底下每一列一致（見 dayNet）。 */}
                 <div className="mb-1.5 flex items-baseline justify-between gap-2 px-1">

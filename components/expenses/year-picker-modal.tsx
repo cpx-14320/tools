@@ -103,7 +103,7 @@ export function YearPickerModal({
               </OptionChip>
             ))}
         </div>
-        {compare.length === 0 && <p className={`mt-2 ${text.faint}`}>一年都沒挑的話，表格只會有基準年那一欄</p>}
+        {compare.length === 0 && <p className={`mt-2 ${text.modalDescription}`}>一年都沒挑的話，表格只會有基準年那一欄</p>}
       </div>
     </Modal>
   );

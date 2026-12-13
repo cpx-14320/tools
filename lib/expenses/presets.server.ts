@@ -15,7 +15,7 @@ interface PresetMetaDoc {
   _id: ObjectId;
   userId: ObjectId;
   presetsSeededAt: Date;
-  /** 使用者按過「清除所有消費紀錄」或「清除所有資料」——不管清的是哪個範圍，都代表
+  /** 使用者按過「清除所有收支紀錄」或「清除所有資料」——不管清的是哪個範圍，都代表
    *  這個人已經在認真打理自己的帳本，不該再被提醒「這是示範資料」。 */
   hasClearedData?: boolean;
   demoNoticeDismissed?: boolean;
@@ -308,7 +308,7 @@ const GOAL_SEEDS: { name: string; icon: string; targetAmount: number; currentAmo
  *  獎金、利息，預算也先設好六個最常花的分類。
  *
  *  刻意**不**帶 isPreset：示範資料就是要被清掉的。使用者想認真記帳時，設定頁的
- *  「清除所有消費紀錄」會把這些連同轉帳一起刪乾淨，而分類、帳戶、預算那些設定都留著
+ *  「清除所有收支紀錄」會把這些連同轉帳一起刪乾淨，而分類、帳戶、預算那些設定都留著
  *  （見 app/api/expenses/reset/route.ts 的 RECORD_COLLECTIONS）。
  *
  *  金額刻意抓得零碎（185、1,250 這種），不要用 100、500 這種整數——整數看起來就是

@@ -91,7 +91,7 @@ function AiKeyModalBody({ open, onClose }: { open: boolean; onClose: () => void 
         </div>
       </Field>
 
-      <ul className={`flex list-disc flex-col gap-1.5 pl-4 ${text.faint} leading-relaxed`}>
+      <ul className={`flex list-disc flex-col gap-1.5 pl-4 ${text.modalDescription}`}>
         <li>
           金鑰只儲存在這台裝置的瀏覽器，僅於 AI 解析時隨請求送出，伺服器不儲存；換裝置或清除瀏覽器資料後需重新設定
         </li>
@@ -107,7 +107,7 @@ function AiKeyModalBody({ open, onClose }: { open: boolean; onClose: () => void 
       </ul>
 
       {/* 清楚區分金鑰設定與實際使用模式。 */}
-      <p className={`rounded-2xl bg-[#F9F7FE] px-4 py-3 ${text.muted} leading-relaxed`}>
+      <p className={`rounded-2xl bg-[#F9F7FE] px-4 py-3 ${text.modalDescription}`}>
         AI 解析會將本次文字、可選分類與帳戶的名稱及識別碼傳至 OpenAI；文字解析不呼叫 OpenAI，兩種結果均需確認後才入帳
       </p>
     </Modal>

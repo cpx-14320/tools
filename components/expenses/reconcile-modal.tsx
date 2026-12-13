@@ -66,17 +66,17 @@ export function ReconcileModal({
       {/* 這段說明原本寫在外面那顆按鈕的標籤上（「對帳：輸入實際餘額，差額自動補一筆」）
           ——按鈕該講「按下去會發生什麼」，不是講機制。按鈕收短成「核對餘額」，機制挪到
           這裡，使用者真的打開彈窗要動手時才看到。 */}
-      <p className={`${text.muted} leading-relaxed`}>
+      <p className={`${text.modalDescription}`}>
         輸入實際金額比對。確認後，系統會新增一筆差額調整。
       </p>
 
       <div className="rounded-2xl bg-[#F9F7FE] p-4">
         <div className="flex items-center justify-between text-sm">
-          <span className={text.muted}>系統算出來的餘額</span>
+          <span className={text.modalHint}>系統算出來的餘額</span>
           <span className="tabular-nums font-bold text-[#4A3B7C]">{formatCurrency(currentBalance)}</span>
         </div>
         <div className="mt-2 flex items-center justify-between text-sm">
-          <span className={text.muted}>你輸入的實際餘額</span>
+          <span className={text.modalHint}>你輸入的實際餘額</span>
           <span className="tabular-nums font-bold text-[#4A3B7C]">{formatCurrency(Number.isFinite(actual) ? actual : 0)}</span>
         </div>
         <div className="mt-3 border-t border-[#ECE4FA] pt-3 text-sm">

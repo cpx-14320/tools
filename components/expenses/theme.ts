@@ -83,7 +83,14 @@ export const controlHover = `${controlBackgroundHover} not-disabled:hover:text-[
 export const text = {
   pageTitle: "text-xl font-bold text-[#4A3B7C]",
   sectionHeading: "text-sm font-bold [.ex-modal_&]:font-medium text-[#4A3B7C]",
-  body: "text-sm  text-[#4A3B7C]",
+  body: "text-sm text-[#4A3B7C]",
+  /** 一般彈窗共用；養成專用彈窗維持自己的視覺規範。 */
+  modalTitle: "text-base font-medium text-[#4A3B7C]",
+  modalBody: "text-sm font-normal text-[#4A3B7C]",
+  modalDescription: "text-sm font-normal text-[#4A3B7C] leading-relaxed",
+  modalHint: "text-sm font-normal text-[#9C94C4]",
+  modalLabel: "text-xs font-medium text-[#9C94C4]",
+  modalInput: "text-sm font-normal text-[#4A3B7C]",
   /** 主資料列名稱，例如銀行帳戶、定存、現金錢包。 */
   rowTitle: "text-sm font-medium text-[#4A3B7C]",
   /** 表單欄位小標籤；彈窗內採500，頁面外維持原字重。 */
@@ -109,7 +116,7 @@ export const paperListTitle = `ex-paper-list__title ${text.rowTitle} [.ex-paper-
  *  不然整排都是暗的，看起來像全部不能點。 */
 export const unselectedOption = "opacity-40 hover:opacity-70";
 
-/** 「選中／生效中」反白成實心紫底白字。報表頁的支出／收入／淨額／資產分頁、消費紀錄的
+/** 「選中／生效中」反白成實心紫底白字。報表頁的支出／收入／淨額／資產分頁、收支紀錄的
  *  篩選膠囊都是同一種狀態，共用這一組 class——以前兩邊各寫一次、色碼還差一階
  *  （#9A82C8 vs #6F5ED4），同一個 App 裡出現兩種幾乎一樣的紫。要改選中色改這裡一處。 */
 export const activeSolid = "bg-[#6F5ED4] text-white";

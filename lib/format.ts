@@ -1,5 +1,6 @@
+/** 金額顯示採整數與千分位；不改儲存、匯出或計算時的原始精度。 */
 export function formatCurrency(n: number): string {
-  return `NT$ ${n.toLocaleString("zh-TW")}`;
+  return `NT$ ${n.toLocaleString("zh-TW", { maximumFractionDigits: 0 })}`;
 }
 
 /** 日期顯示成 `2026/10/01`。資料庫裡存的是 `2026-10-01`，橫線是機器格式，畫面上一律

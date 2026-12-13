@@ -249,7 +249,7 @@ export function RecurringRuleModal({
             placeholder="NT$ 0"
           />
           <AmountField placeholder="NT$ 0" label="手續費" value={feeNum} active={amountTarget === "fee"} onFocus={() => setAmountTarget("fee")} />
-          <p className={`-mt-1 ${text.faint}`}>
+          <p className={`-mt-1 ${text.modalDescription}`}>
             每期確認後記為轉帳，不計入收支統計；手續費另從轉出帳戶扣除，並記為「手續費」支出
           </p>
         </>
@@ -287,7 +287,7 @@ export function RecurringRuleModal({
           <input type="number" min={1} value={cycleCount} onChange={(e) => setCycleCount(e.target.value)} className={fieldInputClass} />
         </Field>
       </div>
-      <p className={`-mt-1 ${text.faint}`}>設定每幾天、週或月重複；總期數留空表示持續至手動停止</p>
+      <p className={`-mt-1 ${text.modalDescription}`}>設定每幾天、週或月重複；總期數留空表示持續至手動停止</p>
 
       <Field label="開始日期" required>
         <DateField value={startDate} onChange={setStartDate} />
@@ -320,8 +320,7 @@ export function RecurringRuleModal({
       )}
 
       {/* 不顯示餘額：這裡設定的是一條往後每個月都會跑的規則，當下餘額跟「要從哪個戶頭
-          固定轉出」這個決定沒有關係。選到跟對面同一個帳戶時直接對調，那正好是使用者
-          想做的事（方向填反了）。 */}
+          固定轉出」這個決定沒有關係。選單排除另一端帳戶，避免建立同帳戶轉帳。 */}
       <AccountPickerModal
         open={picking !== null}
         title={picking === "to" ? "選擇轉入帳戶" : "選擇轉出帳戶"}
@@ -329,16 +328,15 @@ export function RecurringRuleModal({
         accountTypes={accountTypes}
         showBalance={false}
         allowUnset={false}
+        excludeAccountId={(picking === "to" ? fromAccountId : toAccountId) || undefined}
         value={(picking === "to" ? toAccountId : fromAccountId) || undefined}
         onClose={() => setPicking(null)}
         onSelect={(id) => {
           const picked = id ?? "";
           if (picking === "to") {
-            if (picked && picked === fromAccountId) setFromAccountId(toAccountId);
-            setToAccountId(picked);
+            if (picked !== fromAccountId) setToAccountId(picked);
           } else {
-            if (picked && picked === toAccountId) setToAccountId(fromAccountId);
-            setFromAccountId(picked);
+            if (picked !== toAccountId) setFromAccountId(picked);
           }
           setPicking(null);
         }}

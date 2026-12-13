@@ -9,7 +9,7 @@ import { listAccountTypes } from "@/lib/expenses/account-types.server";
 import { listTransfers } from "@/lib/expenses/transfers.server";
 import { getExpensesSettings } from "@/lib/expenses/settings.server";
 
-export const metadata: Metadata = { title: "消費紀錄" };
+export const metadata: Metadata = { title: "收支紀錄" };
 export const dynamic = "force-dynamic";
 
 /** TransactionsView 用 useSearchParams 讀 ?kind=收入（首頁「收入來源」的查看全部會帶過來），

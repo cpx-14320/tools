@@ -26,7 +26,7 @@ import { TransferModal, type TransferModalDraft } from "@/components/expenses/tr
 import { accountBalance, accountActiveOn, netWorth, totalByKind, type AccountDTO } from "@/lib/expenses/accounts";
 import { accountTypesByKind, accountTypeColorClass, type AccountKind, type AccountTypeDTO } from "@/lib/expenses/account-types";
 import { categoryFillClass, type CategoryDTO } from "@/lib/expenses/categories";
-import { dateFilterRange, groupByDate, limitDateGroups, shiftMonths } from "@/lib/expenses/date-filter";
+import { dateFilterRange, groupByDate, limitDateGroups, inDateRange } from "@/lib/expenses/date-filter";
 import { type TransactionDTO } from "@/lib/expenses/transactions";
 import { type TransferDTO } from "@/lib/expenses/transfers";
 import { formatCurrency, formatDateWithWeekday } from "@/lib/format";
@@ -165,12 +165,9 @@ export function AssetsView({
 
   const balanceOf = (a: AccountDTO) => accountBalance(a, accountTypes, txUntil, categories, transfersUntil, asOf);
 
-  // 轉帳明細：抓「近一個月」而不是跟著上面的月份選擇器只看那一個月。轉帳本來就記得稀疏
-  // （一個月兩三筆很正常，有時整個月一筆都沒有），只看單月的話這一區常常是空的；而且
-  // 起點是以「選到的月份為止最新的那一筆」往回推一個月，不是從今天往回推——不然月份
-  // 翻到過去時這一區又會整個空掉（跟首頁「最近消費」同一招，那邊是往回推七天）。
-  const sortedTransfers = [...transfersUntil].sort((a, b) => (a.date < b.date ? 1 : -1));
-  const transferCutoff = sortedTransfers.length > 0 ? shiftMonths(sortedTransfers[0].date, -1) : "";
+  // 餘額仍計算至期末；明細則依選定期間的起日、迄日篩選，全部期間不設限。
+  const transferRange = dateFilterRange(filter);
+  const sortedTransfers = transfers.filter((t) => inDateRange(t.date, transferRange)).sort((a, b) => b.date.localeCompare(a.date));
 
   /** 轉出或轉入指到一個已經不存在的帳戶。
    *
@@ -178,12 +175,12 @@ export function AssetsView({
    *  對不到的轉帳。它們不影響任何帳戶的餘額，但帳面上那筆錢就這樣消失了，使用者
    *  需要找得到它們去改掉或刪掉。
    *
-   *  **本來很難找**：這一區只看近一個月，更舊的要從「還活著的那一端」的帳戶明細頁翻；
-   *  兩端都被刪掉的話哪裡都看不到。所以這個篩選不吃日期範圍，是整份轉帳一起找。 */
+   *  為了讓兩端都不存在的轉帳仍可被找到，缺少帳戶模式明確標示「全部期間」；
+   *  此模式不受日期範圍限制，一般轉帳明細仍遵守所選期間。 */
   const orphanTransfers = transfers.filter((t) => !accounts.some((a) => a.id === t.fromAccountId) || !accounts.some((a) => a.id === t.toAccountId));
   const listedTransfers = orphanOnly
     ? [...orphanTransfers].sort((a, b) => (a.date < b.date ? 1 : -1))
-    : sortedTransfers.filter((t) => t.date >= transferCutoff);
+    : sortedTransfers;
   const transferGroups = groupByDate(listedTransfers);
   const transferCount = transferGroups.reduce((sum, [, items]) => sum + items.length, 0);
   // 每一天的小計照「那一天全部的轉帳」算，不是照收合後看得到的那幾筆——不然展開前後
@@ -387,10 +384,6 @@ export function AssetsView({
                 一樣（日期小標＋當天小計、底下一張卡列那天幾筆、超過五筆收起來），兩個
                 地方都是「依日期排的流水明細」，不要有兩套長相。 */}
             <div>
-              {/* 右邊原本掛著一顆 disabled 的「查看更多」占位：這一區只看得到近一個月，
-                  再舊的轉帳目前只能進個別帳戶的明細慢慢翻，去處還沒決定。但灰字看起來
-                  就是一個連結，使用者會一直點、一直沒反應。既然還沒有去處，就先整顆拿掉
-                  ——之後真的做了再加回來。 */}
               <div className="flex items-center justify-between gap-2">
                 <NotebookHeading appearance="bookmark">轉帳明細</NotebookHeading>
                 {/* 只有真的存在對不到帳戶的轉帳時才長出來。點了就不看日期範圍、整份找。 */}
@@ -402,12 +395,12 @@ export function AssetsView({
                       orphanOnly ? "border-[#D1517E] bg-[#FDEEF0] text-[#D1517E]" : "border-[#ECE4FA] bg-white text-[#9C94C4]"
                     }`}
                   >
-                    缺少轉出或轉入帳戶（{orphanTransfers.length} 筆）
+                    缺少帳戶・全部期間（{orphanTransfers.length} 筆）
                   </button>
                 )}
               </div>
               {transferGroups.length === 0 ? (
-                <EmptyListCard appearance="paper">{orphanOnly ? "沒有對不到帳戶的轉帳" : "尚無轉帳紀錄，點右下角的轉帳圖示新增"}</EmptyListCard>
+                <EmptyListCard appearance="paper">{orphanOnly ? "沒有對不到帳戶的轉帳" : (transferRange ? "這段期間尚無轉帳紀錄" : "尚無轉帳紀錄")}</EmptyListCard>
               ) : (
                 <>
                   <div className={`flex flex-col ${spacing.section}`}>
@@ -445,7 +438,7 @@ export function AssetsView({
                       expanded={transfersExpanded}
                       total={transferCount}
                       onToggle={() => setTransfersExpanded((v) => !v)}
-                      label="顯示近一個月"
+                      label="顯示全部"
                     />
                   )}
                 </>

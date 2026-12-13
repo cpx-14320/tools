@@ -16,7 +16,7 @@ export function ConfirmModal({
   open,
   title = "確定要刪除嗎？",
   message,
-  messageClassName = `${text.body} leading-relaxed`,
+  messageClassName = text.modalDescription,
   confirmLabel = "刪除",
   cancelLabel = "取消",
   danger = true,
@@ -94,11 +94,9 @@ export function ConfirmModal({
             </Button>
           )}
           <Button
-            variant="confirm"
+            variant={danger && !onlyAcknowledge ? "danger" : "confirm"}
             disabled={!canConfirm || confirmAction.busy}
             onClick={() => expenseEvent(confirmAction.run)()}
-            className={danger && !onlyAcknowledge ? "!shadow-none" : undefined}
-            style={danger && !onlyAcknowledge ? { background: "#D1517E" } : undefined}
           >
             {onlyAcknowledge ? "知道了" : confirmLabel}
           </Button>
@@ -106,7 +104,7 @@ export function ConfirmModal({
       }
     >
       <p className={messageClassName}>{message}</p>
-      {error && <p role="alert" className="text-xs text-[#D1517E]">{error}</p>}
+      {error && <p role="alert" className="text-sm text-[#D1517E]">{error}</p>}
       {option && (
         <label className={option.appearance === "plain" ? "flex items-start gap-3 text-xs text-[#9C94C4]" : "flex items-start gap-2.5 rounded-2xl bg-[#F9F7FE] px-4 py-3"}>
           <input
@@ -120,7 +118,7 @@ export function ConfirmModal({
       )}
       {requireText && (
         <label className="flex flex-col gap-1.5">
-          <span className={text.label}>
+          <span className={text.modalLabel}>
             確認請輸入「{requireText}」
           </span>
           <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={requireText} className={fieldInputClass} />

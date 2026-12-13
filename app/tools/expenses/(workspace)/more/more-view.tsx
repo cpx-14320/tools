@@ -137,7 +137,7 @@ export function MoreView({
             <IconAvatar className="bg-cat-a-bg text-cat-a-fg" icon={ICON_PATHS.settingExport} />
             <span className="ex-notebook-row__copy">
               <span className={`ex-notebook-row__title ${text.rowTitle}`}>匯出／匯入資料</span>
-              <span className="ex-notebook-row__description mt-1 text-xs font-normal">消費紀錄、分類、預算設定的 CSV</span>
+              <span className="ex-notebook-row__description mt-1 text-xs font-normal">收支紀錄、分類、預算設定的 CSV</span>
             </span>
             <span aria-hidden="true" className="ex-notebook-row__chevron text-2xl font-normal">›</span>
           </Link>
@@ -151,7 +151,7 @@ export function MoreView({
               <IconAvatar className="bg-cat-a-bg text-cat-a-fg" icon={ICON_PATHS.settingTrash} />
               <span className="ex-notebook-row__copy">
                 <span className={`ex-notebook-row__title ${text.rowTitle}`}>最近刪除</span>
-                <span className="ex-notebook-row__description mt-1 text-xs font-normal">還原誤刪的紀錄，或永久清掉</span>
+                <span className="ex-notebook-row__description mt-1 text-xs font-normal">還原誤刪的紀錄，或永久刪除</span>
               </span>
               <span className="ex-notebook-count py-0.75 px-1.75 [.ex-notebook-row__copy_>_&]:mt-1.5 text-xs font-normal">{trashCount}</span>
               <span aria-hidden="true" className="ex-notebook-row__chevron text-2xl font-normal">›</span>

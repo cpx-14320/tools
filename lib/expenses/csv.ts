@@ -1,4 +1,4 @@
-// 消費紀錄 CSV 匯出／匯入的純文字處理邏輯。不碰資料庫，伺服器端（import API route 重新
+// 收支紀錄 CSV 匯出／匯入的純文字處理邏輯。不碰資料庫，伺服器端（import API route 重新
 // 驗證一次）跟 client component（匯入頁預覽、匯出頁下載）都直接 import 同一份。
 
 export interface AccountLookupItem {
@@ -92,7 +92,7 @@ export function parseBreakdownText(text: string | undefined): CSVBreakdownItem[]
   return items;
 }
 
-/** 消費紀錄轉成 CSV 文字（含標題列）；日期統一用純文字格式，避免 Excel 自動轉成日期序號跑版。
+/** 收支紀錄轉成 CSV 文字（含標題列）；日期統一用純文字格式，避免 Excel 自動轉成日期序號跑版。
  *  明細欄沒有明細的紀錄就是空字串，匯入時可以原樣還原回來。
  *
  *  第七欄收支類型用來區分收入、支出同名的分類；舊六欄檔仍可匯入唯一對應的分類。
@@ -323,8 +323,8 @@ export function parseTransactionsCSV(
 // ────────────────────────────────────────────────────────────────────────────
 // 分類的匯出入
 //
-// 消費紀錄的 CSV 只能引用「已經存在」的分類（見 parseTransactionsCSV 找不到分類就報錯），
-// 所以換新環境／還原備份時順序是：先匯入分類，再匯入預算跟消費紀錄。
+// 收支紀錄的 CSV 只能引用「已經存在」的分類（見 parseTransactionsCSV 找不到分類就報錯），
+// 所以換新環境／還原備份時順序是：先匯入分類，再匯入預算跟收支紀錄。
 //
 // 沒有「圖示」欄：分類的 icon 存的是圖檔路徑（見 lib/expenses/presets.ts），而畫面上
 // 是從一組固定的圖裡挑，不是自己打路徑——在試算表裡手打一串 /expenses/xxx.png 只會
@@ -479,7 +479,7 @@ const CSV_TEMPLATES: Record<CSVTemplateKind, string[][]> = {
     ["薪水", "收入", "/expenses/income-category-salary.png", "c", ""],
     ["早餐", "支出", "", "a", "餐飲"],
     // 大分類一旦有子項目就不能直接記帳（見 categories.ts 的 needsSubcategory），
-    // 所以「薪水」底下一定要跟著一個收薪水用的項目，不然消費紀錄範本的那一列會
+    // 所以「薪水」底下一定要跟著一個收薪水用的項目，不然收支紀錄範本的那一列會
     // 找不到分類。
     ["月薪", "收入", "", "c", "薪水"],
   ],

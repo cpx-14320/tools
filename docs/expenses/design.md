@@ -66,7 +66,7 @@
 | `text.statValue` | `text-lg font-bold tabular-nums` | 統計數字 |
 | `text.summaryValue` | `text-base font-bold tabular-nums` | 首頁收入／支出摘要金額，固定 16px |
 
-`label`與`muted`目前同色、同為一般字重，保留兩個語意名稱，方便分別維護欄位標籤與附帶說明。
+`label`與`muted`同色；彈窗欄位標籤為500，附帶說明依內容層級選用下列modal tokens。
 
 金額一律 `tabular-nums`——等寬數字才會對齊成一直線，一排金額位數不同時才不會看起來歪斜。
 
@@ -576,4 +576,21 @@ NotebookSheet改由中立的components/paper-sheet.tsx提供上、中、下、�
 
 ExpensesMobileShell的APP卡片標記data-expenses-app-frame。AppOverlayPortal透過此明確選擇器，將BusyOverlay與CenterToast直接掛到APP卡片；fixed inset-0以外框transform為基準，避開桌面留白與主內容捲動高度。獨立展示沒有APP外框時回退body，SSR不輸出portal。新增／儲存／刪除／還原共用此定位，提示時長、遮罩與還原操作不變。
 
-快速記帳的文字／AI共用輸入框採text-xs。目標及固定收支說明改用簡短系統操作句，文案以文案完整盤點.csv為準。
+快速記帳的文字／AI共用輸入框採text-sm（依2026-12-13一般彈窗輸入規範更新）。目標及固定收支說明改用簡短系統操作句，文案以文案完整盤點.csv為準。
+
+### 一般彈窗統一（2026-12-13）
+
+一般彈窗沿用 theme.ts 的既有 ink／muted／negative 色票；養成 PetModal 不受影響。
+
+| Token | Tailwind | 用途 |
+| --- | --- | --- |
+| text.modalTitle | text-base font-medium text-[#4A3B7C] | 16px／500標題 |
+| text.modalBody | text-sm font-normal text-[#4A3B7C] | 14px一般內文 |
+| text.modalDescription | 上述內文加leading-relaxed | 問號、首次說明及較長的操作說明 |
+| text.modalHint | text-sm font-normal text-[#9C94C4] | 短輔助提示 |
+| text.modalLabel | text-xs font-medium text-[#9C94C4] | 12px表單欄位小標 |
+| text.modalInput | text-sm font-normal text-[#4A3B7C] | 14px輸入框 |
+
+Modal、BusyOverlay及Toast共用AppOverlayPortal；一般短彈窗於APP內框置中，四周p-4、圓角沿用1.75rem，最大寬度沿用430px；fullHeight表單仍使用整個APP可用高度。獨立展示沒有APP外框時回退body。所有內容只有內文區可捲動，標題、鍵盤及footer固定。
+
+Button新增danger語意變體，取既有negative色：14px／500、px-4 py-2、無陰影及按壓縮放；ConfirmModal與ModalFooter內建刪除確認都使用此變體。一般confirm仍使用既有#8A7CEE。不以跨頁CSS覆蓋不同元件。

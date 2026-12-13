@@ -32,7 +32,7 @@ import type { AccountDTO } from "@/lib/expenses/accounts";
 import { formatCurrency } from "@/lib/format";
 
 /** 匯出跟匯入本來是兩頁，但它們講的是同一件事（同一組資料、同一種 CSV 格式、同一排
- *  「消費紀錄／消費分類／預算設定」頁籤），而且使用者通常是「在這台匯出、到那台匯入」
+ *  「收支紀錄／消費分類／預算設定」頁籤），而且使用者通常是「在這台匯出、到那台匯入」
  *  一前一後用。合成一頁、上面一個「匯出／匯入」切換，設定頁也少一列。
  *
  *  資料只在這一層抓一次，兩邊共用——匯入完成後更新的分類清單，切回匯出分頁馬上就是
@@ -47,13 +47,13 @@ const MODES: { value: Mode; label: string }[] = [
 ];
 
 const KINDS: { value: DataKind; label: string }[] = [
-  { value: "transactions", label: "消費紀錄" },
+  { value: "transactions", label: "收支紀錄" },
   { value: "categories", label: "收支分類" },
   { value: "budgets", label: "預算設定" },
 ];
 
 const UNIT_LABEL: Record<DataKind, string> = {
-  transactions: "筆消費紀錄",
+  transactions: "筆收支紀錄",
   categories: "個分類",
   budgets: "筆預算設定",
 };
@@ -84,7 +84,7 @@ const FORMAT_HINT: Record<DataKind, string[]> = {
 };
 
 const DONE_LINK: Record<DataKind, { href: string; label: string }> = {
-  transactions: { href: "/tools/expenses/transactions", label: "查看消費紀錄" },
+  transactions: { href: "/tools/expenses/transactions", label: "查看收支紀錄" },
   categories: { href: "/tools/expenses/categories", label: "查看收支分類" },
   budgets: { href: "/tools/expenses/budgets", label: "查看預算設定" },
 };
@@ -132,30 +132,30 @@ export function DataView({
         title="匯出／匯入資料"
         help={
           <div className="flex flex-col gap-4">
-            <p className={`${text.muted} leading-relaxed`}>可匯出消費紀錄、收支分類與預算設定，各為一份 CSV；可用試算表開啟或分別匯入，不包含完整帳本資料</p>
+            <p className={`${text.modalDescription}`}>可匯出收支紀錄、收支分類與預算設定，各為一份 CSV；可用試算表開啟或分別匯入，不包含完整帳本資料</p>
             <section className="flex flex-col gap-1">
               <h3 className={text.sectionHeading}>換裝置時的匯入順序</h3>
-              <ol className={`list-decimal pl-4.5 ${text.muted} leading-relaxed`}>
+              <ol className={`list-decimal pl-4.5 ${text.modalDescription}`}>
                 <li>先建立原有帳戶類型與帳戶，匯入時依帳戶名稱對應</li>
                 <li>匯入收支分類</li>
-                <li>再匯入預算設定與消費紀錄，兩者皆需對應既有分類</li>
+                <li>再匯入預算設定與收支紀錄，兩者皆需對應既有分類</li>
               </ol>
             </section>
             <section className="flex flex-col gap-1">
               <h3 className={text.sectionHeading}>匯入方式</h3>
-              <p className={`${text.muted} leading-relaxed`}>選擇資料類型與 CSV 檔案，先預覽並修正錯誤；按「確認匯入」後才會寫入資料</p>
+              <p className={`${text.modalDescription}`}>選擇資料類型與 CSV 檔案，先預覽並修正錯誤；按「確認匯入」後才會寫入資料</p>
             </section>
             <section className="flex flex-col gap-1">
               <h3 className={text.sectionHeading}>重複資料的處理方式</h3>
-              <div className={`${text.muted} leading-relaxed`}>
-                <p>消費紀錄：日期、分類、金額、備註、明細與帳戶皆相同時略過</p>
+              <div className={`${text.modalDescription}`}>
+                <p>收支紀錄：日期、分類、金額、備註、明細與帳戶皆相同時略過</p>
                 <p>收支分類：同名分類會略過</p>
                 <p>預算設定：分類與生效月份相同時更新原設定</p>
               </div>
             </section>
             <section className="flex flex-col gap-1">
               <h3 className={text.sectionHeading}>分類圖示</h3>
-              <p className={`${text.muted} leading-relaxed`}>CSV 不含圖示，匯入分類後使用預設圖示；可至「設定 › 收支分類」調整</p>
+              <p className={`${text.modalDescription}`}>CSV 不含圖示，匯入分類後使用預設圖示；可至「設定 › 收支分類」調整</p>
             </section>
           </div>
         }
@@ -225,7 +225,7 @@ function ExportPanel({
     const files: [string, string][] = [
       [`${backupStamp}_收支分類.csv`, categoriesToCSV(categories)],
       [`${backupStamp}_預算設定.csv`, budgetRulesToCSV(budgetRules, nameById)],
-      [`${backupStamp}_消費紀錄.csv`, transactionsToCSV(allTx, categories, accounts)],
+      [`${backupStamp}_收支紀錄.csv`, transactionsToCSV(allTx, categories, accounts)],
     ];
     files.forEach(([name, csv], i) => {
       window.setTimeout(() => downloadCSV(name, csv), i * 400);
@@ -234,7 +234,7 @@ function ExportPanel({
 
   function handleExport() {
     if (kind === "transactions") {
-      downloadCSV(`消費紀錄_${rangeStart}_至_${rangeEnd}.csv`, transactionsToCSV(rows, categories, accounts));
+      downloadCSV(`收支紀錄_${rangeStart}_至_${rangeEnd}.csv`, transactionsToCSV(rows, categories, accounts));
     } else if (kind === "categories") {
       downloadCSV("收支分類.csv", categoriesToCSV(categories));
     } else {

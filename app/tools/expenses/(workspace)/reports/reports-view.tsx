@@ -676,7 +676,7 @@ export function ReportsView({
                 這段期間多少、再看組成、再看走勢，最後才是跨年逐月比對。 */}
             <YearCompareTable
               appearance="paper"
-              title="各年月底淨資產"
+              title="每月淨資產增減"
               columns={yearColumns}
               deltaMode={yearDeltaMode}
               onPickYears={() => setYearPickerOpen(true)}

@@ -21,7 +21,7 @@ const OPTIONS: { value: CompareMode; label: string; hint: string }[] = [
 const YEAR_SPAN = 6;
 
 /** 收入／支出／結餘旁邊那個漲跌幅要「跟誰比」。點一下開彈窗選，選完記在共用的
- *  DateFilterProvider 裡，總覽、消費紀錄、帳戶明細三頁一致。只在這次造訪期間共用，
+ *  DateFilterProvider 裡，總覽、收支紀錄、帳戶明細三頁一致。只在這次造訪期間共用，
  *  重新整理就回到「不比較」——理由見 date-filter-context.tsx。
  *
  *  跟日期篩選器分開是刻意的：切到別的月份時比較基準不該被重設，不然每看一個月都要
@@ -48,7 +48,7 @@ export function ComparePicker({ className = "" }: { className?: string }) {
       </PillButton>
 
       <Modal open={open} onClose={() => setOpen(false)} title="比較基準">
-        <p className={`${text.muted} leading-relaxed`}>收入／支出／結餘旁邊的漲跌百分比，是拿現在看的這段期間跟下面選的這一段相比。</p>
+        <p className={`${text.modalDescription}`}>收入／支出／結餘旁邊的漲跌百分比，是拿現在看的這段期間跟下面選的這一段相比。</p>
 
         {/* 每一列的高度跟內距都一樣（45px、上下各 12px，量過）；頭尾兩列的底色會被外框的
             16px 圓角修掉一角，那是圓角卡片本來就該有的樣子，不是間距不一致。 */}
@@ -70,7 +70,7 @@ export function ComparePicker({ className = "" }: { className?: string }) {
                   <span className={`text-sm font-medium ${active ? modalAccent.text : "text-[#4A3B7C]"}`}>{opt.label}</span>
                   {active && <span className={`text-xs font-medium ${modalAccent.text}`}>使用中</span>}
                 </div>
-                <p className={`mt-0.5 ${text.faint}`}>{opt.hint}</p>
+                <p className={`mt-0.5 ${text.modalDescription}`}>{opt.hint}</p>
               </button>
             );
           })}
@@ -97,7 +97,7 @@ export function ComparePicker({ className = "" }: { className?: string }) {
               ))}
             </div>
             {/* 基準年跟現在看的年份一樣時沒東西可比，講清楚比讓百分比默默消失好。 */}
-            {compare.year === filter.year && <p className={`mt-2 ${text.faint}`}>基準年就是現在看的年份，這樣沒有東西可以比，換一年看看。</p>}
+            {compare.year === filter.year && <p className={`mt-2 ${text.modalDescription}`}>基準年就是現在看的年份，這樣沒有東西可以比，換一年看看。</p>}
           </div>
         )}
 
@@ -116,7 +116,7 @@ export function ComparePicker({ className = "" }: { className?: string }) {
                 setOpen(false);
               }}
             />
-            <p className={`mt-2 ${text.faint}`}>
+            <p className={`mt-2 ${text.modalDescription}`}>
               {filter.mode === "year"
                 ? customYearMonth.slice(0, 4) === String(filter.year)
                   ? "現在看的是整年，挑同一年等於跟自己比，換一年看看。"

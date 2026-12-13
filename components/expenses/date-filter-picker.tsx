@@ -146,7 +146,7 @@ function PeriodNav({
  *  而且單位這種「設定好就很少再動」的東西佔掉的面積比每天都在按的 ‹ › 還大。改成單位
  *  收進彈窗、列上只留現在看的這一段＋一顆日曆，省下一整列給下面的清單。
  *
- *  `actions` 是同一列最右邊可以外掛的按鈕（消費紀錄頁的篩選圖示）——那是「這份清單要
+ *  `actions` 是同一列最右邊可以外掛的按鈕（收支紀錄頁的篩選圖示）——那是「這份清單要
  *  看什麼」的開關，跟期間是一組的，擺同一列才不用再多一排。 */
 export function DateFilterPicker({ className = "", actions, records }: { className?: string; actions?: ReactNode; records?: readonly { date: string }[] }) {
   const { filter, setFilter, earliestRecordDate: contextEarliest } = useDateFilter();
@@ -223,7 +223,7 @@ export function DateFilterPicker({ className = "", actions, records }: { classNa
   return (
     <>
       {/* 左右兩個區塊：左邊是期間膠囊，右邊是一排圖示。右邊那塊自己是一個 flex 容器，
-          所以不管外掛幾顆圖示（日曆一顆、消費紀錄頁再加篩選一顆、以後再加都一樣）全部
+          所以不管外掛幾顆圖示（日曆一顆、收支紀錄頁再加篩選一顆、以後再加都一樣）全部
           擠在右端對齊，不會像以前那樣一顆一顆從左邊往右長、膠囊旁邊黏著一串按鈕。 */}
       <div className={(`flex items-center justify-between gap-2 ${className}`).trim()}>
         <PeriodNav label={periodLabel(filter)} {...nav} />

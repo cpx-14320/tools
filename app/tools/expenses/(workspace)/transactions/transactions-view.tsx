@@ -49,6 +49,7 @@ import {
 import { type AccountDTO } from "@/lib/expenses/accounts";
 import { type AccountTypeDTO } from "@/lib/expenses/account-types";
 import { type TransferDTO } from "@/lib/expenses/transfers";
+import { amountRangeError } from "@/lib/expenses/amount-filter";
 import { formatCurrency, formatDateWithWeekday } from "@/lib/format";
 
 function matchesQuery(t: TransactionDTO, categories: CategoryDTO[], query: string): boolean {
@@ -58,7 +59,7 @@ function matchesQuery(t: TransactionDTO, categories: CategoryDTO[], query: strin
   return haystack.includes(q);
 }
 
-/** 消費紀錄頁。資料都是 page.tsx 在伺服器上讀好傳進來的，所以沒有「載入中」這個狀態，
+/** 收支紀錄頁。資料都是 page.tsx 在伺服器上讀好傳進來的，所以沒有「載入中」這個狀態，
  *  也不需要骨架。 */
 export function TransactionsView({
   initialCategories,
@@ -122,6 +123,18 @@ export function TransactionsView({
   const [unassignedOnly, setUnassignedOnly] = useState(false);
   const [minAmount, setMinAmount] = useState("");
   const [maxAmount, setMaxAmount] = useState("");
+  const [validAmounts, setValidAmounts] = useState({ min: "", max: "" });
+  const amountError = amountRangeError(minAmount, maxAmount);
+  function changeAmountRange(min: string, max: string) {
+    setMinAmount(min);
+    setMaxAmount(max);
+    if (!amountRangeError(min, max)) setValidAmounts({ min, max });
+  }
+  function closeFilters() {
+    // 遮罩／關閉仍可離開，但捨棄無效草稿，不把它變成實際條件。
+    if (amountError) { setMinAmount(validAmounts.min); setMaxAmount(validAmounts.max); }
+    setFilterOpen(false);
+  }
   // 哪幾筆的明細是展開的——預設全部收起來，只有有明細的那幾筆才看得到展開箭頭。
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   // 這頁現在只處理既有紀錄的編輯（新增交易改到首頁的浮動按鈕），所以只需要存「正在編輯
@@ -152,10 +165,10 @@ export function TransactionsView({
     categoryFilters.length === 0 || categoryFilters.includes(topLevelCategoryId(categories, t.categoryId));
 
   // 空字串＝那一邊不設限；填了不是數字的東西也當成沒設限，不要讓清單忽然全空。
-  const minNum = Number(minAmount);
-  const maxNum = Number(maxAmount);
-  const hasMin = minAmount.trim() !== "" && Number.isFinite(minNum);
-  const hasMax = maxAmount.trim() !== "" && Number.isFinite(maxNum);
+  const minNum = Number(validAmounts.min);
+  const maxNum = Number(validAmounts.max);
+  const hasMin = validAmounts.min.trim() !== "" && Number.isFinite(minNum);
+  const hasMax = validAmounts.max.trim() !== "" && Number.isFinite(maxNum);
   const inAmountFilter = (t: TransactionDTO) => (!hasMin || t.amount >= minNum) && (!hasMax || t.amount <= maxNum);
   // 「只看未指定帳戶的」——刪掉帳戶之後那些紀錄會變成不指定帳戶（見刪除帳戶的確認文案），
   // 散在清單裡沒有任何辦法一次撈出來重新歸帳。帳戶被刪掉但 accountId 還留著的孤兒紀錄
@@ -182,6 +195,7 @@ export function TransactionsView({
     setUnassignedOnly(false);
     setMinAmount("");
     setMaxAmount("");
+    setValidAmounts({ min: "", max: "" });
   }
 
   /** 「除了日期以外的所有條件」：關鍵字加彈窗裡那幾個。跟日期分開寫是因為要拿同
@@ -303,7 +317,7 @@ export function TransactionsView({
         const fresh: { transactions?: TransactionDTO[] } = await expenseFetch("/api/expenses/transactions").then((r) => r.json());
         if (fresh.transactions) setTransactions(fresh.transactions);
       },
-      `已刪除 ${selection.selectedIds.size} 筆`,
+      `刪除成功，共 ${selection.selectedIds.size} 筆`,
     );
     setDeleteConfirm(null);
     selection.exit();
@@ -384,9 +398,9 @@ export function TransactionsView({
           「＋新增」同一個位置、同一種形狀），不另外佔一整列。 */}
       <Modal
         open={filterOpen}
-        onClose={() => setFilterOpen(false)}
+        onClose={closeFilters}
         title="篩選"
-        footer={<FilterModalFooter onClose={() => setFilterOpen(false)} hasFilters={filterCount > 0} onClear={clearFilters} />}
+        footer={<FilterModalFooter onClose={closeFilters} completeDisabled={!!amountError} hasFilters={filterCount > 0 || minAmount !== "" || maxAmount !== ""} onClear={clearFilters} />}
       >
         <div>
           <p className={`mb-2 ${text.label}`}>分類（可複選）</p>
@@ -437,7 +451,9 @@ export function TransactionsView({
               inputMode="numeric"
               min={0}
               value={minAmount}
-              onChange={(e) => setMinAmount(e.target.value)}
+              onChange={(e) => changeAmountRange(e.target.value, maxAmount)}
+              aria-invalid={!!amountError}
+              aria-describedby={amountError ? "amount-range-error" : undefined}
               placeholder="最小值"
               className={`${fieldInputClass} min-w-0 flex-1`}
             />
@@ -447,11 +463,14 @@ export function TransactionsView({
               inputMode="numeric"
               min={0}
               value={maxAmount}
-              onChange={(e) => setMaxAmount(e.target.value)}
+              onChange={(e) => changeAmountRange(minAmount, e.target.value)}
+              aria-invalid={!!amountError}
+              aria-describedby={amountError ? "amount-range-error" : undefined}
               placeholder="最大值"
               className={`${fieldInputClass} min-w-0 flex-1`}
             />
           </div>
+          {amountError && <p id="amount-range-error" role="alert" className="mt-2 text-sm text-[#D1517E]">{amountError}</p>}
         </div>
       </Modal>
 

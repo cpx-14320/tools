@@ -180,7 +180,7 @@ export function AccountModal({
           類型
           <RequiredMark />
         </span>
-        {/* 跟新增消費紀錄的分類格子完全一樣：同一個 OptionGrid、同樣的捲動高度上限，
+        {/* 跟新增收支紀錄的分類格子完全一樣：同一個 OptionGrid、同樣的捲動高度上限，
             而且同樣只有「＋新增」沒有刪除——類型要刪一律去「設定 › 帳戶類型」，跟分類
             只能在「設定 › 收支分類」刪是同一個規則。 */}
         <div className="max-h-[260px] overflow-y-auto">
@@ -205,13 +205,13 @@ export function AccountModal({
           className={fieldInputClass}
         />
       </Field>
-      {isDuplicateName && <p className="text-xs text-[#D1517E]">已經有同樣名稱的帳戶了，換一個名稱吧</p>}
+      {isDuplicateName && <p className="text-sm text-[#D1517E]">已經有同樣名稱的帳戶了，換一個名稱吧</p>}
 
       <div className="flex flex-col gap-1.5">
         <Field label="開始計算日期">
           <DateField clearable value={openingBalanceDate} onChange={setOpeningBalanceDate} placeholder="選擇日期" />
         </Field>
-        <p className={`${text.muted} leading-relaxed`}>
+        <p className={`${text.modalDescription}`}>
           {openingBalanceDate ? "期初餘額自此日起計算，並加計當日及之後的帳戶收支與轉帳；較早紀錄仍會保留" : "未設定日期時沿用原本的期初餘額算法；設定後會重新計算歷史餘額"}
         </p>
       </div>

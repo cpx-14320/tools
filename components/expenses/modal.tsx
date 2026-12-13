@@ -2,8 +2,8 @@
 
 import { expenseEvent } from "@/lib/expenses/request";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { createPortal } from "react-dom";
+import { useId, useRef, useState, type ReactNode } from "react";
+import { AppOverlayPortal } from "./app-overlay-portal";
 import { Button } from "./button";
 import { panel, text } from "./theme";
 import { useToast } from "./toast";
@@ -16,7 +16,7 @@ import { useBusy } from "./busy";
 // 一邊是假成輸入框的 SelectField（它的提示文字是自己畫的 #9C94C4，見 select-field.tsx），
 // 兩種灰擺在一起會看得出不是同一種欄位。
 export const fieldInputClass =
-  `${panel} w-full px-4 py-2.5 text-sm text-[#4A3B7C] outline-none placeholder:text-[#9C94C4] focus:border-[#9A82C8]`;
+  `${panel} w-full px-4 py-2.5 ${text.modalInput} outline-none placeholder:text-[#9C94C4] focus:border-[#9A82C8]`;
 
 /** 表單欄位的標籤＋內容。
  *
@@ -43,7 +43,7 @@ export function RequiredMark() {
 export function Field({ label, children, required = false }: { label: string; children: ReactNode; required?: boolean }) {
   return (
     <label className="flex flex-col gap-1.5">
-      <span className={text.label}>
+      <span className={text.modalLabel}>
         {label}
         {required && <RequiredMark />}
       </span>
@@ -52,12 +52,7 @@ export function Field({ label, children, required = false }: { label: string; ch
   );
 }
 
-/** 記帳本共用彈窗外殼，比照搭乘車的 BottomSheetModal（components/transit/bottom-sheet-modal.tsx）：
- *  用 createPortal 掛到 document.body，不是直接畫在呼叫端的 DOM 位置——ExpensesMobileShell
- *  的卡片容器本身有 transform（見 expenses-mobile-nav.tsx 的說明），fixed 子孫的疊圖順序在
- *  部分行動裝置瀏覽器上不可靠，掛到 document.body 之後完全脫離那個脈絡，不會再被牽連。
- *  手機寬度從底部彈出（rounded-t-[1.75rem]），桌面寬度跟卡片容器一起置中，寬度對齊
- *  ExpensesMobileShell 的 max-w-[430px]。 */
+/** 一般彈窗以既有 AppOverlayPortal 對齊 APP 內框；短內容置中、長表單滿高，內容獨立捲動。 */
 export function Modal({
   open,
   onClose,
@@ -79,31 +74,24 @@ export function Modal({
   fullHeight?: boolean;
   stickyBottom?: ReactNode;
 }) {
-  // createPortal 需要 document 存在，伺服器端渲染時還沒有，掛載後才真的 portal 出去，
-  // 避免 SSR／CSR 的輸出不一致——跟 BottomSheetModal 同一招。
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => {
-    /* eslint-disable-next-line react-hooks/set-state-in-effect */
-    setMounted(true);
-  }, []);
+  const titleId = useId();
+  if (!open) return null;
 
-  if (!open || !mounted) return null;
-
-  return createPortal(
-    <div className="ex-modal fixed inset-0 z-50" onClick={onClose}>
-      <div className="absolute inset-0 bg-black/30" />
-      <div className="relative flex h-full w-full justify-center px-0 py-0 sm:px-4 sm:py-6">
-        {/* max-h-dvh：sm 以上固定 850px 高是為了模擬手機卡片，但瀏覽器視窗比 850 矮時
-            （筆電常見）彈窗會長到畫面外、「儲存」按不到，而且外層沒有捲軸可以捲下去。 */}
-        <div className="flex h-dvh max-h-dvh w-full max-w-[430px] items-end sm:h-[850px]">
+  return (
+    <AppOverlayPortal>
+      <div className="ex-modal fixed inset-0 z-50" onClick={onClose}>
+        <div className="absolute inset-0 bg-black/30" />
+        {/* 與 Busy／Toast 共用 APP 定位範圍；短彈窗置中，長表單維持滿高。 */}
+        <div className={`relative flex h-full w-full items-center justify-center ${fullHeight ? "" : "p-4"}`}>
           <div
-            // 滿版的彈窗不要上圓角：圓角切掉的那兩個角會透出底下那層的顏色，看起來像
-            // 沒蓋滿。只有半高的彈窗需要圓角，那是它「從下面滑上來」的視覺。
-            className={`flex w-full flex-col overflow-hidden bg-white ${fullHeight ? "h-full max-h-full" : "max-h-[80%] rounded-t-[1.75rem]"}`}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
+            className={`flex min-h-0 w-full max-w-[430px] flex-col overflow-hidden bg-white ${text.modalBody} ${fullHeight ? "h-full max-h-full" : "max-h-[80%] rounded-[1.75rem]"}`}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex shrink-0 items-center justify-between border-b border-[#ECE4FA] px-5 py-4">
-              <p className="font-medium text-[#4A3B7C]">{title}</p>
+              <h2 id={titleId} className={text.modalTitle}>{title}</h2>
               <button
                 type="button"
                 onClick={onClose}
@@ -135,8 +123,7 @@ export function Modal({
           </div>
         </div>
       </div>
-    </div>,
-    document.body,
+      </AppOverlayPortal>
   );
 }
 
@@ -238,7 +225,7 @@ export function ModalFooter({
           {secondary.label}
         </Button>
       ) : confirmDisabled && disabledHint ? (
-        <p className={`min-w-0 flex-1 pr-2 ${text.muted}`}>{disabledHint}</p>
+        <p className={`min-w-0 flex-1 pr-2 ${text.modalHint}`}>{disabledHint}</p>
       ) : (
         <span />
       )}
@@ -264,8 +251,7 @@ export function ModalFooter({
                 取消
               </Button>
               <Button
-                className="!shadow-none"
-                style={{ background: "#D1517E" }}
+                variant="danger"
                 disabled={deleteAction.busy}
                 onClick={() => expenseEvent(deleteAction.run)()}
               >
@@ -283,15 +269,16 @@ export function ModalFooter({
 
 
 /** 篩選即時生效：完成只關閉彈窗，不提供暗示還原條件的取消按鈕。 */
-export function FilterModalFooter({ onClose, onClear, hasFilters }: {
+export function FilterModalFooter({ onClose, onClear, hasFilters, completeDisabled = false }: {
   onClose: () => void;
   onClear: () => void;
   hasFilters: boolean;
+  completeDisabled?: boolean;
 }) {
   return (
     <div className="flex w-full items-center justify-between gap-2">
       <Button variant="ghost" padding="none" onClick={onClear} disabled={!hasFilters}>清除條件</Button>
-      <Button variant="confirm" onClick={onClose}>完成</Button>
+      <Button variant="confirm" disabled={completeDisabled} onClick={onClose}>完成</Button>
     </div>
   );
 }

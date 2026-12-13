@@ -140,7 +140,7 @@ export async function deleteClosedAiDrafts(userId: ObjectId): Promise<number> {
 
 /** 清掉「還掛著 pending、但裡面每一筆都已經處理過」的空批次。
  *
- *  **為什麼會有這種資料**：使用者把一批裡的每一筆都按了略過。那一批既沒有寫進消費紀錄、
+ *  **為什麼會有這種資料**：使用者把一批裡的每一筆都按了略過。那一批既沒有寫進收支紀錄、
  *  也沒有任何待處理的項目，待確認清單的篩選條件（status pending ＋ 還有 pending 的項目）
  *  會把它濾掉——畫面上永遠看不到，但文件一直留在資料庫裡。
  *

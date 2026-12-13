@@ -47,7 +47,7 @@ function dedupeKey(t: Pick<ImportRow, "date" | "categoryId" | "amount" | "note" 
 
 /** 匯入頁已經用 parseTransactionsCSV 在前端驗證、解析過一次，這裡用使用者自己目前的分類清單
  *  重新核對一次分類 id 真的存在（分類可能在預覽之後、確認匯入之前被刪掉），再批次寫入。
- *  寫入前會跟使用者現有的消費紀錄比對一次，日期/分類/金額/備註完全相同的列視為重複、
+ *  寫入前會跟使用者現有的收支紀錄比對一次，日期/分類/金額/備註完全相同的列視為重複、
  *  略過不新增（同一份 CSV 裡列與列之間重複也會抓出來，只留第一筆）。 */
 async function handlePost(request: Request) {
   const user = await requireTool("expenses");

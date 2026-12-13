@@ -327,7 +327,7 @@ const REDEEM_CODES = new Set(["cpx1104"]);
 export async function redeemCode(userId: ObjectId, code: string): Promise<PetStateDTO | { error: string }> {
   const normalized = code.trim().toLowerCase();
   if (!normalized) return { error: "請輸入活動序號" };
-  if (!REDEEM_CODES.has(normalized)) return { error: "序號不正確" };
+  if (!REDEEM_CODES.has(normalized)) return { error: "序號不正確，請確認後再試一次" };
 
   const pet = await ensurePet(userId);
   const col = await collection();

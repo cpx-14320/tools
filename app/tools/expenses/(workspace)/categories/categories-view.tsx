@@ -134,7 +134,7 @@ export function CategoriesView({
           const fresh: { categories?: CategoryDTO[] } = await expenseFetch("/api/expenses/categories").then((r) => r.json());
           if (fresh.categories) setCategories(fresh.categories);
         },
-        deleted === 1 ? TOAST.deleted : `已刪除 ${deleted} 筆`,
+        deleted === 1 ? TOAST.deleted : `刪除成功，共 ${deleted} 筆`,
       );
     }
     return { blocked, totalInUse };

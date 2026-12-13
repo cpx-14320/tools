@@ -338,7 +338,7 @@ export function CardSkeleton({ children, className = "" }: { children: ReactNode
   );
 }
 
-/** 「支出 NT$ 7,700」那種大數字摘要卡（報表頁最上面、消費紀錄頁的期間合計）。
+/** 「支出 NT$ 7,700」那種大數字摘要卡（報表頁最上面、收支紀錄頁的期間合計）。
  *
  *  排法照著真的那張卡：小標一行，底下 `mt-1 flex flex-col gap-1.5` 裝著金額跟漲跌幅，
  *  兩者是**上下**兩行。以前骨架是 `justify-between` 把漲跌幅排在金額右邊，所以載入時
@@ -485,9 +485,9 @@ export function TrendCardSkeleton() {
   );
 }
 
-/** 依日期分組、但沒有區塊小標的清單骨架（消費紀錄頁的列表）。
+/** 依日期分組、但沒有區塊小標的清單骨架（收支紀錄頁的列表）。
  *
- *  shape 是空的（上次這個分頁／這段期間就是沒有紀錄）時畫的是消費紀錄頁那張「這段期間
+ *  shape 是空的（上次這個分頁／這段期間就是沒有紀錄）時畫的是收支紀錄頁那張「這段期間
  *  還沒有支出紀錄。」的空卡——它是 py-10 的大留白卡，跟首頁那種 EmptyListCard 的矮卡
  *  不一樣，用錯一張資料回來時高度就會跳。 */
 export function DateGroupsSkeleton({ shape }: { shape: number[] }) {

@@ -98,7 +98,7 @@ export function accountBalance(
     .reduce((sum, tr) => sum + signedTransferDelta(tr, account.id, kind), txTotal);
 }
 
-/** 每一筆掛帳戶的交易／轉帳，「發生後」那個帳戶變成多少——消費紀錄列表想在金額下方
+/** 每一筆掛帳戶的交易／轉帳，「發生後」那個帳戶變成多少——收支紀錄列表想在金額下方
  *  多顯示一行「這筆記完，帳戶變成多少」，跟銀行月結單的「交易後餘額」同一個概念。
  *
  *  排序用「日期，同一天再比 id」：這裡沒有記到秒的時間戳記，但 Mongo 的 ObjectId 本身

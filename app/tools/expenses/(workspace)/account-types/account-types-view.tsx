@@ -94,7 +94,7 @@ export function AccountTypesView({
           const fresh: { accountTypes?: AccountTypeDTO[] } = await expenseFetch("/api/expenses/account-types").then((r) => r.json());
           if (fresh.accountTypes) setAccountTypes(fresh.accountTypes);
         },
-        deleted === 1 ? TOAST.deleted : `已刪除 ${deleted} 筆`,
+        deleted === 1 ? TOAST.deleted : `刪除成功，共 ${deleted} 筆`,
       );
     }
     return { blockedCount, totalInUse };
