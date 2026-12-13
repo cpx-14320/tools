@@ -3,6 +3,7 @@ import { getDb } from "../mongodb";
 import { categoryNameTaken, type CategoryColor, type CategoryDTO, type CategoryKind } from "./categories";
 import { deleteBudgetRulesForCategories } from "./budgets.server";
 import { FEE_CATEGORY_NAME, ICON_FEE, ICON_UNCATEGORIZED } from "./presets";
+import { feeBankAccountId } from "./fee-defaults.server";
 import { putInTrash } from "./trash.server";
 
 interface CategoryDoc {
@@ -254,10 +255,11 @@ export async function ensureFeeCategory(userId: ObjectId): Promise<ObjectId> {
   // 先用旗標找。改名之後還是找得到同一個，不會再建一個新的。
   const flagged = await col.findOne({ userId, isFee: true });
   if (flagged) return flagged._id;
+  const bankAccountId = await feeBankAccountId(userId);
   // 旗標是後來才加的，舊資料只有名字——找到就補上旗標，之後就走上面那條路。
   const legacy = await col.findOne({ userId, kind: "支出", parentId: null, name: FEE_CATEGORY_NAME });
   if (legacy) {
-    await col.updateOne({ _id: legacy._id }, { $set: { isFee: true } });
+    await col.updateOne({ _id: legacy._id }, { $set: { isFee: true, isPreset: true, ...(bankAccountId ? { defaultAccountId: bankAccountId } : {}) } });
     return legacy._id;
   }
   const order = await nextOrder(col, { userId, parentId: null, kind: "支出" });
@@ -272,6 +274,8 @@ export async function ensureFeeCategory(userId: ObjectId): Promise<ObjectId> {
     order,
     createdAt: new Date(),
     isFee: true,
+    isPreset: true,
+    ...(bankAccountId ? { defaultAccountId: bankAccountId } : {}),
   };
   await col.insertOne(doc);
   return doc._id;

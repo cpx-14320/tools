@@ -1,3 +1,4 @@
+import { feeBankAccountId } from "@/lib/expenses/fee-defaults.server";
 import { withExpenseMutation } from "@/lib/expenses/mutation.server";
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
@@ -91,6 +92,11 @@ async function handlePost(request: Request) {
     await db.collection("expenses.categories").updateMany(
       { userId, isPreset: true },
       { $unset: { defaultAccountId: "", budgetAmount: "" } },
+    );
+    // 清除自訂連結後，系統手續費仍沿用目前的預設銀行帳戶。
+    const bankAccountId = await feeBankAccountId(userId);
+    if (bankAccountId) await db.collection("expenses.categories").updateMany(
+      { userId, isFee: true }, { $set: { defaultAccountId: bankAccountId } },
     );
   }
 

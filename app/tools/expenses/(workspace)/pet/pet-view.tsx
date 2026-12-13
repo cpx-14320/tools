@@ -15,6 +15,7 @@ import { ICON_PATHS } from "@/components/expenses/icon-paths";
 import { useToast } from "@/components/expenses/toast";
 import {
   PET_ITEMS,
+  petFoodScrollTarget,
   effectiveOutfitId,
   levelFromXp,
   petBackground,
@@ -129,7 +130,7 @@ function useDragScroll() {
       const step = nextColumn.offsetLeft - items[0].offsetLeft;
       if (step <= 0) return;
       const maxScroll = el.scrollWidth - el.clientWidth;
-      const nearest = Math.min(Math.max(Math.round(el.scrollLeft / step) * step, 0), maxScroll);
+      const nearest = petFoodScrollTarget(el.scrollLeft, step, maxScroll);
       if (Math.abs(nearest - el.scrollLeft) > 1) el.scrollTo({ left: nearest, behavior: "smooth" });
     };
 
@@ -421,7 +422,7 @@ export function PetView({ initialPet }: { initialPet: PetState | null }) {
             // 跟拖著一路滑過去完全是兩種手感，正好是這次要修的問題，不是在修別的。
             // 吸附改成完全交給 JS 自己算（見 useDragScroll 的 settle()）：拖曳、滾輪、
             // 原生觸控捲動全部共用同一個「停下來才吸附」的邏輯，不會被 CSS 搶拍。
-            className="no-scrollbar grid grid-flow-col grid-rows-2 auto-cols-[calc((100%-2rem)/4.5)] items-end gap-2 overflow-x-auto pt-1"
+            className="no-scrollbar grid grid-flow-col grid-rows-2 auto-cols-[calc((100%-2rem)/4.5)] items-end gap-2 overflow-x-auto pt-1 pr-1 pb-1"
             // touch-action: pan-x——明講「這一列只吃橫向的手勢」，直向交還給外層捲動。
             // 沒寫的話某些瀏覽器會先觀望方向再決定，第一下常常被判成直向而整列不動。
             style={{ touchAction: "pan-x" }}

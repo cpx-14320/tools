@@ -30,6 +30,7 @@ export function ExpensesMobileShell({ children }: { children: ReactNode }) {
     // 淡紫色背景只鋪到一半。卡片本身仍然是 h-dvh／sm:h-[850px]，不受這個下限影響。
     <div className="flex min-h-dvh justify-center bg-[#EFE9FB] px-0 py-0 sm:px-4 sm:py-6">
       <div
+        data-expenses-app-frame
         // h-dvh（不是 min-h-screen）：卡片本身要有固定、確定的高度，main 才能用
         // overflow-y-auto 在卡片「內部」自己捲動，不會被內容撐到比螢幕還高、連帶讓
         // sticky／回頂部按鈕失效——這正是原本 min-h-screen 版本的問題，跟搭乘車

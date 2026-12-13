@@ -1,7 +1,7 @@
 import { MongoServerError, ObjectId } from "mongodb";
 import { insertDemoDocuments } from "./demo-data.server";
 import { getDb } from "../mongodb";
-import { PRESET_ACCOUNTS, PRESET_EXPENSE_CATEGORIES, PRESET_INCOME_CATEGORIES, expenseCategoryIcon, type PresetCategorySeed } from "./presets";
+import { PRESET_ACCOUNTS, PRESET_EXPENSE_CATEGORIES, PRESET_INCOME_CATEGORIES, FEE_CATEGORY_NAME, ICON_FEE, expenseCategoryIcon, type PresetCategorySeed } from "./presets";
 import type { CategoryKind } from "./categories";
 
 /** 記錄「這個使用者的記帳本預設資料已經建過了」，順便搭兩個旗標判斷首頁的示範資料
@@ -177,7 +177,6 @@ export async function seedExpensesPresets(userId: ObjectId, options: { includeDe
   };
   pushCategories(PRESET_EXPENSE_CATEGORIES, "支出");
   pushCategories(PRESET_INCOME_CATEGORIES, "收入");
-  if (categoryDocs.length > 0) await insert("expenses.categories", categoryDocs);
 
   // ── 帳戶類型（＋部分類型配一個同名帳戶）────────────────────────────────
   // 資產、負債兩邊的常見類型都先建好，省得每個人都要自己補一輪。只有 withAccount 的
@@ -215,6 +214,13 @@ export async function seedExpensesPresets(userId: ObjectId, options: { includeDe
       isPreset: true,
     });
   });
+  const bankAccountId = accountDocs.find(account => account.name === "銀行帳戶")?._id;
+  categoryDocs.push({
+    _id: new ObjectId(), userId, name: FEE_CATEGORY_NAME, icon: ICON_FEE, color: "b", kind: "支出",
+    parentId: null, order: PRESET_EXPENSE_CATEGORIES.length, createdAt: now, isPreset: true, isFee: true,
+    ...(bankAccountId ? { defaultAccountId: bankAccountId } : {}),
+  });
+  if (categoryDocs.length > 0) await insert("expenses.categories", categoryDocs);
   if (accountTypeDocs.length > 0) await insert("expenses.accountTypes", accountTypeDocs);
   if (accountDocs.length > 0) await insert("expenses.accounts", accountDocs);
 
@@ -222,7 +228,7 @@ export async function seedExpensesPresets(userId: ObjectId, options: { includeDe
     for (const [name, docs] of Object.entries(buildDemoRecords(userId, categoryDocs, accountDocs, now, options.rollingMonths === true))) await insert(name, docs);
     await meta.updateOne({ userId }, { $set: { demoSourceVersion: 2 } }, { session });
   }
-  await meta.updateOne({ userId }, { $set: { seedInitialization: "complete" } }, { session });
+  await meta.updateOne({ userId }, { $set: { seedInitialization: "complete", feeDefaultAccountVersion: 1 } }, { session });
   }, { timeoutMS: 60_000 }); } catch (cause) {
     await meta.deleteOne({userId,seedInitialization:"pending"});
     throw cause;

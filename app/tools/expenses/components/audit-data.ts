@@ -1847,6 +1847,20 @@ export const componentAudit = [
       "帳戶總表",
       "報表"
     ]
+  },
+  {
+    "name": "DashedActionButton",
+    "source": "components/expenses/dashed-action-button.tsx",
+    "pages": [
+      "新增分類／帳戶類型／收支明細（間接）"
+    ]
+  },
+  {
+    "name": "AppOverlayPortal",
+    "source": "components/expenses/app-overlay-portal.tsx",
+    "pages": [
+      "所有記帳本頁面的處理中／成功提示（間接）"
+    ]
   }
 ];
 

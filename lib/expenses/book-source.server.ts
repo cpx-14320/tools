@@ -3,12 +3,13 @@ import { ObjectId } from "mongodb";
 import { getDb } from "../mongodb";
 import { seedExpensesPresets } from "./presets.server";
 import { protectLegacyDemo, syncDemoDates } from "./demo-data.server";
+import { syncFeeBankDefault } from "./fee-defaults.server";
 import { todayInTaipei } from "./date-filter";
 export type ExpenseBookMode="personal"|"demo";
 export async function expenseBookMode(ownerId:ObjectId):Promise<ExpenseBookMode>{const meta=await(await getDb()).collection("expenses.meta").findOne({userId:ownerId});return meta?.bookMode==="demo"?"demo":"personal";}
 /** 固定範例ID；優先接回舊範例，後續不依月份重建。 */
 export async function resolveExpenseBookId(ownerId:ObjectId):Promise<ObjectId>{
- if(await expenseBookMode(ownerId)!=="demo")return ownerId;
+ if(await expenseBookMode(ownerId)!=="demo"){await syncFeeBankDefault(ownerId);return ownerId;}
  const db=await getDb(), meta=db.collection("expenses.meta"), month=todayInTaipei().slice(0,7);
  let owner=await meta.findOne({userId:ownerId});
  if(!owner?.demoBookId){
@@ -26,6 +27,7 @@ export async function resolveExpenseBookId(ownerId:ObjectId):Promise<ObjectId>{
    await protectLegacyDemo(bookId);
  }
  await syncDemoDates(bookId);
+ await syncFeeBankDefault(bookId);
  return bookId;
 }
 

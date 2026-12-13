@@ -568,3 +568,12 @@ OptionChip統一使用softSelectedOption，與選擇年份的基準年一致：�
 ### 2026-12-09 共用紙張結構
 
 NotebookSheet改由中立的components/paper-sheet.tsx提供上、中、下、正圓孔洞及側標，原ex-notebook-sheet類別保留。幾何規則移至既有app/globals.css的notebook-paper*，notebook.css只映射工具素材變數；紙張內距px-6與gap-6保持。Hub登入、註冊、入口及後台沿用相同紙張切片與幾何，不互相引用工具色票。解析待確認清單及詳情都納入外殼手帳路徑，避免只有列表有主題變數、整張紙張卻沒有背景。
+
+
+### 虛線新增與APP狀態定位（2026-12-13）
+
+新增一則（分類／帳戶類型）、新增明細項目、虛線新增選項與Button的dashed分支統一使用DashedActionButton。SVG框線從colors.border取#ECE4FA，stroke-dasharray為10px線段／8px間距，普通圓角12px；其他列表分隔線不受影響。元件庫library已新增展示。
+
+ExpensesMobileShell的APP卡片標記data-expenses-app-frame。AppOverlayPortal透過此明確選擇器，將BusyOverlay與CenterToast直接掛到APP卡片；fixed inset-0以外框transform為基準，避開桌面留白與主內容捲動高度。獨立展示沒有APP外框時回退body，SSR不輸出portal。新增／儲存／刪除／還原共用此定位，提示時長、遮罩與還原操作不變。
+
+快速記帳的文字／AI共用輸入框採text-xs。目標及固定收支說明改用簡短系統操作句，文案以文案完整盤點.csv為準。

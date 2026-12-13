@@ -3,6 +3,7 @@
 import { createExpenseBatch } from "@/lib/expenses/request";
 
 import { UnassignedAccountHint } from "./unassigned-account-hint";
+import { DashedActionButton } from "./dashed-action-button";
 import { useState } from "react";
 import { SegmentedControl } from "./button";
 import { Modal, Field, RequiredMark, fieldInputClass, ModalFooter } from "./modal";
@@ -351,17 +352,16 @@ export function TransactionModal({
             </div>
           ))}
           <div className="flex items-center justify-between">
-            <button
+            <DashedActionButton compact
               type="button"
               onClick={() => {
                 setBreakdown((list) => [...list, blankBreakdownItem()]);
                 setScratchExpr("");
                 setTarget({ kind: "breakdown", index: breakdown.length });
               }}
-              className="rounded-xl border border-dashed border-[#C7BFE6] px-4 py-2 text-xs text-[#9C94C4]"
             >
               ＋ 新增明細項目
-            </button>
+            </DashedActionButton>
             <button
               type="button"
               onClick={() => {

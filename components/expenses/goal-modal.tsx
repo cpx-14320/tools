@@ -94,8 +94,8 @@ export function GoalModal({
           <AmountKeypad
             expr={bound || target === "target" ? targetAmount : currentAmount}
             onExprChange={bound || target === "target" ? setTargetAmount : setCurrentAmount}
-            label={bound || target === "target" ? "目標金額" : "目前已經存了多少"}
-            // 目標金額要大於 0 才存得了；「目前已經存了多少」留空就是 0，是合理答案。
+            label={bound || target === "target" ? "目標金額" : "目前已經存金額"}
+            // 目標金額要大於 0 才存得了；「目前已經存金額」留空就是 0，是合理答案。
             required={bound || target === "target"}
           />
         }
@@ -135,7 +135,7 @@ export function GoalModal({
           placeholder="NT$ 0"
         />
 
-        <Field label="進度如何計算" required>
+        <Field label="進度計算" required>
           <SegmentedControl appearance="modal" className="self-start"
             value={bound ? "account" : "manual"}
             onChange={(v) => {
@@ -163,7 +163,7 @@ export function GoalModal({
         ) : (
           <>
             <AmountField
-              label="目前已經存了多少"
+              label="目前已經存金額"
               value={currentAmountNum}
               active={target === "current"}
               onFocus={() => setTarget("current")}
@@ -172,7 +172,7 @@ export function GoalModal({
               placeholder="NT$ 0"
             />
             <p className={`-mt-1 ${text.faint}`}>
-              輸入目前累積的總金額。可直接用鍵盤計算。
+              輸入目前已存總額，可直接用鍵盤計算
             </p>
           </>
         )}
@@ -188,7 +188,7 @@ export function GoalModal({
             <DateField clearable value={targetDate} onChange={setTargetDate} placeholder="不設期限" />
           </Field>
         </div>
-        <p className={`-mt-1 ${text.faint}`}>兩欄皆可留空。目標日期會用來估算每週所需存款。</p>
+        <p className={`-mt-1 ${text.faint}`}>日期皆可留空；填寫目標日期可估算每週需存金額</p>
       </Modal>
 
       {/* 挑帳戶：不顯示餘額——這裡問的是「錢放在哪個戶頭」，選完之後整個進度條就是那個

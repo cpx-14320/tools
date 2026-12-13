@@ -250,7 +250,7 @@ export function RecurringRuleModal({
           />
           <AmountField placeholder="NT$ 0" label="手續費" value={feeNum} active={amountTarget === "fee"} onFocus={() => setAmountTarget("fee")} />
           <p className={`-mt-1 ${text.faint}`}>
-            每一期入帳時會記成一筆轉帳，不算進支出或收入統計。有填手續費的話會另外記一筆掛在「手續費」分類的支出，從轉出帳戶扣——那是真的花掉的錢。
+            每期確認後記為轉帳，不計入收支統計；手續費另從轉出帳戶扣除，並記為「手續費」支出
           </p>
         </>
       ) : (
@@ -287,7 +287,7 @@ export function RecurringRuleModal({
           <input type="number" min={1} value={cycleCount} onChange={(e) => setCycleCount(e.target.value)} className={fieldInputClass} />
         </Field>
       </div>
-      <p className={`-mt-1 ${text.faint}`}>間隔決定每幾天、週或月重複一次。總期數留空表示持續到手動停止。</p>
+      <p className={`-mt-1 ${text.faint}`}>設定每幾天、週或月重複；總期數留空表示持續至手動停止</p>
 
       <Field label="開始日期" required>
         <DateField value={startDate} onChange={setStartDate} />

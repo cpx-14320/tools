@@ -1,4 +1,4 @@
-﻿"共用元件檔案","正式頁面引用（含間接）","直接引用檔案","判斷"
+"共用元件檔案","正式頁面引用（含間接）","直接引用檔案","判斷"
 "components/expenses/toast.tsx","app/tools/expenses/(workspace)/account-types/page.tsx
 app/tools/expenses/(workspace)/assets/page.tsx
 app/tools/expenses/(workspace)/assets/[id]/page.tsx
@@ -702,3 +702,8 @@ components/expenses/year-picker-modal.tsx","功能專屬元件，避免硬併"
 "components/expenses/year-picker-modal.tsx","app/tools/expenses/(workspace)/reports/page.tsx","app/tools/expenses/(workspace)/reports/reports-view.tsx","功能專屬元件，避免硬併"
 "components/expenses/data-management-modal.tsx","app/tools/expenses/(workspace)/more/page.tsx","app/tools/expenses/(workspace)/more/more-view.tsx","功能專屬元件，避免硬併"
 "components/expenses/demo-book-banner.tsx","","app/tools/expenses/(workspace)/layout.tsx","目前無正式頁面引用；外框／展示／保留入口需人工判斷"
+"components/expenses/dashed-action-button.tsx","新增分類／帳戶類型／收支明細（間接）","components/expenses/batch-draft-list.tsx
+components/expenses/transaction-modal.tsx
+components/expenses/button.tsx","共用SVG虛線10/8與colors.border"
+"components/expenses/app-overlay-portal.tsx","全部記帳本頁面的狀態提示（間接）","components/expenses/busy-overlay.tsx
+components/expenses/toast.tsx","以data-expenses-app-frame定位APP範圍"

@@ -223,6 +223,14 @@ export function petItemThumb(item: PetItem): string | null {
   return src ? `url("${src}") center / ${item.kind === "背景" ? "cover" : "contain"} no-repeat` : null;
 }
 
+/** 吸附位置包含最末端，避免非整欄的最大捲動值被吸回上一欄、裁掉最後食物。 */
+export function petFoodScrollTarget(left: number, step: number, maximum: number): number {
+  if (step <= 0 || maximum <= 0) return 0;
+  const position = Math.max(0, Math.min(left, maximum));
+  const column = Math.min(Math.round(position / step) * step, maximum);
+  return maximum - position <= Math.abs(column - position) ? maximum : column;
+}
+
 // ── 等級 ─────────────────────────────────────────────────────────────────────
 // 每一級需要的經驗值遞增（第 n 級要 n*100），避免等級一下子衝很高之後就再也不會動。
 

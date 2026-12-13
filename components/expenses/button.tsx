@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes, ComponentPropsWithoutRef, ReactNode } from "react";
 import Link from "next/link";
+import { DashedActionButton } from "./dashed-action-button";
 import { tabActiveSolid, softSelectedOption, controlHover, controlBackgroundHover, controlSurface, segmentedControlSurface, modalTabs, petTabs, gradient } from "./theme";
 
 type Variant = "primary" | "confirm" | "secondary" | "ghost" | "dashed";
@@ -9,7 +10,7 @@ const VARIANT_CLASS: Record<Variant, string> = {
   confirm: "rounded-full bg-[#8A7CEE] text-sm font-medium text-white shadow-[0_8px_20px_-6px_rgba(154,130,200,0.6)]",
   secondary: `${controlSurface} ${controlHover} text-sm font-bold text-[#9A82C8]`,
   ghost: "rounded-full text-sm  text-[#9C94C4] hover:text-[#9A82C8]",
-  dashed: "rounded-xl border border-dashed border-[#9C94C4] text-sm text-[#9C94C4]",
+  dashed: "rounded-xl border border-dashed border-[#ECE4FA] text-sm text-[#9C94C4]",
 };
 
 const VARIANT_PADDING: Record<Variant, string> = {
@@ -41,6 +42,7 @@ export function Button({
   pressEffect?: boolean;
   className?: string;
 } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className" | "children">) {
+  if (variant === "dashed") return <DashedActionButton {...rest} type={type} padding={padding} className={className} style={style}>{children}</DashedActionButton>;
   return (
     <button
       type={type}
@@ -172,17 +174,16 @@ export function OptionChip({
   dashed?: boolean;
   onClick: () => void;
 }) {
+  if (dashed) return <DashedActionButton pill onClick={onClick}>{children}</DashedActionButton>;
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-pressed={dashed ? undefined : active}
+      aria-pressed={active}
       // justify-center ＋ 由外層決定寬度：放在 flex 裡時寬度跟著文字走（子分類那一排），
       // 放在 grid 裡時會被欄寬撐滿（年份那兩排），同一顆兩種排法都對得齊。
       className={`flex items-center justify-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium tabular-nums transition-colors ${
-        dashed
-          ? "border-dashed border-[#9C94C4] text-[#9C94C4]"
-          : active
+        active
             ? softSelectedOption
             : "border-[#ECE4FA] bg-white text-[#4A3B7C]"
       }`}

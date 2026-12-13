@@ -1,5 +1,7 @@
 "use client";
 
+import { AppOverlayPortal } from "./app-overlay-portal";
+
 import { expenseEvent, subscribeExpenseErrors } from "@/lib/expenses/request";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 
@@ -40,26 +42,28 @@ function CenterToast({ message, action, onDone }: { message: string; action?: To
   return (
     // 整層 pointer-events-none 讓提示不擋住底下的操作；有「復原」時那顆按鈕要自己把
     // 事件收回來（pointer-events-auto），不然點不到。
-    <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center px-10">
-      <div
-        className="flex items-center gap-3 rounded-2xl bg-[#8A7CEE] px-5 py-3.5 text-center text-sm text-white shadow-[0_12px_32px_-8px_rgba(154,130,200,0.5)] transition-opacity ease-out"
-        style={{ opacity: visible ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
-      >
-        <span>{message}</span>
-        {action && (
-          <button
-            type="button"
-            className="pointer-events-auto shrink-0 rounded-full bg-white/20 px-3 py-1 text-xs font-bold"
-            onClick={() => {
-              expenseEvent(action.onAction)();
-              onDone();
-            }}
-          >
-            {action.label}
-          </button>
-        )}
+    <AppOverlayPortal>
+      <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center px-10">
+        <div
+          className="flex items-center gap-3 rounded-2xl bg-[#8A7CEE] px-5 py-3.5 text-center text-sm text-white shadow-[0_12px_32px_-8px_rgba(154,130,200,0.5)] transition-opacity ease-out"
+          style={{ opacity: visible ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
+        >
+          <span>{message}</span>
+          {action && (
+            <button
+              type="button"
+              className="pointer-events-auto shrink-0 rounded-full bg-white/20 px-3 py-1 text-xs font-bold"
+              onClick={() => {
+                expenseEvent(action.onAction)();
+                onDone();
+              }}
+            >
+              {action.label}
+            </button>
+          )}
+        </div>
       </div>
-    </div>
+    </AppOverlayPortal>
   );
 }
 

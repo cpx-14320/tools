@@ -249,7 +249,7 @@ export function AiComposeModal({
             rows={4}
             maxLength={4000}
             placeholder={parser === "builtin" ? "範例：早餐飯糰50，午餐小火鍋200，昨天晚餐拉麵200" : "今天早餐買飯糰50元，中午吃便當120元，下班買了杯咖啡75元，幫我分成三筆支出"}
-            className="w-full resize-none rounded-2xl border border-[#ECE4FA] bg-white px-4 py-3 text-sm text-[#4A3B7C] outline-none placeholder:text-[#9C94C4] focus:border-[#9A82C8]"
+            className="w-full resize-none rounded-2xl border border-[#ECE4FA] bg-white px-4 py-3 text-xs text-[#4A3B7C] outline-none placeholder:text-[#9C94C4] focus:border-[#9A82C8]"
           />
 
           {parser === "openai" && (

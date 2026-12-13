@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { DashedActionButton } from "./dashed-action-button";
 
 /** 「一次填好幾則、按一次儲存整批送出」那種彈窗的外框——新增分類、新增帳戶類型都是
  *  這個形狀：每一則包在一張卡片裡、右上角可以刪掉這一則（只剩一則時不給刪）、最下面
@@ -37,9 +38,7 @@ export function BatchDraftList<T>({
         </div>
       ))}
 
-      <button type="button" onClick={onAdd} className="rounded-xl border border-dashed border-[#9C94C4] py-2.5 text-sm text-[#9C94C4]">
-        {addLabel}
-      </button>
+      <DashedActionButton onClick={onAdd}>{addLabel}</DashedActionButton>
     </>
   );
 }
