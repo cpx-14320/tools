@@ -5,7 +5,7 @@ import { DashedActionButton } from "./dashed-action-button";
 
 /** 「一次填好幾則、按一次儲存整批送出」那種彈窗的外框——新增分類、新增帳戶類型都是
  *  這個形狀：每一則包在一張卡片裡、右上角可以刪掉這一則（只剩一則時不給刪）、最下面
- *  一顆虛線的「＋新增一則」。
+ *  一顆實線的「＋新增一則」。
  *
  *  每一則裡面要填什麼欄位各家不同，交給 renderItem 自己決定；這裡只負責共通的外框跟
  *  增減草稿的按鈕。 */
@@ -38,7 +38,7 @@ export function BatchDraftList<T>({
         </div>
       ))}
 
-      <DashedActionButton onClick={onAdd}>{addLabel}</DashedActionButton>
+      <DashedActionButton solid onClick={onAdd}>{addLabel}</DashedActionButton>
     </>
   );
 }

@@ -1,6 +1,6 @@
 // 元件及樣式盤點快照；展示元件本身仍直接引用正式共用元件。
 export const auditInfo = {
-  "date": "2026-12-09",
+  "date": "2026-12-13",
   "tailwind": "4.3.3",
   "scope": "notebook.css、theme.ts及16個記帳本頁面直接引用的元件；間距以根字級16px與一般畫面變數換算。"
 };
@@ -1104,6 +1104,25 @@ export const componentAudit = [
   {
     "name": "PageHeader",
     "source": "components/expenses/page-header.tsx",
+    "pages": [
+      "報表",
+      "帳戶",
+      "帳戶明細",
+      "收支明細",
+      "收支分類",
+      "預算設定",
+      "帳戶類型",
+      "存錢目標",
+      "固定收支",
+      "匯出／匯入",
+      "最近刪除",
+      "AI待確認",
+      "AI解析明細"
+    ]
+  },
+  {
+    "name": "HelpDescription",
+    "source": "components/expenses/help-description.tsx",
     "pages": [
       "報表",
       "帳戶",

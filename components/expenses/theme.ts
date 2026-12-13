@@ -88,9 +88,14 @@ export const text = {
   modalTitle: "text-base font-medium text-[#4A3B7C]",
   modalBody: "text-sm font-normal text-[#4A3B7C]",
   modalDescription: "text-sm font-normal text-[#4A3B7C] leading-relaxed",
+  /** 問號功能說明獨立歸類；不要與表單下方12px的fieldHint混用。 */
+  helpDescription: "text-sm font-normal text-[#4A3B7C] leading-relaxed",
   modalHint: "text-sm font-normal text-[#9C94C4]",
   modalLabel: "text-xs font-medium text-[#9C94C4]",
   modalInput: "text-sm font-normal text-[#4A3B7C]",
+  /** 輸入欄位下方說明與驗證訊息固定12px，與欄位標題同級。 */
+  fieldHint: "text-xs font-normal text-[#9C94C4] leading-relaxed",
+  fieldError: "text-xs font-normal text-[#D1517E]",
   /** 主資料列名稱，例如銀行帳戶、定存、現金錢包。 */
   rowTitle: "text-sm font-medium text-[#4A3B7C]",
   /** 表單欄位小標籤；彈窗內採500，頁面外維持原字重。 */

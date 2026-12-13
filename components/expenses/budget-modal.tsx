@@ -58,7 +58,7 @@ export function BudgetModal({
           deleteLabel="刪除這次設定"
           deleteConfirm={{
             title: "刪除這次預算設定？",
-            message: "這次設定將永久刪除，無法還原；各月份會依其他既有設定計算預算，可能重新沿用先前金額。收支紀錄會保留。",
+            message: "這次設定將永久刪除且無法還原；各月依其他既有設定計算，收支紀錄保留",
           }}
           // return 不能省：onSave 是非同步的，把 Promise 交回 ModalFooter 才會在送出
           // 期間鎖住儲存鍵（見 category-batch-modal.tsx 同一個坑）。
@@ -87,7 +87,7 @@ export function BudgetModal({
         <DateField value={yearMonth} onChange={setYearMonth} granularity="month" earliestRecordDate={earliestYearMonth ? earliestYearMonth + "-01" : null} earliestRecordLabel="最早預算設定" emptyRecordLabel="目前尚無預算設定" />
       </Field>
 
-      <p className={`${text.modalDescription}`}>
+      <p className={`${text.fieldHint}`}>
         從 <span className="font-bold text-[#4A3B7C]">{formatYearMonth(yearMonth)}</span> 起{mode === "none" ? "不編預算" : "每個月沿用這個金額"}，直到下一次設定
         {mode === "none" && <span>，先前月份的預算會保留；這與刪除設定不同</span>}
       </p>

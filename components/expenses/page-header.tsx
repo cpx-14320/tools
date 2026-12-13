@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { Modal } from "./modal";
+import { HelpDescription } from "./help-description";
 import { text } from "./theme";
 import { LineIconButton } from "./line-icon-button";
 import Link from "next/link";
@@ -60,8 +61,8 @@ export function PageHeader({
 
       {help && (
         <Modal open={helpOpen} onClose={() => setHelpOpen(false)} title={title}>
-          {/* 字串直接包成一段；要分段或放清單的頁面自己傳 JSX 進來。 */}
-          {typeof help === "string" ? <p className={`${text.modalDescription}`}>{help}</p> : help}
+          {/* 字串與多段說明共用同一文字樣式。 */}
+          <HelpDescription>{help}</HelpDescription>
         </Modal>
       )}
     </div>

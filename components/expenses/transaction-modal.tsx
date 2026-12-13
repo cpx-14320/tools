@@ -306,7 +306,7 @@ export function TransactionModal({
         <div className="flex flex-col gap-2.5">
           <div className="flex items-center justify-between">
             <span className={text.label}>明細</span>
-            <span className="text-sm font-bold tabular-nums text-[#4A3B7C]">淨額 {formatCurrency(breakdownTotal)}</span>
+            <span className="text-sm font-normal tabular-nums text-[#4A3B7C]">{breakdownTotal < 0 ? "－" : ""}{formatCurrency(Math.abs(breakdownTotal))}</span>
           </div>
           {breakdown.map((item, i) => (
             <div key={i} className="flex flex-col gap-2 rounded-2xl border border-[#ECE4FA] p-3">

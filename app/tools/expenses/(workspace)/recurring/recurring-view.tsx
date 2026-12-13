@@ -245,16 +245,13 @@ export function RecurringView({
     if (row.transfer) {
       const from = accounts.find((a) => a.id === row.transfer!.fromAccountId)?.name ?? "（已刪除帳戶）";
       const to = accounts.find((a) => a.id === row.transfer!.toAccountId)?.name ?? "（已刪除帳戶）";
-      return { icon: ICON_PATHS.accountTransfer, colorClass: undefined, name: `${from} → ${to}`, sign: "" as const, income: false };
+      return { icon: ICON_PATHS.accountTransfer, colorClass: undefined, name: `${from} → ${to}` };
     }
     const category = categoryById(categories, row.categoryId);
-    const income = category?.kind === "收入";
     return {
       icon: category?.icon ?? "",
       colorClass: category ? categoryColorClass[category.color] : undefined,
       name: category?.name ?? "（已刪除分類）",
-      sign: income ? ("＋" as const) : ("－" as const),
-      income,
     };
   }
 
@@ -401,8 +398,7 @@ export function RecurringView({
                             {p.transfer?.fee ? ` · 手續費 ${formatCurrency(p.transfer.fee)}` : ""}
                           </p>
                         </div>
-                        <span className={`shrink-0 tabular-nums text-sm font-bold ${row.income ? "text-[#2FAE82]" : "text-[#4A3B7C]"}`}>
-                          {row.sign}
+                        <span className="shrink-0 tabular-nums text-sm font-bold text-[#4A3B7C]">
                           {formatCurrency(p.amount)}
                         </span>
                       </ListItem>
@@ -495,41 +491,28 @@ export function RecurringView({
                         )}
                       </div>
 
-                      <div className="mt-2 flex flex-wrap items-end justify-between gap-2">
-                        <p className="ex-paper-kpi__value text-[clamp(0.875rem,10cqi,1.125rem)] font-bold tabular-nums">
-                          {/* 轉帳規則不帶正負號（describeRow 的 sign 是空字串）：錢只是從
-                              一個戶頭搬到另一個，標上「－」會讓人以為那個月多花了這筆。 */}
-                          {row.sign}
-                          {formatCurrency(rule.amount)}
-                          <span className="ml-1 text-sm font-normal text-[#9C94C4]">／期</span>
-                          {/* 手續費才是真的花掉的錢，補在金額後面——卡片上看不到的話，使用者
-                              會以為這條規則每期只動 5,000。 */}
-                          {rule.transfer?.fee ? (
-                            <span className="ml-1 text-sm font-normal text-[#9C94C4]">＋手續費 {formatCurrency(rule.transfer.fee)}</span>
-                          ) : null}
-                        </p>
-                        {/* 期數後面補上頻率單位（期（月）／期（2 週）），原本那行獨立的
-                            「每月・循環 24 期・起～訖」就不用了——同樣的資訊攤成一整行、
-                            而且太長還會被截斷，最重要的結束日正好被切掉。 */}
-                        <p className={text.muted}>
-                          {rule.cycleCount
-                            ? `已入帳 ${confirmedCount} / ${rule.cycleCount} 期（${frequencyUnitLabel(rule)}）`
-                            : `已入帳 ${confirmedCount} 期（${frequencyUnitLabel(rule)}）`}
-                        </p>
+                      <p className="ex-paper-kpi__value mt-2 text-[clamp(0.875rem,10cqi,1.125rem)] font-bold tabular-nums text-[#4A3B7C]">
+                        {formatCurrency(rule.amount)}
+                        <span className="ml-1 text-sm font-normal text-[#9C94C4]">／期</span>
+                        {rule.transfer?.fee ? (
+                          <span className="ml-1 text-sm font-normal text-[#9C94C4]">＋手續費 {formatCurrency(rule.transfer.fee)}</span>
+                        ) : null}
+                      </p>
+                      <div className="mt-2">
+                        <ProgressBar pct={rule.cycleCount ? (confirmedCount / rule.cycleCount) * 100 : 0} tone={finished ? "positive" : "brand"} />
                       </div>
-                      {rule.cycleCount ? (
-                        <div className="mt-2">
-                          <ProgressBar pct={(confirmedCount / rule.cycleCount) * 100} tone={finished ? "positive" : "brand"} />
-                        </div>
-                      ) : null}
-
-                      {linkedGoal && <p className={`mt-2 ${text.muted}`}>🎯 同時存入「{linkedGoal.name}」</p>}
+                      <p className={`mt-1 text-right ${text.muted}`}>
+                        {rule.cycleCount
+                          ? `已入帳 ${confirmedCount} / ${rule.cycleCount} 期（${frequencyUnitLabel(rule)}）`
+                          : `已入帳 ${confirmedCount} 期（${frequencyUnitLabel(rule)}）`}
+                      </p>
                       {/* 這一塊從「下次預計入帳」換成整條規則的起訖區間：下次入帳日是算得出來
                           的細節，真正會想確認的是「這筆扣到什麼時候為止」。靠右對齊，跟上面
                           那行期數同一個右邊界。 */}
                       <p className={`mt-1 text-right ${text.muted}`}>
                         {formatDate(rule.startDate)} ～ {endDate ? formatDate(endDate) : "無限期"}
                       </p>
+                      {linkedGoal && <p className={`mt-1 text-right ${text.muted}`}>同時存入「{linkedGoal.name}」</p>}
 
                     </CardBody>
                   </Card>

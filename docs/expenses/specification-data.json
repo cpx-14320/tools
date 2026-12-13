@@ -1,6 +1,6 @@
 {
   "date": "2026-12-13",
-  "sourceCommit": "4c9fd4f",
+  "sourceCommit": "a341055",
   "database": "Tools",
   "schemas": [
     {
@@ -5127,6 +5127,20 @@
           ]
         },
         {
+          "title": "共用彈窗與說明文字",
+          "body": [
+            "一般Modal透過AppOverlayPortal貼齊APP底部，短彈窗依內容高度且最高80%，fullHeight表單保留滿高；養成專用彈窗不改。",
+            "問號功能說明共用HelpDescription與text.helpDescription（14px／一般字重／#4A3B7C）；欄位下方說明與驗證分別使用text.fieldHint及text.fieldError（12px）。",
+            "新增一則採實線，新增子項目與明細項目保留原生1px短虛線；同用途由DashedActionButton集中處理圓角與邊線。"
+          ],
+          "sources": [
+            "components/expenses/modal.tsx",
+            "components/expenses/help-description.tsx",
+            "components/expenses/theme.ts",
+            "components/expenses/dashed-action-button.tsx"
+          ]
+        },
+        {
           "title": "前端狀態",
           "body": [
             "DateFilterProvider共用日期條件與比較基準；金額篩選將正在輸入的草稿與最後有效條件分開。",
@@ -7039,5 +7053,5 @@
       "登入session；expiresAt有TTL宣告"
     ]
   ],
-  "sourceBase": "https://github.com/cpx-14320/tools/blob/4c9fd4f/"
+  "sourceBase": "https://github.com/cpx-14320/tools/blob/a341055/"
 }

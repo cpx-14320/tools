@@ -272,7 +272,7 @@ export function BudgetsView({ initialCategories, initialRules }: { initialCatego
       <ConfirmModal
         open={deleteRule !== null}
         title="刪除這筆預算設定？"
-        message={deleteRule ? formatYearMonth(deleteRule.effectiveFrom) + " 起的設定將永久刪除，無法還原；各月份會依其他既有設定計算預算。收支紀錄會保留。" : ""}
+        message={deleteRule ? formatYearMonth(deleteRule.effectiveFrom) + " 起的設定將永久刪除且無法還原；各月依其他既有設定計算，收支紀錄保留" : ""}
         onConfirm={async () => { if (deleteRule) await handleDeleteRule(deleteRule.id); }}
         onClose={() => setDeleteRule(null)}
       />

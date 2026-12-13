@@ -56,7 +56,7 @@ export function DataManagementModal({ onClose, onContinue, activeBook, personalS
       </Button>
     </div>
   }>
-    <p className={text.modalHint}>目前使用：{activeBook === "demo" ? "範例帳本" : "個人帳本"}</p>
+    <p className={text.fieldHint}>目前使用：{activeBook === "demo" ? "範例帳本" : "個人帳本"}</p>
     <SegmentedControl<View> appearance="modal" className="self-start" options={[{ value: "switch", label: "帳本切換" }, { value: "clear", label: "資料清除" }]} value={view} onChange={next => {
       if (switching) return;
       setView(next);
@@ -70,9 +70,9 @@ export function DataManagementModal({ onClose, onContinue, activeBook, personalS
         {([
           { value: "personal", label: "個人帳本", description: personalStarted ? "保留已記錄的資料，切換不會清除" : "從空白紀錄開始，保留預設分類與帳戶" },
           { value: "demo", label: "範例帳本", description: "試用功能，新增資料不帶入個人帳本；養成進度共用" },
-        ] as const).map(option => <label key={option.value} className="flex items-start gap-3 text-sm text-[#4A3B7C]">
+        ] as const).map(option => <label key={option.value} className="flex items-start gap-3 text-xs text-[#4A3B7C]">
           <input type="radio" name="expense-book-mode" checked={book === option.value} disabled={switching} onChange={() => { setBook(option.value); setError(null); }} className="mt-1 accent-[#8A7CEE]" />
-          <span>{option.label}<span className={`mt-1 block ${text.modalDescription}`}>{option.description}</span></span>
+          <span>{option.label}<span className={`mt-1 block ${text.fieldHint}`}>{option.description}</span></span>
         </label>)}
       </fieldset>
     </> : <fieldset className="flex flex-col gap-3">
@@ -86,14 +86,14 @@ export function DataManagementModal({ onClose, onContinue, activeBook, personalS
       ]) as { value: Scope; title: string; description: string }[]).map(option => <div key={option.value} className="rounded-xl border border-[var(--ex-line,#D5C7ED)] bg-white p-3">
         <label className="flex items-start gap-3">
           <input type="radio" name="expense-reset-scope" checked={scope === option.value} onChange={() => { setScope(option.value); setPet(false); }} className="mt-1 accent-[#8A7CEE]" />
-          <span><span className="block text-sm font-medium text-[#4A3B7C]">{option.title}</span><span className={`mt-1 block ${text.modalDescription}`}>{option.description}</span></span>
+          <span><span className="block text-xs font-medium text-[#4A3B7C]">{option.title}</span><span className={`mt-1 block ${text.fieldHint}`}>{option.description}</span></span>
         </label>
         {option.value === "all" && scope === "all" && <label className="mt-3 flex items-start gap-3 text-xs text-[#9C94C4]">
           <input type="checkbox" checked={pet} onChange={event => setPet(event.target.checked)} className="mt-0.5 accent-[#8A7CEE]" />一併清除養成進度
         </label>}
       </div>)}
-      <p className={text.modalHint}>按「下一步」查看清除範圍，確認後才會執行</p>
+      <p className={text.fieldHint}>按「下一步」查看清除範圍，確認後才會執行</p>
     </fieldset>}
-    {error && <p role="alert" className="text-sm text-[#D1517E]">{error}</p>}
+    {error && <p role="alert" className={text.fieldError}>{error}</p>}
   </Modal>;
 }

@@ -599,3 +599,8 @@ Button新增danger語意變體，取既有negative色：14px／500、px-4 py-2�
 ### 2026-12-13 年度累積結餘
 
 資產分頁下方沿用YearCompareTable、既有紙張樣式與色票，新增cumulative模式：月列為年初起累積收支差額，合計取最後有效累積值；左側1～12月與合計不變。其他分頁維持逐月數字與加總。截止日說明沿用text.muted與formatDate，金額沿用formatCurrency；資產摘要與趨勢的netWorthAt計算不變。
+
+
+### 2026-12-13 問號說明與欄位說明分流
+
+新增HelpDescription，PageHeader的問號內容及元件庫共用；樣式由theme.text.helpDescription管理。欄位下方文字以text.fieldHint、驗證以text.fieldError集中管理12px，不修改一般彈窗主要內文。Modal只恢復底部貼齊與頂部圓角，保留APP範圍portal及可捲動內容。DashedActionButton沿用既有圓角、邊色及尺寸，改原生邊線並以solid參數供BatchDraftList使用，避免膠囊SVG rx變形。

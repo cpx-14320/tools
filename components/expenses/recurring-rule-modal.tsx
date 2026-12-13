@@ -249,7 +249,7 @@ export function RecurringRuleModal({
             placeholder="NT$ 0"
           />
           <AmountField placeholder="NT$ 0" label="手續費" value={feeNum} active={amountTarget === "fee"} onFocus={() => setAmountTarget("fee")} />
-          <p className={`-mt-1 ${text.modalDescription}`}>
+          <p className={`-mt-1 ${text.fieldHint}`}>
             每期確認後記為轉帳，不計入收支統計；手續費另從轉出帳戶扣除，並記為「手續費」支出
           </p>
         </>
@@ -287,7 +287,7 @@ export function RecurringRuleModal({
           <input type="number" min={1} value={cycleCount} onChange={(e) => setCycleCount(e.target.value)} className={fieldInputClass} />
         </Field>
       </div>
-      <p className={`-mt-1 ${text.modalDescription}`}>設定每幾天、週或月重複；總期數留空表示持續至手動停止</p>
+      <p className={`-mt-1 ${text.fieldHint}`}>設定每幾天、週或月重複；總期數留空表示持續至手動停止</p>
 
       <Field label="開始日期" required>
         <DateField value={startDate} onChange={setStartDate} />

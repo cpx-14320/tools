@@ -470,7 +470,7 @@ export function TransactionsView({
               className={`${fieldInputClass} min-w-0 flex-1`}
             />
           </div>
-          {amountError && <p id="amount-range-error" role="alert" className="mt-2 text-sm text-[#D1517E]">{amountError}</p>}
+          {amountError && <p id="amount-range-error" role="alert" className={`mt-2 ${text.fieldError}`}>{amountError}</p>}
         </div>
       </Modal>
 

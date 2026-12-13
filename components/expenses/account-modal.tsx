@@ -205,13 +205,13 @@ export function AccountModal({
           className={fieldInputClass}
         />
       </Field>
-      {isDuplicateName && <p className="text-sm text-[#D1517E]">已經有同樣名稱的帳戶了，換一個名稱吧</p>}
+      {isDuplicateName && <p className="text-xs text-[#D1517E]">已經有同樣名稱的帳戶了，換一個名稱吧</p>}
 
       <div className="flex flex-col gap-1.5">
         <Field label="開始計算日期">
           <DateField clearable value={openingBalanceDate} onChange={setOpeningBalanceDate} placeholder="選擇日期" />
         </Field>
-        <p className={`${text.modalDescription}`}>
+        <p className={`${text.fieldHint}`}>
           {openingBalanceDate ? "期初餘額自此日起計算，並加計當日及之後的帳戶收支與轉帳；較早紀錄仍會保留" : "未設定日期時沿用原本的期初餘額算法；設定後會重新計算歷史餘額"}
         </p>
       </div>

@@ -79,9 +79,8 @@ export function BudgetBatchModal({
         <DateField value={yearMonth} onChange={setYearMonth} granularity="month" earliestRecordDate={earliestYearMonth ? earliestYearMonth + "-01" : null} earliestRecordLabel="最早預算設定" emptyRecordLabel="目前尚無預算設定" />
       </Field>
 
-      <p className={`${text.modalDescription}`}>
-        從 <span className="font-bold text-[#4A3B7C]">{formatYearMonth(yearMonth)}</span> 起每個月都用這些金額，直到設下一筆新的為止。
-        填 0 表示從所選月份起不編預算，空著的分類這次不會被改到
+      <p className={`${text.fieldHint}`}>
+        從 <span className="font-bold text-[#4A3B7C]">{formatYearMonth(yearMonth)}</span> 起沿用這些金額至下次調整；填 0 表示不編預算，留空則不更動
       </p>
 
       {/* 「全部設成同一個金額」本來規劃成另一顆批次動作、另一個彈窗，但它跟這裡只差在

@@ -52,7 +52,7 @@ export function Field({ label, children, required = false }: { label: string; ch
   );
 }
 
-/** 一般彈窗以既有 AppOverlayPortal 對齊 APP 內框；短內容置中、長表單滿高，內容獨立捲動。 */
+/** 一般彈窗以 AppOverlayPortal 對齊 APP 內框並靠下；短內容依內容高度、長表單可滿高。 */
 export function Modal({
   open,
   onClose,
@@ -81,13 +81,13 @@ export function Modal({
     <AppOverlayPortal>
       <div className="ex-modal fixed inset-0 z-50" onClick={onClose}>
         <div className="absolute inset-0 bg-black/30" />
-        {/* 與 Busy／Toast 共用 APP 定位範圍；短彈窗置中，長表單維持滿高。 */}
-        <div className={`relative flex h-full w-full items-center justify-center ${fullHeight ? "" : "p-4"}`}>
+        {/* 與 Busy／Toast 共用 APP 定位範圍；彈窗統一靠下，既有 fullHeight 表單維持滿高。 */}
+        <div className="relative flex h-full w-full items-end justify-center">
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            className={`flex min-h-0 w-full max-w-[430px] flex-col overflow-hidden bg-white ${text.modalBody} ${fullHeight ? "h-full max-h-full" : "max-h-[80%] rounded-[1.75rem]"}`}
+            className={`flex min-h-0 w-full max-w-[430px] flex-col overflow-hidden bg-white ${text.modalBody} ${fullHeight ? "h-full max-h-full" : "max-h-[80%] rounded-t-[1.75rem]"}`}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex shrink-0 items-center justify-between border-b border-[#ECE4FA] px-5 py-4">

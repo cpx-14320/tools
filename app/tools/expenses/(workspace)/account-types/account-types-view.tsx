@@ -17,7 +17,6 @@ import { SelectionBar, SelectionDot, SelectionToggle, useSelection } from "@/com
 import { SortArrows, SortToggle } from "@/components/expenses/sort-controls";
 import { ListRow } from "@/components/expenses/list-row";
 import { useBusy } from "@/components/expenses/busy";
-import { TRASH_RESTORE_NOTE } from "@/lib/expenses/trash";
 import { accountTypesByKind, type AccountTypeDTO } from "@/lib/expenses/account-types";
 import { categoryColorClass } from "@/lib/expenses/categories";
 
@@ -267,7 +266,7 @@ export function AccountTypesView({
       <ConfirmModal
         open={deleteConfirm !== null}
         title={(deleteConfirm?.length ?? 0) > 1 ? `刪除 ${deleteConfirm?.length} 個帳戶類型` : "刪除帳戶類型"}
-        message={`底下還有帳戶在用的類型不會被刪除。${TRASH_RESTORE_NOTE}`}
+        message="仍有帳戶使用的類型不會刪除，其餘移至「設定 › 最近刪除」後可還原"
         onConfirm={confirmBulkDelete}
         onClose={() => setDeleteConfirm(null)}
       />

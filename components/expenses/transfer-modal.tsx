@@ -136,7 +136,7 @@ export function TransferModal({
           手續費之後就非得有一個「切回去編轉帳金額」的入口。 */}
       <AmountField label="轉帳金額" required value={amountNum} active={target === "amount"} onFocus={() => setTarget("amount")} placeholder="NT$ 0" />
       <AmountField placeholder="NT$ 0" label="手續費" value={feeNum} active={target === "fee"} onFocus={() => setTarget("fee")} />
-      <p className={`-mt-1 ${text.modalDescription}`}>
+      <p className={`-mt-1 ${text.fieldHint}`}>
         轉帳會將金額由轉出帳戶移至轉入帳戶；手續費另從轉出帳戶扣除，並記為支出
       </p>
 
