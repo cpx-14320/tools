@@ -1,6 +1,6 @@
 {
   "date": "2026-12-13",
-  "sourceCommit": "f704fa3",
+  "sourceCommit": "84d1557",
   "database": "Tools",
   "schemas": [
     {
@@ -7091,5 +7091,5 @@
       "登入session；expiresAt有TTL宣告"
     ]
   ],
-  "sourceBase": "https://github.com/cpx-14320/tools/blob/f704fa3/"
+  "sourceBase": "https://github.com/cpx-14320/tools/blob/84d1557/"
 }
