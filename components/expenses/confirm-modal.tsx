@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "./field-label";
+
 import { expenseEvent } from "@/lib/expenses/request";
 
 import { useEffect, useState, type ReactNode } from "react";
@@ -118,9 +120,9 @@ export function ConfirmModal({
       )}
       {requireText && (
         <label className="flex flex-col gap-1.5">
-          <span className={text.modalLabel}>
+          <FieldLabel>
             確認請輸入「{requireText}」
-          </span>
+          </FieldLabel>
           <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={requireText} className={fieldInputClass} />
         </label>
       )}

@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "./field-label";
+
 import { createExpenseBatch } from "@/lib/expenses/request";
 
 import { UnassignedAccountHint } from "./unassigned-account-hint";
@@ -13,7 +15,6 @@ import { AccountPickerModal } from "./account-picker-modal";
 import { CategoryGridPicker } from "./category-grid-picker";
 import { CategoryBatchModal, type CategoryBatchItem } from "./category-batch-modal";
 import { AmountKeypad, evaluateExpr } from "./amount-keypad";
-import { text } from "./theme";
 import { categoryPath, defaultAccountForCategory, needsSubcategory, type CategoryDTO, type CategoryKind } from "@/lib/expenses/categories";
 import { breakdownNet, type BreakdownItem, type BreakdownKind, type TransactionDTO } from "@/lib/expenses/transactions";
 import { type AccountDTO } from "@/lib/expenses/accounts";
@@ -251,10 +252,10 @@ export function TransactionModal({
       />
 
       <CategoryGridPicker heading={<div className="flex items-center justify-between">
-          <span className={text.modalLabel}>
+          <FieldLabel>
             分類
             <RequiredMark />
-          </span>
+          </FieldLabel>
           {categoryId && <span className="text-xs text-[#4A3B7C]">{categoryPath(categories, categoryId)}</span>}
         </div>}
           categories={categories}
@@ -300,7 +301,7 @@ export function TransactionModal({
       {hasBreakdown ? (
         <div className="flex flex-col gap-2.5">
           <div className="flex items-center justify-between">
-            <span className={text.label}>明細</span>
+            <FieldLabel>明細</FieldLabel>
             <span className="text-sm font-normal tabular-nums text-[#4A3B7C]">{breakdownTotal < 0 ? "－" : ""}{formatCurrency(Math.abs(breakdownTotal))}</span>
           </div>
           {breakdown.map((item, i) => (

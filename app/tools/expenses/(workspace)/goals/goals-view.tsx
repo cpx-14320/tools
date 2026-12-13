@@ -206,7 +206,7 @@ export function GoalsView({
                             <div className="min-w-0 flex-1 text-left">
                               <div className="flex flex-wrap items-center gap-2">
                                 <span className={paperListTitle}>{goal.name}</span>
-                                {achieved && <Badge tone="positive">已達成</Badge>}
+                                {achieved && <Badge tone="positive">目標達成</Badge>}
                               </div>
                               <p className={`mt-0.5 ${text.muted}`}>
                                 {/* 綁定帳戶的目標要講清楚進度是從哪裡來的，不然使用者會想「我沒
@@ -223,7 +223,7 @@ export function GoalsView({
                               {formatCurrency(goal.currentAmount)}
                               <span className="ml-1 text-sm font-normal text-[#9C94C4]">/ {formatCurrency(goal.targetAmount)}</span>
                             </p>
-                            <p className={text.muted}>{achieved ? "目標達成" : `還差 ${formatCurrency(remaining)}`}</p>
+                            {!achieved && <p className={text.muted}>還差 {formatCurrency(remaining)}</p>}
                           </div>
                           <div className="mt-2">
                             <ProgressBar pct={pct} tone={achieved ? "positive" : "brand"} />

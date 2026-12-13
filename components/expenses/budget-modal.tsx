@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "./field-label";
+
 import { useState } from "react";
 import { Modal, Field, ModalFooter } from "./modal";
 import { SegmentedControl } from "./button";
@@ -76,7 +78,7 @@ export function BudgetModal({
     >
       {error && <p role="alert" className="text-sm text-[#D1517E]">{error}</p>}
       <div role="group" aria-label="預算方式" className="flex flex-col gap-1.5">
-        <p className={text.label}>預算方式</p>
+        <FieldLabel as="p">預算方式</FieldLabel>
         <SegmentedControl appearance="modal" className="self-start" value={mode} onChange={setMode} options={[
           { value: "budget", label: "編列預算" },
           { value: "none", label: "不編預算" },

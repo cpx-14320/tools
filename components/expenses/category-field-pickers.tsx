@@ -1,8 +1,10 @@
 "use client";
 
+import { FieldLabel } from "./field-label";
+
 import { PickerIcon } from "./icon-avatar";
 import { Field, RequiredMark } from "./modal";
-import { text, unselectedOption } from "./theme";
+import { unselectedOption } from "./theme";
 import { ACCOUNT_ICON_OPTIONS, EXPENSE_ICON_OPTIONS, INCOME_ICON_OPTIONS, ICON_OTHER, type IconOption } from "@/lib/expenses/presets";
 import { categoryFillClass, type CategoryColor, type CategoryKind } from "@/lib/expenses/categories";
 
@@ -31,10 +33,10 @@ function IconPicker({
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <span className={text.label}>
+      <FieldLabel>
         圖示
         {required && <RequiredMark />}
-      </span>
+      </FieldLabel>
       {/* 只排圖、不寫名稱——這裡挑的是「長什麼樣子」，不是在選一個已經定義好的分類，
           圖下面掛一行名稱反而會讓人以為選了圖就等於選了那個分類。名稱留在 aria-label
           給讀螢幕軟體用。 */}

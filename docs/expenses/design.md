@@ -609,3 +609,8 @@ Button新增danger語意變體，取既有negative色：14px／500、px-4 py-2�
 ### 2026-12-13 欄位區塊與說明
 
 HelpDescription的色彩集中改為#9C94C4；Field維持共用label/input結構，相關欄位與說明包flex-col gap-1.5，消除負margin補償。CategoryGridPicker主分類與子項目為獨立兄弟區塊，保留原選取／新增行為。FilterModalFooter新增取消，條件快照由各篩選頁保存；批次確認完成沿用#8A7CEE，還原字重normal。
+
+
+### 2026-12-13 FieldLabel共用小標
+
+一般彈窗小標FieldLabel透過as保留span／p／legend語意，固定樣式只由text.modalLabel管理。巡查替換24處手寫小標，Field包裝的所有欄位也同步改用；預設帳戶與指定帳戶共用相同元件。HelpDescription回復深色，ComparePicker的opt.hint單獨採淡色。元件庫library新增正式FieldLabel展示及引用清單。

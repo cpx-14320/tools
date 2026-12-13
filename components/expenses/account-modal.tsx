@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "./field-label";
+
 import { createExpenseBatch } from "@/lib/expenses/request";
 
 import { useState } from "react";
@@ -176,10 +178,10 @@ export function AccountModal({
       )}
 
       <div>
-        <span className="mb-2 block text-xs font-medium text-[#9C94C4]">
+        <FieldLabel className="mb-2 block">
           類型
           <RequiredMark />
-        </span>
+        </FieldLabel>
         {/* 跟新增收支紀錄的分類格子完全一樣：同一個 OptionGrid、同樣的捲動高度上限，
             而且同樣只有「＋新增」沒有刪除——類型要刪一律去「設定 › 帳戶類型」，跟分類
             只能在「設定 › 收支分類」刪是同一個規則。 */}

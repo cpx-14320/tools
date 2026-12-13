@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "./field-label";
+
 import { useState } from "react";
 import { Modal, ModalFooter } from "./modal";
 import { OptionChip, SegmentedControl } from "./button";
@@ -69,7 +71,7 @@ export function YearPickerModal({
             拿來做決定的數字；「多了 38%」則是在基數差很多的年份之間才看得出意義（今年
             才開始記帳的分類，金額差不大但比例會很誇張）。兩個都留著讓使用者自己選，
             比替他決定一個好。 */}
-        <p className={`${text.label}`}>差額顯示方式</p>
+        <FieldLabel as="p">差額顯示方式</FieldLabel>
         <SegmentedControl appearance="modal"
           className="self-start"
           value={mode}
@@ -82,7 +84,7 @@ export function YearPickerModal({
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <p className={`text-xs font-medium text-[#9C94C4]`}>基準年</p>
+        <FieldLabel as="p">基準年</FieldLabel>
         <div className={YEAR_GRID}>
           {availableYears.map((y) => (
             <OptionChip key={y} active={y === base} onClick={() => chooseBase(y)}>
@@ -93,7 +95,7 @@ export function YearPickerModal({
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <p className={`${text.label}`}>比較年（可複選）</p>
+        <FieldLabel as="p">比較年（可複選）</FieldLabel>
         <div className={YEAR_GRID}>
           {availableYears
             .filter((y) => y !== base)

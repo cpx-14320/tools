@@ -60,8 +60,8 @@ app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:235
 app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:245
 app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:431
 app/tools/expenses/(workspace)/budgets/budgets-view.tsx:141
-app/tools/expenses/(workspace)/categories/categories-view.tsx:538
-app/tools/expenses/(workspace)/categories/categories-view.tsx:59
+app/tools/expenses/(workspace)/categories/categories-view.tsx:540
+app/tools/expenses/(workspace)/categories/categories-view.tsx:61
 app/tools/expenses/(workspace)/dashboard-view.tsx:219
 app/tools/expenses/(workspace)/dashboard-view.tsx:255
 app/tools/expenses/(workspace)/dashboard-view.tsx:290
@@ -84,21 +84,21 @@ app/tools/expenses/(workspace)/reports/reports-view.tsx:495
 app/tools/expenses/(workspace)/reports/reports-view.tsx:675
 app/tools/expenses/(workspace)/reports/reports-view.tsx:763
 app/tools/expenses/(workspace)/reports/reports-view.tsx:858
-app/tools/expenses/(workspace)/transactions/transactions-view.tsx:163
-app/tools/expenses/(workspace)/transactions/transactions-view.tsx:210
-app/tools/expenses/(workspace)/transactions/transactions-view.tsx:497
-app/tools/expenses/(workspace)/transactions/transactions-view.tsx:583
-app/tools/expenses/(workspace)/transactions/transactions-view.tsx:87
+app/tools/expenses/(workspace)/transactions/transactions-view.tsx:165
+app/tools/expenses/(workspace)/transactions/transactions-view.tsx:212
+app/tools/expenses/(workspace)/transactions/transactions-view.tsx:499
+app/tools/expenses/(workspace)/transactions/transactions-view.tsx:585
+app/tools/expenses/(workspace)/transactions/transactions-view.tsx:89
 components/expenses/ai/ai-compose-modal.tsx:367
 components/expenses/category-batch-modal.tsx:139
 components/expenses/category-batch-modal.tsx:17
 components/expenses/category-batch-modal.tsx:43
 components/expenses/category-modal.tsx:100
 components/expenses/category-modal.tsx:59
-components/expenses/reconcile-modal.tsx:88
-components/expenses/recurring-rule-modal.tsx:220
-components/expenses/recurring-rule-modal.tsx:350
-components/expenses/transaction-modal.tsx:248
+components/expenses/reconcile-modal.tsx:90
+components/expenses/recurring-rule-modal.tsx:222
+components/expenses/recurring-rule-modal.tsx:352
+components/expenses/transaction-modal.tsx:249
 components/expenses/trend-bar-chart.tsx:269
 components/expenses/use-bulk-edit.tsx:153
 lib/expenses/accounts.ts:150
@@ -173,7 +173,7 @@ lib/expenses/pet.ts:221"
 app/api/expenses/transactions/import/route.ts:42
 app/api/expenses/transactions/route.ts:23
 components/expenses/transaction-breakdown.tsx:35
-components/expenses/transaction-modal.tsx:327
+components/expenses/transaction-modal.tsx:328
 lib/expenses/csv.ts:34
 lib/expenses/csv.ts:39
 lib/expenses/csv.ts:59
@@ -182,8 +182,8 @@ lib/expenses/transactions.ts:47
 lib/expenses/transactions.ts:7"
 "介面文字／選項／動態片段","加項","加項","維持；需搭配執行情境判斷","app/api/expenses/transactions/import/route.ts:27
 app/api/expenses/transactions/route.ts:23
-components/expenses/transaction-modal.tsx:326
-components/expenses/transaction-modal.tsx:35
+components/expenses/transaction-modal.tsx:327
+components/expenses/transaction-modal.tsx:36
 lib/expenses/csv.ts:39
 lib/expenses/csv.ts:90
 lib/expenses/transactions.ts:7"
@@ -193,22 +193,22 @@ lib/expenses/transactions.ts:7"
 app/api/expenses/transfers/route.ts:49"
 "API／伺服器提示","action 只能是 restore、purge、empty 或 preview","action 只能是 restore、purge、empty 或 preview","維持；需搭配執行情境判斷","app/api/expenses/trash/route.ts:48"
 "介面文字／選項／動態片段","刪除成功，共 ${deleted} 筆","刪除成功，共 ${deleted} 筆","2026-12-13 現用文案；含插值樣板，需依情境判斷","app/tools/expenses/(workspace)/account-types/account-types-view.tsx:96
-app/tools/expenses/(workspace)/categories/categories-view.tsx:137"
+app/tools/expenses/(workspace)/categories/categories-view.tsx:139"
 "介面文字／選項／動態片段","刪除中…","刪除中…","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/account-types/account-types-view.tsx:105
 app/tools/expenses/(workspace)/account-types/account-types-view.tsx:117
 app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:160
 app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:200
 app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:253
 app/tools/expenses/(workspace)/assets/assets-view.tsx:138
-app/tools/expenses/(workspace)/categories/categories-view.tsx:186
+app/tools/expenses/(workspace)/categories/categories-view.tsx:188
 app/tools/expenses/(workspace)/goals/goals-view.tsx:121
 app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:172
 app/tools/expenses/(workspace)/more/trash/trash-view.tsx:326
 app/tools/expenses/(workspace)/recurring/recurring-view.tsx:202
-app/tools/expenses/(workspace)/transactions/transactions-view.tsx:285
-app/tools/expenses/(workspace)/transactions/transactions-view.tsx:301
-components/expenses/confirm-modal.tsx:64
-components/expenses/modal.tsx:190"
+app/tools/expenses/(workspace)/transactions/transactions-view.tsx:287
+app/tools/expenses/(workspace)/transactions/transactions-view.tsx:303
+components/expenses/confirm-modal.tsx:66
+components/expenses/modal.tsx:192"
 "介面文字／選項／動態片段","有 ${totalInUse} 個帳戶使用選取的類型。先為這些帳戶改選類型，再刪除。","有 ${totalInUse} 個帳戶使用選取的類型。先為這些帳戶改選類型，再刪除。","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/account-types/account-types-view.tsx:107
 app/tools/expenses/(workspace)/account-types/account-types-view.tsx:120"
 "介面文字／選項／動態片段","已新增 ${items.length} 筆","已新增 ${items.length} 筆","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/account-types/account-types-view.tsx:137"
@@ -236,9 +236,9 @@ app/tools/expenses/(workspace)/reports/reports-view.tsx:46
 app/tools/expenses/(workspace)/reports/reports-view.tsx:498
 app/tools/expenses/(workspace)/reports/reports-view.tsx:506
 app/tools/expenses/(workspace)/reports/reports-view.tsx:521
-components/expenses/account-modal.tsx:164
-components/expenses/account-modal.tsx:172
-components/expenses/account-picker-modal.tsx:111
+components/expenses/account-modal.tsx:166
+components/expenses/account-modal.tsx:174
+components/expenses/account-picker-modal.tsx:113
 components/expenses/account-type-batch-modal.tsx:110
 components/expenses/account-type-batch-modal.tsx:120
 components/expenses/account-type-batch-modal.tsx:130
@@ -250,9 +250,9 @@ lib/expenses/account-types.server.ts:154"
 app/tools/expenses/(workspace)/assets/assets-view.tsx:367
 app/tools/expenses/(workspace)/assets/assets-view.tsx:380
 app/tools/expenses/(workspace)/reports/reports-view.tsx:532
-components/expenses/account-modal.tsx:164
-components/expenses/account-modal.tsx:173
-components/expenses/account-picker-modal.tsx:120
+components/expenses/account-modal.tsx:166
+components/expenses/account-modal.tsx:175
+components/expenses/account-picker-modal.tsx:122
 components/expenses/account-type-batch-modal.tsx:110
 components/expenses/account-type-batch-modal.tsx:121
 components/expenses/account-type-batch-modal.tsx:130
@@ -261,7 +261,7 @@ components/expenses/account-type-modal.tsx:70
 lib/expenses/account-types.server.ts:115
 lib/expenses/account-types.server.ts:154"
 "介面文字／選項／動態片段","（已刪除帳戶）","（已刪除帳戶）","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/assets/assets-view.tsx:190
-app/tools/expenses/(workspace)/categories/categories-view.tsx:289
+app/tools/expenses/(workspace)/categories/categories-view.tsx:291
 app/tools/expenses/(workspace)/recurring/recurring-view.tsx:246
 app/tools/expenses/(workspace)/recurring/recurring-view.tsx:247
 components/expenses/use-bulk-edit.tsx:76"
@@ -273,7 +273,7 @@ app/tools/expenses/(workspace)/assets/page.tsx:10"
 "介面文字／選項／動態片段","新增轉帳","新增轉帳","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/assets/assets-view.tsx:302
 components/expenses/transfer-modal.tsx:93"
 "介面文字／選項／動態片段","新增帳戶","新增帳戶","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/assets/assets-view.tsx:306
-components/expenses/account-modal.tsx:137"
+components/expenses/account-modal.tsx:139"
 "介面文字／選項／動態片段","淨資產","淨資產","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/assets/assets-view.tsx:348
 app/tools/expenses/(workspace)/reports/reports-view.tsx:512"
 "介面文字／選項／動態片段","尚未建立資產或負債帳戶，點右下角的＋新增","尚未建立資產或負債帳戶，點右下角的＋新增","目前使用文案；依情境判斷","app/tools/expenses/(workspace)/assets/assets-view.tsx:373"
@@ -288,10 +288,10 @@ app/tools/expenses/(workspace)/more/data/data-view.tsx:290"
 app/tools/expenses/(workspace)/assets/assets-view.tsx:423
 app/tools/expenses/(workspace)/recurring/recurring-view.tsx:224
 app/tools/expenses/(workspace)/recurring/recurring-view.tsx:278
-components/expenses/recurring-rule-modal.tsx:109
-components/expenses/recurring-rule-modal.tsx:222
-components/expenses/recurring-rule-modal.tsx:25
-components/expenses/recurring-rule-modal.tsx:88
+components/expenses/recurring-rule-modal.tsx:111
+components/expenses/recurring-rule-modal.tsx:224
+components/expenses/recurring-rule-modal.tsx:27
+components/expenses/recurring-rule-modal.tsx:90
 lib/expenses/transfers.server.ts:139
 lib/expenses/trash.ts:39"
 "介面文字／選項／動態片段","顯示全部","顯示全部","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/assets/assets-view.tsx:441
@@ -300,7 +300,7 @@ components/expenses/expand-toggle.tsx:19"
 app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:245
 app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:290
 app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:560
-app/tools/expenses/(workspace)/categories/categories-view.tsx:539
+app/tools/expenses/(workspace)/categories/categories-view.tsx:541
 app/tools/expenses/(workspace)/dashboard-view.tsx:391
 app/tools/expenses/(workspace)/recurring/recurring-view.tsx:277
 app/tools/expenses/(workspace)/reports/reports-view.tsx:255
@@ -315,20 +315,20 @@ app/tools/expenses/(workspace)/reports/reports-view.tsx:46
 app/tools/expenses/(workspace)/reports/reports-view.tsx:496
 app/tools/expenses/(workspace)/reports/reports-view.tsx:675
 app/tools/expenses/(workspace)/reports/reports-view.tsx:857
-app/tools/expenses/(workspace)/transactions/transactions-view.tsx:498
-app/tools/expenses/(workspace)/transactions/transactions-view.tsx:583
-app/tools/expenses/(workspace)/transactions/transactions-view.tsx:617
-app/tools/expenses/(workspace)/transactions/transactions-view.tsx:653
-app/tools/expenses/(workspace)/transactions/transactions-view.tsx:87
+app/tools/expenses/(workspace)/transactions/transactions-view.tsx:500
+app/tools/expenses/(workspace)/transactions/transactions-view.tsx:585
+app/tools/expenses/(workspace)/transactions/transactions-view.tsx:619
+app/tools/expenses/(workspace)/transactions/transactions-view.tsx:655
+app/tools/expenses/(workspace)/transactions/transactions-view.tsx:89
 components/expenses/ai/ai-draft-list.tsx:54
 components/expenses/category-batch-modal.tsx:140
-components/expenses/category-field-pickers.tsx:76
+components/expenses/category-field-pickers.tsx:78
 components/expenses/category-modal.tsx:101
-components/expenses/reconcile-modal.tsx:88
-components/expenses/recurring-rule-modal.tsx:197
-components/expenses/recurring-rule-modal.tsx:221
-components/expenses/recurring-rule-modal.tsx:307
-components/expenses/transaction-modal.tsx:249
+components/expenses/reconcile-modal.tsx:90
+components/expenses/recurring-rule-modal.tsx:199
+components/expenses/recurring-rule-modal.tsx:223
+components/expenses/recurring-rule-modal.tsx:309
+components/expenses/transaction-modal.tsx:250
 components/expenses/trend-bar-chart.tsx:265
 lib/expenses/accounts.ts:150
 lib/expenses/accounts.ts:155
@@ -348,7 +348,7 @@ lib/expenses/presets.server.ts:179
 lib/expenses/transactions.ts:161
 lib/expenses/transactions.ts:79"
 "介面文字／選項／動態片段","刪除成功，共 ${selection.selectedIds.size} 筆","刪除成功，共 ${selection.selectedIds.size} 筆","2026-12-13 現用文案；含插值樣板，需依情境判斷","app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:272
-app/tools/expenses/(workspace)/transactions/transactions-view.tsx:323"
+app/tools/expenses/(workspace)/transactions/transactions-view.tsx:325"
 "介面文字／選項／動態片段","返回帳戶總表","返回帳戶總表","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:313"
 "介面文字／選項／動態片段","找不到這個帳戶，可能已經被刪除","找不到這個帳戶，可能已經被刪除","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:314"
 "介面文字／選項／動態片段","編輯帳戶資料","編輯帳戶資料","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:338"
@@ -356,24 +356,24 @@ app/tools/expenses/(workspace)/transactions/transactions-view.tsx:323"
 app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:348
 app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:353"
 "介面文字／選項／動態片段","選擇帳戶","選擇帳戶","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:348
-components/expenses/account-picker-modal.tsx:19
-components/expenses/recurring-rule-modal.tsx:234
-components/expenses/recurring-rule-modal.tsx:239
+components/expenses/account-picker-modal.tsx:21
+components/expenses/recurring-rule-modal.tsx:236
+components/expenses/recurring-rule-modal.tsx:241
 components/expenses/transfer-modal.tsx:128
 components/expenses/transfer-modal.tsx:131"
 "介面文字／選項／動態片段","刪除 ${bulkDeleteConfirm?.length ?? 0} 筆紀錄","刪除 ${bulkDeleteConfirm?.length ?? 0} 筆紀錄","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:384"
 "介面文字／選項／動態片段","確定要刪除選取的紀錄嗎？${TRASH_RESTORE_NOTE}","確定要刪除選取的紀錄嗎？${TRASH_RESTORE_NOTE}","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:385
-app/tools/expenses/(workspace)/transactions/transactions-view.tsx:548"
+app/tools/expenses/(workspace)/transactions/transactions-view.tsx:550"
 "介面文字／選項／動態片段","刪除","刪除","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:386
 app/tools/expenses/(workspace)/budgets/budgets-view.tsx:222
 app/tools/expenses/(workspace)/more/ai-drafts/ai-drafts-view.tsx:169
-app/tools/expenses/(workspace)/transactions/transactions-view.tsx:549
+app/tools/expenses/(workspace)/transactions/transactions-view.tsx:551
 components/expenses/batch-draft-list.tsx:33
-components/expenses/confirm-modal.tsx:20
-components/expenses/confirm-modal.tsx:64
-components/expenses/modal.tsx:146
+components/expenses/confirm-modal.tsx:22
+components/expenses/confirm-modal.tsx:66
+components/expenses/modal.tsx:148
 components/expenses/selection-bar.tsx:119
-components/expenses/transaction-modal.tsx:318"
+components/expenses/transaction-modal.tsx:319"
 "介面文字／選項／動態片段","刪除前請確認帳戶影響","刪除前請確認帳戶影響","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:393"
 "介面文字／選項／動態片段","刪除之後：","刪除之後：","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:398"
 "介面文字／選項／動態片段","${deleteConfirm.usage.transactions} 筆交易會變成「不指定帳戶」，紀錄本身不會被刪掉","${deleteConfirm.usage.transactions} 筆交易會變成「不指定帳戶」，紀錄本身不會被刪掉","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:401"
@@ -397,14 +397,14 @@ app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:629"
 "介面文字／選項／動態片段","核對","核對","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:482"
 "介面文字／選項／動態片段","全部","全部","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:514
 app/tools/expenses/(workspace)/more/trash/trash-view.tsx:166
-app/tools/expenses/(workspace)/transactions/transactions-view.tsx:427
+app/tools/expenses/(workspace)/transactions/transactions-view.tsx:429
 components/expenses/date-filter-picker.tsx:79
 lib/expenses/date-filter.ts:324"
 "介面文字／選項／動態片段","只看轉帳","只看轉帳","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:515"
 "介面文字／選項／動態片段","明細","明細","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:534
 app/tools/expenses/(workspace)/more/trash/trash-view.tsx:167
-app/tools/expenses/(workspace)/transactions/transactions-view.tsx:336
-components/expenses/transaction-modal.tsx:303
+app/tools/expenses/(workspace)/transactions/transactions-view.tsx:338
+components/expenses/transaction-modal.tsx:304
 lib/expenses/csv.ts:102
 lib/expenses/csv.ts:468"
 "介面文字／選項／動態片段","此帳戶在所選期間尚無轉帳紀錄","此帳戶在所選期間尚無轉帳紀錄","目前使用文案；依情境判斷","app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:537"
@@ -415,11 +415,11 @@ lib/expenses/csv.ts:468"
 "介面文字／選項／動態片段","（未知帳戶）","（未知帳戶）","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/assets/[id]/account-detail-view.tsx:624"
 "介面文字／選項／動態片段","帳戶明細","帳戶明細","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/assets/[id]/page.tsx:10"
 "介面文字／選項／動態片段","儲存預算失敗，請稍後再試","儲存預算失敗，請稍後再試","目前使用文案；依情境判斷","app/tools/expenses/(workspace)/budgets/budgets-view.tsx:60
-components/expenses/budget-modal.tsx:70"
+components/expenses/budget-modal.tsx:72"
 "介面文字／選項／動態片段","刪除預算設定失敗","刪除預算設定失敗","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/budgets/budgets-view.tsx:80"
 "介面文字／選項／動態片段","儲存中…","儲存中…","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/budgets/budgets-view.tsx:91
 app/tools/expenses/(workspace)/goals/goals-view.tsx:59
-components/expenses/modal.tsx:201"
+components/expenses/modal.tsx:203"
 "介面文字／選項／動態片段","已設定 ${items.length} 個分類的預算","已設定 ${items.length} 個分類的預算","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/budgets/budgets-view.tsx:107"
 "介面文字／選項／動態片段","清除中…","清除中…","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/budgets/budgets-view.tsx:116"
 "介面文字／選項／動態片段","刪除成功，共 ${ids.length} 筆分類預算","刪除成功，共 ${ids.length} 筆分類預算","2026-12-13 現用文案；含插值樣板，需依情境判斷","app/tools/expenses/(workspace)/budgets/budgets-view.tsx:138"
@@ -431,17 +431,17 @@ app/tools/expenses/(workspace)/more/more-view.tsx:35"
 "介面文字／選項／動態片段","項","項","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/budgets/budgets-view.tsx:168
 components/expenses/selection-bar.tsx:114"
 "介面文字／選項／動態片段","設定預算","設定預算","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/budgets/budgets-view.tsx:169
-components/expenses/budget-modal.tsx:52"
+components/expenses/budget-modal.tsx:54"
 "介面文字／選項／動態片段","刪除預算","刪除預算","2026-12-13 現用文案；未另提改寫","app/tools/expenses/(workspace)/budgets/budgets-view.tsx:172"
 "介面文字／選項／動態片段","沒有可設定預算的支出分類。先到「收支分類」新增。","沒有可設定預算的支出分類。先到「收支分類」新增。","維持：多句說明保留標點","app/tools/expenses/(workspace)/budgets/budgets-view.tsx:179"
 "介面文字／選項／動態片段","未設定預算","未設定預算","目前使用文案；依情境判斷","app/tools/expenses/(workspace)/budgets/budgets-view.tsx:196"
 "介面文字／選項／動態片段","本月起不編預算","本月起不編預算","目前使用文案；依情境判斷","app/tools/expenses/(workspace)/budgets/budgets-view.tsx:196"
 "介面文字／選項／動態片段","改版前的設定","改版前的設定","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/budgets/budgets-view.tsx:212"
 "介面文字／選項／動態片段","起","起","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/budgets/budgets-view.tsx:212
-components/expenses/budget-modal.tsx:91"
+components/expenses/budget-modal.tsx:93"
 "介面文字／選項／動態片段","不編預算","不編預算","目前使用文案；依情境判斷","app/tools/expenses/(workspace)/budgets/budgets-view.tsx:215
-components/expenses/budget-modal.tsx:82
-components/expenses/budget-modal.tsx:91"
+components/expenses/budget-modal.tsx:84
+components/expenses/budget-modal.tsx:93"
 "介面文字／選項／動態片段","沿用中","沿用中","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/budgets/budgets-view.tsx:216"
 "介面文字／選項／動態片段","刪除這筆預算設定？","刪除這筆預算設定？","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/budgets/budgets-view.tsx:274"
 "介面文字／選項／動態片段","起的設定將永久刪除且無法還原；各月依其他既有設定計算，收支紀錄保留","起的設定將永久刪除且無法還原；各月依其他既有設定計算，收支紀錄保留","2026-12-13 現用文案；未另提改寫","app/tools/expenses/(workspace)/budgets/budgets-view.tsx:275"
@@ -450,76 +450,76 @@ components/expenses/budget-modal.tsx:91"
 "介面文字／選項／動態片段","清除","清除","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/budgets/budgets-view.tsx:284
 components/expenses/date-field.tsx:50
 components/expenses/filter-summary.tsx:17"
-"介面文字／選項／動態片段","新增失敗，請稍後再試","新增失敗，請稍後再試","目前使用文案；依情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:205"
-"介面文字／選項／動態片段","未新增分類","未新增分類","目前使用文案；依情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:213"
-"介面文字／選項／動態片段","已新增 ${created.length} 筆；${failure}","已新增 ${created.length} 筆；${failure}","目前使用文案；依情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/categories/categories-view.tsx:226"
-"介面文字／選項／動態片段","已新增 ${created.length} 筆","已新增 ${created.length} 筆","目前使用文案；依情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/categories/categories-view.tsx:226"
-"介面文字／選項／動態片段","修改中…","修改中…","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:299
+"介面文字／選項／動態片段","新增失敗，請稍後再試","新增失敗，請稍後再試","目前使用文案；依情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:207"
+"介面文字／選項／動態片段","未新增分類","未新增分類","目前使用文案；依情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:215"
+"介面文字／選項／動態片段","已新增 ${created.length} 筆；${failure}","已新增 ${created.length} 筆；${failure}","目前使用文案；依情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/categories/categories-view.tsx:228"
+"介面文字／選項／動態片段","已新增 ${created.length} 筆","已新增 ${created.length} 筆","目前使用文案；依情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/categories/categories-view.tsx:228"
+"介面文字／選項／動態片段","修改中…","修改中…","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:301
 components/expenses/use-bulk-edit.tsx:89"
-"介面文字／選項／動態片段","未能更新預設帳戶，請重試","未能更新預設帳戶，請重試","已調整：單行短提示省略句尾句號","app/tools/expenses/(workspace)/categories/categories-view.tsx:310"
-"介面文字／選項／動態片段","不指定帳戶","不指定帳戶","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:317
-components/expenses/account-picker-modal.tsx:29
-components/expenses/transaction-modal.tsx:292
+"介面文字／選項／動態片段","未能更新預設帳戶，請重試","未能更新預設帳戶，請重試","已調整：單行短提示省略句尾句號","app/tools/expenses/(workspace)/categories/categories-view.tsx:312"
+"介面文字／選項／動態片段","不指定帳戶","不指定帳戶","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:319
+components/expenses/account-picker-modal.tsx:31
+components/expenses/transaction-modal.tsx:293
 components/expenses/use-bulk-edit.tsx:104"
-"介面文字／選項／動態片段","已修改 ${n} 筆主分類：${what}（子項目沿用主分類）","已修改 ${n} 筆主分類：${what}（子項目沿用主分類）","2026-12-13 現用文案；含插值樣板，需依情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:319"
-"介面文字／選項／動態片段","已修改 ${n} 筆分類：${what}","已修改 ${n} 筆分類：${what}","2026-12-13 現用文案；含插值樣板，需依情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:319"
-"介面文字／選項／動態片段","收支分類","收支分類","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:394
+"介面文字／選項／動態片段","已修改 ${n} 筆主分類：${what}（子項目沿用主分類）","已修改 ${n} 筆主分類：${what}（子項目沿用主分類）","2026-12-13 現用文案；含插值樣板，需依情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:321"
+"介面文字／選項／動態片段","已修改 ${n} 筆分類：${what}","已修改 ${n} 筆分類：${what}","2026-12-13 現用文案；含插值樣板，需依情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:321"
+"介面文字／選項／動態片段","收支分類","收支分類","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:396
 app/tools/expenses/(workspace)/categories/page.tsx:9
 app/tools/expenses/(workspace)/more/data/data-view.tsx:51
 app/tools/expenses/(workspace)/more/more-view.tsx:34"
-"介面文字／選項／動態片段","主分類可新增子項目、設定預設帳戶；記帳時選子項目，報表會合計至主分類","主分類可新增子項目、設定預設帳戶；記帳時選子項目，報表會合計至主分類","目前使用文案；依情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:395"
-"介面文字／選項／動態片段","篩選（${filterCount} 個條件）","篩選（${filterCount} 個條件）","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/categories/categories-view.tsx:401
-app/tools/expenses/(workspace)/transactions/transactions-view.tsx:345"
-"介面文字／選項／動態片段","篩選","篩選","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:401
-app/tools/expenses/(workspace)/categories/categories-view.tsx:402
-app/tools/expenses/(workspace)/categories/categories-view.tsx:446
-app/tools/expenses/(workspace)/transactions/transactions-view.tsx:345
-app/tools/expenses/(workspace)/transactions/transactions-view.tsx:346
-app/tools/expenses/(workspace)/transactions/transactions-view.tsx:405"
-"介面文字／選項／動態片段","新增分類","新增分類","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:410
+"介面文字／選項／動態片段","主分類可新增子項目、設定預設帳戶；記帳時選子項目，報表會合計至主分類","主分類可新增子項目、設定預設帳戶；記帳時選子項目，報表會合計至主分類","目前使用文案；依情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:397"
+"介面文字／選項／動態片段","篩選（${filterCount} 個條件）","篩選（${filterCount} 個條件）","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/categories/categories-view.tsx:403
+app/tools/expenses/(workspace)/transactions/transactions-view.tsx:347"
+"介面文字／選項／動態片段","篩選","篩選","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:403
+app/tools/expenses/(workspace)/categories/categories-view.tsx:404
+app/tools/expenses/(workspace)/categories/categories-view.tsx:448
+app/tools/expenses/(workspace)/transactions/transactions-view.tsx:347
+app/tools/expenses/(workspace)/transactions/transactions-view.tsx:348
+app/tools/expenses/(workspace)/transactions/transactions-view.tsx:407"
+"介面文字／選項／動態片段","新增分類","新增分類","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:412
 components/expenses/category-batch-modal.tsx:99
 components/expenses/category-modal.tsx:64"
-"介面文字／選項／動態片段","預設帳戶","預設帳戶","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:452
+"介面文字／選項／動態片段","預設帳戶","預設帳戶","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:454
 components/expenses/category-modal.tsx:119"
-"介面文字／選項／動態片段","顯示不指定的分類","顯示不指定的分類","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:464"
-"介面文字／選項／動態片段","指定帳戶","指定帳戶","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:469
-app/tools/expenses/(workspace)/categories/categories-view.tsx:596"
-"介面文字／選項／動態片段","尚未建立帳戶","尚未建立帳戶","目前使用文案；依情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:489"
-"介面文字／選項／動態片段","修改帳戶","修改帳戶","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:498
-app/tools/expenses/(workspace)/categories/categories-view.tsx:568
+"介面文字／選項／動態片段","顯示不指定的分類","顯示不指定的分類","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:466"
+"介面文字／選項／動態片段","指定帳戶","指定帳戶","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:471
+app/tools/expenses/(workspace)/categories/categories-view.tsx:598"
+"介面文字／選項／動態片段","尚未建立帳戶","尚未建立帳戶","目前使用文案；依情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:491"
+"介面文字／選項／動態片段","修改帳戶","修改帳戶","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:500
+app/tools/expenses/(workspace)/categories/categories-view.tsx:570
 components/expenses/use-bulk-edit.tsx:111
 components/expenses/use-bulk-edit.tsx:134
 components/expenses/use-bulk-edit.tsx:81"
-"介面文字／選項／動態片段","不設預設帳戶","不設預設帳戶","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:502
-app/tools/expenses/(workspace)/categories/categories-view.tsx:582"
-"介面文字／選項／動態片段","會連子項目一起刪除","會連子項目一起刪除","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:512"
-"介面文字／選項／動態片段","刪除 ${deleteConfirm?.ids.length} 個分類","刪除 ${deleteConfirm?.ids.length} 個分類","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/categories/categories-view.tsx:514"
-"介面文字／選項／動態片段","刪除分類","刪除分類","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:515"
-"介面文字／選項／動態片段","底下的 ${deleteConfirm?.subCount} 個子項目也會一起刪除；","底下的 ${deleteConfirm?.subCount} 個子項目也會一起刪除；","2026-12-13 現用文案；含插值樣板，需依情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:518"
-"介面文字／選項／動態片段","原有收支會改至「未分類」，可到收支紀錄重新歸類；","原有收支會改至「未分類」，可到收支紀錄重新歸類；","2026-12-13 現用文案；未另提改寫","app/tools/expenses/(workspace)/categories/categories-view.tsx:520"
-"介面文字／選項／動態片段","原有收支會改至「未分類」並保留；","原有收支會改至「未分類」並保留；","2026-12-13 現用文案；未另提改寫","app/tools/expenses/(workspace)/categories/categories-view.tsx:521"
-"介面文字／選項／動態片段","預設帳戶設在主分類上，請勾選主分類","預設帳戶設在主分類上，請勾選主分類","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:572"
-"介面文字／選項／動態片段","修改帳戶：→ ${pendingAccount.accountId ? accountName(pendingAccount.accountId) : ""不設預設帳戶""}","修改帳戶：→ ${pendingAccount.accountId ? accountName(pendingAccount.accountId) : ""不設預設帳戶""}","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/categories/categories-view.tsx:582"
-"介面文字／選項／動態片段","完成","完成","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:583
-components/expenses/modal.tsx:282
+"介面文字／選項／動態片段","不設預設帳戶","不設預設帳戶","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:504
+app/tools/expenses/(workspace)/categories/categories-view.tsx:584"
+"介面文字／選項／動態片段","會連子項目一起刪除","會連子項目一起刪除","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:514"
+"介面文字／選項／動態片段","刪除 ${deleteConfirm?.ids.length} 個分類","刪除 ${deleteConfirm?.ids.length} 個分類","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/categories/categories-view.tsx:516"
+"介面文字／選項／動態片段","刪除分類","刪除分類","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:517"
+"介面文字／選項／動態片段","底下的 ${deleteConfirm?.subCount} 個子項目也會一起刪除；","底下的 ${deleteConfirm?.subCount} 個子項目也會一起刪除；","2026-12-13 現用文案；含插值樣板，需依情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:520"
+"介面文字／選項／動態片段","原有收支會改至「未分類」，可到收支紀錄重新歸類；","原有收支會改至「未分類」，可到收支紀錄重新歸類；","2026-12-13 現用文案；未另提改寫","app/tools/expenses/(workspace)/categories/categories-view.tsx:522"
+"介面文字／選項／動態片段","原有收支會改至「未分類」並保留；","原有收支會改至「未分類」並保留；","2026-12-13 現用文案；未另提改寫","app/tools/expenses/(workspace)/categories/categories-view.tsx:523"
+"介面文字／選項／動態片段","預設帳戶設在主分類上，請勾選主分類","預設帳戶設在主分類上，請勾選主分類","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:574"
+"介面文字／選項／動態片段","修改帳戶：→ ${pendingAccount.accountId ? accountName(pendingAccount.accountId) : ""不設預設帳戶""}","修改帳戶：→ ${pendingAccount.accountId ? accountName(pendingAccount.accountId) : ""不設預設帳戶""}","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/categories/categories-view.tsx:584"
+"介面文字／選項／動態片段","完成","完成","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:585
+components/expenses/modal.tsx:284
 components/expenses/selection-bar.tsx:164
 components/expenses/sort-controls.tsx:9
 components/expenses/use-bulk-edit.tsx:171"
-"介面文字／選項／動態片段","未指定預設帳戶的分類","未指定預設帳戶的分類","目前使用文案；依情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:596"
-"介面文字／選項／動態片段","沒有符合篩選條件的分類","沒有符合篩選條件的分類","已調整：單行短提示省略句尾句號","app/tools/expenses/(workspace)/categories/categories-view.tsx:601"
-"介面文字／選項／動態片段","尚未建立${kind}分類，點右下角的＋新增","尚未建立${kind}分類，點右下角的＋新增","目前使用文案；依情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/categories/categories-view.tsx:601"
-"介面文字／選項／動態片段","系統","系統","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:630"
-"介面文字／選項／動態片段","筆紀錄","筆紀錄","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:651"
-"介面文字／選項／動態片段","${expanded ? ""收合"" : ""展開""}${c.name}子項目","${expanded ? ""收合"" : ""展開""}${c.name}子項目","目前使用文案；依情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/categories/categories-view.tsx:660"
-"介面文字／選項／動態片段","收合","收合","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:660
+"介面文字／選項／動態片段","未指定預設帳戶的分類","未指定預設帳戶的分類","目前使用文案；依情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:598"
+"介面文字／選項／動態片段","沒有符合篩選條件的分類","沒有符合篩選條件的分類","已調整：單行短提示省略句尾句號","app/tools/expenses/(workspace)/categories/categories-view.tsx:603"
+"介面文字／選項／動態片段","尚未建立${kind}分類，點右下角的＋新增","尚未建立${kind}分類，點右下角的＋新增","目前使用文案；依情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/categories/categories-view.tsx:603"
+"介面文字／選項／動態片段","系統","系統","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:632"
+"介面文字／選項／動態片段","筆紀錄","筆紀錄","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:653"
+"介面文字／選項／動態片段","${expanded ? ""收合"" : ""展開""}${c.name}子項目","${expanded ? ""收合"" : ""展開""}${c.name}子項目","目前使用文案；依情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/categories/categories-view.tsx:662"
+"介面文字／選項／動態片段","收合","收合","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:662
 components/expenses/expand-toggle.tsx:30"
-"介面文字／選項／動態片段","展開","展開","目前使用文案；依情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:660"
-"介面文字／選項／動態片段","筆","筆","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:702
+"介面文字／選項／動態片段","展開","展開","目前使用文案；依情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:662"
+"介面文字／選項／動態片段","筆","筆","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:704
 app/tools/expenses/(workspace)/more/data/data-view.tsx:525
 app/tools/expenses/(workspace)/recurring/recurring-view.tsx:342
 components/expenses/ai/ai-compose-modal.tsx:331
 components/expenses/filter-summary.tsx:6"
-"介面文字／選項／動態片段","＋ 新增子項目","＋ 新增子項目","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:726"
+"介面文字／選項／動態片段","＋ 新增子項目","＋ 新增子項目","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/categories/categories-view.tsx:728"
 "介面文字／選項／動態片段","記帳本","記帳本","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/dashboard-view.tsx:50
 app/tools/expenses/(workspace)/layout.tsx:11"
 "介面文字／選項／動態片段","kind=支出&month=${budgetYearMonth}","kind=支出&month=${budgetYearMonth}","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/dashboard-view.tsx:268"
@@ -529,14 +529,14 @@ app/tools/expenses/(workspace)/goals/goals-view.tsx:166"
 "介面文字／選項／動態片段","將永久刪除所選目標與累積進度。連動的固定收支會解除連動，已入帳的紀錄會保留。","將永久刪除所選目標與累積進度。連動的固定收支會解除連動，已入帳的紀錄會保留。","維持：多句說明保留標點","app/tools/expenses/(workspace)/dashboard-view.tsx:328
 app/tools/expenses/(workspace)/goals/goals-view.tsx:167"
 "介面文字／選項／動態片段","新增收支紀錄","新增收支紀錄","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/dashboard-view.tsx:336
-app/tools/expenses/(workspace)/transactions/transactions-view.tsx:355
-components/expenses/transaction-modal.tsx:215"
+app/tools/expenses/(workspace)/transactions/transactions-view.tsx:357
+components/expenses/transaction-modal.tsx:216"
 "介面文字／選項／動態片段","使用說明","使用說明","2026-12-12 現用文案；未另提改寫","app/tools/expenses/(workspace)/dashboard-view.tsx:375"
 "介面文字／選項／動態片段","範例帳本可自由試用，新增資料不會帶入個人帳本；正式記帳請到「設定 → 帳本切換／資料清除」切換為個人帳本。養成進度共用，星星幣可透過簽到與活動序號取得","範例帳本可自由試用，新增資料不會帶入個人帳本；正式記帳請到「設定 → 帳本切換／資料清除」切換為個人帳本。養成進度共用，星星幣可透過簽到與活動序號取得","已調整：精簡系統說明，短提示不加結尾句號；保留操作範圍與必要資訊","app/tools/expenses/(workspace)/dashboard-view.tsx:377"
 "介面文字／選項／動態片段","不再提醒","不再提醒","2026-12-12 現用文案；未另提改寫","app/tools/expenses/(workspace)/dashboard-view.tsx:379"
 "介面文字／選項／動態片段","前往設定","前往設定","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/dashboard-view.tsx:380"
 "介面文字／選項／動態片段","知道了","知道了","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/dashboard-view.tsx:381
-components/expenses/confirm-modal.tsx:101
+components/expenses/confirm-modal.tsx:103
 components/expenses/pet-buy-result-modal.tsx:41
 components/expenses/pet-help-modal.tsx:50"
 "介面文字／選項／動態片段","收入來源","收入來源","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/dashboard-view.tsx:419"
@@ -561,8 +561,7 @@ app/tools/expenses/(workspace)/goals/page.tsx:9
 app/tools/expenses/(workspace)/more/more-view.tsx:42
 lib/expenses/presets.ts:234
 lib/expenses/trash.ts:40"
-"介面文字／選項／動態片段","已達成","已達成","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/dashboard-view.tsx:594
-app/tools/expenses/(workspace)/goals/goals-view.tsx:209"
+"介面文字／選項／動態片段","已達成","已達成","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/dashboard-view.tsx:594"
 "介面文字／選項／動態片段","最近消費","最近消費","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/dashboard-view.tsx:611"
 "介面文字／選項／動態片段","查看當月明細","查看當月明細","目前使用文案；依情境判斷","app/tools/expenses/(workspace)/dashboard-view.tsx:615"
 "介面文字／選項／動態片段","截至所選期間尚無支出紀錄","截至所選期間尚無支出紀錄","目前使用文案；依情境判斷","app/tools/expenses/(workspace)/dashboard-view.tsx:619"
@@ -574,10 +573,10 @@ app/tools/expenses/(workspace)/recurring/recurring-view.tsx:189"
 components/expenses/goal-modal.tsx:90"
 "介面文字／選項／動態片段","目標進度","目標進度","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/goals/goals-view.tsx:176"
 "介面文字／選項／動態片段","尚未建立存錢目標，點右下角的＋新增","尚未建立存錢目標，點右下角的＋新增","目前使用文案；依情境判斷","app/tools/expenses/(workspace)/goals/goals-view.tsx:179"
+"介面文字／選項／動態片段","目標達成","目標達成","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/goals/goals-view.tsx:209"
 "介面文字／選項／動態片段","跟著「${boundAccount.name}」的餘額","跟著「${boundAccount.name}」的餘額","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/goals/goals-view.tsx:215"
 "介面文字／選項／動態片段","沒有設定期限","沒有設定期限","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/goals/goals-view.tsx:216"
-"介面文字／選項／動態片段","目標達成","目標達成","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/goals/goals-view.tsx:226"
-"介面文字／選項／動態片段","還差 ${formatCurrency(remaining)}","還差 ${formatCurrency(remaining)}","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/goals/goals-view.tsx:226"
+"介面文字／選項／動態片段","還差","還差","2026-12-13 現用文案；未另提改寫","app/tools/expenses/(workspace)/goals/goals-view.tsx:226"
 "介面文字／選項／動態片段","距離目標還有","距離目標還有","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/goals/goals-view.tsx:238"
 "介面文字／選項／動態片段","週（約","週（約","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/goals/goals-view.tsx:238"
 "介面文字／選項／動態片段","個月）——平均每週要存","個月）——平均每週要存","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/goals/goals-view.tsx:238"
@@ -667,7 +666,7 @@ app/tools/expenses/(workspace)/more/more-view.tsx:139"
 "介面文字／選項／動態片段","共","共","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/more/data/data-view.tsx:271
 app/tools/expenses/(workspace)/more/data/data-view.tsx:278
 app/tools/expenses/(workspace)/more/data/data-view.tsx:283
-app/tools/expenses/(workspace)/transactions/transactions-view.tsx:583"
+app/tools/expenses/(workspace)/transactions/transactions-view.tsx:585"
 "介面文字／選項／動態片段","筆，合計","筆，合計","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/more/data/data-view.tsx:271"
 "介面文字／選項／動態片段","個分類（含子項目）","個分類（含子項目）","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/more/data/data-view.tsx:278"
 "介面文字／選項／動態片段","筆預算調整紀錄","筆預算調整紀錄","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/more/data/data-view.tsx:283"
@@ -726,7 +725,7 @@ components/expenses/expenses-mobile-nav.tsx:20"
 "介面文字／選項／動態片段","資料管理","資料管理","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/more/more-view.tsx:135"
 "介面文字／選項／動態片段","收支紀錄、分類、預算設定的 CSV","收支紀錄、分類、預算設定的 CSV","2026-12-13 現用文案；未另提改寫","app/tools/expenses/(workspace)/more/more-view.tsx:140"
 "介面文字／選項／動態片段","帳本切換／資料清除","帳本切換／資料清除","2026-12-12 現用文案；未另提改寫","app/tools/expenses/(workspace)/more/more-view.tsx:146
-components/expenses/data-management-modal.tsx:51"
+components/expenses/data-management-modal.tsx:54"
 "介面文字／選項／動態片段","切換範例與個人帳本，清除資料或恢復系統範例","切換範例與個人帳本，清除資料或恢復系統範例","已調整：精簡系統說明，短提示不加結尾句號；保留操作範圍與必要資訊","app/tools/expenses/(workspace)/more/more-view.tsx:146"
 "介面文字／選項／動態片段","最近刪除","最近刪除","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/more/more-view.tsx:153
 app/tools/expenses/(workspace)/more/trash/page.tsx:6
@@ -739,11 +738,11 @@ app/tools/expenses/(workspace)/more/trash/trash-view.tsx:159"
 "介面文字／選項／動態片段","登入帳號：${user.username}","登入帳號：${user.username}","2026-12-12 現用文案；含插值樣板，需依情境判斷","app/tools/expenses/(workspace)/more/more-view.tsx:176"
 "介面文字／選項／動態片段","登出","登出","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/more/more-view.tsx:180"
 "介面文字／選項／動態片段","恢復原始範例","恢復原始範例","2026-12-12 現用文案；未另提改寫","app/tools/expenses/(workspace)/more/more-view.tsx:192
-components/expenses/data-management-modal.tsx:82"
-"介面文字／選項／動態片段","清除自行新增資料","清除自行新增資料","2026-12-12 現用文案；未另提改寫","app/tools/expenses/(workspace)/more/more-view.tsx:192
-components/expenses/data-management-modal.tsx:81"
-"介面文字／選項／動態片段","清除全部資料","清空帳本並保留預設項目","建議：縮短、使用者語言或統一術語（尚未套用）","app/tools/expenses/(workspace)/more/more-view.tsx:192
 components/expenses/data-management-modal.tsx:85"
+"介面文字／選項／動態片段","清除自行新增資料","清除自行新增資料","2026-12-12 現用文案；未另提改寫","app/tools/expenses/(workspace)/more/more-view.tsx:192
+components/expenses/data-management-modal.tsx:84"
+"介面文字／選項／動態片段","清除全部資料","清空帳本並保留預設項目","建議：縮短、使用者語言或統一術語（尚未套用）","app/tools/expenses/(workspace)/more/more-view.tsx:192
+components/expenses/data-management-modal.tsx:88"
 "介面文字／選項／動態片段","清除所有收支與帳戶轉帳","清除所有收支與帳戶轉帳","2026-12-12 現用文案；未另提改寫","app/tools/expenses/(workspace)/more/more-view.tsx:192"
 "介面文字／選項／動態片段","將還原被修改或刪除的系統範例；自行新增資料、個人帳本與養成進度皆保留","將還原被修改或刪除的系統範例；自行新增資料、個人帳本與養成進度皆保留","已調整：精簡系統說明，短提示不加結尾句號；保留操作範圍與必要資訊","app/tools/expenses/(workspace)/more/more-view.tsx:194"
 "介面文字／選項／動態片段","將永久清除範例帳本自行新增的收支、轉帳、預算、目標、固定收支、解析草稿及最近刪除；系統範例、分類、帳戶、個人帳本與養成進度皆保留","將永久清除範例帳本自行新增的收支、轉帳、預算、目標、固定收支、解析草稿及最近刪除；系統範例、分類、帳戶、個人帳本與養成進度皆保留","已調整：精簡系統說明，短提示不加結尾句號；保留操作範圍與必要資訊","app/tools/expenses/(workspace)/more/more-view.tsx:194"
@@ -764,8 +763,8 @@ components/expenses/use-undo-delete.ts:43"
 "介面文字／選項／動態片段","已還原 ${targets.length} 項","已還原 ${targets.length} 項","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/more/trash/trash-view.tsx:132"
 "介面文字／選項／動態片段","目前沒有已刪除的項目","目前沒有已刪除的項目","已調整：單行短提示省略句尾句號","app/tools/expenses/(workspace)/more/trash/trash-view.tsx:150"
 "介面文字／選項／動態片段","分類","分類","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/more/trash/trash-view.tsx:168
-components/expenses/recurring-rule-modal.tsx:261
-components/expenses/transaction-modal.tsx:255
+components/expenses/recurring-rule-modal.tsx:263
+components/expenses/transaction-modal.tsx:256
 lib/expenses/csv.ts:102
 lib/expenses/csv.ts:404
 lib/expenses/csv.ts:468
@@ -773,9 +772,9 @@ lib/expenses/csv.ts:487
 lib/expenses/csv.ts:515
 lib/expenses/trash.ts:44"
 "介面文字／選項／動態片段","帳戶","帳戶","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/more/trash/trash-view.tsx:169
-app/tools/expenses/(workspace)/transactions/transactions-view.tsx:437
+app/tools/expenses/(workspace)/transactions/transactions-view.tsx:439
 components/expenses/expenses-mobile-nav.tsx:16
-components/expenses/transaction-modal.tsx:289
+components/expenses/transaction-modal.tsx:290
 lib/expenses/csv.ts:102
 lib/expenses/csv.ts:468
 lib/expenses/trash.ts:42"
@@ -849,7 +848,7 @@ lib/expenses/pet.server.ts:335"
 "介面文字／選項／動態片段","處理中…","處理中…","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/recurring/recurring-view.tsx:122
 components/expenses/busy-overlay.tsx:21
 components/expenses/busy.tsx:24
-components/expenses/confirm-modal.tsx:64"
+components/expenses/confirm-modal.tsx:66"
 "介面文字／選項／動態片段","已記帳 ${items.length} 筆","已記帳 ${items.length} 筆","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/recurring/recurring-view.tsx:136"
 "介面文字／選項／動態片段","已略過 ${items.length} 筆","已略過 ${items.length} 筆","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/recurring/recurring-view.tsx:136"
 "介面文字／選項／動態片段","已暫停","已暫停","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/recurring/recurring-view.tsx:215
@@ -864,7 +863,7 @@ lib/expenses/csv.ts:19
 lib/expenses/transactions.ts:320"
 "介面文字／選項／動態片段","設定重複收支或轉帳，到期後先列入待確認；可修改本期金額、確認入帳或略過","設定重複收支或轉帳，到期後先列入待確認；可修改本期金額、確認入帳或略過","目前使用文案；依情境判斷","app/tools/expenses/(workspace)/recurring/recurring-view.tsx:262"
 "介面文字／選項／動態片段","新增固定收支","新增固定收支","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/recurring/recurring-view.tsx:267
-components/expenses/recurring-rule-modal.tsx:170"
+components/expenses/recurring-rule-modal.tsx:172"
 "介面文字／選項／動態片段","確定要刪除固定收支嗎？","確定要刪除固定收支嗎？","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/recurring/recurring-view.tsx:327"
 "介面文字／選項／動態片段","將永久刪除所選規則，不再產生待確認項目；已入帳紀錄會保留","將永久刪除所選規則，不再產生待確認項目；已入帳紀錄會保留","目前使用文案；依情境判斷","app/tools/expenses/(workspace)/recurring/recurring-view.tsx:328"
 "介面文字／選項／動態片段","略過 ${pendingSelected.size} 筆","略過 ${pendingSelected.size} 筆","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/recurring/recurring-view.tsx:353"
@@ -954,37 +953,37 @@ app/tools/expenses/(workspace)/reports/reports-view.tsx:734"
 "介面文字／選項／動態片段","所選期間尚無","所選期間尚無","目前使用文案；依情境判斷","app/tools/expenses/(workspace)/reports/reports-view.tsx:739"
 "介面文字／選項／動態片段","紀錄","紀錄","目前使用文案；依情境判斷","app/tools/expenses/(workspace)/reports/reports-view.tsx:739"
 "介面文字／選項／動態片段","${kind}年度對照","${kind}年度對照","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/reports/reports-view.tsx:870"
-"介面文字／選項／動態片段","某個分類","某個分類","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:189"
-"介面文字／選項／動態片段","未指定帳戶","未指定帳戶","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:191"
-"介面文字／選項／動態片段","${formatCurrency(minNum)} 以上","${formatCurrency(minNum)} 以上","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:192"
-"介面文字／選項／動態片段","${formatCurrency(maxNum)} 以下","${formatCurrency(maxNum)} 以下","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:192"
-"介面文字／選項／動態片段","分類（可複選）","分類（可複選）","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:409"
-"介面文字／選項／動態片段","只看未指定帳戶的紀錄","只看未指定帳戶的紀錄","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:445"
-"介面文字／選項／動態片段","金額範圍","金額範圍","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:450"
-"介面文字／選項／動態片段","最小值","最小值","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:460"
-"介面文字／選項／動態片段","最大值","最大值","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:472"
-"介面文字／選項／動態片段","搜尋備註或分類名稱","搜尋備註或分類名稱","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:529"
-"介面文字／選項／動態片段","搜尋備註、分類名稱⋯","搜尋備註、分類名稱⋯","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:537"
-"介面文字／選項／動態片段","清除搜尋","清除搜尋","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:540"
-"介面文字／選項／動態片段","刪除 ${deleteConfirm?.length ?? 0} 筆紀錄","刪除 ${deleteConfirm?.length ?? 0} 筆紀錄","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:547"
-"介面文字／選項／動態片段","已翻過所有日期，找到 ${rows.length} 筆「${query.trim()}」的${kind}紀錄。","已翻過所有日期，找到 ${rows.length} 筆「${query.trim()}」的${kind}紀錄。","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:564"
-"介面文字／選項／動態片段","這段期間有 ${rows.length} 筆「${query.trim()}」的${kind}紀錄。","這段期間有 ${rows.length} 筆「${query.trim()}」的${kind}紀錄。","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:565"
-"介面文字／選項／動態片段","只看這段期間","只看這段期間","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:575"
-"介面文字／選項／動態片段","其他日期還有 ${outsideRows.length} 筆","其他日期還有 ${outsideRows.length} 筆","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:575"
-"介面文字／選項／動態片段","花費","花費","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:583"
-"介面文字／選項／動態片段","這段期間沒有符合的紀錄","這段期間沒有符合的紀錄","已調整：單行短提示省略句尾句號","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:599"
-"介面文字／選項／動態片段","找不到符合的紀錄，試試其他關鍵字","找不到符合的紀錄，試試其他關鍵字","已調整：單行短提示省略句尾句號","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:600"
-"介面文字／選項／動態片段","沒有符合篩選條件的紀錄","沒有符合篩選條件的紀錄","已調整：單行短提示省略句尾句號","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:602"
-"介面文字／選項／動態片段","所選期間尚無${kind}紀錄","所選期間尚無${kind}紀錄","目前使用文案；依情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:603"
-"介面文字／選項／動態片段","編輯帳戶","編輯帳戶","維持；需搭配執行情境判斷","components/expenses/account-modal.tsx:137"
-"介面文字／選項／動態片段","開始記帳時的欠款（填正數）","開始記帳時的欠款（填正數）","維持；需搭配執行情境判斷","components/expenses/account-modal.tsx:147"
-"介面文字／選項／動態片段","期初餘額","期初餘額","維持；需搭配執行情境判斷","components/expenses/account-modal.tsx:147"
-"介面文字／選項／動態片段","資產／負債","資產／負債","維持；需搭配執行情境判斷","components/expenses/account-modal.tsx:163"
-"介面文字／選項／動態片段","類型","類型","維持；需搭配執行情境判斷","components/expenses/account-modal.tsx:180
+"介面文字／選項／動態片段","某個分類","某個分類","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:191"
+"介面文字／選項／動態片段","未指定帳戶","未指定帳戶","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:193"
+"介面文字／選項／動態片段","${formatCurrency(minNum)} 以上","${formatCurrency(minNum)} 以上","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:194"
+"介面文字／選項／動態片段","${formatCurrency(maxNum)} 以下","${formatCurrency(maxNum)} 以下","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:194"
+"介面文字／選項／動態片段","分類（可複選）","分類（可複選）","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:411"
+"介面文字／選項／動態片段","只看未指定帳戶的紀錄","只看未指定帳戶的紀錄","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:447"
+"介面文字／選項／動態片段","金額範圍","金額範圍","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:452"
+"介面文字／選項／動態片段","最小值","最小值","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:462"
+"介面文字／選項／動態片段","最大值","最大值","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:474"
+"介面文字／選項／動態片段","搜尋備註或分類名稱","搜尋備註或分類名稱","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:531"
+"介面文字／選項／動態片段","搜尋備註、分類名稱⋯","搜尋備註、分類名稱⋯","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:539"
+"介面文字／選項／動態片段","清除搜尋","清除搜尋","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:542"
+"介面文字／選項／動態片段","刪除 ${deleteConfirm?.length ?? 0} 筆紀錄","刪除 ${deleteConfirm?.length ?? 0} 筆紀錄","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:549"
+"介面文字／選項／動態片段","已翻過所有日期，找到 ${rows.length} 筆「${query.trim()}」的${kind}紀錄。","已翻過所有日期，找到 ${rows.length} 筆「${query.trim()}」的${kind}紀錄。","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:566"
+"介面文字／選項／動態片段","這段期間有 ${rows.length} 筆「${query.trim()}」的${kind}紀錄。","這段期間有 ${rows.length} 筆「${query.trim()}」的${kind}紀錄。","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:567"
+"介面文字／選項／動態片段","只看這段期間","只看這段期間","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:577"
+"介面文字／選項／動態片段","其他日期還有 ${outsideRows.length} 筆","其他日期還有 ${outsideRows.length} 筆","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:577"
+"介面文字／選項／動態片段","花費","花費","維持；需搭配執行情境判斷","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:585"
+"介面文字／選項／動態片段","這段期間沒有符合的紀錄","這段期間沒有符合的紀錄","已調整：單行短提示省略句尾句號","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:601"
+"介面文字／選項／動態片段","找不到符合的紀錄，試試其他關鍵字","找不到符合的紀錄，試試其他關鍵字","已調整：單行短提示省略句尾句號","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:602"
+"介面文字／選項／動態片段","沒有符合篩選條件的紀錄","沒有符合篩選條件的紀錄","已調整：單行短提示省略句尾句號","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:604"
+"介面文字／選項／動態片段","所選期間尚無${kind}紀錄","所選期間尚無${kind}紀錄","目前使用文案；依情境判斷；含插值，這是程式樣板而非固定全文","app/tools/expenses/(workspace)/transactions/transactions-view.tsx:605"
+"介面文字／選項／動態片段","編輯帳戶","編輯帳戶","維持；需搭配執行情境判斷","components/expenses/account-modal.tsx:139"
+"介面文字／選項／動態片段","開始記帳時的欠款（填正數）","開始記帳時的欠款（填正數）","維持；需搭配執行情境判斷","components/expenses/account-modal.tsx:149"
+"介面文字／選項／動態片段","期初餘額","期初餘額","維持；需搭配執行情境判斷","components/expenses/account-modal.tsx:149"
+"介面文字／選項／動態片段","資產／負債","資產／負債","維持；需搭配執行情境判斷","components/expenses/account-modal.tsx:165"
+"介面文字／選項／動態片段","類型","類型","維持；需搭配執行情境判斷","components/expenses/account-modal.tsx:182
 components/expenses/account-type-batch-modal.tsx:109
 components/expenses/account-type-batch-modal.tsx:114
 components/expenses/account-type-modal.tsx:64"
-"介面文字／選項／動態片段","名稱","名稱","維持；需搭配執行情境判斷","components/expenses/account-modal.tsx:198
+"介面文字／選項／動態片段","名稱","名稱","維持；需搭配執行情境判斷","components/expenses/account-modal.tsx:200
 components/expenses/account-type-batch-modal.tsx:126
 components/expenses/account-type-modal.tsx:67
 components/expenses/category-batch-modal.tsx:145
@@ -993,15 +992,15 @@ components/expenses/goal-modal.tsx:124
 lib/expenses/csv.ts:355
 lib/expenses/csv.ts:404
 lib/expenses/csv.ts:476"
-"介面文字／選項／動態片段","已經有同樣名稱的帳戶了，換一個名稱吧","已經有同樣名稱的帳戶了，換一個名稱吧","已調整：單行短提示省略句尾句號","components/expenses/account-modal.tsx:208
+"介面文字／選項／動態片段","已經有同樣名稱的帳戶了，換一個名稱吧","已經有同樣名稱的帳戶了，換一個名稱吧","已調整：單行短提示省略句尾句號","components/expenses/account-modal.tsx:210
 lib/expenses/accounts.server.ts:51
 lib/expenses/accounts.server.ts:74"
-"介面文字／選項／動態片段","開始計算日期","開始計算日期","目前使用文案；依情境判斷","components/expenses/account-modal.tsx:211"
-"介面文字／選項／動態片段","選擇日期","選擇日期","維持；需搭配執行情境判斷","components/expenses/account-modal.tsx:212
+"介面文字／選項／動態片段","開始計算日期","開始計算日期","目前使用文案；依情境判斷","components/expenses/account-modal.tsx:213"
+"介面文字／選項／動態片段","選擇日期","選擇日期","維持；需搭配執行情境判斷","components/expenses/account-modal.tsx:214
 components/expenses/date-field.tsx:21
 components/expenses/date-picker-modal.tsx:88"
-"介面文字／選項／動態片段","期初餘額自此日起計算，並加計當日及之後的帳戶收支與轉帳；較早紀錄仍會保留","期初餘額自此日起計算，並加計當日及之後的帳戶收支與轉帳；較早紀錄仍會保留","已調整：精簡系統說明，短提示不加結尾句號；保留操作範圍與必要資訊","components/expenses/account-modal.tsx:215"
-"介面文字／選項／動態片段","未設定日期時沿用原本的期初餘額算法；設定後會重新計算歷史餘額","未設定日期時沿用原本的期初餘額算法；設定後會重新計算歷史餘額","已調整：精簡系統說明，短提示不加結尾句號；保留操作範圍與必要資訊","components/expenses/account-modal.tsx:215"
+"介面文字／選項／動態片段","期初餘額自此日起計算，並加計當日及之後的帳戶收支與轉帳；較早紀錄仍會保留","期初餘額自此日起計算，並加計當日及之後的帳戶收支與轉帳；較早紀錄仍會保留","已調整：精簡系統說明，短提示不加結尾句號；保留操作範圍與必要資訊","components/expenses/account-modal.tsx:217"
+"介面文字／選項／動態片段","未設定日期時沿用原本的期初餘額算法；設定後會重新計算歷史餘額","未設定日期時沿用原本的期初餘額算法；設定後會重新計算歷史餘額","已調整：精簡系統說明，短提示不加結尾句號；保留操作範圍與必要資訊","components/expenses/account-modal.tsx:217"
 "介面文字／選項／動態片段","已經有同樣名稱的","已經有同樣名稱的","維持；需搭配執行情境判斷","components/expenses/account-type-batch-modal.tsx:130
 components/expenses/account-type-modal.tsx:70"
 "介面文字／選項／動態片段","類型了，換一個名稱吧","類型了，換一個名稱吧","已調整：單行短提示省略句尾句號","components/expenses/account-type-batch-modal.tsx:130
@@ -1022,11 +1021,11 @@ components/expenses/ai/ai-compose-modal.tsx:143"
 "介面文字／選項／動態片段","寫入 ${pending.length} 筆","寫入 ${pending.length} 筆","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","components/expenses/ai/ai-compose-modal.tsx:217"
 "介面文字／選項／動態片段","取消","取消","維持；需搭配執行情境判斷","components/expenses/ai/ai-compose-modal.tsx:231
 components/expenses/ai/ai-key-modal.tsx:53
-components/expenses/confirm-modal.tsx:21
-components/expenses/data-management-modal.tsx:53
-components/expenses/modal.tsx:234
-components/expenses/modal.tsx:251
-components/expenses/modal.tsx:282
+components/expenses/confirm-modal.tsx:23
+components/expenses/data-management-modal.tsx:56
+components/expenses/modal.tsx:236
+components/expenses/modal.tsx:253
+components/expenses/modal.tsx:284
 components/expenses/pet-shop.tsx:136
 components/expenses/pet-shop.tsx:207
 components/expenses/selection-bar.tsx:64"
@@ -1063,7 +1062,7 @@ components/expenses/ai/ai-draft-list.tsx:70"
 "介面文字／選項／動態片段","用 AI 記一筆","文字、語音與發票記帳","建議：縮短、使用者語言或統一術語（尚未套用）","components/expenses/ai/ai-entry-button.tsx:50"
 "介面文字／選項／動態片段","清除金鑰","清除金鑰","維持；需搭配執行情境判斷","components/expenses/ai/ai-key-modal.tsx:44"
 "介面文字／選項／動態片段","儲存","儲存","維持；需搭配執行情境判斷","components/expenses/ai/ai-key-modal.tsx:63
-components/expenses/modal.tsx:142"
+components/expenses/modal.tsx:144"
 "介面文字／選項／動態片段","已設定（${maskKey(key)}）","已設定（${maskKey(key)}）","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","components/expenses/ai/ai-key-modal.tsx:72"
 "介面文字／選項／動態片段","尚未設定，仍可使用文字解析","尚未設定，仍可使用文字解析","已調整：精簡系統說明，短提示不加結尾句號；保留操作範圍與必要資訊","components/expenses/ai/ai-key-modal.tsx:72"
 "介面文字／選項／動態片段","貼上 API Key","貼上 API Key","維持；需搭配執行情境判斷","components/expenses/ai/ai-key-modal.tsx:75"
@@ -1086,37 +1085,37 @@ components/expenses/ai/ai-settings-section.tsx:63"
 "介面文字／選項／動態片段","沒有麥克風權限，請在瀏覽器設定裡允許","沒有麥克風權限，請在瀏覽器設定裡允許","維持；需搭配執行情境判斷","components/expenses/ai/use-speech-input.ts:104"
 "介面文字／選項／動態片段","沒有聽到聲音，再試一次","沒有聽到聲音，再試一次","維持；需搭配執行情境判斷","components/expenses/ai/use-speech-input.ts:106"
 "介面文字／選項／動態片段","收音失敗，再試一次","收音失敗，再試一次","維持；需搭配執行情境判斷","components/expenses/ai/use-speech-input.ts:107"
-"介面文字／選項／動態片段","刪除一位數","刪除一位數","維持；需搭配執行情境判斷","components/expenses/amount-keypad.tsx:137"
-"介面文字／選項／動態片段","點這裡用下方鍵盤輸入","點這裡用下方鍵盤輸入","維持；需搭配執行情境判斷","components/expenses/amount-keypad.tsx:177"
+"介面文字／選項／動態片段","刪除一位數","刪除一位數","維持；需搭配執行情境判斷","components/expenses/amount-keypad.tsx:139"
+"介面文字／選項／動態片段","點這裡用下方鍵盤輸入","點這裡用下方鍵盤輸入","維持；需搭配執行情境判斷","components/expenses/amount-keypad.tsx:179"
 "介面文字／選項／動態片段","＋ 新增一則","＋ 新增一則","維持；需搭配執行情境判斷","components/expenses/batch-draft-list.tsx:17"
 "介面文字／選項／動態片段","則","則","維持；需搭配執行情境判斷","components/expenses/batch-draft-list.tsx:30"
 "介面文字／選項／動態片段","批次設定預算（${categories.length} 個分類）","批次設定預算（${categories.length} 個分類）","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","components/expenses/budget-batch-modal.tsx:66"
 "介面文字／選項／動態片段","改一下金額才有東西可以存","改一下金額才有東西可以存","維持；需搭配執行情境判斷","components/expenses/budget-batch-modal.tsx:74"
 "介面文字／選項／動態片段","從哪個月開始","從哪個月開始","維持；需搭配執行情境判斷","components/expenses/budget-batch-modal.tsx:79
-components/expenses/budget-modal.tsx:86"
+components/expenses/budget-modal.tsx:88"
 "介面文字／選項／動態片段","最早預算設定","最早預算設定","維持；需搭配執行情境判斷","components/expenses/budget-batch-modal.tsx:80
-components/expenses/budget-modal.tsx:87"
+components/expenses/budget-modal.tsx:89"
 "介面文字／選項／動態片段","目前尚無預算設定","目前尚無預算設定","維持；需搭配執行情境判斷","components/expenses/budget-batch-modal.tsx:80
-components/expenses/budget-modal.tsx:87"
+components/expenses/budget-modal.tsx:89"
 "介面文字／選項／動態片段","從","從","維持；需搭配執行情境判斷","components/expenses/budget-batch-modal.tsx:84
-components/expenses/budget-modal.tsx:91"
+components/expenses/budget-modal.tsx:93"
 "介面文字／選項／動態片段","起沿用這些金額至下次調整；填 0 表示不編預算，留空則不更動","起沿用這些金額至下次調整；填 0 表示不編預算，留空則不更動","2026-12-13 現用文案；未另提改寫","components/expenses/budget-batch-modal.tsx:84"
 "介面文字／選項／動態片段","全部設成同一個金額","全部設成同一個金額","維持；需搭配執行情境判斷","components/expenses/budget-batch-modal.tsx:99"
 "介面文字／選項／動態片段","一次填入","一次填入","維持；需搭配執行情境判斷","components/expenses/budget-batch-modal.tsx:108"
 "介面文字／選項／動態片段","未設定","未設定","維持；需搭配執行情境判斷","components/expenses/budget-batch-modal.tsx:124"
-"介面文字／選項／動態片段","編輯預算 ${category.name}","編輯預算 ${category.name}","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","components/expenses/budget-modal.tsx:52"
-"介面文字／選項／動態片段","每月預算","每月預算","維持；需搭配執行情境判斷","components/expenses/budget-modal.tsx:53
+"介面文字／選項／動態片段","編輯預算 ${category.name}","編輯預算 ${category.name}","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","components/expenses/budget-modal.tsx:54"
+"介面文字／選項／動態片段","每月預算","每月預算","維持；需搭配執行情境判斷","components/expenses/budget-modal.tsx:55
 lib/expenses/csv.ts:487
 lib/expenses/csv.ts:515"
-"介面文字／選項／動態片段","刪除這次設定","刪除這次設定","目前使用文案；依情境判斷","components/expenses/budget-modal.tsx:58"
-"介面文字／選項／動態片段","刪除這次預算設定？","刪除這次預算設定？","目前使用文案；依情境判斷","components/expenses/budget-modal.tsx:60"
-"介面文字／選項／動態片段","這次設定將永久刪除且無法還原；各月依其他既有設定計算，收支紀錄保留","這次設定將永久刪除且無法還原；各月依其他既有設定計算，收支紀錄保留","2026-12-13 現用文案；未另提改寫","components/expenses/budget-modal.tsx:61"
-"介面文字／選項／動態片段","預算方式","預算方式","目前使用文案；依情境判斷","components/expenses/budget-modal.tsx:78
-components/expenses/budget-modal.tsx:79"
-"介面文字／選項／動態片段","編列預算","編列預算","目前使用文案；依情境判斷","components/expenses/budget-modal.tsx:81"
-"介面文字／選項／動態片段","每個月沿用這個金額","每個月沿用這個金額","目前使用文案；依情境判斷","components/expenses/budget-modal.tsx:91"
-"介面文字／選項／動態片段","，直到下一次設定","，直到下一次設定","目前使用文案；依情境判斷","components/expenses/budget-modal.tsx:91"
-"介面文字／選項／動態片段","，先前月份的預算會保留；這與刪除設定不同","，先前月份的預算會保留；這與刪除設定不同","目前使用文案；依情境判斷","components/expenses/budget-modal.tsx:92"
+"介面文字／選項／動態片段","刪除這次設定","刪除這次設定","目前使用文案；依情境判斷","components/expenses/budget-modal.tsx:60"
+"介面文字／選項／動態片段","刪除這次預算設定？","刪除這次預算設定？","目前使用文案；依情境判斷","components/expenses/budget-modal.tsx:62"
+"介面文字／選項／動態片段","這次設定將永久刪除且無法還原；各月依其他既有設定計算，收支紀錄保留","這次設定將永久刪除且無法還原；各月依其他既有設定計算，收支紀錄保留","2026-12-13 現用文案；未另提改寫","components/expenses/budget-modal.tsx:63"
+"介面文字／選項／動態片段","預算方式","預算方式","目前使用文案；依情境判斷","components/expenses/budget-modal.tsx:80
+components/expenses/budget-modal.tsx:81"
+"介面文字／選項／動態片段","編列預算","編列預算","目前使用文案；依情境判斷","components/expenses/budget-modal.tsx:83"
+"介面文字／選項／動態片段","每個月沿用這個金額","每個月沿用這個金額","目前使用文案；依情境判斷","components/expenses/budget-modal.tsx:93"
+"介面文字／選項／動態片段","，直到下一次設定","，直到下一次設定","目前使用文案；依情境判斷","components/expenses/budget-modal.tsx:93"
+"介面文字／選項／動態片段","，先前月份的預算會保留；這與刪除設定不同","，先前月份的預算會保留；這與刪除設定不同","目前使用文案；依情境判斷","components/expenses/budget-modal.tsx:94"
 "介面文字／選項／動態片段","一","一","維持；需搭配執行情境判斷","components/expenses/calendar.tsx:12"
 "介面文字／選項／動態片段","二","二","維持；需搭配執行情境判斷","components/expenses/calendar.tsx:12"
 "介面文字／選項／動態片段","三","三","維持；需搭配執行情境判斷","components/expenses/calendar.tsx:12"
@@ -1150,75 +1149,75 @@ lib/expenses/csv.ts:476"
 components/expenses/category-modal.tsx:109
 lib/expenses/categories.server.ts:103
 lib/expenses/categories.server.ts:168"
-"介面文字／選項／動態片段","圖示","圖示","維持；需搭配執行情境判斷","components/expenses/category-field-pickers.tsx:35
+"介面文字／選項／動態片段","圖示","圖示","維持；需搭配執行情境判斷","components/expenses/category-field-pickers.tsx:37
 lib/expenses/csv.ts:355
 lib/expenses/csv.ts:406
 lib/expenses/csv.ts:476"
-"介面文字／選項／動態片段","圖示 ${option.label}","圖示 ${option.label}","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","components/expenses/category-field-pickers.tsx:50"
-"介面文字／選項／動態片段","顏色","顏色","維持；需搭配執行情境判斷","components/expenses/category-field-pickers.tsx:94
+"介面文字／選項／動態片段","圖示 ${option.label}","圖示 ${option.label}","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","components/expenses/category-field-pickers.tsx:52"
+"介面文字／選項／動態片段","顏色","顏色","維持；需搭配執行情境判斷","components/expenses/category-field-pickers.tsx:96
 lib/expenses/csv.ts:355
 lib/expenses/csv.ts:407
 lib/expenses/csv.ts:476"
-"介面文字／選項／動態片段","顏色 ${c}","顏色 ${c}","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","components/expenses/category-field-pickers.tsx:102"
-"介面文字／選項／動態片段","子項目","子項目","維持；需搭配執行情境判斷","components/expenses/category-grid-picker.tsx:74"
-"介面文字／選項／動態片段","＋ 新增","＋ 新增","維持；需搭配執行情境判斷","components/expenses/category-grid-picker.tsx:90"
+"介面文字／選項／動態片段","顏色 ${c}","顏色 ${c}","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","components/expenses/category-field-pickers.tsx:104"
+"介面文字／選項／動態片段","子項目","子項目","維持；需搭配執行情境判斷","components/expenses/category-grid-picker.tsx:75"
+"介面文字／選項／動態片段","＋ 新增","＋ 新增","維持；需搭配執行情境判斷","components/expenses/category-grid-picker.tsx:91"
 "介面文字／選項／動態片段","編輯分類","編輯分類","維持；需搭配執行情境判斷","components/expenses/category-modal.tsx:64"
 "介面文字／選項／動態片段","不指定","不指定","維持；需搭配執行情境判斷","components/expenses/category-modal.tsx:123
 components/expenses/category-modal.tsx:138
 components/expenses/use-bulk-edit.tsx:77"
 "介面文字／選項／動態片段","選擇預設帳戶","選擇預設帳戶","維持；需搭配執行情境判斷","components/expenses/category-modal.tsx:134"
-"介面文字／選項／動態片段","上一期","上一期","維持；需搭配執行情境判斷","components/expenses/compare-picker.tsx:13
+"介面文字／選項／動態片段","上一期","上一期","維持；需搭配執行情境判斷","components/expenses/compare-picker.tsx:15
 components/expenses/date-filter-picker.tsx:116"
-"介面文字／選項／動態片段","月模式比上個月、年模式比去年、日模式比前一天","月模式比上個月、年模式比去年、日模式比前一天","維持；需搭配執行情境判斷","components/expenses/compare-picker.tsx:13"
-"介面文字／選項／動態片段","去年同期","去年同期","維持；需搭配執行情境判斷","components/expenses/compare-picker.tsx:14"
-"介面文字／選項／動態片段","與去年相同日期範圍比較。","與去年相同日期範圍比較","建議：單行提示可省略句號；多句說明維持標點（尚未套用）","components/expenses/compare-picker.tsx:14"
-"介面文字／選項／動態片段","指定年份同期","指定年份同期","維持；需搭配執行情境判斷","components/expenses/compare-picker.tsx:15"
-"介面文字／選項／動態片段","挑一個基準年，一直拿它跟現在看的這段比","挑一個基準年，一直拿它跟現在看的這段比","維持；需搭配執行情境判斷","components/expenses/compare-picker.tsx:15"
-"介面文字／選項／動態片段","自訂年月","自訂年月","維持；需搭配執行情境判斷","components/expenses/compare-picker.tsx:16"
-"介面文字／選項／動態片段","自己挑一個年月，把現在看的這段平移過去比","自己挑一個年月，把現在看的這段平移過去比","維持；需搭配執行情境判斷","components/expenses/compare-picker.tsx:16"
-"介面文字／選項／動態片段","不比較","不比較","維持；需搭配執行情境判斷","components/expenses/compare-picker.tsx:17
-components/expenses/compare-picker.tsx:39"
-"介面文字／選項／動態片段","隱藏所有漲跌百分比","隱藏所有漲跌百分比","維持；需搭配執行情境判斷","components/expenses/compare-picker.tsx:17"
-"介面文字／選項／動態片段","比較基準","比較基準","維持；需搭配執行情境判斷","components/expenses/compare-picker.tsx:50"
-"介面文字／選項／動態片段","收入／支出／結餘旁邊的漲跌百分比，是拿現在看的這段期間跟下面選的這一段相比。","收入／支出／結餘旁邊的漲跌百分比，是拿現在看的這段期間跟下面選的這一段相比","建議：單行提示可省略句號；多句說明維持標點（尚未套用）","components/expenses/compare-picker.tsx:51"
-"介面文字／選項／動態片段","使用中","使用中","維持；需搭配執行情境判斷","components/expenses/compare-picker.tsx:71
-components/expenses/data-management-modal.tsx:27
+"介面文字／選項／動態片段","月模式比上個月、年模式比去年、日模式比前一天","月模式比上個月、年模式比去年、日模式比前一天","維持；需搭配執行情境判斷","components/expenses/compare-picker.tsx:15"
+"介面文字／選項／動態片段","去年同期","去年同期","維持；需搭配執行情境判斷","components/expenses/compare-picker.tsx:16"
+"介面文字／選項／動態片段","與去年相同日期範圍比較。","與去年相同日期範圍比較","建議：單行提示可省略句號；多句說明維持標點（尚未套用）","components/expenses/compare-picker.tsx:16"
+"介面文字／選項／動態片段","指定年份同期","指定年份同期","維持；需搭配執行情境判斷","components/expenses/compare-picker.tsx:17"
+"介面文字／選項／動態片段","挑一個基準年，一直拿它跟現在看的這段比","挑一個基準年，一直拿它跟現在看的這段比","維持；需搭配執行情境判斷","components/expenses/compare-picker.tsx:17"
+"介面文字／選項／動態片段","自訂年月","自訂年月","維持；需搭配執行情境判斷","components/expenses/compare-picker.tsx:18"
+"介面文字／選項／動態片段","自己挑一個年月，把現在看的這段平移過去比","自己挑一個年月，把現在看的這段平移過去比","維持；需搭配執行情境判斷","components/expenses/compare-picker.tsx:18"
+"介面文字／選項／動態片段","不比較","不比較","維持；需搭配執行情境判斷","components/expenses/compare-picker.tsx:19
+components/expenses/compare-picker.tsx:41"
+"介面文字／選項／動態片段","隱藏所有漲跌百分比","隱藏所有漲跌百分比","維持；需搭配執行情境判斷","components/expenses/compare-picker.tsx:19"
+"介面文字／選項／動態片段","比較基準","比較基準","維持；需搭配執行情境判斷","components/expenses/compare-picker.tsx:52"
+"介面文字／選項／動態片段","收入／支出／結餘旁邊的漲跌百分比，是拿現在看的這段期間跟下面選的這一段相比。","收入／支出／結餘旁邊的漲跌百分比，是拿現在看的這段期間跟下面選的這一段相比","建議：單行提示可省略句號；多句說明維持標點（尚未套用）","components/expenses/compare-picker.tsx:53"
+"介面文字／選項／動態片段","使用中","使用中","維持；需搭配執行情境判斷","components/expenses/compare-picker.tsx:73
+components/expenses/data-management-modal.tsx:30
 components/expenses/date-filter-picker.tsx:255
 components/expenses/pet-bag-modal.tsx:151"
-"介面文字／選項／動態片段","基準年","基準年","維持；需搭配執行情境判斷","components/expenses/compare-picker.tsx:81
-components/expenses/year-picker-modal.tsx:85"
-"介面文字／選項／動態片段","基準年就是現在看的年份，這樣沒有東西可以比，換一年看看。","基準年就是現在看的年份，這樣沒有東西可以比，換一年看看","建議：單行提示可省略句號；多句說明維持標點（尚未套用）","components/expenses/compare-picker.tsx:100"
-"介面文字／選項／動態片段","平移到哪個年月","平移到哪個年月","維持；需搭配執行情境判斷","components/expenses/compare-picker.tsx:109"
-"介面文字／選項／動態片段","現在看的是整年，挑同一年等於跟自己比，換一年看看。","現在看的是整年，挑同一年等於跟自己比，換一年看看","建議：單行提示可省略句號；多句說明維持標點（尚未套用）","components/expenses/compare-picker.tsx:122"
-"介面文字／選項／動態片段","現在看的是整年，所以只會用到你挑的那一年，月份不影響。","現在看的是整年，所以只會用到你挑的那一年，月份不影響","建議：單行提示可省略句號；多句說明維持標點（尚未套用）","components/expenses/compare-picker.tsx:123"
-"介面文字／選項／動態片段","現在看的這段期間有多長，平移過去的那段就一樣長。","現在看的這段期間有多長，平移過去的那段就一樣長","建議：單行提示可省略句號；多句說明維持標點（尚未套用）","components/expenses/compare-picker.tsx:124"
-"介面文字／選項／動態片段","確定要刪除嗎？","確定要刪除嗎？","維持；需搭配執行情境判斷","components/expenses/confirm-modal.tsx:17"
-"介面文字／選項／動態片段","操作失敗，請稍後再試","操作失敗，請稍後再試","維持；需搭配執行情境判斷","components/expenses/confirm-modal.tsx:69"
-"介面文字／選項／動態片段","確認請輸入「","確認請輸入「","維持；需搭配執行情境判斷","components/expenses/confirm-modal.tsx:122"
-"介面文字／選項／動態片段","開始我的帳本","開始我的帳本","2026-12-12 現用文案；未另提改寫","components/expenses/data-management-modal.tsx:27"
-"介面文字／選項／動態片段","切換","切換","2026-12-12 現用文案；未另提改寫","components/expenses/data-management-modal.tsx:27"
-"介面文字／選項／動態片段","下一步","下一步","2026-12-12 現用文案；未另提改寫","components/expenses/data-management-modal.tsx:28"
-"介面文字／選項／動態片段","切換失敗，請重試","切換失敗，請重試","2026-12-12 現用文案；未另提改寫","components/expenses/data-management-modal.tsx:46"
-"介面文字／選項／動態片段","切換中…","切換中…","2026-12-12 現用文案；未另提改寫","components/expenses/data-management-modal.tsx:55"
-"介面文字／選項／動態片段","目前使用：","目前使用：","2026-12-12 現用文案；未另提改寫","components/expenses/data-management-modal.tsx:59"
-"介面文字／選項／動態片段","範例帳本","範例帳本","2026-12-12 現用文案；未另提改寫","components/expenses/data-management-modal.tsx:59
-components/expenses/data-management-modal.tsx:72"
-"介面文字／選項／動態片段","個人帳本","個人帳本","2026-12-12 現用文案；未另提改寫","components/expenses/data-management-modal.tsx:59
-components/expenses/data-management-modal.tsx:71"
-"介面文字／選項／動態片段","帳本切換","帳本切換","2026-12-12 現用文案；未另提改寫","components/expenses/data-management-modal.tsx:60"
-"介面文字／選項／動態片段","資料清除","資料清除","2026-12-12 現用文案；未另提改寫","components/expenses/data-management-modal.tsx:60"
-"介面文字／選項／動態片段","使用的帳本","使用的帳本","2026-12-12 現用文案；未另提改寫","components/expenses/data-management-modal.tsx:69"
-"介面文字／選項／動態片段","保留已記錄的資料，切換不會清除","保留已記錄的資料，切換不會清除","已調整：精簡系統說明，短提示不加結尾句號；保留操作範圍與必要資訊","components/expenses/data-management-modal.tsx:71"
-"介面文字／選項／動態片段","從空白紀錄開始，保留預設分類與帳戶","從空白紀錄開始，保留預設分類與帳戶","2026-12-12 現用文案；未另提改寫","components/expenses/data-management-modal.tsx:71"
-"介面文字／選項／動態片段","試用功能，新增資料不帶入個人帳本；養成進度共用","試用功能，新增資料不帶入個人帳本；養成進度共用","已調整：精簡系統說明，短提示不加結尾句號；保留操作範圍與必要資訊","components/expenses/data-management-modal.tsx:72"
-"介面文字／選項／動態片段","清除範圍","清除範圍","2026-12-12 現用文案；未另提改寫","components/expenses/data-management-modal.tsx:79"
-"介面文字／選項／動態片段","只清除範例帳本自行新增的資料，保留系統範例與養成進度","只清除範例帳本自行新增的資料，保留系統範例與養成進度","已調整：精簡系統說明，短提示不加結尾句號；保留操作範圍與必要資訊","components/expenses/data-management-modal.tsx:81"
-"介面文字／選項／動態片段","還原被修改或刪除的系統範例，保留自行新增資料與養成進度","還原被修改或刪除的系統範例，保留自行新增資料與養成進度","已調整：精簡系統說明，短提示不加結尾句號；保留操作範圍與必要資訊","components/expenses/data-management-modal.tsx:82"
-"介面文字／選項／動態片段","只清除收支與帳戶轉帳等資料","只清除收支與帳戶轉帳等資料","2026-12-12 現用文案；未另提改寫","components/expenses/data-management-modal.tsx:84"
-"介面文字／選項／動態片段","清除全部收支與帳戶轉帳，保留分類、帳戶、預算、目標與固定收支","清除全部收支與帳戶轉帳，保留分類、帳戶、預算、目標與固定收支","2026-12-12 現用文案；未另提改寫","components/expenses/data-management-modal.tsx:84"
-"介面文字／選項／動態片段","清除個人帳本的收支與自訂設定；保留系統預設分類、帳戶與類型，期初餘額歸零","清除個人帳本的收支與自訂設定；保留系統預設分類、帳戶與類型，期初餘額歸零","已調整：精簡系統說明，短提示不加結尾句號；保留操作範圍與必要資訊","components/expenses/data-management-modal.tsx:85"
-"介面文字／選項／動態片段","一併清除養成進度","一併清除養成進度","2026-12-12 現用文案；未另提改寫","components/expenses/data-management-modal.tsx:92"
-"介面文字／選項／動態片段","按「下一步」查看清除範圍，確認後才會執行","按「下一步」查看清除範圍，確認後才會執行","已調整：精簡系統說明，短提示不加結尾句號；保留操作範圍與必要資訊","components/expenses/data-management-modal.tsx:95"
+"介面文字／選項／動態片段","基準年","基準年","維持；需搭配執行情境判斷","components/expenses/compare-picker.tsx:83
+components/expenses/year-picker-modal.tsx:87"
+"介面文字／選項／動態片段","基準年就是現在看的年份，這樣沒有東西可以比，換一年看看。","基準年就是現在看的年份，這樣沒有東西可以比，換一年看看","建議：單行提示可省略句號；多句說明維持標點（尚未套用）","components/expenses/compare-picker.tsx:102"
+"介面文字／選項／動態片段","平移到哪個年月","平移到哪個年月","維持；需搭配執行情境判斷","components/expenses/compare-picker.tsx:111"
+"介面文字／選項／動態片段","現在看的是整年，挑同一年等於跟自己比，換一年看看。","現在看的是整年，挑同一年等於跟自己比，換一年看看","建議：單行提示可省略句號；多句說明維持標點（尚未套用）","components/expenses/compare-picker.tsx:124"
+"介面文字／選項／動態片段","現在看的是整年，所以只會用到你挑的那一年，月份不影響。","現在看的是整年，所以只會用到你挑的那一年，月份不影響","建議：單行提示可省略句號；多句說明維持標點（尚未套用）","components/expenses/compare-picker.tsx:125"
+"介面文字／選項／動態片段","現在看的這段期間有多長，平移過去的那段就一樣長。","現在看的這段期間有多長，平移過去的那段就一樣長","建議：單行提示可省略句號；多句說明維持標點（尚未套用）","components/expenses/compare-picker.tsx:126"
+"介面文字／選項／動態片段","確定要刪除嗎？","確定要刪除嗎？","維持；需搭配執行情境判斷","components/expenses/confirm-modal.tsx:19"
+"介面文字／選項／動態片段","操作失敗，請稍後再試","操作失敗，請稍後再試","維持；需搭配執行情境判斷","components/expenses/confirm-modal.tsx:71"
+"介面文字／選項／動態片段","確認請輸入「","確認請輸入「","維持；需搭配執行情境判斷","components/expenses/confirm-modal.tsx:124"
+"介面文字／選項／動態片段","開始我的帳本","開始我的帳本","2026-12-12 現用文案；未另提改寫","components/expenses/data-management-modal.tsx:30"
+"介面文字／選項／動態片段","切換","切換","2026-12-12 現用文案；未另提改寫","components/expenses/data-management-modal.tsx:30"
+"介面文字／選項／動態片段","下一步","下一步","2026-12-12 現用文案；未另提改寫","components/expenses/data-management-modal.tsx:31"
+"介面文字／選項／動態片段","切換失敗，請重試","切換失敗，請重試","2026-12-12 現用文案；未另提改寫","components/expenses/data-management-modal.tsx:49"
+"介面文字／選項／動態片段","切換中…","切換中…","2026-12-12 現用文案；未另提改寫","components/expenses/data-management-modal.tsx:58"
+"介面文字／選項／動態片段","目前使用：","目前使用：","2026-12-12 現用文案；未另提改寫","components/expenses/data-management-modal.tsx:62"
+"介面文字／選項／動態片段","範例帳本","範例帳本","2026-12-12 現用文案；未另提改寫","components/expenses/data-management-modal.tsx:62
+components/expenses/data-management-modal.tsx:75"
+"介面文字／選項／動態片段","個人帳本","個人帳本","2026-12-12 現用文案；未另提改寫","components/expenses/data-management-modal.tsx:62
+components/expenses/data-management-modal.tsx:74"
+"介面文字／選項／動態片段","帳本切換","帳本切換","2026-12-12 現用文案；未另提改寫","components/expenses/data-management-modal.tsx:63"
+"介面文字／選項／動態片段","資料清除","資料清除","2026-12-12 現用文案；未另提改寫","components/expenses/data-management-modal.tsx:63"
+"介面文字／選項／動態片段","使用的帳本","使用的帳本","2026-12-12 現用文案；未另提改寫","components/expenses/data-management-modal.tsx:72"
+"介面文字／選項／動態片段","保留已記錄的資料，切換不會清除","保留已記錄的資料，切換不會清除","已調整：精簡系統說明，短提示不加結尾句號；保留操作範圍與必要資訊","components/expenses/data-management-modal.tsx:74"
+"介面文字／選項／動態片段","從空白紀錄開始，保留預設分類與帳戶","從空白紀錄開始，保留預設分類與帳戶","2026-12-12 現用文案；未另提改寫","components/expenses/data-management-modal.tsx:74"
+"介面文字／選項／動態片段","試用功能，新增資料不帶入個人帳本；養成進度共用","試用功能，新增資料不帶入個人帳本；養成進度共用","已調整：精簡系統說明，短提示不加結尾句號；保留操作範圍與必要資訊","components/expenses/data-management-modal.tsx:75"
+"介面文字／選項／動態片段","清除範圍","清除範圍","2026-12-12 現用文案；未另提改寫","components/expenses/data-management-modal.tsx:82"
+"介面文字／選項／動態片段","只清除範例帳本自行新增的資料，保留系統範例與養成進度","只清除範例帳本自行新增的資料，保留系統範例與養成進度","已調整：精簡系統說明，短提示不加結尾句號；保留操作範圍與必要資訊","components/expenses/data-management-modal.tsx:84"
+"介面文字／選項／動態片段","還原被修改或刪除的系統範例，保留自行新增資料與養成進度","還原被修改或刪除的系統範例，保留自行新增資料與養成進度","已調整：精簡系統說明，短提示不加結尾句號；保留操作範圍與必要資訊","components/expenses/data-management-modal.tsx:85"
+"介面文字／選項／動態片段","只清除收支與帳戶轉帳等資料","只清除收支與帳戶轉帳等資料","2026-12-12 現用文案；未另提改寫","components/expenses/data-management-modal.tsx:87"
+"介面文字／選項／動態片段","清除全部收支與帳戶轉帳，保留分類、帳戶、預算、目標與固定收支","清除全部收支與帳戶轉帳，保留分類、帳戶、預算、目標與固定收支","2026-12-12 現用文案；未另提改寫","components/expenses/data-management-modal.tsx:87"
+"介面文字／選項／動態片段","清除個人帳本的收支與自訂設定；保留系統預設分類、帳戶與類型，期初餘額歸零","清除個人帳本的收支與自訂設定；保留系統預設分類、帳戶與類型，期初餘額歸零","已調整：精簡系統說明，短提示不加結尾句號；保留操作範圍與必要資訊","components/expenses/data-management-modal.tsx:88"
+"介面文字／選項／動態片段","一併清除養成進度","一併清除養成進度","2026-12-12 現用文案；未另提改寫","components/expenses/data-management-modal.tsx:95"
+"介面文字／選項／動態片段","按「下一步」查看清除範圍，確認後才會執行","按「下一步」查看清除範圍，確認後才會執行","已調整：精簡系統說明，短提示不加結尾句號；保留操作範圍與必要資訊","components/expenses/data-management-modal.tsx:98"
 "介面文字／選項／動態片段","${y} 年","${y} 年","2026-12-12 現用文案；含插值樣板，需依情境判斷","components/expenses/date-field.tsx:9"
 "介面文字／選項／動態片段","${y} 年 ${Number(m)} 月","${y} 年 ${Number(m)} 月","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","components/expenses/date-field.tsx:11"
 "介面文字／選項／動態片段","清除日期","清除日期","目前使用文案；依情境判斷","components/expenses/date-field.tsx:50"
@@ -1229,7 +1228,7 @@ components/expenses/data-management-modal.tsx:71"
 "介面文字／選項／動態片段","目前尚無收支紀錄","目前尚無收支紀錄","維持；需搭配執行情境判斷","components/expenses/date-picker-modal.tsx:39"
 "介面文字／選項／動態片段","選擇年份","選擇年份","維持；需搭配執行情境判斷","components/expenses/date-picker-modal.tsx:88
 components/expenses/year-compare-table.tsx:88
-components/expenses/year-picker-modal.tsx:64"
+components/expenses/year-picker-modal.tsx:66"
 "介面文字／選項／動態片段","選擇月份","選擇月份","維持；需搭配執行情境判斷","components/expenses/date-picker-modal.tsx:88"
 "介面文字／選項／動態片段","最早月份","最早月份","目前使用文案；依情境判斷","components/expenses/date-picker-modal.tsx:129"
 "介面文字／選項／動態片段","當前月份","當前月份","目前使用文案；依情境判斷","components/expenses/date-picker-modal.tsx:130"
@@ -1255,7 +1254,7 @@ components/expenses/goal-modal.tsx:205"
 "介面文字／選項／動態片段","以所選帳戶餘額計算進度；多個目標綁定同一帳戶時，各自使用相同餘額","以所選帳戶餘額計算進度；多個目標綁定同一帳戶時，各自使用相同餘額","2026-12-13 現用文案；未另提改寫","components/expenses/goal-modal.tsx:161"
 "介面文字／選項／動態片段","輸入目前已存總額，可直接用鍵盤計算","輸入目前已存總額，可直接用鍵盤計算","已調整：依最新欄位名稱及簡潔系統說明，短提示不加結尾句號","components/expenses/goal-modal.tsx:178"
 "介面文字／選項／動態片段","開始日期","開始日期","維持；需搭配執行情境判斷","components/expenses/goal-modal.tsx:189
-components/expenses/recurring-rule-modal.tsx:293"
+components/expenses/recurring-rule-modal.tsx:295"
 "介面文字／選項／動態片段","不設定","不設定","維持；需搭配執行情境判斷","components/expenses/goal-modal.tsx:190"
 "介面文字／選項／動態片段","目標日期","目標日期","維持；需搭配執行情境判斷","components/expenses/goal-modal.tsx:192"
 "介面文字／選項／動態片段","不設期限","不設期限","維持；需搭配執行情境判斷","components/expenses/goal-modal.tsx:193"
@@ -1263,10 +1262,10 @@ components/expenses/recurring-rule-modal.tsx:293"
 "介面文字／選項／動態片段","改成自行記錄","改成自行記錄","維持；需搭配執行情境判斷","components/expenses/goal-modal.tsx:209"
 "介面文字／選項／動態片段","顯示金額","顯示金額","維持；需搭配執行情境判斷","components/expenses/hidden-amounts.tsx:70"
 "介面文字／選項／動態片段","隱藏金額","隱藏金額","維持；需搭配執行情境判斷","components/expenses/hidden-amounts.tsx:70"
-"介面文字／選項／動態片段","關閉","關閉","維持；需搭配執行情境判斷","components/expenses/modal.tsx:98
+"介面文字／選項／動態片段","關閉","關閉","維持；需搭配執行情境判斷","components/expenses/modal.tsx:100
 components/expenses/pet-modal.tsx:114"
-"介面文字／選項／動態片段","確定要${deleteLabel}嗎？","確定要${deleteLabel}嗎？","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","components/expenses/modal.tsx:247"
-"介面文字／選項／動態片段","清除條件","清除條件","維持；需搭配執行情境判斷","components/expenses/modal.tsx:281"
+"介面文字／選項／動態片段","確定要${deleteLabel}嗎？","確定要${deleteLabel}嗎？","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","components/expenses/modal.tsx:249"
+"介面文字／選項／動態片段","清除條件","清除條件","維持；需搭配執行情境判斷","components/expenses/modal.tsx:283"
 "介面文字／選項／動態片段","新增","新增","維持；需搭配執行情境判斷","components/expenses/option-grid.tsx:48"
 "介面文字／選項／動態片段","返回設定","返回設定","維持；需搭配執行情境判斷","components/expenses/page-header.tsx:44"
 "介面文字／選項／動態片段","${title}的說明","${title}的說明","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","components/expenses/page-header.tsx:52
@@ -1346,55 +1345,55 @@ lib/expenses/pet.server.ts:184"
 "介面文字／選項／動態片段","今天也有好好陪伴，＋${signinCoins(SIGNIN_STREAK_CAP)}","今天也有好好陪伴，＋${signinCoins(SIGNIN_STREAK_CAP)}","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","components/expenses/pet-signin-modal.tsx:100"
 "介面文字／選項／動態片段","今天也有好好陪伴，＋${signinCoins(current)}；明天連上去是 ＋${signinCoins(current + 1)}","今天也有好好陪伴，＋${signinCoins(current)}；明天連上去是 ＋${signinCoins(current + 1)}","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","components/expenses/pet-signin-modal.tsx:101"
 "介面文字／選項／動態片段","今日尚未簽到","今日尚未簽到","維持；需搭配執行情境判斷","components/expenses/pet-signin-modal.tsx:102"
-"介面文字／選項／動態片段","${accountName} 對帳","${accountName} 對帳","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","components/expenses/reconcile-modal.tsx:52"
-"介面文字／選項／動態片段","實際餘額","實際餘額","維持；需搭配執行情境判斷","components/expenses/reconcile-modal.tsx:54"
-"介面文字／選項／動態片段","對帳調整","對帳調整","維持；需搭配執行情境判斷","components/expenses/reconcile-modal.tsx:60"
-"介面文字／選項／動態片段","輸入實際金額比對。確認後，系統會新增一筆差額調整。","輸入實際金額比對。確認後，系統會新增一筆差額調整。","維持：多句說明保留標點","components/expenses/reconcile-modal.tsx:70"
-"介面文字／選項／動態片段","系統算出來的餘額","系統算出來的餘額","維持；需搭配執行情境判斷","components/expenses/reconcile-modal.tsx:75"
-"介面文字／選項／動態片段","你輸入的實際餘額","你輸入的實際餘額","維持；需搭配執行情境判斷","components/expenses/reconcile-modal.tsx:79"
-"介面文字／選項／動態片段","兩邊一致，不需要調整","兩邊一致，不需要調整","維持；需搭配執行情境判斷","components/expenses/reconcile-modal.tsx:84"
-"介面文字／選項／動態片段","差額會補成一筆","差額會補成一筆","維持；需搭配執行情境判斷","components/expenses/reconcile-modal.tsx:87"
-"介面文字／選項／動態片段","這筆調整算在哪一類","這筆調整算在哪一類","維持；需搭配執行情境判斷","components/expenses/reconcile-modal.tsx:99"
-"介面文字／選項／動態片段","日期","日期","維持；需搭配執行情境判斷","components/expenses/reconcile-modal.tsx:108
-components/expenses/transaction-modal.tsx:270
+"介面文字／選項／動態片段","${accountName} 對帳","${accountName} 對帳","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","components/expenses/reconcile-modal.tsx:54"
+"介面文字／選項／動態片段","實際餘額","實際餘額","維持；需搭配執行情境判斷","components/expenses/reconcile-modal.tsx:56"
+"介面文字／選項／動態片段","對帳調整","對帳調整","維持；需搭配執行情境判斷","components/expenses/reconcile-modal.tsx:62"
+"介面文字／選項／動態片段","輸入實際金額比對。確認後，系統會新增一筆差額調整。","輸入實際金額比對。確認後，系統會新增一筆差額調整。","維持：多句說明保留標點","components/expenses/reconcile-modal.tsx:72"
+"介面文字／選項／動態片段","系統算出來的餘額","系統算出來的餘額","維持；需搭配執行情境判斷","components/expenses/reconcile-modal.tsx:77"
+"介面文字／選項／動態片段","你輸入的實際餘額","你輸入的實際餘額","維持；需搭配執行情境判斷","components/expenses/reconcile-modal.tsx:81"
+"介面文字／選項／動態片段","兩邊一致，不需要調整","兩邊一致，不需要調整","維持；需搭配執行情境判斷","components/expenses/reconcile-modal.tsx:86"
+"介面文字／選項／動態片段","差額會補成一筆","差額會補成一筆","維持；需搭配執行情境判斷","components/expenses/reconcile-modal.tsx:89"
+"介面文字／選項／動態片段","這筆調整算在哪一類","這筆調整算在哪一類","維持；需搭配執行情境判斷","components/expenses/reconcile-modal.tsx:101"
+"介面文字／選項／動態片段","日期","日期","維持；需搭配執行情境判斷","components/expenses/reconcile-modal.tsx:110
+components/expenses/transaction-modal.tsx:271
 components/expenses/transfer-modal.tsx:145
 lib/expenses/csv.ts:102
 lib/expenses/csv.ts:468"
-"介面文字／選項／動態片段","每天","每天","維持；需搭配執行情境判斷","components/expenses/recurring-rule-modal.tsx:41"
-"介面文字／選項／動態片段","每週","每週","維持；需搭配執行情境判斷","components/expenses/recurring-rule-modal.tsx:42"
-"介面文字／選項／動態片段","每月","每月","維持；需搭配執行情境判斷","components/expenses/recurring-rule-modal.tsx:43"
-"介面文字／選項／動態片段","編輯固定收支","編輯固定收支","維持；需搭配執行情境判斷","components/expenses/recurring-rule-modal.tsx:170"
-"預設名稱／角色句庫","手續費","手續費","維持；需搭配執行情境判斷","components/expenses/recurring-rule-modal.tsx:176
-components/expenses/recurring-rule-modal.tsx:252
+"介面文字／選項／動態片段","每天","每天","維持；需搭配執行情境判斷","components/expenses/recurring-rule-modal.tsx:43"
+"介面文字／選項／動態片段","每週","每週","維持；需搭配執行情境判斷","components/expenses/recurring-rule-modal.tsx:44"
+"介面文字／選項／動態片段","每月","每月","維持；需搭配執行情境判斷","components/expenses/recurring-rule-modal.tsx:45"
+"介面文字／選項／動態片段","編輯固定收支","編輯固定收支","維持；需搭配執行情境判斷","components/expenses/recurring-rule-modal.tsx:172"
+"預設名稱／角色句庫","手續費","手續費","維持；需搭配執行情境判斷","components/expenses/recurring-rule-modal.tsx:178
+components/expenses/recurring-rule-modal.tsx:254
 components/expenses/transfer-modal.tsx:101
 components/expenses/transfer-modal.tsx:139
 lib/expenses/presets.ts:36"
-"介面文字／選項／動態片段","每次金額","每次金額","維持；需搭配執行情境判斷","components/expenses/recurring-rule-modal.tsx:176
-components/expenses/recurring-rule-modal.tsx:244"
-"介面文字／選項／動態片段","轉出帳戶","轉出帳戶","維持；需搭配執行情境判斷","components/expenses/recurring-rule-modal.tsx:231
+"介面文字／選項／動態片段","每次金額","每次金額","維持；需搭配執行情境判斷","components/expenses/recurring-rule-modal.tsx:178
+components/expenses/recurring-rule-modal.tsx:246"
+"介面文字／選項／動態片段","轉出帳戶","轉出帳戶","維持；需搭配執行情境判斷","components/expenses/recurring-rule-modal.tsx:233
 components/expenses/transfer-modal.tsx:127"
-"介面文字／選項／動態片段","轉入帳戶","轉入帳戶","維持；需搭配執行情境判斷","components/expenses/recurring-rule-modal.tsx:238
+"介面文字／選項／動態片段","轉入帳戶","轉入帳戶","維持；需搭配執行情境判斷","components/expenses/recurring-rule-modal.tsx:240
 components/expenses/transfer-modal.tsx:130"
-"介面文字／選項／動態片段","每期確認後記為轉帳，不計入收支統計；手續費另從轉出帳戶扣除，並記為「手續費」支出","每期確認後記為轉帳，不計入收支統計；手續費另從轉出帳戶扣除，並記為「手續費」支出","已調整：依最新欄位名稱及簡潔系統說明，短提示不加結尾句號","components/expenses/recurring-rule-modal.tsx:254"
-"介面文字／選項／動態片段","頻率","頻率","維持；需搭配執行情境判斷","components/expenses/recurring-rule-modal.tsx:275"
-"介面文字／選項／動態片段","間隔","間隔","維持；需搭配執行情境判斷","components/expenses/recurring-rule-modal.tsx:283"
-"介面文字／選項／動態片段","總期數","總期數","目前使用文案；依情境判斷","components/expenses/recurring-rule-modal.tsx:286"
-"介面文字／選項／動態片段","設定每幾天、週或月重複；總期數留空表示持續至手動停止","設定每幾天、週或月重複；總期數留空表示持續至手動停止","已調整：依最新欄位名稱及簡潔系統說明，短提示不加結尾句號","components/expenses/recurring-rule-modal.tsx:290"
-"介面文字／選項／動態片段","改了排程之後，已經入帳的","改了排程之後，已經入帳的","維持；需搭配執行情境判斷","components/expenses/recurring-rule-modal.tsx:298"
-"介面文字／選項／動態片段","筆裡有","筆裡有","維持；需搭配執行情境判斷","components/expenses/recurring-rule-modal.tsx:298"
+"介面文字／選項／動態片段","每期確認後記為轉帳，不計入收支統計；手續費另從轉出帳戶扣除，並記為「手續費」支出","每期確認後記為轉帳，不計入收支統計；手續費另從轉出帳戶扣除，並記為「手續費」支出","已調整：依最新欄位名稱及簡潔系統說明，短提示不加結尾句號","components/expenses/recurring-rule-modal.tsx:256"
+"介面文字／選項／動態片段","頻率","頻率","維持；需搭配執行情境判斷","components/expenses/recurring-rule-modal.tsx:277"
+"介面文字／選項／動態片段","間隔","間隔","維持；需搭配執行情境判斷","components/expenses/recurring-rule-modal.tsx:285"
+"介面文字／選項／動態片段","總期數","總期數","目前使用文案；依情境判斷","components/expenses/recurring-rule-modal.tsx:288"
+"介面文字／選項／動態片段","設定每幾天、週或月重複；總期數留空表示持續至手動停止","設定每幾天、週或月重複；總期數留空表示持續至手動停止","已調整：依最新欄位名稱及簡潔系統說明，短提示不加結尾句號","components/expenses/recurring-rule-modal.tsx:292"
+"介面文字／選項／動態片段","改了排程之後，已經入帳的","改了排程之後，已經入帳的","維持；需搭配執行情境判斷","components/expenses/recurring-rule-modal.tsx:300"
+"介面文字／選項／動態片段","筆裡有","筆裡有","維持；需搭配執行情境判斷","components/expenses/recurring-rule-modal.tsx:300"
 "介面文字／選項／動態片段","筆會對不上新的期數。
           那些紀錄會留著不會被刪，但「已入帳 ◯ / ◯ 期」的數字會跟著變小，對不上的那幾期也會重新出現在待確認裡。","筆會對不上新的期數。
-          那些紀錄會留著不會被刪，但「已入帳 ◯ / ◯ 期」的數字會跟著變小，對不上的那幾期也會重新出現在待確認裡。","2026-12-13 現用文案；未另提改寫","components/expenses/recurring-rule-modal.tsx:298"
-"介面文字／選項／動態片段","備註","備註","維持；需搭配執行情境判斷","components/expenses/recurring-rule-modal.tsx:303
-components/expenses/transaction-modal.tsx:296
+          那些紀錄會留著不會被刪，但「已入帳 ◯ / ◯ 期」的數字會跟著變小，對不上的那幾期也會重新出現在待確認裡。","2026-12-13 現用文案；未另提改寫","components/expenses/recurring-rule-modal.tsx:300"
+"介面文字／選項／動態片段","備註","備註","維持；需搭配執行情境判斷","components/expenses/recurring-rule-modal.tsx:305
+components/expenses/transaction-modal.tsx:297
 components/expenses/transfer-modal.tsx:148
 lib/expenses/csv.ts:102
 lib/expenses/csv.ts:468"
-"介面文字／選項／動態片段","確認入帳時增加目標已存金額（選填）","確認入帳時增加目標已存金額（選填）","維持；需搭配執行情境判斷","components/expenses/recurring-rule-modal.tsx:308"
-"介面文字／選項／動態片段","不連動目標","不連動目標","維持；需搭配執行情境判斷","components/expenses/recurring-rule-modal.tsx:312"
-"介面文字／選項／動態片段","選擇轉入帳戶","選擇轉入帳戶","維持；需搭配執行情境判斷","components/expenses/recurring-rule-modal.tsx:327
+"介面文字／選項／動態片段","確認入帳時增加目標已存金額（選填）","確認入帳時增加目標已存金額（選填）","維持；需搭配執行情境判斷","components/expenses/recurring-rule-modal.tsx:310"
+"介面文字／選項／動態片段","不連動目標","不連動目標","維持；需搭配執行情境判斷","components/expenses/recurring-rule-modal.tsx:314"
+"介面文字／選項／動態片段","選擇轉入帳戶","選擇轉入帳戶","維持；需搭配執行情境判斷","components/expenses/recurring-rule-modal.tsx:329
 components/expenses/transfer-modal.tsx:168"
-"介面文字／選項／動態片段","選擇轉出帳戶","選擇轉出帳戶","維持；需搭配執行情境判斷","components/expenses/recurring-rule-modal.tsx:327
+"介面文字／選項／動態片段","選擇轉出帳戶","選擇轉出帳戶","維持；需搭配執行情境判斷","components/expenses/recurring-rule-modal.tsx:329
 components/expenses/transfer-modal.tsx:154"
 "介面文字／選項／動態片段","選取","選取","維持；需搭配執行情境判斷","components/expenses/selection-bar.tsx:64"
 "介面文字／選項／動態片段","已選","已選","維持；需搭配執行情境判斷","components/expenses/selection-bar.tsx:144
@@ -1411,20 +1410,20 @@ components/expenses/selection-bar.tsx:181"
 "介面文字／選項／動態片段","收合明細","收合明細","維持；需搭配執行情境判斷","components/expenses/transaction-breakdown.tsx:14"
 "介面文字／選項／動態片段","展開明細","展開明細","維持；需搭配執行情境判斷","components/expenses/transaction-breakdown.tsx:14"
 "介面文字／選項／動態片段","淨額","淨額","維持；需搭配執行情境判斷","components/expenses/transaction-breakdown.tsx:41"
-"介面文字／選項／動態片段","先選一個分類","先選一個分類","維持；需搭配執行情境判斷","components/expenses/transaction-modal.tsx:122"
-"介面文字／選項／動態片段","請選擇一個子項目","請選擇一個子項目","維持；需搭配執行情境判斷","components/expenses/transaction-modal.tsx:124"
-"介面文字／選項／動態片段","明細的名稱跟金額都要填","明細的名稱跟金額都要填","維持；需搭配執行情境判斷","components/expenses/transaction-modal.tsx:126"
-"介面文字／選項／動態片段","輸入金額後就可以儲存","輸入金額後就可以儲存","維持；需搭配執行情境判斷","components/expenses/transaction-modal.tsx:128"
-"介面文字／選項／動態片段","金額（由明細加總算出，點下方明細項目修改）","金額（由明細加總算出，點下方明細項目修改）","維持；需搭配執行情境判斷","components/expenses/transaction-modal.tsx:142"
-"介面文字／選項／動態片段","明細：${breakdown[activeBreakdownIndex].label.trim() || `第 ${activeBreakdownIndex + 1} 項`}","明細：${breakdown[activeBreakdownIndex].label.trim() || `第 ${activeBreakdownIndex + 1} 項`}","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","components/expenses/transaction-modal.tsx:144"
-"介面文字／選項／動態片段","第 ${activeBreakdownIndex + 1} 項","第 ${activeBreakdownIndex + 1} 項","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","components/expenses/transaction-modal.tsx:144"
-"介面文字／選項／動態片段","編輯收支紀錄","編輯收支紀錄","維持；需搭配執行情境判斷","components/expenses/transaction-modal.tsx:215"
-"介面文字／選項／動態片段","今天","今天","維持；需搭配執行情境判斷","components/expenses/transaction-modal.tsx:280"
-"介面文字／選項／動態片段","昨天","昨天","維持；需搭配執行情境判斷","components/expenses/transaction-modal.tsx:281"
-"介面文字／選項／動態片段","例如：底薪","例如：底薪","維持；需搭配執行情境判斷","components/expenses/transaction-modal.tsx:314"
-"介面文字／選項／動態片段","＋ 新增明細項目","＋ 新增明細項目","維持；需搭配執行情境判斷","components/expenses/transaction-modal.tsx:358"
-"介面文字／選項／動態片段","移除全部明細","移除全部明細","維持；需搭配執行情境判斷","components/expenses/transaction-modal.tsx:368"
-"介面文字／選項／動態片段","＋ 新增明細","＋ 新增明細","維持；需搭配執行情境判斷","components/expenses/transaction-modal.tsx:395"
+"介面文字／選項／動態片段","先選一個分類","先選一個分類","維持；需搭配執行情境判斷","components/expenses/transaction-modal.tsx:123"
+"介面文字／選項／動態片段","請選擇一個子項目","請選擇一個子項目","維持；需搭配執行情境判斷","components/expenses/transaction-modal.tsx:125"
+"介面文字／選項／動態片段","明細的名稱跟金額都要填","明細的名稱跟金額都要填","維持；需搭配執行情境判斷","components/expenses/transaction-modal.tsx:127"
+"介面文字／選項／動態片段","輸入金額後就可以儲存","輸入金額後就可以儲存","維持；需搭配執行情境判斷","components/expenses/transaction-modal.tsx:129"
+"介面文字／選項／動態片段","金額（由明細加總算出，點下方明細項目修改）","金額（由明細加總算出，點下方明細項目修改）","維持；需搭配執行情境判斷","components/expenses/transaction-modal.tsx:143"
+"介面文字／選項／動態片段","明細：${breakdown[activeBreakdownIndex].label.trim() || `第 ${activeBreakdownIndex + 1} 項`}","明細：${breakdown[activeBreakdownIndex].label.trim() || `第 ${activeBreakdownIndex + 1} 項`}","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","components/expenses/transaction-modal.tsx:145"
+"介面文字／選項／動態片段","第 ${activeBreakdownIndex + 1} 項","第 ${activeBreakdownIndex + 1} 項","維持；需搭配執行情境判斷；含插值，這是程式樣板而非固定全文","components/expenses/transaction-modal.tsx:145"
+"介面文字／選項／動態片段","編輯收支紀錄","編輯收支紀錄","維持；需搭配執行情境判斷","components/expenses/transaction-modal.tsx:216"
+"介面文字／選項／動態片段","今天","今天","維持；需搭配執行情境判斷","components/expenses/transaction-modal.tsx:281"
+"介面文字／選項／動態片段","昨天","昨天","維持；需搭配執行情境判斷","components/expenses/transaction-modal.tsx:282"
+"介面文字／選項／動態片段","例如：底薪","例如：底薪","維持；需搭配執行情境判斷","components/expenses/transaction-modal.tsx:315"
+"介面文字／選項／動態片段","＋ 新增明細項目","＋ 新增明細項目","維持；需搭配執行情境判斷","components/expenses/transaction-modal.tsx:359"
+"介面文字／選項／動態片段","移除全部明細","移除全部明細","維持；需搭配執行情境判斷","components/expenses/transaction-modal.tsx:369"
+"介面文字／選項／動態片段","＋ 新增明細","＋ 新增明細","維持；需搭配執行情境判斷","components/expenses/transaction-modal.tsx:396"
 "介面文字／選項／動態片段","系統範例","系統範例","2026-12-12 現用文案；未另提改寫","components/expenses/transaction-row-label.tsx:36"
 "介面文字／選項／動態片段","自行新增","自行新增","2026-12-12 現用文案；未另提改寫","components/expenses/transaction-row-label.tsx:36"
 "介面文字／選項／動態片段","舊版資料","舊版資料","2026-12-12 現用文案；未另提改寫","components/expenses/transaction-row-label.tsx:36"
@@ -1455,11 +1454,11 @@ components/expenses/use-bulk-edit.tsx:81"
 "介面文字／選項／動態片段","無法計算","無法計算","維持；需搭配執行情境判斷","components/expenses/year-compare-table.tsx:38"
 "介面文字／選項／動態片段","還沒有可以比較的年份","還沒有可以比較的年份","已調整：單行短提示省略句尾句號","components/expenses/year-compare-table.tsx:102"
 "介面文字／選項／動態片段","月份","月份","維持；需搭配執行情境判斷","components/expenses/year-compare-table.tsx:110"
-"介面文字／選項／動態片段","差額顯示方式","差額顯示方式","維持；需搭配執行情境判斷","components/expenses/year-picker-modal.tsx:72"
-"介面文字／選項／動態片段","數字","數字","維持；需搭配執行情境判斷","components/expenses/year-picker-modal.tsx:78"
-"介面文字／選項／動態片段","百分比","百分比","維持；需搭配執行情境判斷","components/expenses/year-picker-modal.tsx:79"
-"介面文字／選項／動態片段","比較年（可複選）","比較年（可複選）","維持；需搭配執行情境判斷","components/expenses/year-picker-modal.tsx:96"
-"介面文字／選項／動態片段","一年都沒挑的話，表格只會有基準年那一欄","一年都沒挑的話，表格只會有基準年那一欄","已調整：單行短提示省略句尾句號","components/expenses/year-picker-modal.tsx:106"
+"介面文字／選項／動態片段","差額顯示方式","差額顯示方式","維持；需搭配執行情境判斷","components/expenses/year-picker-modal.tsx:74"
+"介面文字／選項／動態片段","數字","數字","維持；需搭配執行情境判斷","components/expenses/year-picker-modal.tsx:80"
+"介面文字／選項／動態片段","百分比","百分比","維持；需搭配執行情境判斷","components/expenses/year-picker-modal.tsx:81"
+"介面文字／選項／動態片段","比較年（可複選）","比較年（可複選）","維持；需搭配執行情境判斷","components/expenses/year-picker-modal.tsx:98"
+"介面文字／選項／動態片段","一年都沒挑的話，表格只會有基準年那一欄","一年都沒挑的話，表格只會有基準年那一欄","已調整：單行短提示省略句尾句號","components/expenses/year-picker-modal.tsx:108"
 "API／伺服器提示","已經有同樣名稱的類型了，換一個名稱吧","已經有同樣名稱的類型了，換一個名稱吧","已調整：單行短提示省略句尾句號","lib/expenses/account-types.server.ts:122
 lib/expenses/account-types.server.ts:54"
 "API／伺服器提示","找不到這個類型","找不到這個類型","維持；需搭配執行情境判斷","lib/expenses/account-types.server.ts:108"

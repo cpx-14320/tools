@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "@/components/expenses/field-label";
+
 import { FilterSummary } from "@/components/expenses/filter-summary";
 
 import { expenseFetch } from "@/lib/expenses/request";
@@ -406,7 +408,7 @@ export function TransactionsView({
         footer={<FilterModalFooter onCancel={cancelFilters} onClose={closeFilters} completeDisabled={!!amountError} hasFilters={filterCount > 0 || minAmount !== "" || maxAmount !== ""} onClear={clearFilters} />}
       >
         <div className="flex flex-col gap-1.5">
-          <p className={`${text.label}`}>分類（可複選）</p>
+          <FieldLabel as="p">分類（可複選）</FieldLabel>
           {/* 跟新增收支紀錄的分類格子同一顆 OptionGrid：選中的那一格是「亮的那一個」，
               沒選中的淡掉，不另外畫外框或色環。本來這裡是手刻的一份，用 ring 當選中
               狀態——同一個工具裡「挑分類」這件事不該有兩種長相。
@@ -434,7 +436,7 @@ export function TransactionsView({
         <div className="flex flex-col gap-1.5">
           {/* 刪掉帳戶之後，掛在上面的紀錄會變成「不指定帳戶」。沒有這個開關的話，那些
               紀錄就散在清單裡撈不出來，也沒辦法一次改掛到別的帳戶。 */}
-          <p className={`${text.label}`}>帳戶</p>
+          <FieldLabel as="p">帳戶</FieldLabel>
           <button
             type="button"
             onClick={() => setUnassignedOnly((v) => !v)}
@@ -447,7 +449,7 @@ export function TransactionsView({
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <p className={`${text.label}`}>金額範圍</p>
+          <FieldLabel as="p">金額範圍</FieldLabel>
           <div className="flex items-center gap-2">
             <input
               type="number"

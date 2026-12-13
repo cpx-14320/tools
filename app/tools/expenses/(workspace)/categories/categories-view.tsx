@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "@/components/expenses/field-label";
+
 import { FilterSummary } from "@/components/expenses/filter-summary";
 
 import { createExpenseBatch, expenseFetch, expenseEvent } from "@/lib/expenses/request";
@@ -449,7 +451,7 @@ export function CategoriesView({
         <div className="flex flex-col gap-1.5">
           {/* 沒設預設帳戶的分類，記帳時不會自動帶帳戶。沒有這個開關的話，要找出「哪幾個
               還沒設」只能一個一個點開看。 */}
-          <p className={`${text.label}`}>預設帳戶</p>
+          <FieldLabel as="p">預設帳戶</FieldLabel>
           <button
             type="button"
             onClick={() => {
@@ -466,7 +468,7 @@ export function CategoriesView({
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <p className={`${text.label}`}>指定帳戶</p>
+          <FieldLabel as="p">指定帳戶</FieldLabel>
           <div className="flex flex-wrap gap-2">
             {accounts.map((a) => {
               const active = accountFilter === a.id;

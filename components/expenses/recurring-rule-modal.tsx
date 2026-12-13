@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "./field-label";
+
 import { createExpenseBatch } from "@/lib/expenses/request";
 
 import { todayInTaipei } from "@/lib/expenses/date-filter";
@@ -257,10 +259,10 @@ export function RecurringRuleModal({
         </>
       ) : (
         <CategoryGridPicker heading={<div className="flex items-center justify-between">
-            <span className="text-xs text-[#9C94C4]">
+            <FieldLabel>
               分類
               <RequiredMark />
-            </span>
+            </FieldLabel>
             {categoryId && <span className="text-xs text-[#4A3B7C]">{categoryPath(categories, categoryId)}</span>}
           </div>}
             categories={categories}

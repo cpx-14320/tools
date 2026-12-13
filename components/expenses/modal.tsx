@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "./field-label";
+
 import { expenseEvent } from "@/lib/expenses/request";
 
 import { useId, useRef, useState, type ReactNode } from "react";
@@ -43,10 +45,10 @@ export function RequiredMark() {
 export function Field({ label, children, required = false }: { label: string; children: ReactNode; required?: boolean }) {
   return (
     <label className="flex flex-col gap-1.5">
-      <span className={text.modalLabel}>
+      <FieldLabel>
         {label}
         {required && <RequiredMark />}
-      </span>
+      </FieldLabel>
       {children}
     </label>
   );

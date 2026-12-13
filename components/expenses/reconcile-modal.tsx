@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "./field-label";
+
 import { useState } from "react";
 import { Modal, Field, RequiredMark, ModalFooter } from "./modal";
 import { AmountKeypad, evaluateExpr } from "./amount-keypad";
@@ -95,10 +97,10 @@ export function ReconcileModal({
       {adjustment !== null && (
         <div>
           <div className="mb-2 flex items-center justify-between">
-            <span className={text.label}>
+            <FieldLabel>
               這筆調整算在哪一類
               <RequiredMark />
-            </span>
+            </FieldLabel>
             {categoryId && <span className="text-xs text-[#4A3B7C]">{categoryPath(categories, categoryId)}</span>}
           </div>
           <CategoryGridPicker categories={categories} kind={adjustment.kind} value={categoryId} onChange={setCategoryId} />

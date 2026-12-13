@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "./field-label";
+
 import { useState } from "react";
 import { Modal } from "./modal";
 import { PillButton } from "./button";
@@ -70,15 +72,15 @@ export function ComparePicker({ className = "" }: { className?: string }) {
                   <span className={`text-sm font-medium ${active ? modalAccent.text : "text-[#4A3B7C]"}`}>{opt.label}</span>
                   {active && <span className={`text-xs font-medium ${modalAccent.text}`}>使用中</span>}
                 </div>
-                <p className={`mt-0.5 ${text.modalDescription}`}>{opt.hint}</p>
+                <p className={`mt-0.5 ${text.modalHint}`}>{opt.hint}</p>
               </button>
             );
           })}
         </div>
 
         {compare.mode === "year" && (
-          <div>
-            <p className={`mb-2 text-xs font-medium ${modalAccent.text}`}>基準年</p>
+          <div className="flex flex-col gap-1.5">
+            <FieldLabel as="p">基準年</FieldLabel>
             {/* 跟「選擇年份」彈窗同一顆 OptionChip、同樣固定六欄：年份都是四位數、寬度
                 一樣，grid 才會每列剛好六個、首尾切齊彈窗左右邊界、中間等距。flex-wrap 是
                 「排得下就繼續排」，最後一列會短一截、左右也切不齊。 */}
@@ -106,7 +108,7 @@ export function ComparePicker({ className = "" }: { className?: string }) {
             （見 date-filter.ts 的 shiftFilterToYearMonth）。 */}
         {compare.mode === "custom" && (
           <div>
-            <p className={`mb-2 ${text.label}`}>平移到哪個年月</p>
+            <FieldLabel as="p" className="mb-2">平移到哪個年月</FieldLabel>
             <DateField
               purpose="filter"
               value={customYearMonth}

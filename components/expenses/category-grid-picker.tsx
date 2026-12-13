@@ -1,10 +1,11 @@
 "use client";
 
+import { FieldLabel } from "./field-label";
+
 import type { ReactNode } from "react";
 import { OptionChip } from "./button";
 import { RequiredMark } from "./modal";
 import { OptionGrid } from "./option-grid";
-import { text } from "./theme";
 import {
   topLevelCategories,
   subCategoriesOf,
@@ -70,10 +71,10 @@ export function CategoryGridPicker({
               那兩段字只在特定狀態出現，等於同一件事有兩套講法，而且「請選一個項目」是
               紅字，看起來像錯誤訊息（其實只是還沒選）。真的按不下儲存時，底部按鈕旁邊
               的 disabledHint 會講得更清楚。 */}
-          <span className={text.label}>
+          <FieldLabel>
             子項目
             {subcategories.length > 0 && <RequiredMark />}
-          </span>
+          </FieldLabel>
           <div className="flex flex-wrap gap-2">
             {/* 只有文字、不放圖示：子分類目前全部共用同一張佔位圖，每一顆都掛一個
                 一模一樣的小圖等於只是把字擠窄，分辨不出任何東西。 */}

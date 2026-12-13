@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "./field-label";
+
 import { Field, RequiredMark } from "./modal";
 import { SelectField } from "./select-field";
 import { formatCurrency } from "@/lib/format";
@@ -118,10 +120,10 @@ export function AmountKeypad({
   return (
     <div>
       {label && (
-        <p className="mb-1 truncate text-xs font-medium text-[#9C94C4]">
+        <FieldLabel as="p" className="mb-1 truncate">
           {label}
           {required && <RequiredMark />}
-        </p>
+        </FieldLabel>
       )}
       {/* 刪除鍵跟金額同一列（靠右）——上面不再另外放一行「金額」小標，那行字旁邊就是
           這個大大的 NT$ 數字，再標一次是多餘的。 */}

@@ -1880,6 +1880,14 @@ export const componentAudit = [
     "pages": [
       "所有記帳本頁面的處理中／成功提示（間接）"
     ]
+  },
+  {
+    "name": "FieldLabel",
+    "source": "components/expenses/field-label.tsx",
+    "pages": [
+      "收支明細",
+      "收支分類"
+    ]
   }
 ];
 

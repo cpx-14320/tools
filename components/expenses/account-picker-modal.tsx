@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "./field-label";
+
 import { Modal } from "./modal";
 import { IconAvatar } from "./icon-avatar";
 import { accountsByKind, accountBalance, type AccountDTO } from "@/lib/expenses/accounts";
@@ -108,7 +110,7 @@ export function AccountPickerModal({
 
         {assets.length > 0 && (
           <>
-            <p className="mt-1 px-1 text-xs font-medium text-[#9C94C4]">資產</p>
+            <FieldLabel as="p" className="mt-1 px-1">資產</FieldLabel>
             {assets.map((a) => (
               <Row key={a.id} account={a} />
             ))}
@@ -117,7 +119,7 @@ export function AccountPickerModal({
 
         {liabilities.length > 0 && (
           <>
-            <p className="mt-1 px-1 text-xs font-medium text-[#9C94C4]">負債</p>
+            <FieldLabel as="p" className="mt-1 px-1">負債</FieldLabel>
             {liabilities.map((a) => (
               <Row key={a.id} account={a} />
             ))}

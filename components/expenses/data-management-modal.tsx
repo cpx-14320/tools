@@ -1,4 +1,7 @@
 "use client";
+
+import { FieldLabel } from "./field-label";
+
 /* eslint-disable @next/next/no-location-assign-relative-destination -- 切換帳本完整重載，避免沿用另一帳本的ID與請求狀態。 */
 import { expenseFetch } from "@/lib/expenses/request";
 import { useState } from "react";
@@ -66,7 +69,7 @@ export function DataManagementModal({ onClose, onContinue, activeBook, personalS
     }} />
     {switchingBook ? <>
       <fieldset className="flex flex-col gap-3">
-        <legend className={`mb-2 ${text.modalLabel}`}>使用的帳本</legend>
+        <FieldLabel as="legend" className="mb-2">使用的帳本</FieldLabel>
         {([
           { value: "personal", label: "個人帳本", description: personalStarted ? "保留已記錄的資料，切換不會清除" : "從空白紀錄開始，保留預設分類與帳戶" },
           { value: "demo", label: "範例帳本", description: "試用功能，新增資料不帶入個人帳本；養成進度共用" },
@@ -76,7 +79,7 @@ export function DataManagementModal({ onClose, onContinue, activeBook, personalS
         </label>)}
       </fieldset>
     </> : <fieldset className="flex flex-col gap-3">
-      <legend className={`mb-2 ${text.modalLabel}`}>清除範圍</legend>
+      <FieldLabel as="legend" className="mb-2">清除範圍</FieldLabel>
       {((activeBook === "demo" ? [
         { value: "demo-added", title: "清除自行新增資料", description: "只清除範例帳本自行新增的資料，保留系統範例與養成進度" },
         { value: "demo-restore", title: "恢復原始範例", description: "還原被修改或刪除的系統範例，保留自行新增資料與養成進度" },
