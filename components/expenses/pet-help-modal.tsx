@@ -2,28 +2,20 @@
 
 import { PetModal, PetModalButton } from "./pet-modal";
 import {
-
-  EGG_HATCH_SPRITE,
-
   PET_HATCH_LEVEL,
   SIGNIN_STREAK_CAP,
-  SPRITE_COLS,
-  SPRITE_ROWS,
-  petOutfitSprite,
+  petPreviewImage,
   signinCoins,
 } from "@/lib/expenses/pet";
 
-/** 成長三階段的其中一格。圖是精靈圖裁出來的某一格，不是另外出的插圖——這樣之後換角色
- *  圖，說明裡的示意圖會自己跟著換。 */
-function StageCell({ src, col, row, label }: { src: string; col: number; row: number; label: string }) {
-  const x = (col / (SPRITE_COLS - 1)) * 100;
-  const y = (row / (SPRITE_ROWS - 1)) * 100;
+/** 成長三階段使用獨立裁切的小圖，開說明不載入整張精靈圖。 */
+function StageCell({ src, label }: { src: string | null; label: string }) {
   return (
     <div className="flex flex-col items-center gap-1">
       <span
         aria-hidden
-        className="size-14 bg-no-repeat"
-        style={{ backgroundImage: `url("${src}")`, backgroundSize: `${SPRITE_COLS * 100}% ${SPRITE_ROWS * 100}%`, backgroundPosition: `${x}% ${y}%` }}
+        className="size-14 bg-contain bg-center bg-no-repeat"
+        style={src ? { backgroundImage: `url("${src}")` } : undefined}
       />
       <span className="text-[11px] font-medium text-[#5B3B8C]">{label}</span>
     </div>
@@ -59,21 +51,21 @@ export function PetHelpModal({ open, onClose }: { open: boolean; onClose: () => 
     >
       {/* 蛋 → 破殼 → 長大。中間那格直接取孵化動畫裡正在破殼的那一格。 */}
       <div className="flex items-center justify-center gap-2">
-        <StageCell src={petOutfitSprite("outfit-egg")} col={0} row={0} label="蛋的時期" />
+        <StageCell src={petPreviewImage("outfit-egg")} label="蛋的時期" />
         <span aria-hidden className="pb-4 text-lg text-[#C7AEE8]">›</span>
-        <StageCell src={EGG_HATCH_SPRITE} col={3} row={1} label="孵化時刻" />
+        <StageCell src={petPreviewImage("state-hatch")} label="孵化時刻" />
         <span aria-hidden className="pb-4 text-lg text-[#C7AEE8]">›</span>
-        <StageCell src={petOutfitSprite("outfit-laboratory")} col={0} row={0} label="一起成長" />
+        <StageCell src={petPreviewImage("outfit-laboratory")} label="一起成長" />
       </div>
 
       <HelpRow icon="/expenses/pet-food-noodle.png" title="餵食與經驗">
-        先在商店買點心放進背包，再餵給角色；花 100 顆星星幣買的食物，餵食後會增加 100 點經驗
+        先買食物再餵食，1 星星幣＝1 點經驗
       </HelpRow>
       <HelpRow icon="/expenses/pet-star.png" title="星星幣怎麼來">
-        每日簽到 ＋{signinCoins(1)}（連續到第 {SIGNIN_STREAK_CAP} 天是 ＋{signinCoins(SIGNIN_STREAK_CAP)}）；也可點上方星星幣輸入活動序號兌換，收支與預算操作不影響星星幣
+        簽到 ＋{signinCoins(1)}，連續第 {SIGNIN_STREAK_CAP} 天 ＋{signinCoins(SIGNIN_STREAK_CAP)}；點星星幣兌換序號
       </HelpRow>
       <HelpRow icon="/expenses/pet-rewardchest.png" title="孵化與換裝">
-        角色達到 {PET_HATCH_LEVEL} 級就會破殼；服裝可先買進背包，達到解鎖等級後再換上
+        Lv.{PET_HATCH_LEVEL} 破殼；服裝可先買，達解鎖等級後換上
       </HelpRow>
     </PetModal>
   );

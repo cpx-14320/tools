@@ -43,7 +43,7 @@ export function ConfirmModal({
   danger?: boolean;
   onlyAcknowledge?: boolean;
   requireText?: string;
-  option?: { label: string; checked: boolean; onChange: (checked: boolean) => void };
+  option?: { label: string; checked: boolean; onChange: (checked: boolean) => void; appearance?: "plain" };
   onConfirm?: () => void | Promise<unknown>;
   onClose: () => void;
 }) {
@@ -108,14 +108,14 @@ export function ConfirmModal({
       <p className={messageClassName}>{message}</p>
       {error && <p role="alert" className="text-xs text-[#D1517E]">{error}</p>}
       {option && (
-        <label className="flex items-start gap-2.5 rounded-2xl bg-[#F9F7FE] px-4 py-3">
+        <label className={option.appearance === "plain" ? "flex items-start gap-3 text-xs text-[#9C94C4]" : "flex items-start gap-2.5 rounded-2xl bg-[#F9F7FE] px-4 py-3"}>
           <input
             type="checkbox"
             checked={option.checked}
             onChange={(e) => option.onChange(e.target.checked)}
-            className="mt-0.5 size-4 shrink-0 accent-[#8A7CEE]"
+            className={option.appearance === "plain" ? "mt-0.5 accent-[#8A7CEE]" : "mt-0.5 size-4 shrink-0 accent-[#8A7CEE]"}
           />
-          <span className={text.body}>{option.label}</span>
+          {option.appearance === "plain" ? option.label : <span className={text.body}>{option.label}</span>}
         </label>
       )}
       {requireText && (

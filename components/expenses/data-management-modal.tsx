@@ -40,7 +40,7 @@ export function DataManagementModal({ onClose, onContinue, activeBook, personalS
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ mode: book }),
       });
-      window.location.assign("/tools/expenses");
+      window.location.assign("/tools/expenses/more");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "切換失敗，請重試");
       setSwitching(false);

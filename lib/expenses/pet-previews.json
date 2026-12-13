@@ -1,0 +1,18 @@
+{
+  "images": {
+    "outfit-egg": "/expenses/pet-preview-outfit-egg.webp",
+    "outfit-laboratory": "/expenses/pet-preview-outfit-laboratory.webp",
+    "outfit-plushroom": "/expenses/pet-preview-outfit-plushroom.webp",
+    "outfit-studio": "/expenses/pet-preview-outfit-studio.webp",
+    "outfit-gamingroom": "/expenses/pet-preview-outfit-gamingroom.webp",
+    "outfit-dessertcafe": "/expenses/pet-preview-outfit-dessertcafe.webp",
+    "outfit-beach": "/expenses/pet-preview-outfit-beach.webp",
+    "state-hatch": "/expenses/pet-preview-state-hatch.webp",
+    "bg-laboratory": "/expenses/pet-preview-bg-laboratory.webp",
+    "bg-bedroom": "/expenses/pet-preview-bg-bedroom.webp",
+    "bg-studio": "/expenses/pet-preview-bg-studio.webp",
+    "bg-dessertcafe": "/expenses/pet-preview-bg-dessertcafe.webp",
+    "bg-gamingroom": "/expenses/pet-preview-bg-gamingroom.webp",
+    "bg-beach": "/expenses/pet-preview-bg-beach.webp"
+  }
+}

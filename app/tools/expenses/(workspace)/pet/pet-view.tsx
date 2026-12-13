@@ -123,7 +123,10 @@ function useDragScroll() {
       if (items.length < 2) return;
       // 用前兩格的間距當「一格的寬度」（含 gap），不假設所有格子等寬寫死一個數字
       // ——food-row 本來就是用 calc() 算寬度，版面改了這裡不用跟著改。
-      const step = items[1].offsetLeft - items[0].offsetLeft;
+      // 兩列依欄排列：前兩顆在同一欄，應找下一欄計算橫向吸附距離。
+      const nextColumn = items.find(item => item.offsetLeft > items[0].offsetLeft);
+      if (!nextColumn) return;
+      const step = nextColumn.offsetLeft - items[0].offsetLeft;
       if (step <= 0) return;
       const maxScroll = el.scrollWidth - el.clientWidth;
       const nearest = Math.min(Math.max(Math.round(el.scrollLeft / step) * step, 0), maxScroll);
@@ -405,16 +408,10 @@ export function PetView({ initialPet }: { initialPet: PetState | null }) {
             <StageNavButton label="背包" icon={ICON_PATHS.petNavBag} onClick={() => openBag("服裝")} />
           </nav>
 
-        {/* 食物列保留底部定位與4.5格顯示。 */}
+        {/* 食物區固定底部，兩列共用橫向捲動，每列可見4.5格。 */}
         <div className="absolute inset-x-3 bottom-24 z-10 flex flex-col gap-2">
-          {/* 餵食鍵：可以左右滑的一列，按鈕框是 pet-buttonbox.png、食物圖疊在框中間。
-              沒有的食物整顆淡掉（不是藏起來）：它同時也是「商店有這個、去買」的提示。
-
-              一次露出 4.5 格（寬度 = (可視寬 − 4 個間距) ÷ 4.5）：第五格露出一半，讓人
-              一眼看出右邊還有東西可以滑，不用另外畫箭頭或圓點。食物會愈加愈多，固定幾格
-              的排法每加一種就要重算版面。
-              pt-1：持有數量的徽章凸出按鈕上緣 2px，overflow-x-auto 會連垂直方向一起裁，
-              不留這點上緣留白的話徽章會被切掉。 */}
+          {/* 食物以兩列依欄排列並一起左右滑動，右側半格提示仍有其他食物。
+              保留上緣空間，避免數量徽章被捲動區裁掉。 */}
           <div
             ref={foodRowRef}
             // **故意不用 CSS 的 scroll-snap-type**：試過 `snap-x snap-mandatory` 之後
@@ -424,7 +421,7 @@ export function PetView({ initialPet }: { initialPet: PetState | null }) {
             // 跟拖著一路滑過去完全是兩種手感，正好是這次要修的問題，不是在修別的。
             // 吸附改成完全交給 JS 自己算（見 useDragScroll 的 settle()）：拖曳、滾輪、
             // 原生觸控捲動全部共用同一個「停下來才吸附」的邏輯，不會被 CSS 搶拍。
-            className="no-scrollbar flex items-end gap-2 overflow-x-auto pt-1"
+            className="no-scrollbar grid grid-flow-col grid-rows-2 auto-cols-[calc((100%-2rem)/4.5)] items-end gap-2 overflow-x-auto pt-1"
             // touch-action: pan-x——明講「這一列只吃橫向的手勢」，直向交還給外層捲動。
             // 沒寫的話某些瀏覽器會先觀望方向再決定，第一下常常被判成直向而整列不動。
             style={{ touchAction: "pan-x" }}
@@ -456,7 +453,7 @@ export function PetView({ initialPet }: { initialPet: PetState | null }) {
                   // 字會把框本身的插畫擠掉，而食物圖本身已經夠好認了。
                   aria-label={`餵${item.name}（還有 ${count} 份）`}
                   title={`${item.name} ×${count}`}
-                  className={`relative grid aspect-[249/230] w-[calc((100%-2rem)/4.5)] shrink-0 place-items-center bg-contain bg-center bg-no-repeat transition-transform active:scale-95 ${
+                  className={`relative grid aspect-[249/230] w-full place-items-center bg-contain bg-center bg-no-repeat transition-transform active:scale-95 ${
                     count === 0 ? "opacity-40" : ""
                   }`}
                   style={{ backgroundImage: `url("${ICON_PATHS.petButtonBox}")` }}

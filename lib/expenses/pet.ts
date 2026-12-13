@@ -1,3 +1,5 @@
+import petPreviews from "./pet-previews.json";
+
 // 純邏輯、不碰資料庫——CRUD 跟獎勵結算在同資料夾的 pet.server.ts（見 categories.ts 開頭）。
 //
 // ── 養成功能的設計原則 ────────────────────────────────────────────────────────
@@ -16,9 +18,7 @@ export type PetItemKind = "食物" | "服裝" | "背景" | "狀態";
  *  404 不會破版。（服裝不走這條規則，見下面的 petModelSprite。） */
 export const petItemImage = (id: string) => `/expenses/pet-${id}.png`;
 
-/** 服裝的圖就是角色那套造型的待機精靈圖本身（intj-model-laboratory-idle.png…），
- *  不另外出一張商店用的縮圖：商店格子直接裁第一格來顯示（見 petItemThumb），
- *  換上之後場地裡播的也是同一張，看到的跟穿起來的保證一致。 */
+/** 完整精靈圖僅供角色動畫；商店／背包縮圖由 assets:pet 裁成獨立 WebP。 */
 export const petModelSprite = (slug: string) => `/expenses/intj-model-${slug}-idle.png`;
 
 /** 蛋（出生造型）的兩張圖。它不走 petModelSprite 的命名——蛋不是「某一套衣服」，
@@ -159,7 +159,7 @@ export function petItemById(id: string): PetItem | undefined {
 }
 
 /** 服裝精靈圖的排法：7 欄 × 3 列、一格 500×500（整張 3500×1500），從左上往右接成一輪
- *  連續動畫。pet-sprite.tsx 播動畫、這裡裁第一格當縮圖，兩邊用的是同一組數字。 */
+ *  連續動畫。pet-sprite.tsx 與 assets:pet 裁切腳本共用這組格數。 */
 export const SPRITE_COLS = 7;
 export const SPRITE_ROWS = 3;
 
@@ -197,7 +197,7 @@ export function effectiveOutfitId(id: string, level: number): string {
   return item.id;
 }
 
-/** 角色場地（跟商店／背包裡的背景縮圖）要用的 CSS background 值。
+/** 角色完整場地要用的 CSS background 值；商品小格使用獨立的 petItemThumb。
  *
  *  圖是 9:16 的直式圖、場地跟縮圖都比它矮，所以用 cover 裁切——contain 會在兩側留白，
  *  房間圖看起來就像一張貼紙而不是場景。
@@ -211,26 +211,16 @@ export function petBackground(id: string, position = "center"): string {
   return `url("${src}") ${position} / cover no-repeat`;
 }
 
-/** 商店／背包格子裡的縮圖要用的 CSS background 值；食物回 null——食物有自己的去背小圖，
- *  照常交給 IconImg 畫就好。
- *
- *  背景跟服裝都不能走 IconImg：背景是 9:16 的大圖（contain 會兩側留白），服裝則是一張
- *  21 格的精靈圖（整張縮進格子裡會變成 21 個小人）。這裡用 background 的簡寫一次指定
- *  位置與大小——服裝放大成 700% × 300% 再對齊左上角，看到的就只有第一格。 */
-export function petItemThumb(item: PetItem): string | null {
-  if (item.kind === "背景") return petBackground(item.id);
-  if (item.kind === "服裝") return spriteFrame(item.image, 0, 0);
-  // 孵化取第 2 列第 4 格（正在破殼那一格）——它的第一格跟最後一格分別只是一顆蛋跟站好的
-  // 角色，跟服裝格子裡的圖長得一樣。動作狀態就取第一格（動作從那一格開始）。
-  if (item.kind === "狀態") return item.action ? spriteFrame(item.image, 0, 0) : spriteFrame(item.image, 3, 1);
-  return null;
+/** 原生尺寸裁切後的獨立預覽；缺圖時回 null，不拿動畫大圖當縮圖。 */
+export function petPreviewImage(id: string): string | null {
+  return (petPreviews.images as Record<string, string>)[id] ?? null;
 }
 
-/** 從 7 欄 × 3 列的精靈圖裡裁出第 col 欄、第 row 列那一格的 CSS background。 */
-function spriteFrame(src: string, col: number, row: number): string {
-  const x = (col / (SPRITE_COLS - 1)) * 100;
-  const y = (row / (SPRITE_ROWS - 1)) * 100;
-  return `url("${src}") ${x}% ${y}% / ${SPRITE_COLS * 100}% ${SPRITE_ROWS * 100}% no-repeat`;
+/** 商店／背包共用獨立小圖；食物沿用現有去背食物圖。背景已按頂端置中裁正方形。 */
+export function petItemThumb(item: PetItem): string | null {
+  if (item.kind === "食物") return null;
+  const src = petPreviewImage(item.id);
+  return src ? `url("${src}") center / ${item.kind === "背景" ? "cover" : "contain"} no-repeat` : null;
 }
 
 // ── 等級 ─────────────────────────────────────────────────────────────────────

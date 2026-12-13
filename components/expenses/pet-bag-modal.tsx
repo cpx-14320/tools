@@ -136,9 +136,7 @@ export function PetBagModal({
                 disabled={locked}
                 className={petTileClass({ selected: equipped, locked })}
               >
-                {/* 縮圖固定正方形：服裝那張精靈圖是靠 background-size 700% × 300% 把一格
-                    撐成整個框（見 petItemThumb），框本身不是正方形的話那一格就會被拉扁。
-                    背景圖則是 9:16，在正方形框裡置中裁切，比例一樣不會變形。 */}
+                {/* 商品格使用獨立正方形預覽，避免讀取整張動畫或場景。 */}
                 <span className="relative block w-full">
                   {thumb ? (
                     <span className={`block ${petThumbClass}`} style={{ background: thumb }} />
