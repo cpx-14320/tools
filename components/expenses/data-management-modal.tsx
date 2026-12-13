@@ -67,8 +67,8 @@ export function DataManagementModal({ onClose, onContinue, activeBook, personalS
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 text-sm font-medium text-[#4A3B7C]">使用的帳本</legend>
         {([
-          { value: "personal", label: "個人帳本", description: personalStarted ? "保留你已記錄的資料，切換不會清除" : "從空白紀錄開始，保留預設分類與帳戶" },
-          { value: "demo", label: "範例帳本", description: "試用各項功能，不影響個人資料" },
+          { value: "personal", label: "個人帳本", description: personalStarted ? "保留已記錄的資料，切換不會清除" : "從空白紀錄開始，保留預設分類與帳戶" },
+          { value: "demo", label: "範例帳本", description: "試用功能，新增資料不帶入個人帳本；養成進度共用" },
         ] as const).map(option => <label key={option.value} className="flex items-start gap-3 text-sm text-[#4A3B7C]">
           <input type="radio" name="expense-book-mode" checked={book === option.value} disabled={switching} onChange={() => { setBook(option.value); setError(null); }} className="mt-1 accent-[#8A7CEE]" />
           <span>{option.label}<span className="mt-1 block text-xs text-[#9C94C4]">{option.description}</span></span>
@@ -77,11 +77,11 @@ export function DataManagementModal({ onClose, onContinue, activeBook, personalS
     </> : <fieldset className="flex flex-col gap-3">
       <legend className="mb-2 text-sm font-medium text-[#4A3B7C]">清除範圍</legend>
       {((activeBook === "demo" ? [
-        { value: "demo-added", title: "清除自行新增資料", description: "保留系統範例與養成進度" },
-        { value: "demo-restore", title: "恢復原始範例", description: "還原修改或刪除的範例，保留自行新增資料與養成進度" },
+        { value: "demo-added", title: "清除自行新增資料", description: "只清除範例帳本自行新增的資料，保留系統範例與養成進度" },
+        { value: "demo-restore", title: "恢復原始範例", description: "還原被修改或刪除的系統範例，保留自行新增資料與養成進度" },
       ] : [
         { value: "records", title: "只清除收支與帳戶轉帳等資料", description: "清除全部收支與帳戶轉帳，保留分類、帳戶、預算、目標與固定收支" },
-        { value: "all", title: "清除全部資料", description: "連同自訂分類、帳戶、類型、預算、目標、固定收支、待確認解析與最近刪除清除；保留系統預設分類與帳戶，期初金額歸零" },
+        { value: "all", title: "清除全部資料", description: "清除個人帳本的收支與自訂設定；保留系統預設分類、帳戶與類型，期初餘額歸零" },
       ]) as { value: Scope; title: string; description: string }[]).map(option => <div key={option.value} className="rounded-xl border border-[var(--ex-line,#D5C7ED)] bg-white p-3">
         <label className="flex items-start gap-3">
           <input type="radio" name="expense-reset-scope" checked={scope === option.value} onChange={() => { setScope(option.value); setPet(false); }} className="mt-1 accent-[#8A7CEE]" />
@@ -91,7 +91,7 @@ export function DataManagementModal({ onClose, onContinue, activeBook, personalS
           <input type="checkbox" checked={pet} onChange={event => setPet(event.target.checked)} className="mt-0.5 accent-[#8A7CEE]" />一併清除養成進度
         </label>}
       </div>)}
-      <p className="text-xs text-[#9C94C4]">下一步會再次確認，尚未確認前不會清除</p>
+      <p className="text-xs text-[#9C94C4]">按「下一步」查看清除範圍，確認後才會執行</p>
     </fieldset>}
     {error && <p role="alert" className="text-xs text-[#D1517E]">{error}</p>}
   </Modal>;

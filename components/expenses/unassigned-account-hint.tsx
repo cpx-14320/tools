@@ -4,7 +4,7 @@ import { text } from "./theme";
 export function UnassignedAccountHint() {
   return (
     <p className={`${text.muted} leading-relaxed`}>
-      未指定帳戶的紀錄仍會計入收支，但不會改變帳戶餘額。可到「設定 › 收支分類」設定分類預設帳戶。
+      未指定帳戶時仍計入收支，但不影響帳戶餘額；可至「設定 › 收支分類」指定預設帳戶
     </p>
   );
 }

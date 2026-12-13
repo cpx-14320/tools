@@ -212,7 +212,7 @@ export function AccountModal({
           <DateField clearable value={openingBalanceDate} onChange={setOpeningBalanceDate} placeholder="選擇日期" />
         </Field>
         <p className={`${text.muted} leading-relaxed`}>
-          {openingBalanceDate ? "從此日計入期初餘額，並加計當日及之後的帳戶收支與轉帳。較早的收支紀錄仍會保留。" : "未設定日期時不限制期初餘額的計算起點；設定日期會重新計算歷史餘額。"}
+          {openingBalanceDate ? "期初餘額自此日起計算，並加計當日及之後的帳戶收支與轉帳；較早紀錄仍會保留" : "未設定日期時沿用原本的期初餘額算法；設定後會重新計算歷史餘額"}
         </p>
       </div>
 

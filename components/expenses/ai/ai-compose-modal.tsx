@@ -240,7 +240,6 @@ export function AiComposeModal({
       {!draft && (
         <>
           <SegmentedControl appearance="modal" className="self-start" value={parser} onChange={(mode) => { if (!busy && !scanning) { if (mode === "openai" && speech.listening) speech.stop(); setParser(mode); setError(null); } }} options={[{ value: "builtin", label: "文字解析" }, { value: "openai", label: "AI解析" }]} />
-          {parser === "openai" && <p className={`${text.muted} leading-relaxed`}>使用自己的 OpenAI API Key 解析，本次文字、分類與帳戶的名稱及識別碼會傳給 OpenAI；費用依模型與用量計算，結果需確認後才入帳</p>}
           {/* 輸入框裡不再疊一顆麥克風：語音有自己的一塊（見下面），跟掃發票並排成兩種
               「不用自己打字」的入口。塞在輸入框角落的圖示按鈕既要佔走打字的位置
               （本來得留 pr-14），也看不出它跟掃發票是同一類的東西。 */}
@@ -252,6 +251,12 @@ export function AiComposeModal({
             placeholder={parser === "builtin" ? "範例：早餐飯糰50，午餐小火鍋200，昨天晚餐拉麵200" : "今天早餐買飯糰50元，中午吃便當120元，下班買了杯咖啡75元，幫我分成三筆支出"}
             className="w-full resize-none rounded-2xl border border-[#ECE4FA] bg-white px-4 py-3 text-sm text-[#4A3B7C] outline-none placeholder:text-[#9C94C4] focus:border-[#9A82C8]"
           />
+
+          {parser === "openai" && (
+            <p className={`${text.muted} leading-relaxed`}>
+              使用自己的 OpenAI API Key，將本次文字、可選分類與帳戶的名稱及識別碼傳至 OpenAI；費用依模型與用量計算，解析結果需確認後才入帳
+            </p>
+          )}
 
           {/* 掃發票：走統一發票上的 QR code，不是對照片做文字辨識——QR 裡本來就有金額跟
               日期，是讀出來的不是認出來的，而且整段解碼都在瀏覽器裡跑完，照片不會上傳。 */}

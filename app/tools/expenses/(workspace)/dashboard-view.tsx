@@ -373,7 +373,8 @@ export function DashboardView({
       <ConfirmModal
         open={demoNoticeOpen}
         title="使用說明"
-        message="目前顯示系統範例，可自由試用；在這裡新增的資料只保留於範例帳本，不會帶入個人帳本。準備正式記帳時，請到「設定 → 帳本切換／資料清除」切換為個人帳本；養成進度共用，可透過簽到與活動序號取得星星幣。"
+        messageClassName="text-xs text-[#9C94C4] leading-relaxed"
+        message="範例帳本可自由試用，新增資料不會帶入個人帳本；正式記帳請到「設定 → 帳本切換／資料清除」切換為個人帳本。養成進度共用，星星幣可透過簽到與活動序號取得"
         danger={false}
         option={{ label: "不再提醒", checked: dismissDemoNotice, onChange: setDismissDemoNotice }}
         confirmLabel="前往設定"

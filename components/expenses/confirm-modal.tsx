@@ -16,6 +16,7 @@ export function ConfirmModal({
   open,
   title = "確定要刪除嗎？",
   message,
+  messageClassName = `${text.body} leading-relaxed`,
   confirmLabel = "刪除",
   cancelLabel = "取消",
   danger = true,
@@ -34,6 +35,8 @@ export function ConfirmModal({
   open: boolean;
   title?: string;
   message: ReactNode;
+  /** 資訊提示可沿用頁面說明字級；刪除確認維持預設文字樣式。 */
+  messageClassName?: string;
   confirmLabel?: string;
   cancelLabel?: string;
   /** 大部分情境都是刪除（紅色強調），少數「只是會解除連動」這種非破壞性確認可以傳 false。 */
@@ -102,7 +105,7 @@ export function ConfirmModal({
         </div>
       }
     >
-      <p className={`${text.body} leading-relaxed`}>{message}</p>
+      <p className={messageClassName}>{message}</p>
       {error && <p role="alert" className="text-xs text-[#D1517E]">{error}</p>}
       {option && (
         <label className="flex items-start gap-2.5 rounded-2xl bg-[#F9F7FE] px-4 py-3">

@@ -142,7 +142,7 @@ export function TransferModal({
       <AmountField label="轉帳金額" required value={amountNum} active={target === "amount"} onFocus={() => setTarget("amount")} placeholder="NT$ 0" />
       <AmountField placeholder="NT$ 0" label="手續費" value={feeNum} active={target === "fee"} onFocus={() => setTarget("fee")} />
       <p className={`-mt-1 ${text.faint}`}>
-        轉帳是把錢搬到另一個帳戶。若有手續費，系統會從轉出帳戶扣掉並記成支出。
+        轉帳會將金額由轉出帳戶移至轉入帳戶；手續費另從轉出帳戶扣除，並記為支出
       </p>
 
       <Field label="日期" required>

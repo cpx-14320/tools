@@ -133,7 +133,7 @@ export function GoalsView({
         <PageHeader
           flush
           title="存錢目標"
-          help="設定目標金額，查看存了多少、還差多少"
+          help="設定目標金額、選填期限，可自行記錄已存金額或綁定帳戶；綁定後依帳戶餘額計算進度"
           actions={<SelectionToggle selecting={selection.selecting} onToggle={selection.toggleMode} />}
         />
         {selection.selecting && (

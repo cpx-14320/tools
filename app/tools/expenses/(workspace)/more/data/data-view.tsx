@@ -70,15 +70,16 @@ const FIELD_HINT: Record<DataKind, string> = {
 const FORMAT_HINT: Record<DataKind, string[]> = {
   transactions: [
     "欄位順序：日期、分類、金額、備註、明細、帳戶、收支類型",
-    "日期用 2026-09-05；分類與帳戶需先建立。舊六欄檔可匯入，同名收支需填第七欄",
+    "日期格式為 2026-09-05，分類與帳戶需先建立",
+    "可匯入舊六欄格式；收入與支出分類同名時，須在第七欄填寫收支類型",
   ],
   categories: [
     "欄位順序：名稱、收支類型、顏色、上層分類",
-    "收支類型填「支出」或「收入」；上層分類留空即為大分類",
+    "收支類型填「支出」或「收入」；上層分類留空即為主分類",
   ],
   budgets: [
     "欄位順序：分類、生效月份、每月預算",
-    "從生效月份起套用，之後沿用；金額 0 表示取消預算",
+    "從生效月份起沿用至下次設定；金額填 0 表示從該月起不編預算",
   ],
 };
 
@@ -131,30 +132,30 @@ export function DataView({
         title="匯出／匯入資料"
         help={
           <div className="flex flex-col gap-4">
-            <p className={`${text.muted} leading-relaxed`}>消費紀錄、收支分類與預算設定各自匯出一份 CSV，可用試算表開啟或分別匯入；這三份檔案並非完整帳本備份</p>
+            <p className={`${text.muted} leading-relaxed`}>可匯出消費紀錄、收支分類與預算設定，各為一份 CSV；可用試算表開啟或分別匯入，不包含完整帳本資料</p>
             <section className="flex flex-col gap-1">
-              <h3 className={text.sectionHeading}>換手機、還原備份的順序</h3>
+              <h3 className={text.sectionHeading}>換裝置時的匯入順序</h3>
               <ol className={`list-decimal pl-4.5 ${text.muted} leading-relaxed`}>
-                <li>先在「帳戶類型」與「帳戶總表」建立原有類型及帳戶，匯入時會依帳戶名稱對應</li>
+                <li>先建立原有帳戶類型與帳戶，匯入時依帳戶名稱對應</li>
                 <li>匯入收支分類</li>
-                <li>再匯入預算設定與消費紀錄，這兩種資料都需要先有對應分類</li>
+                <li>再匯入預算設定與消費紀錄，兩者皆需對應既有分類</li>
               </ol>
             </section>
             <section className="flex flex-col gap-1">
-              <h3 className={text.sectionHeading}>怎麼匯入</h3>
-              <p className={`${text.muted} leading-relaxed`}>選擇資料類型與 CSV 檔案後先查看預覽，按「確認匯入」才會寫入可匯入的資料列</p>
+              <h3 className={text.sectionHeading}>匯入方式</h3>
+              <p className={`${text.muted} leading-relaxed`}>選擇資料類型與 CSV 檔案，先預覽並修正錯誤；按「確認匯入」後才會寫入資料</p>
             </section>
             <section className="flex flex-col gap-1">
-              <h3 className={text.sectionHeading}>重複匯入會怎樣</h3>
+              <h3 className={text.sectionHeading}>重複資料的處理方式</h3>
               <div className={`${text.muted} leading-relaxed`}>
-                <p>消費紀錄：日期、分類、金額、備註、明細及帳戶皆相同的紀錄會自動略過，避免重複匯入</p>
+                <p>消費紀錄：日期、分類、金額、備註、明細與帳戶皆相同時略過</p>
                 <p>收支分類：同名分類會略過</p>
-                <p>預算設定：相同分類與生效月份會更新原設定，不會重複新增</p>
+                <p>預算設定：分類與生效月份相同時更新原設定</p>
               </div>
             </section>
             <section className="flex flex-col gap-1">
               <h3 className={text.sectionHeading}>分類圖示</h3>
-              <p className={`${text.muted} leading-relaxed`}>CSV 不包含圖示，匯入的分類會使用預設圖示；可到「設定 › 收支分類」修改</p>
+              <p className={`${text.muted} leading-relaxed`}>CSV 不含圖示，匯入分類後使用預設圖示；可至「設定 › 收支分類」調整</p>
             </section>
           </div>
         }
@@ -298,7 +299,7 @@ function ExportPanel({
         <CardBody className="flex flex-col items-start gap-3">
           <div>
             <p className={`mt-0.5 ${text.faint}`}>一次下載收支分類、預算設定與全部收支紀錄，共 3 份 CSV</p>
-            <p className={`mt-2 ${text.faint}`}>不含帳戶類型、帳戶與期初餘額、轉帳、目標、固定收支、養成等資料，無法用這三份 CSV 完整還原帳本。</p>
+            <p className={`mt-2 ${text.faint}`}>不含帳戶類型、帳戶與期初餘額、轉帳、目標、固定收支及養成等資料，無法完整還原帳本</p>
           </div>
           {/* items-start＋按鈕自己的 inline-flex：不加的話 flex 直欄的 stretch 會把按鈕
               拉成整張卡片的寬度，一顆只有六個字的按鈕佔滿一整列看起來像一塊色條。 */}
@@ -510,7 +511,7 @@ function ImportPanel({
         {skipped.length > 0 && (
           <Card appearance="notebook">
             <CardBody>
-              <p className={text.body}>有 {skipped.length} 列系統裡已經有了，會自動略過</p>
+              <p className={text.body}>有 {skipped.length} 列與現有資料重複，將自動略過</p>
               <p className={`mt-1 ${text.faint}`}>{skipped.slice(0, 8).map((r) => r.error).join("、")}{skipped.length > 8 ? " …" : ""}</p>
             </CardBody>
           </Card>
