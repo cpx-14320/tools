@@ -594,3 +594,8 @@ ExpensesMobileShell的APP卡片標記data-expenses-app-frame。AppOverlayPortal�
 Modal、BusyOverlay及Toast共用AppOverlayPortal；一般短彈窗於APP內框置中，四周p-4、圓角沿用1.75rem，最大寬度沿用430px；fullHeight表單仍使用整個APP可用高度。獨立展示沒有APP外框時回退body。所有內容只有內文區可捲動，標題、鍵盤及footer固定。
 
 Button新增danger語意變體，取既有negative色：14px／500、px-4 py-2、無陰影及按壓縮放；ConfirmModal與ModalFooter內建刪除確認都使用此變體。一般confirm仍使用既有#8A7CEE。不以跨頁CSS覆蓋不同元件。
+
+
+### 2026-12-13 年度累積結餘
+
+資產分頁下方沿用YearCompareTable、既有紙張樣式與色票，新增cumulative模式：月列為年初起累積收支差額，合計取最後有效累積值；左側1～12月與合計不變。其他分頁維持逐月數字與加總。截止日說明沿用text.muted與formatDate，金額沿用formatCurrency；資產摘要與趨勢的netWorthAt計算不變。

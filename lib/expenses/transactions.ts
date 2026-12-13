@@ -126,7 +126,7 @@ export function monthlyTotals(
     if (start > todayISO) return null;
     const lastDay = new Date(year, month, 0).getDate();
     const end = `${year}-${mm}-${String(lastDay).padStart(2, "0")}`;
-    return transactionsInDateRange(transactions, { start, end })
+    return transactionsInDateRange(transactions, { start, end: end > todayISO ? todayISO : end })
       .filter((t) => categoryById(categories, t.categoryId)?.kind === kind)
       .reduce((sum, t) => sum + t.amount, 0);
   });

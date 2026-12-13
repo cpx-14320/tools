@@ -3,7 +3,8 @@
 import { NotebookHeading } from "./notebook";
 import { Card, CardBody } from "./card";
 import { colors, deltaDirectionColor, text } from "./theme";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, formatDate } from "@/lib/format";
+import { yearValuesTotal } from "@/lib/expenses/year-comparison";
 
 /** 一欄＝一個年份，values 是 1～12 月的數字；null 代表那個月還沒到，表格上留空白
  *  （跟「那個月是 0」要分得出來）。 */
@@ -42,8 +43,7 @@ function DeltaCell({
   );
 }
 
-/** 年度對照表——同一個指標、好幾個年份並排，一格一個數字，數字底下再掛一行「比左邊那
- *  一年多／少多少」。
+/** 年度對照表——同一個指標、好幾個年份並排，一格一個數字，差額一律比較基準年。
  *
  *  看哪個指標（支出／收入／結餘／淨資產）由頁面最上面那排分頁決定，表格自己不帶切換。
  *
@@ -61,6 +61,8 @@ export function YearCompareTable({
   deltaMode,
   onPickYears,
   appearance = "default",
+  cumulative = false,
+  asOf,
 }: {
   title: string;
   /** 第一欄是基準年，後面才是比較年（差額都是跟第一欄比）。 */
@@ -69,9 +71,15 @@ export function YearCompareTable({
   deltaMode: YearDeltaMode;
   onPickYears: () => void;
   appearance?: "default" | "paper";
+  /** 累積月值的合計取最後有效值；不改變左側月份與合計標題。 */
+  cumulative?: boolean;
+  /** 累積表的台灣截止日期，說明當月範圍並排除未完整年度的合計比較。 */
+  asOf?: string;
 }) {
   const cellClass = "whitespace-nowrap px-3 py-2 text-right align-top text-xs tabular-nums text-[#4A3B7C]";
-  const totals = columns.map((c) => (c.values.some((v) => v !== null) ? c.values.reduce((sum: number, v) => sum + (v ?? 0), 0) : null));
+  const totals = columns.map((c) => yearValuesTotal(c.values, cumulative));
+  const isCompleteYear = (column: YearColumn) => column.values.every((v) => v !== null)
+    && (!cumulative || !asOf || asOf >= `${column.year}-12-31`);
 
   const header = (
     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -89,6 +97,11 @@ export function YearCompareTable({
             年份收進彈窗裡挑：攤在這裡的話，資料累積幾年之後這一排就會折成兩三排，
             把表格整個推下去（見 YearPickerModal）。 */}
         {appearance !== "paper" && header}
+        {cumulative && (
+          <p className={`${appearance === "paper" ? "mb-3" : "my-3"} ${text.muted}`}>
+            每年重新累計，合計為當年累積結餘{asOf ? `；本月截至 ${formatDate(asOf)}` : ""}
+          </p>
+        )}
 
         {columns.length === 0 ? (
           <p className={`mt-4 ${text.muted}`}>還沒有可以比較的年份</p>
@@ -145,8 +158,8 @@ export function YearCompareTable({
                           {/* 合計的差額只在兩邊都已經過完整年時才有意義——今年才過到十月，
                               拿它的合計去比去年整年一定是「少很多」，那不是真的變少。 */}
                           <DeltaCell
-                            current={columns[col].values.every((v) => v !== null) ? t : null}
-                            previous={col > 0 && columns[0].values.every((v) => v !== null) ? totals[0] : null}
+                            current={isCompleteYear(columns[col]) ? t : null}
+                            previous={col > 0 && isCompleteYear(columns[0]) ? totals[0] : null}
 
                             mode={deltaMode}
                           />

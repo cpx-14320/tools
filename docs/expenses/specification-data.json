@@ -1,6 +1,6 @@
 {
   "date": "2026-12-13",
-  "sourceCommit": "03403b0",
+  "sourceCommit": "4c9fd4f",
   "database": "Tools",
   "schemas": [
     {
@@ -5180,7 +5180,7 @@
             [
               "報表",
               "支出／收入／結餘／資產、佔比、趨勢、年度比較",
-              "資產趨勢為期末存量；年度表是每月淨資產增減"
+              "資產趨勢為期末存量；下方年度表為年初起累積結餘，合計取最後有效值"
             ],
             [
               "收支分類",
@@ -5307,7 +5307,7 @@
             ],
             [
               "資產年度表",
-              "本月期末淨資產－前月期末淨資產；全年加總增減"
+              "年度累積結餘：當年1月至各月的收入－支出，每年歸零；1～12月與合計標題保留，合計取最後有效值，不加總累積值；本月截至台灣今天，未來月份顯示—"
             ],
             [
               "升降色",
@@ -6834,7 +6834,7 @@
     {
       "id": "reports",
       "title": "日期篩選與報表計算",
-      "caption": "收支是期間流量；資產是期末存量，年度增減表另取相鄰期末差額。",
+      "caption": "收支是期間流量；資產摘要與趨勢為期末存量，下方年度累積結餘另以當年收支差額逐月累計。",
       "sources": [
         "components/expenses/date-filter-context.tsx",
         "lib/expenses/date-filter.ts",
@@ -6885,8 +6885,8 @@
           "id": "delta",
           "col": 2,
           "row": 3,
-          "title": "每月淨資產增減",
-          "body": "本月期末減前月期末",
+          "title": "年度累積結餘",
+          "body": "年初逐月累計收支差；合計取末值",
           "kind": "action"
         },
         {
@@ -6920,8 +6920,13 @@
           "label": ""
         },
         {
-          "from": "assets",
+          "from": "flows",
           "to": "delta",
+          "label": ""
+        },
+        {
+          "from": "assets",
+          "to": "display",
           "label": ""
         },
         {
@@ -7034,5 +7039,5 @@
       "登入session；expiresAt有TTL宣告"
     ]
   ],
-  "sourceBase": "https://github.com/cpx-14320/tools/blob/03403b0/"
+  "sourceBase": "https://github.com/cpx-14320/tools/blob/4c9fd4f/"
 }

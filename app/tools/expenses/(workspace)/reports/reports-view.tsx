@@ -41,6 +41,7 @@ import { ExpandToggle, PREVIEW_COUNT } from "@/components/expenses/expand-toggle
 import { YearCompareTable, type YearColumn, type YearDeltaMode } from "@/components/expenses/year-compare-table";
 import { YearPickerModal } from "@/components/expenses/year-picker-modal";
 import { formatCurrency, formatDate } from "@/lib/format";
+import { cumulativeMonthlyValues } from "@/lib/expenses/year-comparison";
 
 type ReportKind = "支出" | "收入" | "結餘" | "資產";
 
@@ -240,8 +241,8 @@ export function ReportsView({
 
   // ── 年度對照表 ──────────────────────────────────────────────────────────────
   // 跟著目前的分頁走：在支出分頁就比支出、收入分頁比收入，不用再選一次指標。
-  // 結餘＝同一個月的收入減支出；資產是「存量」不是「流量」，所以比的是每個月月底當時
-  // 的淨資產（跟這一頁資產分頁的解讀一致），不是那個月的增減。
+  // 結餘分頁逐月顯示收入減支出；資產分頁下方另外比較「當年累積結餘」。
+  // 累積結餘每年重新從零計算，不包含期初餘額；上方淨資產與資產趨勢仍是期末存量。
   const availableYears = (() => {
     const thisYear = Number(todayISO.slice(0, 4));
     const earliest = transactions.reduce((min, t) => (t.date < min ? t.date : min), todayISO).slice(0, 4);
@@ -251,33 +252,11 @@ export function ReportsView({
 
   const yearColumns: YearColumn[] = [baseYear, ...[...compareYears].sort((a, b) => a - b)]
     .map((year) => {
-      if (kind === "資產") {
-        // 每一格是「那個月淨資產變動多少」＝月底淨資產 － 上個月月底淨資產，不是月底
-        // 當時的存量。存量那種算法在表格裡有兩個問題：數字一路遞增，看不出哪個月存得多；
-        // 而且底下的合計是把十二個月的存量加起來，那個數字完全沒有意義（同一筆錢被
-        // 數了十二次）。改成月變動之後，合計就是「這一年淨資產總共增減多少」。
-        const monthEndNetWorth = (y: number, monthIndex: number) => {
-          const mm = String(monthIndex + 1).padStart(2, "0");
-          const lastDay = new Date(y, monthIndex + 1, 0).getDate();
-          const end = `${y}-${mm}-${String(lastDay).padStart(2, "0")}`;
-          return netWorthAt(accounts, accountTypes, transactions, categories, transfers, end > todayISO ? todayISO : end);
-        };
-        return {
-          year,
-          values: Array.from({ length: 12 }, (_, i) => {
-            const mm = String(i + 1).padStart(2, "0");
-            if (`${year}-${mm}-01` > todayISO) return null;
-            // 一月要跟「去年 12 月底」比，不是跟年初的 0 比——不然每年一月都會看起來
-            // 像是憑空多出一整筆身家。
-            const prev = i === 0 ? monthEndNetWorth(year - 1, 11) : monthEndNetWorth(year, i - 1);
-            return monthEndNetWorth(year, i) - prev;
-          }),
-        };
-      }
       const income = monthlyTotals(transactions, categories, "收入", year, todayISO);
       const expense = monthlyTotals(transactions, categories, "支出", year, todayISO);
-      if (kind === "結餘") {
-        return { year, values: income.map((v, i) => (v === null ? null : v - (expense[i] ?? 0))) };
+      if (kind === "結餘" || kind === "資產") {
+        const balances = income.map((v, i) => (v === null ? null : v - (expense[i] ?? 0)));
+        return { year, values: kind === "資產" ? cumulativeMonthlyValues(balances) : balances };
       }
       return { year, values: kind === "收入" ? income : expense };
     });
@@ -676,7 +655,9 @@ export function ReportsView({
                 這段期間多少、再看組成、再看走勢，最後才是跨年逐月比對。 */}
             <YearCompareTable
               appearance="paper"
-              title="每月淨資產增減"
+              title="年度累積結餘"
+              cumulative
+              asOf={todayISO}
               columns={yearColumns}
               deltaMode={yearDeltaMode}
               onPickYears={() => setYearPickerOpen(true)}
