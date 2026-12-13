@@ -30,6 +30,8 @@ interface RecurringRuleDoc {
    *  出現在待確認清單裡（那個月剛好停用電話、沒繳房租…）。沒有這個欄位的話，不想要的
    *  那一期會一直掛在待確認區催下去。 */
   skippedDates?: string[];
+  /** 已確認後刪除的期別，永久刪除也不重新列入待確認。 */
+  confirmedDates?: string[];
   createdAt: Date;
 }
 
@@ -159,7 +161,11 @@ async function listConfirmedOccurrences(userId: ObjectId, ruleId: string): Promi
     db.collection("expenses.transactions").find({ userId, sourceRuleId: new ObjectId(ruleId) }, { projection: { date: 1 } }).toArray(),
     db.collection("expenses.transfers").find({ userId, sourceRuleId: new ObjectId(ruleId) }, { projection: { date: 1 } }).toArray(),
   ]);
-  return new Map([...txs, ...transfers].map((d) => [d.date as string, (d._id as ObjectId).toHexString()]));
+  const rule = await (await collection()).findOne({ userId, _id: new ObjectId(ruleId) });
+  const trashed = await db.collection("expenses.trash").find({ userId, "entries.doc.sourceRuleId": new ObjectId(ruleId) }, { projection: { entries: 1 } }).toArray();
+  const dates = trashed.flatMap(item => (item.entries as { doc: { sourceRuleId?: ObjectId; date?: string } }[]).filter(entry => entry.doc.sourceRuleId?.toHexString() === ruleId && entry.doc.date).map(entry => entry.doc.date!));
+  return new Map<string, string>([...txs, ...transfers].map((d): [string, string] => [d.date as string, (d._id as ObjectId).toHexString()]).concat([...(rule?.confirmedDates ?? []), ...dates].map((date): [string, string] => [date, "confirmed"])));
+
 }
 
 /** 把一期固定收支變成一筆獨立的 expenses.transactions 紀錄——複製規則目前的金額／分類／
@@ -294,6 +300,8 @@ export async function confirmOccurrences(
   for (const item of items) {
     const rule = await col.findOne({ _id: new ObjectId(item.ruleId), userId });
     if (!rule) continue;
+    // 另一分頁可能仍持有刪除前的待確認快照，不可再次寫入已處理期別。
+    if ((await listConfirmedOccurrences(userId, item.ruleId)).has(item.date)) continue;
     await confirmOneOccurrence(userId, { ...rule, amount: item.amount ?? rule.amount }, item.date);
   }
 }

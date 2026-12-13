@@ -93,7 +93,7 @@ export function AccountTypesView({
           const fresh: { accountTypes?: AccountTypeDTO[] } = await expenseFetch("/api/expenses/account-types").then((r) => r.json());
           if (fresh.accountTypes) setAccountTypes(fresh.accountTypes);
         },
-        deleted === 1 ? TOAST.deleted : `刪除成功，共 ${deleted} 筆`,
+        `刪除成功，共 ${deleted} 筆`,
       );
     }
     return { blockedCount, totalInUse };
@@ -215,6 +215,7 @@ export function AccountTypesView({
       {/* 標題與排序／選取共用同一列，捲動時一起固定。 */}
       <StickyToolbar appearance="notebook">
         <PageHeader
+          help="帳戶類型用來區分資產與負債，可新增類型並設定圖示；仍有帳戶使用的類型無法刪除"
           flush
           title="帳戶類型"
           actions={

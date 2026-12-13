@@ -124,6 +124,9 @@ export function TransactionsView({
   const [minAmount, setMinAmount] = useState("");
   const [maxAmount, setMaxAmount] = useState("");
   const [validAmounts, setValidAmounts] = useState({ min: "", max: "" });
+  const [filterSnapshot, setFilterSnapshot] = useState({ categoryFilters, unassignedOnly, minAmount, maxAmount, validAmounts });
+  function openFilters() { setFilterSnapshot({ categoryFilters, unassignedOnly, minAmount, maxAmount, validAmounts }); setFilterOpen(true); }
+  function cancelFilters() { setCategoryFilters(filterSnapshot.categoryFilters); setUnassignedOnly(filterSnapshot.unassignedOnly); setMinAmount(filterSnapshot.minAmount); setMaxAmount(filterSnapshot.maxAmount); setValidAmounts(filterSnapshot.validAmounts); setFilterOpen(false); }
   const amountError = amountRangeError(minAmount, maxAmount);
   function changeAmountRange(min: string, max: string) {
     setMinAmount(min);
@@ -338,7 +341,7 @@ export function TransactionsView({
               <LineIconButton
                 icon="filter"
                 active={filterCount > 0}
-                onClick={() => setFilterOpen(true)}
+                onClick={openFilters}
                 aria-label={filterCount > 0 ? `篩選（${filterCount} 個條件）` : "篩選"}
                 title="篩選"
               />
@@ -398,12 +401,12 @@ export function TransactionsView({
           「＋新增」同一個位置、同一種形狀），不另外佔一整列。 */}
       <Modal
         open={filterOpen}
-        onClose={closeFilters}
+        onClose={cancelFilters}
         title="篩選"
-        footer={<FilterModalFooter onClose={closeFilters} completeDisabled={!!amountError} hasFilters={filterCount > 0 || minAmount !== "" || maxAmount !== ""} onClear={clearFilters} />}
+        footer={<FilterModalFooter onCancel={cancelFilters} onClose={closeFilters} completeDisabled={!!amountError} hasFilters={filterCount > 0 || minAmount !== "" || maxAmount !== ""} onClear={clearFilters} />}
       >
-        <div>
-          <p className={`mb-2 ${text.label}`}>分類（可複選）</p>
+        <div className="flex flex-col gap-1.5">
+          <p className={`${text.label}`}>分類（可複選）</p>
           {/* 跟新增收支紀錄的分類格子同一顆 OptionGrid：選中的那一格是「亮的那一個」，
               沒選中的淡掉，不另外畫外框或色環。本來這裡是手刻的一份，用 ring 當選中
               狀態——同一個工具裡「挑分類」這件事不該有兩種長相。
@@ -428,10 +431,10 @@ export function TransactionsView({
           />
         </div>
 
-        <div>
+        <div className="flex flex-col gap-1.5">
           {/* 刪掉帳戶之後，掛在上面的紀錄會變成「不指定帳戶」。沒有這個開關的話，那些
               紀錄就散在清單裡撈不出來，也沒辦法一次改掛到別的帳戶。 */}
-          <p className={`mb-2 ${text.label}`}>帳戶</p>
+          <p className={`${text.label}`}>帳戶</p>
           <button
             type="button"
             onClick={() => setUnassignedOnly((v) => !v)}
@@ -443,8 +446,8 @@ export function TransactionsView({
           </button>
         </div>
 
-        <div>
-          <p className={`mb-2 ${text.label}`}>金額範圍</p>
+        <div className="flex flex-col gap-1.5">
+          <p className={`${text.label}`}>金額範圍</p>
           <div className="flex items-center gap-2">
             <input
               type="number"
@@ -470,7 +473,7 @@ export function TransactionsView({
               className={`${fieldInputClass} min-w-0 flex-1`}
             />
           </div>
-          {amountError && <p id="amount-range-error" role="alert" className={`mt-2 ${text.fieldError}`}>{amountError}</p>}
+          {amountError && <p id="amount-range-error" role="alert" className={text.fieldError}>{amountError}</p>}
         </div>
       </Modal>
 

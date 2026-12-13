@@ -186,7 +186,7 @@ export function RecurringView({
         if (fresh.rules) setRules(fresh.rules);
         await refreshPending();
       },
-      ids.length === 1 ? TOAST.deleted : `刪除成功，共 ${ids.length} 筆`,
+      `刪除成功，共 ${ids.length} 筆`,
     );
     await refreshPending();
   }

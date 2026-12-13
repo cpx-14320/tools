@@ -268,9 +268,10 @@ export function ModalFooter({
 }
 
 
-/** 篩選即時生效：完成只關閉彈窗，不提供暗示還原條件的取消按鈕。 */
-export function FilterModalFooter({ onClose, onClear, hasFilters, completeDisabled = false }: {
+/** 篩選即時預覽；完成保留條件，取消由呼叫端還原開啟前快照。 */
+export function FilterModalFooter({ onClose, onCancel, onClear, hasFilters, completeDisabled = false }: {
   onClose: () => void;
+  onCancel: () => void;
   onClear: () => void;
   hasFilters: boolean;
   completeDisabled?: boolean;
@@ -278,7 +279,7 @@ export function FilterModalFooter({ onClose, onClear, hasFilters, completeDisabl
   return (
     <div className="flex w-full items-center justify-between gap-2">
       <Button variant="ghost" padding="none" onClick={onClear} disabled={!hasFilters}>清除條件</Button>
-      <Button variant="confirm" disabled={completeDisabled} onClick={onClose}>完成</Button>
+      <div className="flex items-center gap-2"><Button variant="ghost" onClick={onCancel}>取消</Button><Button variant="confirm" disabled={completeDisabled} onClick={onClose}>完成</Button></div>
     </div>
   );
 }

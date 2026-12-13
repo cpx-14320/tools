@@ -75,13 +75,15 @@ export function BudgetBatchModal({
         />
       }
     >
-      <Field label="從哪個月開始">
+      <div className="flex flex-col gap-1.5">
+            <Field label="從哪個月開始">
         <DateField value={yearMonth} onChange={setYearMonth} granularity="month" earliestRecordDate={earliestYearMonth ? earliestYearMonth + "-01" : null} earliestRecordLabel="最早預算設定" emptyRecordLabel="目前尚無預算設定" />
       </Field>
 
       <p className={`${text.fieldHint}`}>
         從 <span className="font-bold text-[#4A3B7C]">{formatYearMonth(yearMonth)}</span> 起沿用這些金額至下次調整；填 0 表示不編預算，留空則不更動
       </p>
+          </div>
 
       {/* 「全部設成同一個金額」本來規劃成另一顆批次動作、另一個彈窗，但它跟這裡只差在
           「每一列填不填一樣的數字」——做成這一列之後，使用者可以先一鍵填滿，再單獨改

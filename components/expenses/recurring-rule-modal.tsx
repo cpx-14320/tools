@@ -248,28 +248,27 @@ export function RecurringRuleModal({
             onFocus={() => setAmountTarget("amount")}
             placeholder="NT$ 0"
           />
-          <AmountField placeholder="NT$ 0" label="手續費" value={feeNum} active={amountTarget === "fee"} onFocus={() => setAmountTarget("fee")} />
-          <p className={`-mt-1 ${text.fieldHint}`}>
+          <div className="flex flex-col gap-1.5">
+            <AmountField placeholder="NT$ 0" label="手續費" value={feeNum} active={amountTarget === "fee"} onFocus={() => setAmountTarget("fee")} />
+          <p className={`${text.fieldHint}`}>
             每期確認後記為轉帳，不計入收支統計；手續費另從轉出帳戶扣除，並記為「手續費」支出
           </p>
+          </div>
         </>
       ) : (
-        <div>
-          <div className="mb-2 flex items-center justify-between">
+        <CategoryGridPicker heading={<div className="flex items-center justify-between">
             <span className="text-xs text-[#9C94C4]">
               分類
               <RequiredMark />
             </span>
             {categoryId && <span className="text-xs text-[#4A3B7C]">{categoryPath(categories, categoryId)}</span>}
-          </div>
-          <CategoryGridPicker
+          </div>}
             categories={categories}
             kind={kind}
             value={categoryId}
             onChange={setCategoryId}
             onAddClick={() => setCategoryBatchOpen(true)}
           />
-        </div>
       )}
 
 
@@ -279,7 +278,8 @@ export function RecurringRuleModal({
       {/* 間隔跟總期數兩欄一列：兩個都是「這條規則要重複幾次、隔多久」的數字，並排
           才看得出是一組；各佔一整列會把彈窗拉長到要捲動。標籤縮短成兩個字，不然兩欄
           各自會擠成兩行——詳細說明收到底下那行小字。 */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="flex flex-col gap-1.5">
+        <div className="grid grid-cols-2 gap-3">
         <Field label="間隔" required>
           <input type="number" min={1} value={interval} onChange={(e) => setInterval_(e.target.value)} className={fieldInputClass} />
         </Field>
@@ -287,7 +287,8 @@ export function RecurringRuleModal({
           <input type="number" min={1} value={cycleCount} onChange={(e) => setCycleCount(e.target.value)} className={fieldInputClass} />
         </Field>
       </div>
-      <p className={`-mt-1 ${text.fieldHint}`}>設定每幾天、週或月重複；總期數留空表示持續至手動停止</p>
+      <p className={`${text.fieldHint}`}>設定每幾天、週或月重複；總期數留空表示持續至手動停止</p>
+          </div>
 
       <Field label="開始日期" required>
         <DateField value={startDate} onChange={setStartDate} />

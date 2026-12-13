@@ -319,12 +319,22 @@ export function TrashView({ initialItems }: { initialItems: TrashItemDTO[] }) {
         }
         confirmLabel="永久刪除"
         onConfirm={async () => {
-          // 逐筆送出：purge 一次只收一個 id，而且每次都回傳最新的完整清單。
-          await runBusy("刪除中…", async () => {
-            for (const item of chosen) await post({ action: "purge", id: item.id });
-          });
+          const targets = [...chosen];
+          setPurgeOpen(false);
+          // 固定目標後才開始送出，不受每次清單更新影響。
+          try {
+            await runBusy("刪除中…", async () => {
+              for (const item of targets) {
+                const result = await post({ action: "purge", id: item.id });
+                if (result.error) throw new Error(result.error);
+              }
+            });
+          } catch (cause) {
+            showToast(cause instanceof Error ? cause.message : "刪除失敗，請重試");
+            throw cause;
+          }
           setSelected(new Set());
-          showToast(`已永久刪除 ${chosen.length} 項`);
+          showToast(`刪除成功，共 ${targets.length} 筆`);
         }}
         onClose={() => setPurgeOpen(false)}
       />

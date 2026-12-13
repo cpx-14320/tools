@@ -1,4 +1,5 @@
 import { ObjectId, type Db, type Document } from "mongodb";
+import { retainRecurringConfirmations } from "./recurring-confirmation.server";
 import { getDb } from "../mongodb";
 import type { TrashItemDTO, TrashKind } from "./trash";
 import type { CategoryColor } from "./categories";
@@ -77,6 +78,7 @@ export async function putInTrash(
   },
 ): Promise<string> {
   const col = await collection();
+  await retainRecurringConfirmations(await getDb(), userId, input.entries);
   const _id = new ObjectId();
   await col.insertOne({
     _id,
@@ -285,11 +287,15 @@ export async function restoreFromTrash(userId: ObjectId, trashId: string): Promi
 export async function purgeTrashItem(userId: ObjectId, trashId: string): Promise<void> {
   if (!ObjectId.isValid(trashId)) return;
   const col = await collection();
+  const item = await col.findOne({ _id: new ObjectId(trashId), userId });
+  if (item) await retainRecurringConfirmations(await getDb(), userId, item.entries);
   await col.deleteOne({ _id: new ObjectId(trashId), userId });
 }
 
 export async function emptyTrash(userId: ObjectId): Promise<number> {
   const col = await collection();
+  const items = await col.find({ userId }).toArray();
+  for (const item of items) await retainRecurringConfirmations(await getDb(), userId, item.entries);
   const result = await col.deleteMany({ userId });
   return result.deletedCount;
 }

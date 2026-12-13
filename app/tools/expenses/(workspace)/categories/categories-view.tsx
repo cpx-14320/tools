@@ -134,7 +134,7 @@ export function CategoriesView({
           const fresh: { categories?: CategoryDTO[] } = await expenseFetch("/api/expenses/categories").then((r) => r.json());
           if (fresh.categories) setCategories(fresh.categories);
         },
-        deleted === 1 ? TOAST.deleted : `刪除成功，共 ${deleted} 筆`,
+        `刪除成功，共 ${deleted} 筆`,
       );
     }
     return { blocked, totalInUse };
@@ -234,6 +234,9 @@ export function CategoriesView({
   const [accountFilter, setAccountFilter] = useState("");
   const [unassignedOnly, setUnassignedOnly] = useState(false);
 
+  const [filterSnapshot, setFilterSnapshot] = useState({ accountFilter, unassignedOnly });
+  function openFilters() { setFilterSnapshot({ accountFilter, unassignedOnly }); setFilterOpen(true); }
+  function cancelFilters() { setAccountFilter(filterSnapshot.accountFilter); setUnassignedOnly(filterSnapshot.unassignedOnly); setFilterOpen(false); }
   // 批次改預設帳戶分三步：勾選分類 → 挑帳戶（accountPicker）→ 工具列顯示「修改帳戶 →
   // 玉山銀行」，按「完成」才送出。pendingAccount 存的就是「挑好但還沒套用」的那個帳戶。
   //
@@ -313,7 +316,7 @@ export function CategoriesView({
     const skipped = selection.selectedIds.size - targets.length;
     const what = accountId ? `「${accountName(accountId)}」` : "不指定帳戶";
     const n = data.updated ?? targets.length;
-    showToast(skipped > 0 ? `${n} 個主分類已改為${what}（子項目沿用主分類，不另外設）` : `${n} 個分類已改為${what}`);
+    showToast(skipped > 0 ? `已修改 ${n} 筆主分類：${what}（子項目沿用主分類）` : `已修改 ${n} 筆分類：${what}`);
     setPendingAccount(null);
     selection.exit();
   }
@@ -394,7 +397,7 @@ export function CategoriesView({
           <LineIconButton
             icon="filter"
             active={filterCount > 0}
-            onClick={() => setFilterOpen(true)}
+            onClick={openFilters}
             aria-label={filterCount > 0 ? `篩選（${filterCount} 個條件）` : "篩選"}
             title="篩選"
           />
@@ -439,14 +442,14 @@ export function CategoriesView({
           條件即時生效，完成只關閉彈窗。 */}
       <Modal
         open={filterOpen}
-        onClose={() => setFilterOpen(false)}
+        onClose={cancelFilters}
         title="篩選"
-        footer={<FilterModalFooter onClose={() => setFilterOpen(false)} hasFilters={filterCount > 0} onClear={() => { setAccountFilter(""); setUnassignedOnly(false); }} />}
+        footer={<FilterModalFooter onCancel={cancelFilters} onClose={() => setFilterOpen(false)} hasFilters={filterCount > 0} onClear={() => { setAccountFilter(""); setUnassignedOnly(false); }} />}
       >
-        <div>
+        <div className="flex flex-col gap-1.5">
           {/* 沒設預設帳戶的分類，記帳時不會自動帶帳戶。沒有這個開關的話，要找出「哪幾個
               還沒設」只能一個一個點開看。 */}
-          <p className={`mb-2 ${text.label}`}>預設帳戶</p>
+          <p className={`${text.label}`}>預設帳戶</p>
           <button
             type="button"
             onClick={() => {
@@ -462,8 +465,8 @@ export function CategoriesView({
           </button>
         </div>
 
-        <div>
-          <p className={`mb-2 ${text.label}`}>指定帳戶</p>
+        <div className="flex flex-col gap-1.5">
+          <p className={`${text.label}`}>指定帳戶</p>
           <div className="flex flex-wrap gap-2">
             {accounts.map((a) => {
               const active = accountFilter === a.id;
@@ -512,10 +515,10 @@ export function CategoriesView({
               : "刪除分類"
         }
         message={[
-          (deleteConfirm?.subCount ?? 0) > 0 ? `底下的 ${deleteConfirm?.subCount} 個子項目也會一起刪除。` : "",
+          (deleteConfirm?.subCount ?? 0) > 0 ? `底下的 ${deleteConfirm?.subCount} 個子項目也會一起刪除；` : "",
           (deleteConfirm?.inUseCount ?? 0) > 0
-            ? "原本使用這些分類的紀錄會改到「未分類」。可到「收支明細」重新歸類。"
-            : "已經記過的交易如果有掛到這些分類，會自動歸類到「未分類」，不會被刪除。",
+            ? "原有收支會改至「未分類」，可到收支紀錄重新歸類；"
+            : "原有收支會改至「未分類」並保留；",
           TRASH_RESTORE_NOTE,
         ]
           .filter(Boolean)

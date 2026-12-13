@@ -71,7 +71,6 @@ export function BudgetModal({
             }
           }}
           confirmDisabled={mode === "budget" && (!Number.isFinite(amount) || amount <= 0)}
-          disabledHint={mode === "budget" && amount === 0 ? "不需預算可選擇「不編預算」" : undefined}
         />
       }
     >
@@ -83,14 +82,16 @@ export function BudgetModal({
           { value: "none", label: "不編預算" },
         ]} />
       </div>
-      <Field label="從哪個月開始">
+      <div className="flex flex-col gap-1.5">
+            <Field label="從哪個月開始">
         <DateField value={yearMonth} onChange={setYearMonth} granularity="month" earliestRecordDate={earliestYearMonth ? earliestYearMonth + "-01" : null} earliestRecordLabel="最早預算設定" emptyRecordLabel="目前尚無預算設定" />
       </Field>
 
       <p className={`${text.fieldHint}`}>
-        從 <span className="font-bold text-[#4A3B7C]">{formatYearMonth(yearMonth)}</span> 起{mode === "none" ? "不編預算" : "每個月沿用這個金額"}，直到下一次設定
+        從 <span className="font-medium text-[#9C94C4]">{formatYearMonth(yearMonth)}</span> 起{mode === "none" ? "不編預算" : "每個月沿用這個金額"}，直到下一次設定
         {mode === "none" && <span>，先前月份的預算會保留；這與刪除設定不同</span>}
       </p>
+          </div>
     </Modal>
   );
 }

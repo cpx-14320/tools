@@ -153,15 +153,18 @@ export function GoalModal({
 
         {bound ? (
           <>
+            <div className="flex flex-col gap-1.5">
             <Field label="綁定的帳戶" required>
               <SelectField value={account?.name} placeholder="選一個帳戶" onClick={() => setPickerOpen(true)} />
             </Field>
-            <p className={`-mt-1 ${text.fieldHint}`}>
+            <p className={`${text.fieldHint}`}>
               以所選帳戶餘額計算進度；多個目標綁定同一帳戶時，各自使用相同餘額
             </p>
+          </div>
           </>
         ) : (
           <>
+            <div className="flex flex-col gap-1.5">
             <AmountField
               label="目前已經存金額"
               value={currentAmountNum}
@@ -171,15 +174,17 @@ export function GoalModal({
               // placeholder，留空的話這一欄會變成一個空框，看起來像壞掉。
               placeholder="NT$ 0"
             />
-            <p className={`-mt-1 ${text.fieldHint}`}>
+            <p className={`${text.fieldHint}`}>
               輸入目前已存總額，可直接用鍵盤計算
             </p>
+          </div>
           </>
         )}
 
         {/* 起訖兩欄一列：它們是同一件事的兩端，並排才看得出是一段期間；上下排的話中間還隔
             著一行標籤，像兩個不相干的欄位。標籤也跟著縮短，不然兩欄會各自擠成兩行
             ——「可不填」三個字統一收到下面那行說明。 */}
+        <div className="flex flex-col gap-1.5">
         <div className="grid grid-cols-2 gap-3">
           <Field label="開始日期">
             <DateField clearable value={startDate} onChange={setStartDate} placeholder="不設定" />
@@ -188,7 +193,8 @@ export function GoalModal({
             <DateField clearable value={targetDate} onChange={setTargetDate} placeholder="不設期限" />
           </Field>
         </div>
-        <p className={`-mt-1 ${text.fieldHint}`}>日期皆可留空；填寫目標日期可估算每週需存金額</p>
+        <p className={`${text.fieldHint}`}>日期皆可留空；填寫目標日期可估算每週需存金額</p>
+          </div>
       </Modal>
 
       {/* 挑帳戶：不顯示餘額——這裡問的是「錢放在哪個戶頭」，選完之後整個進度條就是那個

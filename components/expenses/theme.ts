@@ -89,7 +89,7 @@ export const text = {
   modalBody: "text-sm font-normal text-[#4A3B7C]",
   modalDescription: "text-sm font-normal text-[#4A3B7C] leading-relaxed",
   /** 問號功能說明獨立歸類；不要與表單下方12px的fieldHint混用。 */
-  helpDescription: "text-sm font-normal text-[#4A3B7C] leading-relaxed",
+  helpDescription: "text-sm font-normal text-[#9C94C4] leading-relaxed",
   modalHint: "text-sm font-normal text-[#9C94C4]",
   modalLabel: "text-xs font-medium text-[#9C94C4]",
   modalInput: "text-sm font-normal text-[#4A3B7C]",

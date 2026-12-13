@@ -604,3 +604,8 @@ Button新增danger語意變體，取既有negative色：14px／500、px-4 py-2�
 ### 2026-12-13 問號說明與欄位說明分流
 
 新增HelpDescription，PageHeader的問號內容及元件庫共用；樣式由theme.text.helpDescription管理。欄位下方文字以text.fieldHint、驗證以text.fieldError集中管理12px，不修改一般彈窗主要內文。Modal只恢復底部貼齊與頂部圓角，保留APP範圍portal及可捲動內容。DashedActionButton沿用既有圓角、邊色及尺寸，改原生邊線並以solid參數供BatchDraftList使用，避免膠囊SVG rx變形。
+
+
+### 2026-12-13 欄位區塊與說明
+
+HelpDescription的色彩集中改為#9C94C4；Field維持共用label/input結構，相關欄位與說明包flex-col gap-1.5，消除負margin補償。CategoryGridPicker主分類與子項目為獨立兄弟區塊，保留原選取／新增行為。FilterModalFooter新增取消，條件快照由各篩選頁保存；批次確認完成沿用#8A7CEE，還原字重normal。

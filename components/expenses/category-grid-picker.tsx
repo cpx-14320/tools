@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { OptionChip } from "./button";
 import { RequiredMark } from "./modal";
 import { OptionGrid } from "./option-grid";
@@ -18,6 +19,7 @@ import {
  *  更細的。新增交易彈窗、固定收支彈窗都共用這一個，不要兩邊各刻一份幾乎一樣的格子。
  *  `onAddClick` 不給的話就不顯示「＋新增」那一格。 */
 export function CategoryGridPicker({
+  heading,
   categories,
   kind,
   value,
@@ -25,6 +27,7 @@ export function CategoryGridPicker({
   onAddClick,
   onAddSubClick,
 }: {
+  heading?: ReactNode;
   categories: CategoryDTO[];
   kind: CategoryKind;
   value: string;
@@ -38,7 +41,8 @@ export function CategoryGridPicker({
   const subcategories = activeParentId ? subCategoriesOf(categories, activeParentId) : [];
 
   return (
-    <div>
+    <>
+      <div className="flex flex-col gap-1.5">{heading}
       {/* 分類、子項目與下方欄位都由彈窗內容捲動，避免巢狀捲軸攔住手勢。 */}
         <OptionGrid
           options={topLevelCategories(categories, kind).map((c) => ({
@@ -51,13 +55,14 @@ export function CategoryGridPicker({
           onChange={onChange}
           onAddClick={onAddClick}
         />
+      </div>
       {/* 還沒有任何子項目、但可以當場新增時也要出現這一區（只有一顆「＋ 新增」）：
           在這個彈窗裡剛建好一個大分類之後，下一步常常就是替它補第一個子項目，沒有這一區
           的話只能關掉彈窗跑去設定頁。 */}
       {activeParentId && (subcategories.length > 0 || onAddSubClick) && (
         // 標一行「項目」：這排圓角選項跟上面的分類格子長得完全不一樣，不寫清楚的話
         // 會被當成另一組分類，不知道是在選剛剛那個分類底下的細項。
-        <div className="mt-3 flex flex-col gap-2">
+        <div className="flex flex-col gap-1.5">
           {/* 有子項目可選＝一定要挑一個才存得了（見 needsSubcategory），所以標 *；
               一個子項目都還沒有的大分類可以直接記在它身上，那時這一排只有「＋ 新增」，
               不是必填，也就不標。
@@ -88,6 +93,6 @@ export function CategoryGridPicker({
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }

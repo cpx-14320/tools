@@ -159,7 +159,7 @@ export function SelectionBar({
             disabled={disabled || pending.busy}
             onClick={() => expenseEvent(pending.onConfirm)()}
             // 唯一會動到資料的那一顆，所以是整條列上最實心的樣式（實心紫底）。
-            className="rounded-full bg-[#9A82C8] px-3.5 py-1 text-xs font-bold text-white disabled:opacity-40"
+            className="rounded-full bg-[#8A7CEE] px-3.5 py-1 text-xs font-bold text-white disabled:opacity-40"
           >
             {pending.confirmLabel ?? "完成"}
           </button>

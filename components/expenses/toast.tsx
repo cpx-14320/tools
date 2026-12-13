@@ -52,7 +52,7 @@ function CenterToast({ message, action, onDone }: { message: string; action?: To
           {action && (
             <button
               type="button"
-              className="pointer-events-auto shrink-0 rounded-full bg-white/20 px-3 py-1 text-xs font-bold"
+              className="pointer-events-auto shrink-0 rounded-full bg-white/20 px-3 py-1 text-xs font-normal"
               onClick={() => {
                 expenseEvent(action.onAction)();
                 onDone();
@@ -101,7 +101,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 export const TOAST = {
   created: "新增成功",
   saved: "儲存成功",
-  deleted: "刪除成功",
+  deleted: "刪除成功，共 1 筆",
 } as const;
 
 export function useToast(): (message: string, action?: ToastAction) => void {

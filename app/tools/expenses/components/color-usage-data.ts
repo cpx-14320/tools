@@ -346,19 +346,6 @@ export const colorUsageAudit = [
         "directPages": []
       },
       {
-        "source": "components/expenses/transaction-modal.tsx",
-        "line": 259,
-        "detail": "TransactionModal · text-xs text-[#4A3B7C]",
-        "kind": "頁面或元件",
-        "pages": [
-          "home",
-          "detail",
-          "transactions",
-          "draftDetail"
-        ],
-        "directPages": []
-      },
-      {
         "source": "components/expenses/option-grid.tsx",
         "line": 6,
         "detail": "OPTION_LABEL_CLASS · line-clamp-1 w-full text-center text-[11px] font-medium text-[#4A3B7C]",
@@ -384,6 +371,19 @@ export const colorUsageAudit = [
           "detail",
           "transactions",
           "recurring",
+          "draftDetail"
+        ],
+        "directPages": []
+      },
+      {
+        "source": "components/expenses/transaction-modal.tsx",
+        "line": 258,
+        "detail": "TransactionModal · text-xs text-[#4A3B7C]",
+        "kind": "頁面或元件",
+        "pages": [
+          "home",
+          "detail",
+          "transactions",
           "draftDetail"
         ],
         "directPages": []
@@ -434,7 +434,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/transaction-modal.tsx",
-        "line": 309,
+        "line": 304,
         "detail": "TransactionModal · text-sm font-normal tabular-nums text-[#4A3B7C]",
         "kind": "頁面或元件",
         "pages": [
@@ -447,7 +447,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/transaction-modal.tsx",
-        "line": 347,
+        "line": 342,
         "detail": "TransactionModal · text-[#4A3B7C]",
         "kind": "頁面或元件",
         "pages": [
@@ -673,28 +673,6 @@ export const colorUsageAudit = [
         "source": "components/expenses/theme.ts",
         "line": 84,
         "detail": "text.pageTitle · text-xl font-bold text-[#4A3B7C]",
-        "kind": "共用文字／色彩樣式",
-        "pages": [
-          "reports",
-          "assets",
-          "detail",
-          "transactions",
-          "categories",
-          "budgets",
-          "accountTypes",
-          "goals",
-          "recurring",
-          "data",
-          "trash",
-          "drafts",
-          "draftDetail"
-        ],
-        "directPages": []
-      },
-      {
-        "source": "components/expenses/theme.ts",
-        "line": 92,
-        "detail": "text.helpDescription · text-sm font-normal text-[#4A3B7C] leading-relaxed",
         "kind": "共用文字／色彩樣式",
         "pages": [
           "reports",
@@ -1206,7 +1184,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "app/tools/expenses/(workspace)/transactions/transactions-view.tsx",
-        "line": 439,
+        "line": 442,
         "detail": "TransactionsView · border-[#ECE4FA] bg-white text-[#4A3B7C]",
         "kind": "頁面或元件",
         "pages": [
@@ -1218,7 +1196,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "app/tools/expenses/(workspace)/transactions/transactions-view.tsx",
-        "line": 535,
+        "line": 538,
         "detail": "TransactionsView · ex-search-input min-w-0 w-full bg-transparent text-sm text-[#4A3B7C] outline-none placeholder:text-[#9C94C4]",
         "kind": "頁面或元件",
         "pages": [
@@ -1230,7 +1208,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "app/tools/expenses/(workspace)/transactions/transactions-view.tsx",
-        "line": 649,
+        "line": 652,
         "detail": "TransactionsView · shrink-0 tabular-nums font-bold text-[#4A3B7C]",
         "kind": "頁面或元件",
         "pages": [
@@ -1262,7 +1240,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "app/tools/expenses/(workspace)/categories/categories-view.tsx",
-        "line": 458,
+        "line": 461,
         "detail": "CategoriesView · border-[#ECE4FA] bg-white text-[#4A3B7C]",
         "kind": "頁面或元件",
         "pages": [
@@ -1274,7 +1252,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "app/tools/expenses/(workspace)/categories/categories-view.tsx",
-        "line": 479,
+        "line": 482,
         "detail": "CategoriesView · border-[#ECE4FA] bg-white text-[#4A3B7C]",
         "kind": "頁面或元件",
         "pages": [
@@ -1309,18 +1287,8 @@ export const colorUsageAudit = [
         ]
       },
       {
-        "source": "components/expenses/budget-modal.tsx",
-        "line": 91,
-        "detail": "BudgetModal · font-bold text-[#4A3B7C]",
-        "kind": "頁面或元件",
-        "pages": [
-          "budgets"
-        ],
-        "directPages": []
-      },
-      {
         "source": "components/expenses/budget-batch-modal.tsx",
-        "line": 83,
+        "line": 84,
         "detail": "BudgetBatchModal · font-bold text-[#4A3B7C]",
         "kind": "頁面或元件",
         "pages": [
@@ -1364,7 +1332,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/recurring-rule-modal.tsx",
-        "line": 263,
+        "line": 264,
         "detail": "RecurringRuleModal · text-xs text-[#4A3B7C]",
         "kind": "頁面或元件",
         "pages": [
@@ -1543,14 +1511,6 @@ export const colorUsageAudit = [
       {
         "source": "components/expenses/theme.ts",
         "line": 90,
-        "detail": "text-sm font-normal text-[#4A3B7C] leading-relaxed",
-        "kind": "主題定義",
-        "pages": [],
-        "directPages": []
-      },
-      {
-        "source": "components/expenses/theme.ts",
-        "line": 92,
         "detail": "text-sm font-normal text-[#4A3B7C] leading-relaxed",
         "kind": "主題定義",
         "pages": [],
@@ -2859,7 +2819,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/transaction-modal.tsx",
-        "line": 341,
+        "line": 336,
         "detail": "TransactionModal · border-[#9A82C8] bg-[#F9F7FE]",
         "kind": "頁面或元件",
         "pages": [
@@ -3056,24 +3016,6 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/selection-bar.tsx",
-        "line": 162,
-        "detail": "SelectionBar · rounded-full bg-[#9A82C8] px-3.5 py-1 text-xs font-bold text-white disabled:opacity-40",
-        "kind": "頁面或元件",
-        "pages": [
-          "detail",
-          "transactions",
-          "categories",
-          "budgets",
-          "accountTypes",
-          "goals",
-          "recurring",
-          "trash",
-          "drafts"
-        ],
-        "directPages": []
-      },
-      {
-        "source": "components/expenses/selection-bar.tsx",
         "line": 193,
         "detail": "SelectionBar · rounded-full bg-[#F3EFFC] px-3 py-1 text-xs text-[#9A82C8] disabled:opacity-40",
         "kind": "頁面或元件",
@@ -3103,7 +3045,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "app/tools/expenses/(workspace)/transactions/transactions-view.tsx",
-        "line": 439,
+        "line": 442,
         "detail": "TransactionsView · border-[#9A82C8] bg-[#F3EFFC]  text-[#9A82C8]",
         "kind": "頁面或元件",
         "pages": [
@@ -3148,7 +3090,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/budget-batch-modal.tsx",
-        "line": 104,
+        "line": 106,
         "detail": "BudgetBatchModal · shrink-0 rounded-full bg-[#F3EFFC] px-3.5 py-2 text-xs text-[#9A82C8] disabled:opacity-40",
         "kind": "頁面或元件",
         "pages": [
@@ -4049,6 +3991,26 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/theme.ts",
+        "line": 102,
+        "detail": "text.label · text-xs [.ex-modal_&]:font-medium text-[#9C94C4]",
+        "kind": "共用文字／色彩樣式",
+        "pages": [
+          "home",
+          "reports",
+          "assets",
+          "detail",
+          "transactions",
+          "categories",
+          "budgets",
+          "accountTypes",
+          "goals",
+          "recurring",
+          "draftDetail"
+        ],
+        "directPages": []
+      },
+      {
+        "source": "components/expenses/theme.ts",
         "line": 94,
         "detail": "text.modalLabel · text-xs font-medium text-[#9C94C4]",
         "kind": "共用文字／色彩樣式",
@@ -4065,26 +4027,6 @@ export const colorUsageAudit = [
           "recurring",
           "trash",
           "drafts",
-          "draftDetail"
-        ],
-        "directPages": []
-      },
-      {
-        "source": "components/expenses/theme.ts",
-        "line": 102,
-        "detail": "text.label · text-xs [.ex-modal_&]:font-medium text-[#9C94C4]",
-        "kind": "共用文字／色彩樣式",
-        "pages": [
-          "home",
-          "reports",
-          "assets",
-          "detail",
-          "transactions",
-          "categories",
-          "budgets",
-          "accountTypes",
-          "goals",
-          "recurring",
           "draftDetail"
         ],
         "directPages": []
@@ -4179,6 +4121,7 @@ export const colorUsageAudit = [
         "kind": "共用文字／色彩樣式",
         "pages": [
           "home",
+          "reports",
           "assets",
           "detail",
           "transactions",
@@ -4192,7 +4135,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/transaction-modal.tsx",
-        "line": 347,
+        "line": 342,
         "detail": "TransactionModal · text-[#9C94C4]",
         "kind": "頁面或元件",
         "pages": [
@@ -4205,7 +4148,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/transaction-modal.tsx",
-        "line": 371,
+        "line": 366,
         "detail": "TransactionModal · text-xs text-[#9C94C4] hover:text-[#D1517E]",
         "kind": "頁面或元件",
         "pages": [
@@ -4218,7 +4161,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/transaction-modal.tsx",
-        "line": 398,
+        "line": 393,
         "detail": "TransactionModal · self-start text-xs text-[#9C94C4] hover:underline",
         "kind": "頁面或元件",
         "pages": [
@@ -4661,7 +4604,7 @@ export const colorUsageAudit = [
       {
         "source": "components/expenses/year-picker-modal.tsx",
         "line": 85,
-        "detail": "YearPickerModal · mb-2 text-xs font-medium text-[#9C94C4]",
+        "detail": "YearPickerModal · text-xs font-medium text-[#9C94C4]",
         "kind": "頁面或元件",
         "pages": [
           "reports"
@@ -4673,6 +4616,28 @@ export const colorUsageAudit = [
         "line": 88,
         "detail": "LineIconButton · text-[#9C94C4]",
         "kind": "頁面或元件",
+        "pages": [
+          "reports",
+          "assets",
+          "detail",
+          "transactions",
+          "categories",
+          "budgets",
+          "accountTypes",
+          "goals",
+          "recurring",
+          "data",
+          "trash",
+          "drafts",
+          "draftDetail"
+        ],
+        "directPages": []
+      },
+      {
+        "source": "components/expenses/theme.ts",
+        "line": 92,
+        "detail": "text.helpDescription · text-sm font-normal text-[#9C94C4] leading-relaxed",
+        "kind": "共用文字／色彩樣式",
         "pages": [
           "reports",
           "assets",
@@ -4930,7 +4895,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "app/tools/expenses/(workspace)/transactions/transactions-view.tsx",
-        "line": 523,
+        "line": 526,
         "detail": "TransactionsView · shrink-0 text-[#9C94C4]",
         "kind": "頁面或元件",
         "pages": [
@@ -4942,7 +4907,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "app/tools/expenses/(workspace)/transactions/transactions-view.tsx",
-        "line": 535,
+        "line": 538,
         "detail": "TransactionsView · ex-search-input min-w-0 w-full bg-transparent text-sm text-[#4A3B7C] outline-none placeholder:text-[#9C94C4]",
         "kind": "頁面或元件",
         "pages": [
@@ -4954,7 +4919,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "app/tools/expenses/(workspace)/transactions/transactions-view.tsx",
-        "line": 537,
+        "line": 540,
         "detail": "TransactionsView · grid size-5 shrink-0 place-items-center text-[#9C94C4]",
         "kind": "頁面或元件",
         "pages": [
@@ -5011,7 +4976,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "app/tools/expenses/(workspace)/categories/categories-view.tsx",
-        "line": 661,
+        "line": 664,
         "detail": "CategoriesView · grid size-8 shrink-0 place-items-center rounded-full text-[#9C94C4]",
         "kind": "頁面或元件",
         "pages": [
@@ -5023,7 +4988,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "app/tools/expenses/(workspace)/categories/categories-view.tsx",
-        "line": 721,
+        "line": 724,
         "detail": "CategoriesView · text-xs text-[#9C94C4] hover:underline",
         "kind": "頁面或元件",
         "pages": [
@@ -5032,6 +4997,16 @@ export const colorUsageAudit = [
         "directPages": [
           "categories"
         ]
+      },
+      {
+        "source": "components/expenses/budget-modal.tsx",
+        "line": 91,
+        "detail": "BudgetModal · font-medium text-[#9C94C4]",
+        "kind": "頁面或元件",
+        "pages": [
+          "budgets"
+        ],
+        "directPages": []
       },
       {
         "source": "app/tools/expenses/(workspace)/goals/goals-view.tsx",
@@ -5059,7 +5034,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/recurring-rule-modal.tsx",
-        "line": 259,
+        "line": 260,
         "detail": "RecurringRuleModal · text-xs text-[#9C94C4]",
         "kind": "頁面或元件",
         "pages": [
@@ -5173,6 +5148,14 @@ export const colorUsageAudit = [
         "source": "components/expenses/theme.ts",
         "line": 12,
         "detail": "#9C94C4",
+        "kind": "主題定義",
+        "pages": [],
+        "directPages": []
+      },
+      {
+        "source": "components/expenses/theme.ts",
+        "line": 92,
+        "detail": "text-sm font-normal text-[#9C94C4] leading-relaxed",
         "kind": "主題定義",
         "pages": [],
         "directPages": []
@@ -5522,8 +5505,26 @@ export const colorUsageAudit = [
         "directPages": []
       },
       {
+        "source": "components/expenses/selection-bar.tsx",
+        "line": 162,
+        "detail": "SelectionBar · rounded-full bg-[#8A7CEE] px-3.5 py-1 text-xs font-bold text-white disabled:opacity-40",
+        "kind": "頁面或元件",
+        "pages": [
+          "detail",
+          "transactions",
+          "categories",
+          "budgets",
+          "accountTypes",
+          "goals",
+          "recurring",
+          "trash",
+          "drafts"
+        ],
+        "directPages": []
+      },
+      {
         "source": "app/tools/expenses/(workspace)/transactions/transactions-view.tsx",
-        "line": 570,
+        "line": 573,
         "detail": "TransactionsView · text-xs text-[#8A7CEE] underline underline-offset-2",
         "kind": "頁面或元件",
         "pages": [
@@ -6157,7 +6158,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "app/tools/expenses/(workspace)/transactions/transactions-view.tsx",
-        "line": 460,
+        "line": 463,
         "detail": "TransactionsView · shrink-0 text-[#C7BFE6]",
         "kind": "頁面或元件",
         "pages": [
@@ -7393,7 +7394,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/transaction-modal.tsx",
-        "line": 312,
+        "line": 307,
         "detail": "TransactionModal · flex flex-col gap-2 rounded-2xl border border-[#ECE4FA] p-3",
         "kind": "頁面或元件",
         "pages": [
@@ -7637,7 +7638,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "app/tools/expenses/(workspace)/transactions/transactions-view.tsx",
-        "line": 439,
+        "line": 442,
         "detail": "TransactionsView · border-[#ECE4FA] bg-white text-[#4A3B7C]",
         "kind": "頁面或元件",
         "pages": [
@@ -7649,7 +7650,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "app/tools/expenses/(workspace)/categories/categories-view.tsx",
-        "line": 458,
+        "line": 461,
         "detail": "CategoriesView · border-[#ECE4FA] bg-white text-[#4A3B7C]",
         "kind": "頁面或元件",
         "pages": [
@@ -7661,7 +7662,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "app/tools/expenses/(workspace)/categories/categories-view.tsx",
-        "line": 479,
+        "line": 482,
         "detail": "CategoriesView · border-[#ECE4FA] bg-white text-[#4A3B7C]",
         "kind": "頁面或元件",
         "pages": [
@@ -7673,7 +7674,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/budget-batch-modal.tsx",
-        "line": 111,
+        "line": 113,
         "detail": "BudgetBatchModal · flex flex-col divide-y divide-[#F2EEFA] overflow-hidden rounded-2xl border border-[#ECE4FA] bg-white",
         "kind": "頁面或元件",
         "pages": [
@@ -8317,7 +8318,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/budget-batch-modal.tsx",
-        "line": 111,
+        "line": 113,
         "detail": "BudgetBatchModal · flex flex-col divide-y divide-[#F2EEFA] overflow-hidden rounded-2xl border border-[#ECE4FA] bg-white",
         "kind": "頁面或元件",
         "pages": [
@@ -8796,7 +8797,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "app/tools/expenses/(workspace)/transactions/transactions-view.tsx",
-        "line": 439,
+        "line": 442,
         "detail": "TransactionsView · border-[#9A82C8] bg-[#F3EFFC]  text-[#9A82C8]",
         "kind": "頁面或元件",
         "pages": [
@@ -8831,7 +8832,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/budget-batch-modal.tsx",
-        "line": 104,
+        "line": 106,
         "detail": "BudgetBatchModal · shrink-0 rounded-full bg-[#F3EFFC] px-3.5 py-2 text-xs text-[#9A82C8] disabled:opacity-40",
         "kind": "頁面或元件",
         "pages": [
@@ -9150,7 +9151,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/transaction-modal.tsx",
-        "line": 322,
+        "line": 317,
         "detail": "TransactionModal · shrink-0 text-xs text-[#D1517E]",
         "kind": "頁面或元件",
         "pages": [
@@ -9163,7 +9164,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/transaction-modal.tsx",
-        "line": 371,
+        "line": 366,
         "detail": "TransactionModal · text-xs text-[#9C94C4] hover:text-[#D1517E]",
         "kind": "頁面或元件",
         "pages": [
@@ -9465,7 +9466,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/budget-modal.tsx",
-        "line": 78,
+        "line": 77,
         "detail": "BudgetModal · text-sm text-[#D1517E]",
         "kind": "頁面或元件",
         "pages": [
@@ -9485,7 +9486,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/recurring-rule-modal.tsx",
-        "line": 296,
+        "line": 297,
         "detail": "RecurringRuleModal · rounded-2xl bg-[#FDEEF0] px-4 py-3 text-xs leading-relaxed text-[#D1517E]",
         "kind": "頁面或元件",
         "pages": [
@@ -9946,7 +9947,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/recurring-rule-modal.tsx",
-        "line": 296,
+        "line": 297,
         "detail": "RecurringRuleModal · rounded-2xl bg-[#FDEEF0] px-4 py-3 text-xs leading-relaxed text-[#D1517E]",
         "kind": "頁面或元件",
         "pages": [
@@ -10523,7 +10524,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "app/tools/expenses/(workspace)/transactions/transactions-view.tsx",
-        "line": 649,
+        "line": 652,
         "detail": "TransactionsView · text-[#2FAE82]",
         "kind": "頁面或元件",
         "pages": [
@@ -10945,7 +10946,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "app/tools/expenses/(workspace)/transactions/transactions-view.tsx",
-        "line": 535,
+        "line": 538,
         "detail": "TransactionsView · ex-search-input min-w-0 w-full bg-transparent text-sm text-[#4A3B7C] outline-none placeholder:text-[#9C94C4]",
         "kind": "頁面或元件",
         "pages": [
@@ -11332,7 +11333,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/transaction-modal.tsx",
-        "line": 341,
+        "line": 336,
         "detail": "TransactionModal · border-[#9A82C8] bg-[#F9F7FE]",
         "kind": "頁面或元件",
         "pages": [
@@ -12193,7 +12194,7 @@ export const colorUsageAudit = [
       {
         "source": "components/expenses/selection-bar.tsx",
         "line": 162,
-        "detail": "SelectionBar · rounded-full bg-[#9A82C8] px-3.5 py-1 text-xs font-bold text-white disabled:opacity-40",
+        "detail": "SelectionBar · rounded-full bg-[#8A7CEE] px-3.5 py-1 text-xs font-bold text-white disabled:opacity-40",
         "kind": "頁面或元件",
         "pages": [
           "detail",
@@ -12246,7 +12247,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "app/tools/expenses/(workspace)/transactions/transactions-view.tsx",
-        "line": 439,
+        "line": 442,
         "detail": "TransactionsView · border-[#ECE4FA] bg-white text-[#4A3B7C]",
         "kind": "頁面或元件",
         "pages": [
@@ -12278,7 +12279,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "app/tools/expenses/(workspace)/categories/categories-view.tsx",
-        "line": 458,
+        "line": 461,
         "detail": "CategoriesView · border-[#ECE4FA] bg-white text-[#4A3B7C]",
         "kind": "頁面或元件",
         "pages": [
@@ -12290,7 +12291,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "app/tools/expenses/(workspace)/categories/categories-view.tsx",
-        "line": 479,
+        "line": 482,
         "detail": "CategoriesView · border-[#ECE4FA] bg-white text-[#4A3B7C]",
         "kind": "頁面或元件",
         "pages": [
@@ -12302,7 +12303,7 @@ export const colorUsageAudit = [
       },
       {
         "source": "components/expenses/budget-batch-modal.tsx",
-        "line": 111,
+        "line": 113,
         "detail": "BudgetBatchModal · flex flex-col divide-y divide-[#F2EEFA] overflow-hidden rounded-2xl border border-[#ECE4FA] bg-white",
         "kind": "頁面或元件",
         "pages": [

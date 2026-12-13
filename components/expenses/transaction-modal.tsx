@@ -250,17 +250,13 @@ export function TransactionModal({
         ]}
       />
 
-      <div>
-        <div className="mb-2 flex items-center justify-between">
+      <CategoryGridPicker heading={<div className="flex items-center justify-between">
           <span className={text.modalLabel}>
             分類
             <RequiredMark />
           </span>
           {categoryId && <span className="text-xs text-[#4A3B7C]">{categoryPath(categories, categoryId)}</span>}
-        </div>
-        {/* 只有這一塊自己捲動——分類一多，捲的是這個格子區塊，不是整個彈窗（彈窗本身的
-            標題／底部按鈕已經固定不動，見 modal.tsx）。 */}
-        <CategoryGridPicker
+        </div>}
           categories={categories}
           kind={kind}
           value={categoryId}
@@ -268,7 +264,6 @@ export function TransactionModal({
           onAddClick={() => setCategoryBatchOpen(true)}
           onAddSubClick={setSubBatchParentId}
         />
-      </div>
 
       {/* 記帳絕大多數是記「今天」或「昨天剛花的」，這兩顆直接點比開日期選擇器快很多；
           要記更早的日期才需要開選擇器。選中的那顆會反白，看得出現在是哪一天。 */}

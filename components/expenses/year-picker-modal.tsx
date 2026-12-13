@@ -64,12 +64,12 @@ export function YearPickerModal({
       title="選擇年份"
       footer={<ModalFooter onClose={onClose} onConfirm={() => onSave({ baseYear: base, compareYears: compare, deltaMode: mode })} />}
     >
-      <div>
+      <div className="flex flex-col gap-1.5">
         {/* 數字（差額）跟百分比回答的不是同一種問題：「三月比去年多花了 NT$ 1,200」是可以直接
             拿來做決定的數字；「多了 38%」則是在基數差很多的年份之間才看得出意義（今年
             才開始記帳的分類，金額差不大但比例會很誇張）。兩個都留著讓使用者自己選，
             比替他決定一個好。 */}
-        <p className={`mb-2 ${text.label}`}>差額顯示方式</p>
+        <p className={`${text.label}`}>差額顯示方式</p>
         <SegmentedControl appearance="modal"
           className="self-start"
           value={mode}
@@ -81,8 +81,8 @@ export function YearPickerModal({
         />
       </div>
 
-      <div>
-        <p className={`mb-2 text-xs font-medium text-[#9C94C4]`}>基準年</p>
+      <div className="flex flex-col gap-1.5">
+        <p className={`text-xs font-medium text-[#9C94C4]`}>基準年</p>
         <div className={YEAR_GRID}>
           {availableYears.map((y) => (
             <OptionChip key={y} active={y === base} onClick={() => chooseBase(y)}>
@@ -92,8 +92,8 @@ export function YearPickerModal({
         </div>
       </div>
 
-      <div>
-        <p className={`mb-2 ${text.label}`}>比較年（可複選）</p>
+      <div className="flex flex-col gap-1.5">
+        <p className={`${text.label}`}>比較年（可複選）</p>
         <div className={YEAR_GRID}>
           {availableYears
             .filter((y) => y !== base)
@@ -103,7 +103,7 @@ export function YearPickerModal({
               </OptionChip>
             ))}
         </div>
-        {compare.length === 0 && <p className={`mt-2 ${text.modalDescription}`}>一年都沒挑的話，表格只會有基準年那一欄</p>}
+        {compare.length === 0 && <p className={`${text.fieldHint}`}>一年都沒挑的話，表格只會有基準年那一欄</p>}
       </div>
     </Modal>
   );

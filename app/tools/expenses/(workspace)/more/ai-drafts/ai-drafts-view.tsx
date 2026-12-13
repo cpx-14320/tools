@@ -173,7 +173,7 @@ export function AiDraftsView({ initialDrafts }: { initialDrafts: AiDraftDTO[] })
             for (const d of chosen) await post({ action: "delete", draftId: d.id });
           });
           setSelected(new Set());
-          showToast(`刪除成功，共 ${chosen.length} 批`);
+          showToast(`刪除成功，共 ${chosen.length} 筆`);
         }}
         onClose={() => setDeleteBatch(false)}
       />

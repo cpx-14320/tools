@@ -50,6 +50,7 @@ const descriptions: Record<string, string> = {
   model: "此次解析的模型／內建解析識別字串；不是對外模型可用性保證",
   parser: "builtin／openai；近期草稿依模式隔離，舊資料可沒有此欄",
   items: "批次內嵌AiDraftItemDTO陣列；pending／committed／skipped逐筆狀態",
+  confirmedDates: "固定收支已確認後刪除的期別日期；永久刪除仍保留，避免重新列入待確認",
   claimedKeys: "已領簽到、孵化等鍵值，避免重複領取；帳務／預算操作不新增獎勵",
   coins: "帳號共用星星幣餘額；原子條件更新避免重複扣款",
   xp: "累積經驗，等級由levelFromXp推算，不另存level欄位",

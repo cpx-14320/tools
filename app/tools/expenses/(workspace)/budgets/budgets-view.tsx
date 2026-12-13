@@ -135,7 +135,7 @@ export function BudgetsView({ initialCategories, initialRules }: { initialCatego
     setRules(latest);
     setClearConfirm(false);
     selection.exit();
-    showToast(`已清除 ${ids.length} 個分類的預算`);
+    showToast(`刪除成功，共 ${ids.length} 筆分類預算`);
   }
 
   const expenseCategories = topLevelCategories(categories, "支出");
@@ -169,7 +169,7 @@ export function BudgetsView({ initialCategories, initialRules }: { initialCatego
             actions={[{ label: "設定預算", onClick: () => setBatchOpen(true) }]}
             onToggleAll={selection.toggleAll}
             onDelete={() => setClearConfirm(true)}
-            deleteLabel="清除預算"
+            deleteLabel="刪除預算"
           />
         )}
       </StickyToolbar>
@@ -279,7 +279,7 @@ export function BudgetsView({ initialCategories, initialRules }: { initialCatego
 
       <ConfirmModal
         open={clearConfirm}
-        title={`清除 ${selection.selectedIds.size} 個分類的預算`}
+        title={`刪除 ${selection.selectedIds.size} 筆分類預算`}
         message="將永久刪除所選分類的所有預算設定，無法還原，沒有其他規則時顯示「未設定預算」；改版前的舊設定則以本月起不編預算處理。收支紀錄會保留。"
         confirmLabel="清除"
         onConfirm={handleBatchClear}
