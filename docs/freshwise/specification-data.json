@@ -1,6 +1,6 @@
 {
   "date": "2026-12-13",
-  "sourceCommit": "15f5957",
+  "sourceCommit": "b2f566d",
   "database": "Tools",
   "schemas": [
     {
@@ -1909,5 +1909,5 @@
       "對應查價品項；食譜無行情材料不可偽造價格"
     ]
   ],
-  "sourceBase": "https://github.com/cpx-14320/tools/blob/15f5957/"
+  "sourceBase": "https://github.com/cpx-14320/tools/blob/b2f566d/"
 }
