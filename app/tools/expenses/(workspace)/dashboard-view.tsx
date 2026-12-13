@@ -16,6 +16,8 @@ import { AiEntryButton } from "@/components/expenses/ai/ai-entry-button";
 import { ExpandToggle, PREVIEW_COUNT } from "@/components/expenses/expand-toggle";
 import { HiddenAmountsToggle, useHiddenAmounts } from "@/components/expenses/hidden-amounts";
 import { ListProgressRow } from "@/components/expenses/list-progress-row";
+import { GoalModal, type GoalModalDraft } from "@/components/expenses/goal-modal";
+import { useUndoDelete } from "@/components/expenses/use-undo-delete";
 import { TransactionModal, type TransactionModalDraft } from "@/components/expenses/transaction-modal";
 import { text, spacing } from "@/components/expenses/theme";
 import { KpiLabel } from "@/components/expenses/kpi-card";
@@ -33,11 +35,11 @@ import {
   type TransactionDTO,
 } from "@/lib/expenses/transactions";
 // 帳戶／類型／轉帳這一頁自己不顯示（淨資產卡已經移到資產總表），但新增交易的彈窗要用。
-import { type AccountDTO } from "@/lib/expenses/accounts";
+import { accountBalance, type AccountDTO } from "@/lib/expenses/accounts";
 import { type AccountTypeDTO } from "@/lib/expenses/account-types";
 import { type TransferDTO } from "@/lib/expenses/transfers";
 import { monthDaysLeft, withLegacyCategoryBudgets, type BudgetRuleDTO } from "@/lib/expenses/budgets";
-import { goalProgress, type SavingsGoalDTO } from "@/lib/expenses/goals";
+import { goalProgress, withAccountBalances, type SavingsGoalDTO } from "@/lib/expenses/goals";
 import { petOsLines } from "@/lib/expenses/pet-os";
 import { formatCurrency, formatDateWithWeekday } from "@/lib/format";
 
@@ -67,7 +69,7 @@ export function DashboardView({
   accountTypes,
   transfers,
   budgetRules,
-  goals,
+  goals: initialGoals,
   osSeed,
   aiEnabled,
   showDemoDataNotice,
@@ -102,6 +104,15 @@ export function DashboardView({
   const [categories, setCategories] = useState<CategoryDTO[]>(initialCategories);
   const [transactions, setTransactions] = useState<TransactionDTO[]>(initialTransactions);
   const [addOpen, setAddOpen] = useState(false);
+  const [editingTransaction, setEditingTransaction] = useState<TransactionDTO | null>(null);
+  const [goalRecords, setGoalRecords] = useState(initialGoals);
+  const [editingGoal, setEditingGoal] = useState<SavingsGoalDTO | null>(null);
+  const [deletingGoalId, setDeletingGoalId] = useState<string | null>(null);
+  const showDeleteToast = useUndoDelete();
+  // 與目標頁的伺服器計算共用：收支儲存、刪除或還原後，綁定帳戶的進度立即跟著更新。
+  const goals = withAccountBalances(goalRecords, new Map(accounts.map(account => [
+    account.id, accountBalance(account, accountTypes, transactions, categories, transfers),
+  ])));
   // 兩張長清單各自的「展開／收合」，預設都是收起來的（見 ExpandToggle）。
   const [expenseRowsExpanded, setExpenseRowsExpanded] = useState(false);
   const [unbudgetedRowsExpanded, setUnbudgetedRowsExpanded] = useState(false);
@@ -136,6 +147,59 @@ export function DashboardView({
     if (data.transactions) setTransactions(data.transactions);
     showToast(TOAST.created);
     setAddOpen(false);
+  }
+
+  async function handleEditTransaction(draft: TransactionModalDraft) {
+    if (!editingTransaction) return;
+    const data: { transactions: TransactionDTO[] } = await expenseFetch("/api/expenses/transactions", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: editingTransaction.id, ...draft }),
+    }).then(res => res.json());
+    setTransactions(data.transactions);
+    setEditingTransaction(null);
+    showToast(TOAST.saved);
+  }
+
+  async function handleDeleteTransaction() {
+    if (!editingTransaction) return;
+    const data: { transactions: TransactionDTO[]; trashId?: string } = await expenseFetch(
+      `/api/expenses/transactions?id=${editingTransaction.id}`, { method: "DELETE", allowConflict: true },
+    ).then(res => res.json());
+    setTransactions(data.transactions);
+    setEditingTransaction(null);
+    showDeleteToast(data.trashId, async () => {
+      const latest: { transactions: TransactionDTO[] } = await expenseFetch("/api/expenses/transactions").then(res => res.json());
+      setTransactions(latest.transactions);
+    });
+  }
+
+  async function handleEditGoal(draft: GoalModalDraft) {
+    if (!editingGoal) return;
+    const data: { goals: SavingsGoalDTO[] } = await expenseFetch("/api/expenses/goals", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id: editingGoal.id,
+        ...draft,
+        // 綁定帳戶的進度由餘額推算，不將顯示金額寫成手動累積金額。
+        currentAmount: draft.accountId ? undefined : draft.currentAmount,
+      }),
+    }).then(res => res.json());
+    setGoalRecords(data.goals);
+    setEditingGoal(null);
+    showToast(TOAST.saved);
+  }
+
+  async function handleDeleteGoal() {
+    if (!deletingGoalId) return;
+    const data: { goals: SavingsGoalDTO[] } = await expenseFetch(
+      `/api/expenses/goals?id=${deletingGoalId}`, { method: "DELETE", allowConflict: true },
+    ).then(res => res.json());
+    setGoalRecords(data.goals);
+    setEditingGoal(null);
+    setDeletingGoalId(null);
+    showToast(TOAST.deleted);
   }
 
   const range = dateFilterRange(filter);
@@ -227,6 +291,43 @@ export function DashboardView({
         onClose={() => setAddOpen(false)}
         onSave={handleCreateTransaction}
         onCategoriesChange={setCategories}
+      />
+
+      {editingTransaction && (
+        <TransactionModal
+          key={editingTransaction.id}
+          open
+          initial={editingTransaction}
+          categories={categories}
+          accounts={accounts}
+          accountTypes={accountTypes}
+          transactions={transactions}
+          transfers={transfers}
+          defaultKind="支出"
+          onClose={() => setEditingTransaction(null)}
+          onSave={handleEditTransaction}
+          onDelete={handleDeleteTransaction}
+          onCategoriesChange={setCategories}
+        />
+      )}
+      {editingGoal && (
+        <GoalModal
+          key={editingGoal.id}
+          open
+          initial={{ ...editingGoal, accountId: editingGoal.accountId ?? null }}
+          accounts={accounts}
+          accountTypes={accountTypes}
+          onClose={() => setEditingGoal(null)}
+          onSave={handleEditGoal}
+          onDelete={() => setDeletingGoalId(editingGoal.id)}
+        />
+      )}
+      <ConfirmModal
+        open={deletingGoalId !== null}
+        title="確定要刪除目標嗎？"
+        message="將永久刪除所選目標與累積進度。連動的固定收支會解除連動，已入帳的紀錄會保留。"
+        onConfirm={handleDeleteGoal}
+        onClose={() => setDeletingGoalId(null)}
       />
 
       {/* 新增交易的入口搬到首頁，固定在卡片右下角（底部導覽列上方）——跟搭乘車同一招，
@@ -465,8 +566,7 @@ export function DashboardView({
             **一個目標都還沒設定就整區不出現**，不留 EmptyListCard——首頁本來就是摘要頁，
             不該為了一個使用者可能完全用不到的功能常駐一塊「還沒有任何資料」。設定頁的
             「存錢目標」本身仍然看得到入口，只是首頁不多佔一塊版面提醒一個空的東西。
-            點一列直接帶到設定頁並打開那一筆的編輯彈窗（?edit=id，見 goals-view.tsx 用
-            useSearchParams 接手），不是只連到清單頁要使用者自己再找一次。 */}
+            點一列直接在首頁開啟編輯目標；只有右側「查看全部」才前往目標頁。 */}
         {goals.length > 0 && (
           <div>
             <div className="flex items-center justify-between">
@@ -481,7 +581,7 @@ export function DashboardView({
                 return (
                   <ListItem
                     key={goal.id}
-                    href={`/tools/expenses/goals?edit=${goal.id}`}
+                    onClick={() => setEditingGoal(goal)}
                     appearance="paper"
                   >
                     <ListProgressRow
@@ -538,12 +638,10 @@ export function DashboardView({
                         // 子分類沿用大分類的圖示與顏色：「下午茶」顯示的是「餐飲」那顆。
                         const cat = displayCategoryOf(categories, t.categoryId);
                         return (
-                          // 整列帶的是**這一筆自己的月份**，不是上面「查看全部」那個月：
-                          // 這一區會同時出現 11 月跟 10 月的紀錄（跨月界，見 recentEnd），
-                          // 點 10/30 那一筆卻跳到 11 月的清單，等於找不到剛剛點的東西。
+                          // 最近消費可能跨月；直接編輯點選的這一筆，不更動首頁月份或網址。
                           <ListItem
                             key={t.id}
-                            href={`/tools/expenses/transactions?kind=支出&month=${t.date.slice(0, 7)}&edit=${encodeURIComponent(t.id)}`}
+                            onClick={() => setEditingTransaction(t)}
                             appearance="paper"
                           >
                             <TransactionRowLabel
