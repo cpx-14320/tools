@@ -344,7 +344,7 @@ export function AccountDetailView({
           現在看的是哪一個，再往下看數字。長相跟彈窗裡的帳戶欄位一致（SelectField），
           點了開的也是同一個 AccountPickerModal——那份清單本來就列了每個帳戶的餘額，
           等於順手看得到別的戶頭現在有多少。 */}
-      <Field label="切換帳戶">
+      <Field label="切換帳戶" labelTone="muted">
         <SelectField value={account.name} placeholder="選擇帳戶" aria-label="切換帳戶" chevron onClick={() => setSwitchOpen(true)} />
       </Field>
 

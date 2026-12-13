@@ -42,10 +42,10 @@ export function RequiredMark() {
   );
 }
 
-export function Field({ label, children, required = false }: { label: string; children: ReactNode; required?: boolean }) {
+export function Field({ label, children, required = false, labelTone = "default" }: { label: string; children: ReactNode; required?: boolean; labelTone?: "default" | "muted" }) {
   return (
     <label className="flex flex-col gap-1.5">
-      <FieldLabel>
+      <FieldLabel tone={labelTone}>
         {label}
         {required && <RequiredMark />}
       </FieldLabel>

@@ -92,6 +92,7 @@ export const text = {
   helpDescription: "text-sm font-normal text-[#4A3B7C] leading-relaxed",
   modalHint: "text-sm font-normal text-[#9C94C4]",
   modalLabel: "text-xs font-medium text-[#4A3B7C]",
+  modalLabelMuted: "text-xs font-medium text-[#9C94C4]",
   modalInput: "text-sm font-normal text-[#4A3B7C]",
   /** 輸入欄位下方說明與驗證訊息固定12px，與欄位標題同級。 */
   fieldHint: "text-xs font-normal text-[#9C94C4] leading-relaxed",
