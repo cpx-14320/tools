@@ -24,7 +24,8 @@
     "check:expenses:demo": "node --import tsx --require tsx/cjs scripts/expenses-demo-check.cjs",
     "check:expenses:period-picker": "node --import tsx --require tsx/cjs scripts/expenses-period-picker-check.cjs",
     "check:mongodb": "node scripts/mongodb-recovery-check.mjs",
-    "check:expenses:filters": "node scripts/expenses-transaction-filter-check.mjs"
+    "check:expenses:filters": "node scripts/expenses-transaction-filter-check.mjs",
+    "spec:expenses": "tsx scripts/generate-expenses-spec.mts"
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^7.3.1",

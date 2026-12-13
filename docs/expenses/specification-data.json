@@ -1,0 +1,7038 @@
+{
+  "date": "2026-12-13",
+  "sourceCommit": "03403b0",
+  "database": "Tools",
+  "schemas": [
+    {
+      "name": "expenses.accounts",
+      "declarations": [
+        {
+          "name": "AccountDoc",
+          "file": "lib/expenses/accounts.server.ts",
+          "line": 6
+        }
+      ],
+      "fields": [
+        {
+          "name": "_id",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "MongoDB文件主鍵；對外DTO通常轉為字串id，不當成帳戶名稱",
+          "file": "lib/expenses/accounts.server.ts",
+          "line": 7,
+          "origin": "declared"
+        },
+        {
+          "name": "userId",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "帳務集合為目前帳本作用域ID；養成為真實登入ownerId，詳見集合備註",
+          "file": "lib/expenses/accounts.server.ts",
+          "line": 8,
+          "origin": "declared"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "resolvedType": "string",
+          "optional": false,
+          "description": "使用者可見名稱；同名判斷依對應業務函式，不以所有集合共用規則推定",
+          "file": "lib/expenses/accounts.server.ts",
+          "line": 9,
+          "origin": "declared"
+        },
+        {
+          "name": "accountTypeId",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "帳戶類型ObjectId，決定asset／liability；不是父帳戶ID",
+          "file": "lib/expenses/accounts.server.ts",
+          "line": 10,
+          "origin": "declared"
+        },
+        {
+          "name": "openingBalance",
+          "type": "number",
+          "resolvedType": "number",
+          "optional": false,
+          "description": "帳戶期初餘額／欠款，以帳戶類型決定後續收支方向",
+          "file": "lib/expenses/accounts.server.ts",
+          "line": 11,
+          "origin": "declared"
+        },
+        {
+          "name": "openingBalanceDate",
+          "type": "string",
+          "resolvedType": "string",
+          "optional": true,
+          "description": "期初金額開始計算日期；未指定的舊帳戶沿用原算法",
+          "file": "lib/expenses/accounts.server.ts",
+          "line": 12,
+          "origin": "declared"
+        },
+        {
+          "name": "createdAt",
+          "type": "Date",
+          "resolvedType": "Date",
+          "optional": false,
+          "description": "文件建立時間（BSON Date）",
+          "file": "lib/expenses/accounts.server.ts",
+          "line": 13,
+          "origin": "declared"
+        },
+        {
+          "name": "isPreset",
+          "type": "boolean",
+          "resolvedType": "boolean",
+          "optional": true,
+          "description": "系統預設主檔標記；個人清除全部時保留，並修復期初金額與連結",
+          "file": "lib/expenses/accounts.server.ts",
+          "line": 15,
+          "origin": "declared"
+        },
+        {
+          "name": "demoSource",
+          "type": "\"system\" | \"user\" | \"legacy-unclassified\"",
+          "optional": true,
+          "description": "system／user／legacy-unclassified：系統範例、自行新增或未知舊來源；部分user為讀取時推導",
+          "origin": "demo",
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 35
+        },
+        {
+          "name": "demoAppliedDates",
+          "type": "Record<string, string>",
+          "optional": true,
+          "description": "系統範例上次套用的日期欄位值，由日期同步動態寫入，不在所有Doc介面宣告",
+          "origin": "demo",
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 115
+        }
+      ],
+      "observedWrites": [
+        {
+          "name": "_id",
+          "operation": "insert",
+          "type": "ObjectId",
+          "file": "lib/expenses/accounts.server.ts",
+          "line": 55
+        },
+        {
+          "name": "userId",
+          "operation": "insert",
+          "type": "ObjectId",
+          "file": "lib/expenses/accounts.server.ts",
+          "line": 56
+        },
+        {
+          "name": "name",
+          "operation": "insert",
+          "type": "string",
+          "file": "lib/expenses/accounts.server.ts",
+          "line": 57
+        },
+        {
+          "name": "accountTypeId",
+          "operation": "insert",
+          "type": "ObjectId",
+          "file": "lib/expenses/accounts.server.ts",
+          "line": 58
+        },
+        {
+          "name": "openingBalance",
+          "operation": "insert",
+          "type": "number",
+          "file": "lib/expenses/accounts.server.ts",
+          "line": 59
+        },
+        {
+          "name": "openingBalanceDate",
+          "operation": "insert",
+          "type": "string | undefined",
+          "file": "lib/expenses/accounts.server.ts",
+          "line": 60
+        },
+        {
+          "name": "createdAt",
+          "operation": "insert",
+          "type": "Date",
+          "file": "lib/expenses/accounts.server.ts",
+          "line": 61
+        },
+        {
+          "name": "name",
+          "operation": "$set",
+          "type": "string",
+          "file": "lib/expenses/accounts.server.ts",
+          "line": 79
+        },
+        {
+          "name": "accountTypeId",
+          "operation": "$set",
+          "type": "ObjectId",
+          "file": "lib/expenses/accounts.server.ts",
+          "line": 79
+        },
+        {
+          "name": "openingBalance",
+          "operation": "$set",
+          "type": "number",
+          "file": "lib/expenses/accounts.server.ts",
+          "line": 79
+        },
+        {
+          "name": "accountTypeId",
+          "operation": "$set",
+          "type": "ObjectId",
+          "file": "app/api/expenses/reset/route.ts",
+          "line": 86
+        },
+        {
+          "name": "openingBalance",
+          "operation": "$set",
+          "type": "0",
+          "file": "app/api/expenses/reset/route.ts",
+          "line": 90
+        },
+        {
+          "name": "openingBalanceDate",
+          "operation": "$unset",
+          "type": "unknown",
+          "file": "app/api/expenses/reset/route.ts",
+          "line": 90
+        }
+      ],
+      "sources": [
+        {
+          "file": "lib/expenses/account-types.server.ts",
+          "line": 137
+        },
+        {
+          "file": "lib/expenses/accounts.server.ts",
+          "line": 30
+        },
+        {
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 48
+        },
+        {
+          "file": "lib/expenses/fee-defaults.server.ts",
+          "line": 8
+        },
+        {
+          "file": "app/api/expenses/reset/route.ts",
+          "line": 84
+        },
+        {
+          "file": "app/api/expenses/reset/route.ts",
+          "line": 88
+        },
+        {
+          "file": "lib/mongodb.ts",
+          "line": 91
+        }
+      ],
+      "label": "帳戶",
+      "note": "每筆隸屬一種accountType；沒有帳戶parentId。餘額為計算值，不是持續覆寫的balance欄位。"
+    },
+    {
+      "name": "expenses.accountTypes",
+      "declarations": [
+        {
+          "name": "AccountTypeDoc",
+          "file": "lib/expenses/account-types.server.ts",
+          "line": 7
+        }
+      ],
+      "fields": [
+        {
+          "name": "_id",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "MongoDB文件主鍵；對外DTO通常轉為字串id，不當成帳戶名稱",
+          "file": "lib/expenses/account-types.server.ts",
+          "line": 8,
+          "origin": "declared"
+        },
+        {
+          "name": "userId",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "帳務集合為目前帳本作用域ID；養成為真實登入ownerId，詳見集合備註",
+          "file": "lib/expenses/account-types.server.ts",
+          "line": 9,
+          "origin": "declared"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "resolvedType": "string",
+          "optional": false,
+          "description": "使用者可見名稱；同名判斷依對應業務函式，不以所有集合共用規則推定",
+          "file": "lib/expenses/account-types.server.ts",
+          "line": 10,
+          "origin": "declared"
+        },
+        {
+          "name": "icon",
+          "type": "string",
+          "resolvedType": "string",
+          "optional": false,
+          "description": "分類／帳戶類型／目標的圖示識別或素材路徑",
+          "file": "lib/expenses/account-types.server.ts",
+          "line": 11,
+          "origin": "declared"
+        },
+        {
+          "name": "kind",
+          "type": "AccountKind",
+          "resolvedType": "\"asset\" | \"liability\"",
+          "optional": false,
+          "description": "依欄位型別及對應業務函式使用；未另推定預設值",
+          "file": "lib/expenses/account-types.server.ts",
+          "line": 12,
+          "origin": "declared"
+        },
+        {
+          "name": "color",
+          "type": "CategoryColor",
+          "resolvedType": "\"a\" | \"b\" | \"c\" | \"d\" | \"e\" | \"f\" | \"g\" | \"h\" | \"i\" | \"j\" | \"k\" | \"l\" | \"m\" | \"n\" | \"o\" | \"p\" | \"q\" | \"r\"",
+          "optional": true,
+          "description": "顏色是後來才加的欄位，舊文件沒有，讀出來時補 DEFAULT_ACCOUNT_TYPE_COLOR。",
+          "file": "lib/expenses/account-types.server.ts",
+          "line": 14,
+          "origin": "declared"
+        },
+        {
+          "name": "order",
+          "type": "number",
+          "resolvedType": "number",
+          "optional": false,
+          "description": "同層排序值；新增取目前最大值＋1，刪除不重編，排序才整層重寫",
+          "file": "lib/expenses/account-types.server.ts",
+          "line": 15,
+          "origin": "declared"
+        },
+        {
+          "name": "createdAt",
+          "type": "Date",
+          "resolvedType": "Date",
+          "optional": false,
+          "description": "文件建立時間（BSON Date）",
+          "file": "lib/expenses/account-types.server.ts",
+          "line": 16,
+          "origin": "declared"
+        },
+        {
+          "name": "isPreset",
+          "type": "boolean",
+          "resolvedType": "boolean",
+          "optional": true,
+          "description": "系統預設主檔標記；個人清除全部時保留，並修復期初金額與連結",
+          "file": "lib/expenses/account-types.server.ts",
+          "line": 18,
+          "origin": "declared"
+        },
+        {
+          "name": "demoSource",
+          "type": "\"system\" | \"user\" | \"legacy-unclassified\"",
+          "optional": true,
+          "description": "system／user／legacy-unclassified：系統範例、自行新增或未知舊來源；部分user為讀取時推導",
+          "origin": "demo",
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 35
+        }
+      ],
+      "observedWrites": [
+        {
+          "name": "_id",
+          "operation": "insert",
+          "type": "ObjectId",
+          "file": "lib/expenses/account-types.server.ts",
+          "line": 62
+        },
+        {
+          "name": "userId",
+          "operation": "insert",
+          "type": "ObjectId",
+          "file": "lib/expenses/account-types.server.ts",
+          "line": 63
+        },
+        {
+          "name": "name",
+          "operation": "insert",
+          "type": "string",
+          "file": "lib/expenses/account-types.server.ts",
+          "line": 64
+        },
+        {
+          "name": "icon",
+          "operation": "insert",
+          "type": "string",
+          "file": "lib/expenses/account-types.server.ts",
+          "line": 65
+        },
+        {
+          "name": "kind",
+          "operation": "insert",
+          "type": "AccountKind",
+          "file": "lib/expenses/account-types.server.ts",
+          "line": 66
+        },
+        {
+          "name": "color",
+          "operation": "insert",
+          "type": "CategoryColor",
+          "file": "lib/expenses/account-types.server.ts",
+          "line": 67
+        },
+        {
+          "name": "order",
+          "operation": "insert",
+          "type": "number",
+          "file": "lib/expenses/account-types.server.ts",
+          "line": 68
+        },
+        {
+          "name": "createdAt",
+          "operation": "insert",
+          "type": "Date",
+          "file": "lib/expenses/account-types.server.ts",
+          "line": 69
+        },
+        {
+          "name": "name",
+          "operation": "$set",
+          "type": "string",
+          "file": "lib/expenses/account-types.server.ts",
+          "line": 126
+        },
+        {
+          "name": "icon",
+          "operation": "$set",
+          "type": "string",
+          "file": "lib/expenses/account-types.server.ts",
+          "line": 126
+        },
+        {
+          "name": "color",
+          "operation": "$set",
+          "type": "CategoryColor",
+          "file": "lib/expenses/account-types.server.ts",
+          "line": 126
+        },
+        {
+          "name": "kind",
+          "operation": "$set",
+          "type": "AccountKind",
+          "file": "lib/expenses/account-types.server.ts",
+          "line": 126
+        }
+      ],
+      "sources": [
+        {
+          "file": "lib/expenses/account-types.server.ts",
+          "line": 33
+        },
+        {
+          "file": "app/api/expenses/reset/route.ts",
+          "line": 81
+        },
+        {
+          "file": "lib/mongodb.ts",
+          "line": 92
+        }
+      ],
+      "label": "帳戶類型",
+      "note": "asset／liability與圖示、排序；不是持倉或幣別模型。"
+    },
+    {
+      "name": "expenses.aiDrafts",
+      "declarations": [
+        {
+          "name": "AiDraftDoc",
+          "file": "lib/expenses/ai-drafts.server.ts",
+          "line": 5
+        }
+      ],
+      "fields": [
+        {
+          "name": "_id",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "MongoDB文件主鍵；對外DTO通常轉為字串id，不當成帳戶名稱",
+          "file": "lib/expenses/ai-drafts.server.ts",
+          "line": 6,
+          "origin": "declared"
+        },
+        {
+          "name": "userId",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "帳務集合為目前帳本作用域ID；養成為真實登入ownerId，詳見集合備註",
+          "file": "lib/expenses/ai-drafts.server.ts",
+          "line": 7,
+          "origin": "declared"
+        },
+        {
+          "name": "createdAt",
+          "type": "Date",
+          "resolvedType": "Date",
+          "optional": false,
+          "description": "文件建立時間（BSON Date）",
+          "file": "lib/expenses/ai-drafts.server.ts",
+          "line": 8,
+          "origin": "declared"
+        },
+        {
+          "name": "source",
+          "type": "AiDraftSource",
+          "resolvedType": "\"text\" | \"csv\" | \"invoice\"",
+          "optional": false,
+          "description": "依欄位型別及對應業務函式使用；未另推定預設值",
+          "file": "lib/expenses/ai-drafts.server.ts",
+          "line": 9,
+          "origin": "declared"
+        },
+        {
+          "name": "inputSummary",
+          "type": "string",
+          "resolvedType": "string",
+          "optional": false,
+          "description": "解析批次摘要，供列表呈現",
+          "file": "lib/expenses/ai-drafts.server.ts",
+          "line": 10,
+          "origin": "declared"
+        },
+        {
+          "name": "inputText",
+          "type": "string",
+          "resolvedType": "string",
+          "optional": false,
+          "description": "解析原始全文／發票識別文字，保留供重跑與去重；本規格不包含實際內容",
+          "file": "lib/expenses/ai-drafts.server.ts",
+          "line": 13,
+          "origin": "declared"
+        },
+        {
+          "name": "model",
+          "type": "string",
+          "resolvedType": "string",
+          "optional": false,
+          "description": "此次解析的模型／內建解析識別字串；不是對外模型可用性保證",
+          "file": "lib/expenses/ai-drafts.server.ts",
+          "line": 14,
+          "origin": "declared"
+        },
+        {
+          "name": "parser",
+          "type": "\"builtin\" | \"openai\" | null",
+          "resolvedType": "\"builtin\" | \"openai\" | null",
+          "optional": true,
+          "description": "builtin／openai；近期草稿依模式隔離，舊資料可沒有此欄",
+          "file": "lib/expenses/ai-drafts.server.ts",
+          "line": 15,
+          "origin": "declared"
+        },
+        {
+          "name": "status",
+          "type": "AiDraftStatus",
+          "resolvedType": "\"pending\" | \"committed\" | \"discarded\"",
+          "optional": false,
+          "description": "依欄位型別及對應業務函式使用；未另推定預設值",
+          "file": "lib/expenses/ai-drafts.server.ts",
+          "line": 16,
+          "origin": "declared"
+        },
+        {
+          "name": "items",
+          "type": "AiDraftItemDTO[]",
+          "resolvedType": "AiDraftItemDTO[]",
+          "optional": false,
+          "description": "批次內嵌AiDraftItemDTO陣列；pending／committed／skipped逐筆狀態",
+          "file": "lib/expenses/ai-drafts.server.ts",
+          "line": 17,
+          "origin": "declared"
+        }
+      ],
+      "observedWrites": [
+        {
+          "name": "_id",
+          "operation": "insert",
+          "type": "ObjectId",
+          "file": "lib/expenses/ai-drafts.server.ts",
+          "line": 50
+        },
+        {
+          "name": "userId",
+          "operation": "insert",
+          "type": "ObjectId",
+          "file": "lib/expenses/ai-drafts.server.ts",
+          "line": 51
+        },
+        {
+          "name": "createdAt",
+          "operation": "insert",
+          "type": "Date",
+          "file": "lib/expenses/ai-drafts.server.ts",
+          "line": 52
+        },
+        {
+          "name": "source",
+          "operation": "insert",
+          "type": "AiDraftSource",
+          "file": "lib/expenses/ai-drafts.server.ts",
+          "line": 53
+        },
+        {
+          "name": "inputSummary",
+          "operation": "insert",
+          "type": "string",
+          "file": "lib/expenses/ai-drafts.server.ts",
+          "line": 54
+        },
+        {
+          "name": "inputText",
+          "operation": "insert",
+          "type": "string",
+          "file": "lib/expenses/ai-drafts.server.ts",
+          "line": 55
+        },
+        {
+          "name": "model",
+          "operation": "insert",
+          "type": "string",
+          "file": "lib/expenses/ai-drafts.server.ts",
+          "line": 56
+        },
+        {
+          "name": "parser",
+          "operation": "insert",
+          "type": "\"builtin\" | \"openai\" | undefined",
+          "file": "lib/expenses/ai-drafts.server.ts",
+          "line": 57
+        },
+        {
+          "name": "status",
+          "operation": "insert",
+          "type": "\"pending\"",
+          "file": "lib/expenses/ai-drafts.server.ts",
+          "line": 58
+        },
+        {
+          "name": "items",
+          "operation": "insert",
+          "type": "AiDraftItemDTO[]",
+          "file": "lib/expenses/ai-drafts.server.ts",
+          "line": 59
+        },
+        {
+          "name": "status",
+          "operation": "$set",
+          "type": "\"committed\" | \"discarded\"",
+          "file": "lib/expenses/ai-drafts.server.ts",
+          "line": 122
+        },
+        {
+          "name": "items.$[pending].state",
+          "operation": "$set",
+          "type": "\"committed\" | \"skipped\"",
+          "file": "lib/expenses/ai-drafts.server.ts",
+          "line": 122
+        }
+      ],
+      "sources": [
+        {
+          "file": "lib/expenses/ai-drafts.server.ts",
+          "line": 21
+        }
+      ],
+      "label": "解析草稿批次",
+      "note": "一批一文件，items內嵌；確認才寫正式收支。原文是帳務資料，規格不列真實值。"
+    },
+    {
+      "name": "expenses.budgets",
+      "declarations": [
+        {
+          "name": "BudgetRuleDoc",
+          "file": "lib/expenses/budgets.server.ts",
+          "line": 6
+        }
+      ],
+      "fields": [
+        {
+          "name": "_id",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "MongoDB文件主鍵；對外DTO通常轉為字串id，不當成帳戶名稱",
+          "file": "lib/expenses/budgets.server.ts",
+          "line": 7,
+          "origin": "declared"
+        },
+        {
+          "name": "userId",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "帳務集合為目前帳本作用域ID；養成為真實登入ownerId，詳見集合備註",
+          "file": "lib/expenses/budgets.server.ts",
+          "line": 8,
+          "origin": "declared"
+        },
+        {
+          "name": "categoryId",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "所屬分類的ObjectId；固定轉帳規則可不存此欄",
+          "file": "lib/expenses/budgets.server.ts",
+          "line": 9,
+          "origin": "declared"
+        },
+        {
+          "name": "effectiveFrom",
+          "type": "string",
+          "resolvedType": "string",
+          "optional": false,
+          "description": "生效月份YYYY-MM；查詢時取不晚於指定月的最新規則",
+          "file": "lib/expenses/budgets.server.ts",
+          "line": 10,
+          "origin": "declared"
+        },
+        {
+          "name": "amount",
+          "type": "number",
+          "resolvedType": "number",
+          "optional": false,
+          "description": "依欄位型別及對應業務函式使用；未另推定預設值",
+          "file": "lib/expenses/budgets.server.ts",
+          "line": 11,
+          "origin": "declared"
+        },
+        {
+          "name": "createdAt",
+          "type": "Date",
+          "resolvedType": "Date",
+          "optional": false,
+          "description": "文件建立時間（BSON Date）",
+          "file": "lib/expenses/budgets.server.ts",
+          "line": 12,
+          "origin": "declared"
+        },
+        {
+          "name": "demoSource",
+          "type": "\"system\" | \"user\" | \"legacy-unclassified\"",
+          "optional": true,
+          "description": "system／user／legacy-unclassified：系統範例、自行新增或未知舊來源；部分user為讀取時推導",
+          "origin": "demo",
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 35
+        },
+        {
+          "name": "demoAppliedDates",
+          "type": "Record<string, string>",
+          "optional": true,
+          "description": "系統範例上次套用的日期欄位值，由日期同步動態寫入，不在所有Doc介面宣告",
+          "origin": "demo",
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 115
+        }
+      ],
+      "observedWrites": [
+        {
+          "name": "amount",
+          "operation": "$set",
+          "type": "number",
+          "file": "lib/expenses/budgets.server.ts",
+          "line": 41
+        },
+        {
+          "name": "_id",
+          "operation": "$setOnInsert",
+          "type": "ObjectId",
+          "file": "lib/expenses/budgets.server.ts",
+          "line": 41
+        },
+        {
+          "name": "userId",
+          "operation": "$setOnInsert",
+          "type": "ObjectId",
+          "file": "lib/expenses/budgets.server.ts",
+          "line": 41
+        },
+        {
+          "name": "categoryId",
+          "operation": "$setOnInsert",
+          "type": "ObjectId",
+          "file": "lib/expenses/budgets.server.ts",
+          "line": 41
+        },
+        {
+          "name": "effectiveFrom",
+          "operation": "$setOnInsert",
+          "type": "string",
+          "file": "lib/expenses/budgets.server.ts",
+          "line": 41
+        },
+        {
+          "name": "createdAt",
+          "operation": "$setOnInsert",
+          "type": "Date",
+          "file": "lib/expenses/budgets.server.ts",
+          "line": 41
+        }
+      ],
+      "sources": [
+        {
+          "file": "lib/expenses/budgets.server.ts",
+          "line": 25
+        },
+        {
+          "file": "lib/expenses/categories.server.ts",
+          "line": 342
+        },
+        {
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 150
+        }
+      ],
+      "label": "預算生效規則",
+      "note": "以categoryId＋effectiveFrom upsert；amount=0為不編預算，非刪除。未找到對應unique索引宣告，不把業務upsert稱為DB唯一約束。"
+    },
+    {
+      "name": "expenses.categories",
+      "declarations": [
+        {
+          "name": "CategoryDoc",
+          "file": "lib/expenses/categories.server.ts",
+          "line": 9
+        }
+      ],
+      "fields": [
+        {
+          "name": "_id",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "MongoDB文件主鍵；對外DTO通常轉為字串id，不當成帳戶名稱",
+          "file": "lib/expenses/categories.server.ts",
+          "line": 10,
+          "origin": "declared"
+        },
+        {
+          "name": "userId",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "帳務集合為目前帳本作用域ID；養成為真實登入ownerId，詳見集合備註",
+          "file": "lib/expenses/categories.server.ts",
+          "line": 11,
+          "origin": "declared"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "resolvedType": "string",
+          "optional": false,
+          "description": "使用者可見名稱；同名判斷依對應業務函式，不以所有集合共用規則推定",
+          "file": "lib/expenses/categories.server.ts",
+          "line": 12,
+          "origin": "declared"
+        },
+        {
+          "name": "icon",
+          "type": "string",
+          "resolvedType": "string",
+          "optional": false,
+          "description": "分類／帳戶類型／目標的圖示識別或素材路徑",
+          "file": "lib/expenses/categories.server.ts",
+          "line": 13,
+          "origin": "declared"
+        },
+        {
+          "name": "color",
+          "type": "CategoryColor",
+          "resolvedType": "\"a\" | \"b\" | \"c\" | \"d\" | \"e\" | \"f\" | \"g\" | \"h\" | \"i\" | \"j\" | \"k\" | \"l\" | \"m\" | \"n\" | \"o\" | \"p\" | \"q\" | \"r\"",
+          "optional": false,
+          "description": "依欄位型別及對應業務函式使用；未另推定預設值",
+          "file": "lib/expenses/categories.server.ts",
+          "line": 14,
+          "origin": "declared"
+        },
+        {
+          "name": "kind",
+          "type": "CategoryKind",
+          "resolvedType": "\"支出\" | \"收入\"",
+          "optional": false,
+          "description": "依欄位型別及對應業務函式使用；未另推定預設值",
+          "file": "lib/expenses/categories.server.ts",
+          "line": 15,
+          "origin": "declared"
+        },
+        {
+          "name": "parentId",
+          "type": "ObjectId | null",
+          "resolvedType": "ObjectId | null",
+          "optional": false,
+          "description": "主分類為null，子項目指向主分類ObjectId",
+          "file": "lib/expenses/categories.server.ts",
+          "line": 19,
+          "origin": "declared"
+        },
+        {
+          "name": "order",
+          "type": "number",
+          "resolvedType": "number",
+          "optional": false,
+          "description": "同層排序值；新增取目前最大值＋1，刪除不重編，排序才整層重寫",
+          "file": "lib/expenses/categories.server.ts",
+          "line": 20,
+          "origin": "declared"
+        },
+        {
+          "name": "createdAt",
+          "type": "Date",
+          "resolvedType": "Date",
+          "optional": false,
+          "description": "文件建立時間（BSON Date）",
+          "file": "lib/expenses/categories.server.ts",
+          "line": 21,
+          "origin": "declared"
+        },
+        {
+          "name": "budgetAmount",
+          "type": "number",
+          "resolvedType": "number",
+          "optional": true,
+          "description": "舊預算欄位；沒有新budgets規則時由withLegacyCategoryBudgets作相容，不代表現行每月直接覆寫分類",
+          "file": "lib/expenses/categories.server.ts",
+          "line": 22,
+          "origin": "declared"
+        },
+        {
+          "name": "defaultAccountId",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": true,
+          "description": "主分類預設帳戶；新增收支時帶入，仍可自行更改或不指定",
+          "file": "lib/expenses/categories.server.ts",
+          "line": 24,
+          "origin": "declared"
+        },
+        {
+          "name": "isPreset",
+          "type": "boolean",
+          "resolvedType": "boolean",
+          "optional": true,
+          "description": "系統預設主檔標記；個人清除全部時保留，並修復期初金額與連結",
+          "file": "lib/expenses/categories.server.ts",
+          "line": 27,
+          "origin": "declared"
+        },
+        {
+          "name": "isUncategorized",
+          "type": "boolean",
+          "resolvedType": "boolean",
+          "optional": true,
+          "description": "被刪分類紀錄重新歸類時使用的系統未分類標記",
+          "file": "lib/expenses/categories.server.ts",
+          "line": 30,
+          "origin": "declared"
+        },
+        {
+          "name": "isFee",
+          "type": "boolean",
+          "resolvedType": "boolean",
+          "optional": true,
+          "description": "系統手續費分類標記，與目前預設銀行帳戶同步",
+          "file": "lib/expenses/categories.server.ts",
+          "line": 31,
+          "origin": "declared"
+        },
+        {
+          "name": "demoSource",
+          "type": "\"system\" | \"user\" | \"legacy-unclassified\"",
+          "optional": true,
+          "description": "system／user／legacy-unclassified：系統範例、自行新增或未知舊來源；部分user為讀取時推導",
+          "origin": "demo",
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 35
+        }
+      ],
+      "observedWrites": [
+        {
+          "name": "_id",
+          "operation": "insert",
+          "type": "ObjectId",
+          "file": "lib/expenses/categories.server.ts",
+          "line": 267
+        },
+        {
+          "name": "userId",
+          "operation": "insert",
+          "type": "ObjectId",
+          "file": "lib/expenses/categories.server.ts",
+          "line": 268
+        },
+        {
+          "name": "name",
+          "operation": "insert",
+          "type": "\"手續費\"",
+          "file": "lib/expenses/categories.server.ts",
+          "line": 269
+        },
+        {
+          "name": "icon",
+          "operation": "insert",
+          "type": "\"/expenses/expenses-category-bill.png\"",
+          "file": "lib/expenses/categories.server.ts",
+          "line": 270
+        },
+        {
+          "name": "color",
+          "operation": "insert",
+          "type": "\"b\"",
+          "file": "lib/expenses/categories.server.ts",
+          "line": 271
+        },
+        {
+          "name": "kind",
+          "operation": "insert",
+          "type": "\"支出\"",
+          "file": "lib/expenses/categories.server.ts",
+          "line": 272
+        },
+        {
+          "name": "parentId",
+          "operation": "insert",
+          "type": "null",
+          "file": "lib/expenses/categories.server.ts",
+          "line": 273
+        },
+        {
+          "name": "order",
+          "operation": "insert",
+          "type": "number",
+          "file": "lib/expenses/categories.server.ts",
+          "line": 274
+        },
+        {
+          "name": "createdAt",
+          "operation": "insert",
+          "type": "Date",
+          "file": "lib/expenses/categories.server.ts",
+          "line": 275
+        },
+        {
+          "name": "isUncategorized",
+          "operation": "insert",
+          "type": "true",
+          "file": "lib/expenses/categories.server.ts",
+          "line": 238
+        },
+        {
+          "name": "isFee",
+          "operation": "$set",
+          "type": "true",
+          "file": "lib/expenses/categories.server.ts",
+          "line": 262
+        },
+        {
+          "name": "isPreset",
+          "operation": "$set",
+          "type": "true",
+          "file": "lib/expenses/categories.server.ts",
+          "line": 262
+        },
+        {
+          "name": "isFee",
+          "operation": "insert",
+          "type": "true",
+          "file": "lib/expenses/categories.server.ts",
+          "line": 276
+        },
+        {
+          "name": "isPreset",
+          "operation": "insert",
+          "type": "true",
+          "file": "lib/expenses/categories.server.ts",
+          "line": 277
+        },
+        {
+          "name": "defaultAccountId",
+          "operation": "$set",
+          "type": "ObjectId",
+          "file": "lib/expenses/fee-defaults.server.ts",
+          "line": 33
+        },
+        {
+          "name": "isFee",
+          "operation": "$set",
+          "type": "true",
+          "file": "lib/expenses/fee-defaults.server.ts",
+          "line": 33
+        },
+        {
+          "name": "isPreset",
+          "operation": "$set",
+          "type": "true",
+          "file": "lib/expenses/fee-defaults.server.ts",
+          "line": 33
+        },
+        {
+          "name": "defaultAccountId",
+          "operation": "$unset",
+          "type": "unknown",
+          "file": "app/api/expenses/reset/route.ts",
+          "line": 94
+        },
+        {
+          "name": "budgetAmount",
+          "operation": "$unset",
+          "type": "unknown",
+          "file": "app/api/expenses/reset/route.ts",
+          "line": 94
+        },
+        {
+          "name": "defaultAccountId",
+          "operation": "$set",
+          "type": "ObjectId",
+          "file": "app/api/expenses/reset/route.ts",
+          "line": 99
+        }
+      ],
+      "sources": [
+        {
+          "file": "lib/expenses/accounts.server.ts",
+          "line": 101
+        },
+        {
+          "file": "lib/expenses/categories.server.ts",
+          "line": 51
+        },
+        {
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 47
+        },
+        {
+          "file": "lib/expenses/fee-defaults.server.ts",
+          "line": 30
+        },
+        {
+          "file": "lib/expenses/transactions.server.ts",
+          "line": 117
+        },
+        {
+          "file": "lib/expenses/transactions.server.ts",
+          "line": 123
+        },
+        {
+          "file": "lib/expenses/trash.server.ts",
+          "line": 257
+        },
+        {
+          "file": "app/api/expenses/reset/route.ts",
+          "line": 92
+        },
+        {
+          "file": "app/api/expenses/reset/route.ts",
+          "line": 98
+        },
+        {
+          "file": "lib/mongodb.ts",
+          "line": 73
+        }
+      ],
+      "label": "收支分類",
+      "note": "kind決定收支方向；主分類parentId=null；系統手續費／未分類有保護與連動。"
+    },
+    {
+      "name": "expenses.demoBooks",
+      "declarations": [],
+      "fields": [
+        {
+          "name": "_id",
+          "type": "ObjectId",
+          "optional": false,
+          "description": "upsert查詢中的固定bookId，對應meta.demoBookId",
+          "origin": "write",
+          "file": "lib/expenses/book-source.server.ts",
+          "line": 23
+        },
+        {
+          "name": "ownerId",
+          "operation": "$setOnInsert",
+          "type": "ObjectId",
+          "file": "lib/expenses/book-source.server.ts",
+          "line": 23,
+          "description": "實際寫入已找到；未在該集合的Doc介面宣告，存在條件以來源分支為準",
+          "origin": "write",
+          "optional": true
+        },
+        {
+          "name": "userId",
+          "operation": "$setOnInsert",
+          "type": "ObjectId",
+          "file": "lib/expenses/book-source.server.ts",
+          "line": 23,
+          "description": "帳務集合為目前帳本作用域ID；養成為真實登入ownerId，詳見集合備註",
+          "origin": "write",
+          "optional": true
+        },
+        {
+          "name": "month",
+          "operation": "$setOnInsert",
+          "type": "string",
+          "file": "lib/expenses/book-source.server.ts",
+          "line": 23,
+          "description": "實際寫入已找到；未在該集合的Doc介面宣告，存在條件以來源分支為準",
+          "origin": "write",
+          "optional": true
+        },
+        {
+          "name": "createdAt",
+          "operation": "$setOnInsert",
+          "type": "Date",
+          "file": "lib/expenses/book-source.server.ts",
+          "line": 23,
+          "description": "文件建立時間（BSON Date）",
+          "origin": "write",
+          "optional": true
+        }
+      ],
+      "observedWrites": [
+        {
+          "name": "ownerId",
+          "operation": "$setOnInsert",
+          "type": "ObjectId",
+          "file": "lib/expenses/book-source.server.ts",
+          "line": 23
+        },
+        {
+          "name": "userId",
+          "operation": "$setOnInsert",
+          "type": "ObjectId",
+          "file": "lib/expenses/book-source.server.ts",
+          "line": 23
+        },
+        {
+          "name": "month",
+          "operation": "$setOnInsert",
+          "type": "string",
+          "file": "lib/expenses/book-source.server.ts",
+          "line": 23
+        },
+        {
+          "name": "createdAt",
+          "operation": "$setOnInsert",
+          "type": "Date",
+          "file": "lib/expenses/book-source.server.ts",
+          "line": 23
+        }
+      ],
+      "sources": [
+        {
+          "file": "lib/expenses/book-source.server.ts",
+          "line": 16
+        },
+        {
+          "file": "lib/expenses/book-source.server.ts",
+          "line": 17
+        },
+        {
+          "file": "lib/expenses/book-source.server.ts",
+          "line": 23
+        },
+        {
+          "file": "lib/expenses/transactions.server.ts",
+          "line": 59
+        },
+        {
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 77
+        },
+        {
+          "file": "lib/mongodb.ts",
+          "line": 45
+        }
+      ],
+      "label": "範例帳本對照",
+      "note": "現行固定bookId接入舊當月／最新範例；沒有獨立Doc介面，欄位以已查到upsert為證。month是建立／接入月份，不是每月重建指令。"
+    },
+    {
+      "name": "expenses.demoTemplates",
+      "declarations": [
+        {
+          "name": "Template",
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 9
+        }
+      ],
+      "fields": [
+        {
+          "name": "_id",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "MongoDB文件主鍵；對外DTO通常轉為字串id，不當成帳戶名稱",
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 10,
+          "origin": "declared"
+        },
+        {
+          "name": "userId",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "帳務集合為目前帳本作用域ID；養成為真實登入ownerId，詳見集合備註",
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 11,
+          "origin": "declared"
+        },
+        {
+          "name": "collection",
+          "type": "string",
+          "resolvedType": "string",
+          "optional": false,
+          "description": "原稿／刪除快照所對應的集合名稱",
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 12,
+          "origin": "declared"
+        },
+        {
+          "name": "original",
+          "type": "Document",
+          "resolvedType": "Document",
+          "optional": false,
+          "description": "系統範例原稿，保存原BSON欄位及同一_id，不放真實使用者內容到本規格",
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 13,
+          "origin": "declared"
+        },
+        {
+          "name": "anchorMonth",
+          "type": "string",
+          "resolvedType": "string",
+          "optional": false,
+          "description": "範例原稿基準月份YYYY-MM；日期平移以此計算月差",
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 14,
+          "origin": "declared"
+        },
+        {
+          "name": "appliedDates",
+          "type": "Record<string, string>",
+          "resolvedType": "{ [x: string]: string; }",
+          "optional": false,
+          "description": "原稿側保存的日期欄位值，與文件demoAppliedDates配合判斷同步",
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 15,
+          "origin": "declared"
+        },
+        {
+          "name": "pinnedDates",
+          "type": "string[]",
+          "resolvedType": "string[]",
+          "optional": true,
+          "description": "被手動更改／清空的系統日期欄位名稱，恢復原稿才解除釘選",
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 16,
+          "origin": "declared"
+        }
+      ],
+      "observedWrites": [
+        {
+          "name": "pinnedDates",
+          "operation": "$addToSet",
+          "type": "{ $each: (\"effectiveFrom\" | \"date\" | \"startDate\" | \"targetDate\" | \"openingBalanceDate\")[]; }",
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 190
+        },
+        {
+          "name": "original.defaultAccountId",
+          "operation": "$set",
+          "type": "ObjectId",
+          "file": "lib/expenses/fee-defaults.server.ts",
+          "line": 34
+        },
+        {
+          "name": "original.isFee",
+          "operation": "$set",
+          "type": "true",
+          "file": "lib/expenses/fee-defaults.server.ts",
+          "line": 34
+        },
+        {
+          "name": "original.isPreset",
+          "operation": "$set",
+          "type": "true",
+          "file": "lib/expenses/fee-defaults.server.ts",
+          "line": 34
+        }
+      ],
+      "sources": [
+        {
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 36
+        },
+        {
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 69
+        },
+        {
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 89
+        },
+        {
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 146
+        },
+        {
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 190
+        },
+        {
+          "file": "lib/expenses/fee-defaults.server.ts",
+          "line": 34
+        },
+        {
+          "file": "lib/mongodb.ts",
+          "line": 44
+        }
+      ],
+      "label": "系統範例原稿",
+      "note": "_id沿用原文件ID；保存原稿與日期釘選，恢復時維持同ID。"
+    },
+    {
+      "name": "expenses.goals",
+      "declarations": [
+        {
+          "name": "SavingsGoalDoc",
+          "file": "lib/expenses/goals.server.ts",
+          "line": 13
+        }
+      ],
+      "fields": [
+        {
+          "name": "_id",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "MongoDB文件主鍵；對外DTO通常轉為字串id，不當成帳戶名稱",
+          "file": "lib/expenses/goals.server.ts",
+          "line": 14,
+          "origin": "declared"
+        },
+        {
+          "name": "userId",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "帳務集合為目前帳本作用域ID；養成為真實登入ownerId，詳見集合備註",
+          "file": "lib/expenses/goals.server.ts",
+          "line": 15,
+          "origin": "declared"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "resolvedType": "string",
+          "optional": false,
+          "description": "使用者可見名稱；同名判斷依對應業務函式，不以所有集合共用規則推定",
+          "file": "lib/expenses/goals.server.ts",
+          "line": 16,
+          "origin": "declared"
+        },
+        {
+          "name": "icon",
+          "type": "string",
+          "resolvedType": "string",
+          "optional": false,
+          "description": "分類／帳戶類型／目標的圖示識別或素材路徑",
+          "file": "lib/expenses/goals.server.ts",
+          "line": 17,
+          "origin": "declared"
+        },
+        {
+          "name": "targetAmount",
+          "type": "number",
+          "resolvedType": "number",
+          "optional": false,
+          "description": "存錢目標總金額",
+          "file": "lib/expenses/goals.server.ts",
+          "line": 18,
+          "origin": "declared"
+        },
+        {
+          "name": "currentAmount",
+          "type": "number",
+          "resolvedType": "number",
+          "optional": false,
+          "description": "手動目標儲存累積金額；綁帳戶時DTO由帳戶餘額替換，舊手動值仍保留",
+          "file": "lib/expenses/goals.server.ts",
+          "line": 21,
+          "origin": "declared"
+        },
+        {
+          "name": "accountId",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": true,
+          "description": "關聯帳戶；收支可不指定，目標有值代表綁定餘額模式",
+          "file": "lib/expenses/goals.server.ts",
+          "line": 23,
+          "origin": "declared"
+        },
+        {
+          "name": "startDate",
+          "type": "string",
+          "resolvedType": "string",
+          "optional": true,
+          "description": "起始日期；固定規則決定期程，目標則僅供顯示",
+          "file": "lib/expenses/goals.server.ts",
+          "line": 24,
+          "origin": "declared"
+        },
+        {
+          "name": "targetDate",
+          "type": "string",
+          "resolvedType": "string",
+          "optional": true,
+          "description": "目標期限，可不填；用於估算所需存款",
+          "file": "lib/expenses/goals.server.ts",
+          "line": 25,
+          "origin": "declared"
+        },
+        {
+          "name": "createdAt",
+          "type": "Date",
+          "resolvedType": "Date",
+          "optional": false,
+          "description": "文件建立時間（BSON Date）",
+          "file": "lib/expenses/goals.server.ts",
+          "line": 26,
+          "origin": "declared"
+        },
+        {
+          "name": "demoSource",
+          "type": "\"system\" | \"user\" | \"legacy-unclassified\"",
+          "optional": true,
+          "description": "system／user／legacy-unclassified：系統範例、自行新增或未知舊來源；部分user為讀取時推導",
+          "origin": "demo",
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 35
+        },
+        {
+          "name": "demoAppliedDates",
+          "type": "Record<string, string>",
+          "optional": true,
+          "description": "系統範例上次套用的日期欄位值，由日期同步動態寫入，不在所有Doc介面宣告",
+          "origin": "demo",
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 115
+        }
+      ],
+      "observedWrites": [
+        {
+          "name": "_id",
+          "operation": "insert",
+          "type": "ObjectId",
+          "file": "lib/expenses/goals.server.ts",
+          "line": 92
+        },
+        {
+          "name": "userId",
+          "operation": "insert",
+          "type": "ObjectId",
+          "file": "lib/expenses/goals.server.ts",
+          "line": 93
+        },
+        {
+          "name": "createdAt",
+          "operation": "insert",
+          "type": "Date",
+          "file": "lib/expenses/goals.server.ts",
+          "line": 102
+        },
+        {
+          "name": "currentAmount",
+          "operation": "$inc",
+          "type": "number",
+          "file": "lib/expenses/goals.server.ts",
+          "line": 161
+        }
+      ],
+      "sources": [
+        {
+          "file": "lib/expenses/accounts.server.ts",
+          "line": 102
+        },
+        {
+          "file": "lib/expenses/goals.server.ts",
+          "line": 43
+        },
+        {
+          "file": "lib/mongodb.ts",
+          "line": 82
+        }
+      ],
+      "label": "存錢目標",
+      "note": "手動或綁帳戶計算；綁定帳戶時DTO的currentAmount為衍生值。"
+    },
+    {
+      "name": "expenses.meta",
+      "declarations": [
+        {
+          "name": "PresetMetaDoc",
+          "file": "lib/expenses/presets.server.ts",
+          "line": 14
+        }
+      ],
+      "fields": [
+        {
+          "name": "_id",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "MongoDB文件主鍵；對外DTO通常轉為字串id，不當成帳戶名稱",
+          "file": "lib/expenses/presets.server.ts",
+          "line": 15,
+          "origin": "declared"
+        },
+        {
+          "name": "userId",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "帳務集合為目前帳本作用域ID；養成為真實登入ownerId，詳見集合備註",
+          "file": "lib/expenses/presets.server.ts",
+          "line": 16,
+          "origin": "declared"
+        },
+        {
+          "name": "presetsSeededAt",
+          "type": "Date",
+          "resolvedType": "Date",
+          "optional": false,
+          "description": "依欄位型別及對應業務函式使用；未另推定預設值",
+          "file": "lib/expenses/presets.server.ts",
+          "line": 17,
+          "origin": "declared"
+        },
+        {
+          "name": "hasClearedData",
+          "type": "boolean",
+          "resolvedType": "boolean",
+          "optional": true,
+          "description": "使用者按過「清除所有收支紀錄」或「清除所有資料」——不管清的是哪個範圍，都代表 這個人已經在認真打理自己的帳本，不該再被提醒「這是示範資料」。",
+          "file": "lib/expenses/presets.server.ts",
+          "line": 20,
+          "origin": "declared"
+        },
+        {
+          "name": "demoNoticeDismissed",
+          "type": "boolean",
+          "resolvedType": "boolean",
+          "optional": true,
+          "description": "依欄位型別及對應業務函式使用；未另推定預設值",
+          "file": "lib/expenses/presets.server.ts",
+          "line": 21,
+          "origin": "declared"
+        },
+        {
+          "name": "bookMode",
+          "type": "\"personal\" | \"demo\"",
+          "resolvedType": "\"personal\" | \"demo\"",
+          "optional": true,
+          "description": "依欄位型別及對應業務函式使用；未另推定預設值",
+          "file": "lib/expenses/presets.server.ts",
+          "line": 22,
+          "origin": "declared"
+        },
+        {
+          "name": "seedInitialization",
+          "type": "\"pending\" | \"complete\"",
+          "resolvedType": "\"pending\" | \"complete\"",
+          "optional": true,
+          "description": "依欄位型別及對應業務函式使用；未另推定預設值",
+          "file": "lib/expenses/presets.server.ts",
+          "line": 23,
+          "origin": "declared"
+        },
+        {
+          "name": "seedLeaseUntil",
+          "type": "Date",
+          "resolvedType": "Date",
+          "optional": true,
+          "description": "依欄位型別及對應業務函式使用；未另推定預設值",
+          "file": "lib/expenses/presets.server.ts",
+          "line": 24,
+          "origin": "declared"
+        },
+        {
+          "name": "hasOwnData",
+          "type": "boolean",
+          "resolvedType": "boolean",
+          "optional": true,
+          "description": "使用者自己建過至少一筆交易／預算／存錢目標（手動新增、CSV 匯入、AI 記帳寫入都算， 見 markHasOwnData 的呼叫端）。**刻意不會因為後來刪掉而重設回 false**——「新增過 又刪掉」仍然代表這個人已經操作過真正的功能，不是還沒碰過的新帳號。",
+          "file": "lib/expenses/presets.server.ts",
+          "line": 28,
+          "origin": "declared"
+        },
+        {
+          "name": "demoBookId",
+          "operation": "$set",
+          "type": "ObjectId",
+          "file": "lib/expenses/book-source.server.ts",
+          "line": 19,
+          "description": "實際寫入已找到；未在該集合的Doc介面宣告，存在條件以來源分支為準",
+          "origin": "write",
+          "optional": true
+        },
+        {
+          "name": "demoSourceVersion",
+          "operation": "$set",
+          "type": "2",
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 72,
+          "description": "實際寫入已找到；未在該集合的Doc介面宣告，存在條件以來源分支為準",
+          "origin": "write",
+          "optional": true
+        },
+        {
+          "name": "demoAppliedMonth",
+          "operation": "$set",
+          "type": "string",
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 125,
+          "description": "實際寫入已找到；未在該集合的Doc介面宣告，存在條件以來源分支為準",
+          "origin": "write",
+          "optional": true
+        },
+        {
+          "name": "feeDefaultAccountVersion",
+          "operation": "$set",
+          "type": "1",
+          "file": "lib/expenses/fee-defaults.server.ts",
+          "line": 28,
+          "description": "實際寫入已找到；未在該集合的Doc介面宣告，存在條件以來源分支為準",
+          "origin": "write",
+          "optional": true
+        },
+        {
+          "name": "seedKind",
+          "operation": "$setOnInsert",
+          "type": "\"rolling-demo-v1\" | \"legacy-demo-v1\" | \"personal-v1\"",
+          "file": "lib/expenses/presets.server.ts",
+          "line": 115,
+          "description": "實際寫入已找到；未在該集合的Doc介面宣告，存在條件以來源分支為準",
+          "origin": "write",
+          "optional": true
+        },
+        {
+          "name": "personalBookStartedAt",
+          "type": "Date",
+          "optional": true,
+          "description": "首次切換個人帳本時記錄，之後清空資料仍視為已開始使用",
+          "origin": "write",
+          "file": "app/api/expenses/book-source/route.ts",
+          "line": 15
+        }
+      ],
+      "observedWrites": [
+        {
+          "name": "demoBookId",
+          "operation": "$set",
+          "type": "ObjectId",
+          "file": "lib/expenses/book-source.server.ts",
+          "line": 19
+        },
+        {
+          "name": "demoSourceVersion",
+          "operation": "$set",
+          "type": "2",
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 72
+        },
+        {
+          "name": "demoAppliedMonth",
+          "operation": "$set",
+          "type": "string",
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 125
+        },
+        {
+          "name": "feeDefaultAccountVersion",
+          "operation": "$set",
+          "type": "1",
+          "file": "lib/expenses/fee-defaults.server.ts",
+          "line": 28
+        },
+        {
+          "name": "hasClearedData",
+          "operation": "$set",
+          "type": "true",
+          "file": "lib/expenses/presets.server.ts",
+          "line": 39
+        },
+        {
+          "name": "hasOwnData",
+          "operation": "$set",
+          "type": "true",
+          "file": "lib/expenses/presets.server.ts",
+          "line": 47
+        },
+        {
+          "name": "userId",
+          "operation": "$setOnInsert",
+          "type": "ObjectId",
+          "file": "lib/expenses/presets.server.ts",
+          "line": 115
+        },
+        {
+          "name": "presetsSeededAt",
+          "operation": "$setOnInsert",
+          "type": "Date",
+          "file": "lib/expenses/presets.server.ts",
+          "line": 115
+        },
+        {
+          "name": "seedInitialization",
+          "operation": "$setOnInsert",
+          "type": "\"pending\"",
+          "file": "lib/expenses/presets.server.ts",
+          "line": 115
+        },
+        {
+          "name": "seedLeaseUntil",
+          "operation": "$setOnInsert",
+          "type": "Date",
+          "file": "lib/expenses/presets.server.ts",
+          "line": 115
+        },
+        {
+          "name": "seedKind",
+          "operation": "$setOnInsert",
+          "type": "\"rolling-demo-v1\" | \"legacy-demo-v1\" | \"personal-v1\"",
+          "file": "lib/expenses/presets.server.ts",
+          "line": 115
+        },
+        {
+          "name": "demoSourceVersion",
+          "operation": "$set",
+          "type": "2",
+          "file": "lib/expenses/presets.server.ts",
+          "line": 229
+        },
+        {
+          "name": "seedInitialization",
+          "operation": "$set",
+          "type": "\"complete\"",
+          "file": "lib/expenses/presets.server.ts",
+          "line": 231
+        },
+        {
+          "name": "feeDefaultAccountVersion",
+          "operation": "$set",
+          "type": "1",
+          "file": "lib/expenses/presets.server.ts",
+          "line": 231
+        },
+        {
+          "name": "bookMode",
+          "operation": "$set",
+          "type": "any",
+          "file": "app/api/expenses/book-source/route.ts",
+          "line": 15
+        },
+        {
+          "name": "demoNoticeDismissed",
+          "operation": "$set",
+          "type": "true",
+          "file": "app/api/expenses/demo-notice/route.ts",
+          "line": 9
+        }
+      ],
+      "sources": [
+        {
+          "file": "lib/expenses/book-source.server.ts",
+          "line": 9
+        },
+        {
+          "file": "lib/expenses/book-source.server.ts",
+          "line": 13
+        },
+        {
+          "file": "lib/expenses/book-source.server.ts",
+          "line": 24
+        },
+        {
+          "file": "lib/expenses/book-source.server.ts",
+          "line": 36
+        },
+        {
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 46
+        },
+        {
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 72
+        },
+        {
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 87
+        },
+        {
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 93
+        },
+        {
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 125
+        },
+        {
+          "file": "lib/expenses/fee-defaults.server.ts",
+          "line": 19
+        },
+        {
+          "file": "lib/expenses/presets.server.ts",
+          "line": 32
+        },
+        {
+          "file": "app/api/expenses/book-source/route.ts",
+          "line": 13
+        },
+        {
+          "file": "app/api/expenses/demo-notice/route.ts",
+          "line": 9
+        },
+        {
+          "file": "lib/mongodb.ts",
+          "line": 104
+        }
+      ],
+      "label": "初始化與帳本模式",
+      "note": "userId唯一索引宣告。Doc介面尚未列齊動態欄位；owner與範例book各可有meta，不以_id推定owner。"
+    },
+    {
+      "name": "expenses.mutationRequests",
+      "declarations": [
+        {
+          "name": "MutationReceipt",
+          "file": "lib/expenses/mutation.server.ts",
+          "line": 7
+        }
+      ],
+      "fields": [
+        {
+          "name": "_id",
+          "type": "string",
+          "resolvedType": "string",
+          "optional": false,
+          "description": "MongoDB文件主鍵；對外DTO通常轉為字串id，不當成帳戶名稱",
+          "file": "lib/expenses/mutation.server.ts",
+          "line": 8,
+          "origin": "declared"
+        },
+        {
+          "name": "userId",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "帳務集合為目前帳本作用域ID；養成為真實登入ownerId，詳見集合備註",
+          "file": "lib/expenses/mutation.server.ts",
+          "line": 9,
+          "origin": "declared"
+        },
+        {
+          "name": "fingerprint",
+          "type": "string",
+          "resolvedType": "string",
+          "optional": false,
+          "description": "操作方法、路徑、query與body的SHA-256；同操作編號需同內容",
+          "file": "lib/expenses/mutation.server.ts",
+          "line": 10,
+          "origin": "declared"
+        },
+        {
+          "name": "state",
+          "type": "\"pending\" | \"done\" | \"unknown\"",
+          "resolvedType": "\"pending\" | \"done\" | \"unknown\"",
+          "optional": false,
+          "description": "依欄位型別及對應業務函式使用；未另推定預設值",
+          "file": "lib/expenses/mutation.server.ts",
+          "line": 11,
+          "origin": "declared"
+        },
+        {
+          "name": "response",
+          "type": "{ status: number; body: unknown }",
+          "resolvedType": "{ status: number; body: unknown; }",
+          "optional": true,
+          "description": "成功請求的HTTP狀態與JSON回應，用於相同操作重播",
+          "file": "lib/expenses/mutation.server.ts",
+          "line": 12,
+          "origin": "declared"
+        },
+        {
+          "name": "expiresAt",
+          "type": "Date",
+          "resolvedType": "Date",
+          "optional": true,
+          "description": "到期時間；TTL是否存在請對照索引表，不對所有集合一概而論",
+          "file": "lib/expenses/mutation.server.ts",
+          "line": 13,
+          "origin": "declared"
+        }
+      ],
+      "observedWrites": [
+        {
+          "name": "_id",
+          "operation": "insert",
+          "type": "string",
+          "file": "lib/expenses/mutation.server.ts",
+          "line": 21
+        },
+        {
+          "name": "userId",
+          "operation": "insert",
+          "type": "ObjectId",
+          "file": "lib/expenses/mutation.server.ts",
+          "line": 21
+        },
+        {
+          "name": "fingerprint",
+          "operation": "insert",
+          "type": "string",
+          "file": "lib/expenses/mutation.server.ts",
+          "line": 21
+        },
+        {
+          "name": "state",
+          "operation": "insert",
+          "type": "\"pending\"",
+          "file": "lib/expenses/mutation.server.ts",
+          "line": 21
+        },
+        {
+          "name": "state",
+          "operation": "$set",
+          "type": "\"unknown\"",
+          "file": "lib/expenses/mutation.server.ts",
+          "line": 42
+        },
+        {
+          "name": "response",
+          "operation": "$set",
+          "type": "{ status: number; body: {} | undefined; }",
+          "file": "lib/expenses/mutation.server.ts",
+          "line": 33
+        },
+        {
+          "name": "expiresAt",
+          "operation": "$set",
+          "type": "Date",
+          "file": "lib/expenses/mutation.server.ts",
+          "line": 33
+        }
+      ],
+      "sources": [
+        {
+          "file": "lib/expenses/mutation.server.ts",
+          "line": 18
+        },
+        {
+          "file": "lib/mongodb.ts",
+          "line": 46
+        }
+      ],
+      "label": "POST防重複收據",
+      "note": "_id為owner／book作用域加操作編號。成功收據24小時TTL；pending／unknown未自動重做。"
+    },
+    {
+      "name": "expenses.pet",
+      "declarations": [
+        {
+          "name": "PetDoc",
+          "file": "lib/expenses/pet.server.ts",
+          "line": 20
+        }
+      ],
+      "fields": [
+        {
+          "name": "_id",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "MongoDB文件主鍵；對外DTO通常轉為字串id，不當成帳戶名稱",
+          "file": "lib/expenses/pet.server.ts",
+          "line": 21,
+          "origin": "declared"
+        },
+        {
+          "name": "userId",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "帳務集合為目前帳本作用域ID；養成為真實登入ownerId，詳見集合備註",
+          "file": "lib/expenses/pet.server.ts",
+          "line": 22,
+          "origin": "declared"
+        },
+        {
+          "name": "coins",
+          "type": "number",
+          "resolvedType": "number",
+          "optional": false,
+          "description": "帳號共用星星幣餘額；原子條件更新避免重複扣款",
+          "file": "lib/expenses/pet.server.ts",
+          "line": 23,
+          "origin": "declared"
+        },
+        {
+          "name": "xp",
+          "type": "number",
+          "resolvedType": "number",
+          "optional": false,
+          "description": "累積經驗，等級由levelFromXp推算，不另存level欄位",
+          "file": "lib/expenses/pet.server.ts",
+          "line": 24,
+          "origin": "declared"
+        },
+        {
+          "name": "outfitId",
+          "type": "string",
+          "resolvedType": "string",
+          "optional": false,
+          "description": "目前裝備的服裝ID，與已擁有及解鎖等級分開判斷",
+          "file": "lib/expenses/pet.server.ts",
+          "line": 26,
+          "origin": "declared"
+        },
+        {
+          "name": "ownedOutfitIds",
+          "type": "string[]",
+          "resolvedType": "string[]",
+          "optional": false,
+          "description": "已購買／擁有的服裝ID；免費等級服裝可能由ownedList讀取時衍生",
+          "file": "lib/expenses/pet.server.ts",
+          "line": 28,
+          "origin": "declared"
+        },
+        {
+          "name": "backgroundId",
+          "type": "string",
+          "resolvedType": "string",
+          "optional": true,
+          "description": "目前背景ID；舊資料沒有時補預設",
+          "file": "lib/expenses/pet.server.ts",
+          "line": 31,
+          "origin": "declared"
+        },
+        {
+          "name": "ownedBackgroundIds",
+          "type": "string[]",
+          "resolvedType": "string[]",
+          "optional": true,
+          "description": "已擁有背景ID；與目前背景分開",
+          "file": "lib/expenses/pet.server.ts",
+          "line": 32,
+          "origin": "declared"
+        },
+        {
+          "name": "foodCounts",
+          "type": "Record<string, number>",
+          "resolvedType": "{ [x: string]: number; }",
+          "optional": true,
+          "description": "食物ID→庫存數量；購買增加，餵食消耗並增加經驗",
+          "file": "lib/expenses/pet.server.ts",
+          "line": 35,
+          "origin": "declared"
+        },
+        {
+          "name": "ownedStateIds",
+          "type": "string[]",
+          "resolvedType": "string[]",
+          "optional": true,
+          "description": "歷史或保留的狀態物品資料；不代表商店目前開放狀態商品",
+          "file": "lib/expenses/pet.server.ts",
+          "line": 38,
+          "origin": "declared"
+        },
+        {
+          "name": "activeStateIds",
+          "type": "string[]",
+          "resolvedType": "string[]",
+          "optional": true,
+          "description": "背包中啟用的角色狀態，可複選",
+          "file": "lib/expenses/pet.server.ts",
+          "line": 39,
+          "origin": "declared"
+        },
+        {
+          "name": "claimedKeys",
+          "type": "string[]",
+          "resolvedType": "string[]",
+          "optional": false,
+          "description": "已領簽到、孵化等鍵值，避免重複領取；帳務／預算操作不新增獎勵",
+          "file": "lib/expenses/pet.server.ts",
+          "line": 41,
+          "origin": "declared"
+        },
+        {
+          "name": "createdAt",
+          "type": "Date",
+          "resolvedType": "Date",
+          "optional": false,
+          "description": "文件建立時間（BSON Date）",
+          "file": "lib/expenses/pet.server.ts",
+          "line": 42,
+          "origin": "declared"
+        }
+      ],
+      "observedWrites": [
+        {
+          "name": "_id",
+          "operation": "$setOnInsert",
+          "type": "ObjectId",
+          "file": "lib/expenses/pet.server.ts",
+          "line": 110
+        },
+        {
+          "name": "userId",
+          "operation": "$setOnInsert",
+          "type": "ObjectId",
+          "file": "lib/expenses/pet.server.ts",
+          "line": 111
+        },
+        {
+          "name": "coins",
+          "operation": "$setOnInsert",
+          "type": "0",
+          "file": "lib/expenses/pet.server.ts",
+          "line": 112
+        },
+        {
+          "name": "xp",
+          "operation": "$setOnInsert",
+          "type": "0",
+          "file": "lib/expenses/pet.server.ts",
+          "line": 113
+        },
+        {
+          "name": "outfitId",
+          "operation": "$setOnInsert",
+          "type": "\"outfit-egg\"",
+          "file": "lib/expenses/pet.server.ts",
+          "line": 114
+        },
+        {
+          "name": "ownedOutfitIds",
+          "operation": "$setOnInsert",
+          "type": "string[]",
+          "file": "lib/expenses/pet.server.ts",
+          "line": 115
+        },
+        {
+          "name": "backgroundId",
+          "operation": "$setOnInsert",
+          "type": "\"bg-laboratory\"",
+          "file": "lib/expenses/pet.server.ts",
+          "line": 116
+        },
+        {
+          "name": "ownedBackgroundIds",
+          "operation": "$setOnInsert",
+          "type": "string[]",
+          "file": "lib/expenses/pet.server.ts",
+          "line": 117
+        },
+        {
+          "name": "foodCounts",
+          "operation": "$setOnInsert",
+          "type": "{}",
+          "file": "lib/expenses/pet.server.ts",
+          "line": 118
+        },
+        {
+          "name": "ownedStateIds",
+          "operation": "$setOnInsert",
+          "type": "never[]",
+          "file": "lib/expenses/pet.server.ts",
+          "line": 119
+        },
+        {
+          "name": "activeStateIds",
+          "operation": "$setOnInsert",
+          "type": "never[]",
+          "file": "lib/expenses/pet.server.ts",
+          "line": 120
+        },
+        {
+          "name": "claimedKeys",
+          "operation": "$setOnInsert",
+          "type": "never[]",
+          "file": "lib/expenses/pet.server.ts",
+          "line": 121
+        },
+        {
+          "name": "createdAt",
+          "operation": "$setOnInsert",
+          "type": "Date",
+          "file": "lib/expenses/pet.server.ts",
+          "line": 122
+        },
+        {
+          "name": "claimedKeys",
+          "operation": "$push",
+          "type": "string",
+          "file": "lib/expenses/pet.server.ts",
+          "line": 180
+        },
+        {
+          "name": "coins",
+          "operation": "$inc",
+          "type": "100000",
+          "file": "lib/expenses/pet.server.ts",
+          "line": 334
+        },
+        {
+          "name": "xp",
+          "operation": "$inc",
+          "type": "number",
+          "file": "lib/expenses/pet.server.ts",
+          "line": 215
+        }
+      ],
+      "sources": [
+        {
+          "file": "lib/expenses/pet.server.ts",
+          "line": 65
+        }
+      ],
+      "label": "帳號共用養成",
+      "note": "userId與首次_id均為真實owner；Lv.1由0xp推算。切換帳本不改這份進度，角色實際裝備／擁有狀態有讀取衍生值。"
+    },
+    {
+      "name": "expenses.recurringRules",
+      "declarations": [
+        {
+          "name": "RecurringRuleDoc",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 14
+        }
+      ],
+      "fields": [
+        {
+          "name": "_id",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "MongoDB文件主鍵；對外DTO通常轉為字串id，不當成帳戶名稱",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 15,
+          "origin": "declared"
+        },
+        {
+          "name": "userId",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "帳務集合為目前帳本作用域ID；養成為真實登入ownerId，詳見集合備註",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 16,
+          "origin": "declared"
+        },
+        {
+          "name": "categoryId",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": true,
+          "description": "所屬分類的ObjectId；固定轉帳規則可不存此欄",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 18,
+          "origin": "declared"
+        },
+        {
+          "name": "transfer",
+          "type": "RecurringTransferDoc",
+          "resolvedType": "RecurringTransferDoc",
+          "optional": true,
+          "description": "有值＝轉帳規則（見 recurring-rules.ts 的 RecurringTransfer）。",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 20,
+          "origin": "declared"
+        },
+        {
+          "name": "amount",
+          "type": "number",
+          "resolvedType": "number",
+          "optional": false,
+          "description": "依欄位型別及對應業務函式使用；未另推定預設值",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 21,
+          "origin": "declared"
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "resolvedType": "string",
+          "optional": true,
+          "description": "使用者輸入的備註，非必填",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 22,
+          "origin": "declared"
+        },
+        {
+          "name": "frequencyUnit",
+          "type": "RecurringRuleDTO[\"frequencyUnit\"]",
+          "resolvedType": "\"month\" | \"day\" | \"week\"",
+          "optional": false,
+          "description": "依欄位型別及對應業務函式使用；未另推定預設值",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 23,
+          "origin": "declared"
+        },
+        {
+          "name": "interval",
+          "type": "number",
+          "resolvedType": "number",
+          "optional": false,
+          "description": "依欄位型別及對應業務函式使用；未另推定預設值",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 24,
+          "origin": "declared"
+        },
+        {
+          "name": "startDate",
+          "type": "string",
+          "resolvedType": "string",
+          "optional": false,
+          "description": "起始日期；固定規則決定期程，目標則僅供顯示",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 25,
+          "origin": "declared"
+        },
+        {
+          "name": "cycleCount",
+          "type": "number",
+          "resolvedType": "number",
+          "optional": true,
+          "description": "依欄位型別及對應業務函式使用；未另推定預設值",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 26,
+          "origin": "declared"
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "resolvedType": "boolean",
+          "optional": false,
+          "description": "依欄位型別及對應業務函式使用；未另推定預設值",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 27,
+          "origin": "declared"
+        },
+        {
+          "name": "linkedGoalId",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": true,
+          "description": "依欄位型別及對應業務函式使用；未另推定預設值",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 28,
+          "origin": "declared"
+        },
+        {
+          "name": "skippedDates",
+          "type": "string[]",
+          "resolvedType": "string[]",
+          "optional": true,
+          "description": "使用者按「略過」的那幾期（發生日期 YYYY-MM-DD）。略過＝這一期不入帳、也不要再 出現在待確認清單裡（那個月剛好停用電話、沒繳房租…）。沒有這個欄位的話，不想要的 那一期會一直掛在待確認區催下去。",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 32,
+          "origin": "declared"
+        },
+        {
+          "name": "createdAt",
+          "type": "Date",
+          "resolvedType": "Date",
+          "optional": false,
+          "description": "文件建立時間（BSON Date）",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 33,
+          "origin": "declared"
+        }
+      ],
+      "observedWrites": [
+        {
+          "name": "active",
+          "operation": "$set",
+          "type": "false",
+          "file": "lib/expenses/accounts.server.ts",
+          "line": 135
+        },
+        {
+          "name": "categoryId",
+          "operation": "$set",
+          "type": "ObjectId",
+          "file": "lib/expenses/categories.server.ts",
+          "line": 335
+        },
+        {
+          "name": "linkedGoalId",
+          "operation": "$unset",
+          "type": "unknown",
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 136
+        },
+        {
+          "name": "linkedGoalId",
+          "operation": "$unset",
+          "type": "unknown",
+          "file": "lib/expenses/goals.server.ts",
+          "line": 178
+        },
+        {
+          "name": "_id",
+          "operation": "insert",
+          "type": "ObjectId",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 86
+        },
+        {
+          "name": "userId",
+          "operation": "insert",
+          "type": "ObjectId",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 87
+        },
+        {
+          "name": "amount",
+          "operation": "insert",
+          "type": "number",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 90
+        },
+        {
+          "name": "note",
+          "operation": "insert",
+          "type": "string | undefined",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 91
+        },
+        {
+          "name": "frequencyUnit",
+          "operation": "insert",
+          "type": "RecurrenceFrequencyUnit",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 92
+        },
+        {
+          "name": "interval",
+          "operation": "insert",
+          "type": "number",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 93
+        },
+        {
+          "name": "startDate",
+          "operation": "insert",
+          "type": "string",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 94
+        },
+        {
+          "name": "cycleCount",
+          "operation": "insert",
+          "type": "number | undefined",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 95
+        },
+        {
+          "name": "active",
+          "operation": "insert",
+          "type": "true",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 96
+        },
+        {
+          "name": "linkedGoalId",
+          "operation": "insert",
+          "type": "ObjectId | undefined",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 97
+        },
+        {
+          "name": "createdAt",
+          "operation": "insert",
+          "type": "Date",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 98
+        },
+        {
+          "name": "amount",
+          "operation": "$set",
+          "type": "number",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 112
+        },
+        {
+          "name": "note",
+          "operation": "$set",
+          "type": "string | undefined",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 113
+        },
+        {
+          "name": "frequencyUnit",
+          "operation": "$set",
+          "type": "RecurrenceFrequencyUnit",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 114
+        },
+        {
+          "name": "interval",
+          "operation": "$set",
+          "type": "number",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 115
+        },
+        {
+          "name": "startDate",
+          "operation": "$set",
+          "type": "string",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 116
+        },
+        {
+          "name": "cycleCount",
+          "operation": "$set",
+          "type": "number | undefined",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 117
+        },
+        {
+          "name": "linkedGoalId",
+          "operation": "$set",
+          "type": "ObjectId | undefined",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 118
+        },
+        {
+          "name": "active",
+          "operation": "$set",
+          "type": "boolean",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 132
+        },
+        {
+          "name": "skippedDates",
+          "operation": "$addToSet",
+          "type": "string",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 305
+        }
+      ],
+      "sources": [
+        {
+          "file": "lib/expenses/accounts.server.ts",
+          "line": 103
+        },
+        {
+          "file": "lib/expenses/accounts.server.ts",
+          "line": 133
+        },
+        {
+          "file": "lib/expenses/categories.server.ts",
+          "line": 215
+        },
+        {
+          "file": "lib/expenses/categories.server.ts",
+          "line": 335
+        },
+        {
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 136
+        },
+        {
+          "file": "lib/expenses/goals.server.ts",
+          "line": 178
+        },
+        {
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 67
+        },
+        {
+          "file": "lib/mongodb.ts",
+          "line": 90
+        }
+      ],
+      "label": "固定收支規則",
+      "note": "到期期數由純函式算出；確認／略過前不另建每一期collection。transfer與categoryId依規則種類擇用。"
+    },
+    {
+      "name": "expenses.settings",
+      "declarations": [
+        {
+          "name": "ExpensesSettingsDoc",
+          "file": "lib/expenses/settings.server.ts",
+          "line": 19
+        }
+      ],
+      "fields": [
+        {
+          "name": "_id",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "MongoDB文件主鍵；對外DTO通常轉為字串id，不當成帳戶名稱",
+          "file": "lib/expenses/settings.server.ts",
+          "line": 20,
+          "origin": "declared"
+        },
+        {
+          "name": "userId",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "帳務集合為目前帳本作用域ID；養成為真實登入ownerId，詳見集合備註",
+          "file": "lib/expenses/settings.server.ts",
+          "line": 21,
+          "origin": "declared"
+        },
+        {
+          "name": "aiEnabled",
+          "type": "boolean",
+          "resolvedType": "boolean",
+          "optional": true,
+          "description": "是否顯示快速記帳入口；未設或undefined視為開啟，不是API Key",
+          "file": "lib/expenses/settings.server.ts",
+          "line": 22,
+          "origin": "declared"
+        }
+      ],
+      "observedWrites": [
+        {
+          "name": "userId",
+          "operation": "$setOnInsert",
+          "type": "ObjectId",
+          "file": "lib/expenses/settings.server.ts",
+          "line": 41
+        }
+      ],
+      "sources": [
+        {
+          "file": "lib/expenses/settings.server.ts",
+          "line": 26
+        }
+      ],
+      "label": "入口偏好",
+      "note": "只保存aiEnabled等已找到的設定；沒有API Key或已實作osLines欄位。作用域依目前呼叫傳入的bookId。"
+    },
+    {
+      "name": "expenses.transactions",
+      "declarations": [
+        {
+          "name": "TransactionDoc",
+          "file": "lib/expenses/transactions.server.ts",
+          "line": 10
+        }
+      ],
+      "fields": [
+        {
+          "name": "demoSource",
+          "type": "\"system\" | \"user\" | \"legacy-unclassified\"",
+          "resolvedType": "\"system\" | \"user\" | \"legacy-unclassified\"",
+          "optional": true,
+          "description": "system／user／legacy-unclassified：系統範例、自行新增或未知舊來源；部分user為讀取時推導",
+          "file": "lib/expenses/transactions.server.ts",
+          "line": 11,
+          "origin": "declared"
+        },
+        {
+          "name": "_id",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "MongoDB文件主鍵；對外DTO通常轉為字串id，不當成帳戶名稱",
+          "file": "lib/expenses/transactions.server.ts",
+          "line": 12,
+          "origin": "declared"
+        },
+        {
+          "name": "userId",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "帳務集合為目前帳本作用域ID；養成為真實登入ownerId，詳見集合備註",
+          "file": "lib/expenses/transactions.server.ts",
+          "line": 13,
+          "origin": "declared"
+        },
+        {
+          "name": "categoryId",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "所屬分類的ObjectId；固定轉帳規則可不存此欄",
+          "file": "lib/expenses/transactions.server.ts",
+          "line": 14,
+          "origin": "declared"
+        },
+        {
+          "name": "amount",
+          "type": "number",
+          "resolvedType": "number",
+          "optional": false,
+          "description": "依欄位型別及對應業務函式使用；未另推定預設值",
+          "file": "lib/expenses/transactions.server.ts",
+          "line": 15,
+          "origin": "declared"
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "resolvedType": "string",
+          "optional": false,
+          "description": "發生日期字串YYYY-MM-DD；不是BSON Date",
+          "file": "lib/expenses/transactions.server.ts",
+          "line": 16,
+          "origin": "declared"
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "resolvedType": "string",
+          "optional": true,
+          "description": "使用者輸入的備註，非必填",
+          "file": "lib/expenses/transactions.server.ts",
+          "line": 17,
+          "origin": "declared"
+        },
+        {
+          "name": "sourceRuleId",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": true,
+          "description": "由固定規則確認入帳的來源ID；與日期形成部分唯一索引",
+          "file": "lib/expenses/transactions.server.ts",
+          "line": 20,
+          "origin": "declared"
+        },
+        {
+          "name": "sourceTransferId",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": true,
+          "description": "轉帳手續費的母轉帳ID，供同步更新／刪除費用交易",
+          "file": "lib/expenses/transactions.server.ts",
+          "line": 24,
+          "origin": "declared"
+        },
+        {
+          "name": "breakdown",
+          "type": "BreakdownItem[]",
+          "resolvedType": "BreakdownItem[]",
+          "optional": true,
+          "description": "交易內嵌加項／扣項陣列，結構見BreakdownItem；伺服器以其計算amount",
+          "file": "lib/expenses/transactions.server.ts",
+          "line": 25,
+          "origin": "declared"
+        },
+        {
+          "name": "accountId",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": true,
+          "description": "關聯帳戶；收支可不指定，目標有值代表綁定餘額模式",
+          "file": "lib/expenses/transactions.server.ts",
+          "line": 26,
+          "origin": "declared"
+        },
+        {
+          "name": "createdAt",
+          "type": "Date",
+          "resolvedType": "Date",
+          "optional": false,
+          "description": "文件建立時間（BSON Date）",
+          "file": "lib/expenses/transactions.server.ts",
+          "line": 27,
+          "origin": "declared"
+        },
+        {
+          "name": "demoAppliedDates",
+          "type": "Record<string, string>",
+          "optional": true,
+          "description": "系統範例上次套用的日期欄位值，由日期同步動態寫入，不在所有Doc介面宣告",
+          "origin": "demo",
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 115
+        }
+      ],
+      "observedWrites": [
+        {
+          "name": "categoryId",
+          "operation": "$set",
+          "type": "ObjectId",
+          "file": "lib/expenses/categories.server.ts",
+          "line": 334
+        },
+        {
+          "name": "_id",
+          "operation": "insert",
+          "type": "ObjectId",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 215
+        },
+        {
+          "name": "userId",
+          "operation": "insert",
+          "type": "ObjectId",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 216
+        },
+        {
+          "name": "categoryId",
+          "operation": "insert",
+          "type": "ObjectId | undefined",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 217
+        },
+        {
+          "name": "amount",
+          "operation": "insert",
+          "type": "number",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 218
+        },
+        {
+          "name": "date",
+          "operation": "insert",
+          "type": "string",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 219
+        },
+        {
+          "name": "accountId",
+          "operation": "insert",
+          "type": "ObjectId",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 204
+        },
+        {
+          "name": "note",
+          "operation": "insert",
+          "type": "string | undefined",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 220
+        },
+        {
+          "name": "sourceTransferId",
+          "operation": "insert",
+          "type": "ObjectId",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 206
+        },
+        {
+          "name": "createdAt",
+          "operation": "insert",
+          "type": "Date",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 222
+        },
+        {
+          "name": "sourceRuleId",
+          "operation": "insert",
+          "type": "ObjectId",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 221
+        },
+        {
+          "name": "_id",
+          "operation": "insert",
+          "type": "ObjectId",
+          "file": "lib/expenses/transactions.server.ts",
+          "line": 69
+        },
+        {
+          "name": "userId",
+          "operation": "insert",
+          "type": "ObjectId",
+          "file": "lib/expenses/transactions.server.ts",
+          "line": 70
+        },
+        {
+          "name": "categoryId",
+          "operation": "insert",
+          "type": "ObjectId",
+          "file": "lib/expenses/transactions.server.ts",
+          "line": 71
+        },
+        {
+          "name": "amount",
+          "operation": "insert",
+          "type": "number",
+          "file": "lib/expenses/transactions.server.ts",
+          "line": 72
+        },
+        {
+          "name": "date",
+          "operation": "insert",
+          "type": "string",
+          "file": "lib/expenses/transactions.server.ts",
+          "line": 73
+        },
+        {
+          "name": "note",
+          "operation": "insert",
+          "type": "string | undefined",
+          "file": "lib/expenses/transactions.server.ts",
+          "line": 74
+        },
+        {
+          "name": "breakdown",
+          "operation": "insert",
+          "type": "BreakdownItem[] | undefined",
+          "file": "lib/expenses/transactions.server.ts",
+          "line": 75
+        },
+        {
+          "name": "accountId",
+          "operation": "insert",
+          "type": "ObjectId | undefined",
+          "file": "lib/expenses/transactions.server.ts",
+          "line": 76
+        },
+        {
+          "name": "createdAt",
+          "operation": "insert",
+          "type": "Date",
+          "file": "lib/expenses/transactions.server.ts",
+          "line": 77
+        },
+        {
+          "name": "categoryId",
+          "operation": "$set",
+          "type": "ObjectId",
+          "file": "lib/expenses/transactions.server.ts",
+          "line": 94
+        },
+        {
+          "name": "amount",
+          "operation": "$set",
+          "type": "number",
+          "file": "lib/expenses/transactions.server.ts",
+          "line": 95
+        },
+        {
+          "name": "date",
+          "operation": "$set",
+          "type": "string",
+          "file": "lib/expenses/transactions.server.ts",
+          "line": 96
+        },
+        {
+          "name": "note",
+          "operation": "$set",
+          "type": "string | undefined",
+          "file": "lib/expenses/transactions.server.ts",
+          "line": 97
+        },
+        {
+          "name": "breakdown",
+          "operation": "$set",
+          "type": "BreakdownItem[] | undefined",
+          "file": "lib/expenses/transactions.server.ts",
+          "line": 98
+        },
+        {
+          "name": "accountId",
+          "operation": "$set",
+          "type": "ObjectId | undefined",
+          "file": "lib/expenses/transactions.server.ts",
+          "line": 99
+        },
+        {
+          "name": "categoryId",
+          "operation": "$set",
+          "type": "ObjectId",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 67
+        },
+        {
+          "name": "amount",
+          "operation": "$set",
+          "type": "number",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 67
+        },
+        {
+          "name": "date",
+          "operation": "$set",
+          "type": "string",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 67
+        },
+        {
+          "name": "accountId",
+          "operation": "$set",
+          "type": "ObjectId",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 67
+        },
+        {
+          "name": "note",
+          "operation": "$set",
+          "type": "\"轉帳手續費\"",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 67
+        },
+        {
+          "name": "_id",
+          "operation": "$setOnInsert",
+          "type": "ObjectId",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 68
+        },
+        {
+          "name": "userId",
+          "operation": "$setOnInsert",
+          "type": "ObjectId",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 68
+        },
+        {
+          "name": "sourceTransferId",
+          "operation": "$setOnInsert",
+          "type": "ObjectId",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 68
+        },
+        {
+          "name": "createdAt",
+          "operation": "$setOnInsert",
+          "type": "Date",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 68
+        }
+      ],
+      "sources": [
+        {
+          "file": "lib/expenses/accounts.server.ts",
+          "line": 99
+        },
+        {
+          "file": "lib/expenses/categories.server.ts",
+          "line": 214
+        },
+        {
+          "file": "lib/expenses/categories.server.ts",
+          "line": 334
+        },
+        {
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 124
+        },
+        {
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 180
+        },
+        {
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 159
+        },
+        {
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 198
+        },
+        {
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 214
+        },
+        {
+          "file": "lib/expenses/transactions.server.ts",
+          "line": 51
+        },
+        {
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 54
+        },
+        {
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 135
+        },
+        {
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 147
+        },
+        {
+          "file": "lib/mongodb.ts",
+          "line": 74
+        },
+        {
+          "file": "lib/mongodb.ts",
+          "line": 78
+        }
+      ],
+      "label": "正式收支",
+      "note": "amount一般為正數、方向由分類kind決定；拆項以實際淨額驗證。accountId選填，不等於收支可省略分類。"
+    },
+    {
+      "name": "expenses.transfers",
+      "declarations": [
+        {
+          "name": "TransferDoc",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 9
+        }
+      ],
+      "fields": [
+        {
+          "name": "demoSource",
+          "type": "\"system\" | \"user\" | \"legacy-unclassified\"",
+          "resolvedType": "\"system\" | \"user\" | \"legacy-unclassified\"",
+          "optional": true,
+          "description": "system／user／legacy-unclassified：系統範例、自行新增或未知舊來源；部分user為讀取時推導",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 10,
+          "origin": "declared"
+        },
+        {
+          "name": "_id",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "MongoDB文件主鍵；對外DTO通常轉為字串id，不當成帳戶名稱",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 11,
+          "origin": "declared"
+        },
+        {
+          "name": "userId",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "帳務集合為目前帳本作用域ID；養成為真實登入ownerId，詳見集合備註",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 12,
+          "origin": "declared"
+        },
+        {
+          "name": "fromAccountId",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "轉出帳戶ObjectId，不得與轉入相同",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 13,
+          "origin": "declared"
+        },
+        {
+          "name": "toAccountId",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "轉入帳戶ObjectId，不得與轉出相同",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 14,
+          "origin": "declared"
+        },
+        {
+          "name": "amount",
+          "type": "number",
+          "resolvedType": "number",
+          "optional": false,
+          "description": "依欄位型別及對應業務函式使用；未另推定預設值",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 15,
+          "origin": "declared"
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "resolvedType": "string",
+          "optional": false,
+          "description": "發生日期字串YYYY-MM-DD；不是BSON Date",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 16,
+          "origin": "declared"
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "resolvedType": "string",
+          "optional": true,
+          "description": "使用者輸入的備註，非必填",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 17,
+          "origin": "declared"
+        },
+        {
+          "name": "fee",
+          "type": "number",
+          "resolvedType": "number",
+          "optional": true,
+          "description": "轉帳手續費；另形成一筆扣轉出帳戶的支出，不混進轉帳金額",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 20,
+          "origin": "declared"
+        },
+        {
+          "name": "sourceRuleId",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": true,
+          "description": "由固定規則確認入帳的來源ID；與日期形成部分唯一索引",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 22,
+          "origin": "declared"
+        },
+        {
+          "name": "createdAt",
+          "type": "Date",
+          "resolvedType": "Date",
+          "optional": false,
+          "description": "文件建立時間（BSON Date）",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 23,
+          "origin": "declared"
+        },
+        {
+          "name": "demoAppliedDates",
+          "type": "Record<string, string>",
+          "optional": true,
+          "description": "系統範例上次套用的日期欄位值，由日期同步動態寫入，不在所有Doc介面宣告",
+          "origin": "demo",
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 115
+        }
+      ],
+      "observedWrites": [
+        {
+          "name": "_id",
+          "operation": "insert",
+          "type": "ObjectId",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 179
+        },
+        {
+          "name": "userId",
+          "operation": "insert",
+          "type": "ObjectId",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 180
+        },
+        {
+          "name": "fromAccountId",
+          "operation": "insert",
+          "type": "ObjectId",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 181
+        },
+        {
+          "name": "toAccountId",
+          "operation": "insert",
+          "type": "ObjectId",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 182
+        },
+        {
+          "name": "amount",
+          "operation": "insert",
+          "type": "number",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 183
+        },
+        {
+          "name": "date",
+          "operation": "insert",
+          "type": "string",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 184
+        },
+        {
+          "name": "note",
+          "operation": "insert",
+          "type": "string | undefined",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 185
+        },
+        {
+          "name": "fee",
+          "operation": "insert",
+          "type": "number | undefined",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 186
+        },
+        {
+          "name": "sourceRuleId",
+          "operation": "insert",
+          "type": "ObjectId",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 187
+        },
+        {
+          "name": "createdAt",
+          "operation": "insert",
+          "type": "Date",
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 188
+        },
+        {
+          "name": "_id",
+          "operation": "insert",
+          "type": "ObjectId",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 87
+        },
+        {
+          "name": "userId",
+          "operation": "insert",
+          "type": "ObjectId",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 88
+        },
+        {
+          "name": "fromAccountId",
+          "operation": "insert",
+          "type": "ObjectId",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 89
+        },
+        {
+          "name": "toAccountId",
+          "operation": "insert",
+          "type": "ObjectId",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 90
+        },
+        {
+          "name": "amount",
+          "operation": "insert",
+          "type": "number",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 91
+        },
+        {
+          "name": "date",
+          "operation": "insert",
+          "type": "string",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 92
+        },
+        {
+          "name": "note",
+          "operation": "insert",
+          "type": "string | undefined",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 93
+        },
+        {
+          "name": "fee",
+          "operation": "insert",
+          "type": "number | undefined",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 94
+        },
+        {
+          "name": "createdAt",
+          "operation": "insert",
+          "type": "Date",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 95
+        },
+        {
+          "name": "fromAccountId",
+          "operation": "$set",
+          "type": "ObjectId",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 111
+        },
+        {
+          "name": "toAccountId",
+          "operation": "$set",
+          "type": "ObjectId",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 112
+        },
+        {
+          "name": "amount",
+          "operation": "$set",
+          "type": "number",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 113
+        },
+        {
+          "name": "date",
+          "operation": "$set",
+          "type": "string",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 114
+        },
+        {
+          "name": "note",
+          "operation": "$set",
+          "type": "string | undefined",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 115
+        },
+        {
+          "name": "fee",
+          "operation": "$set",
+          "type": "number | undefined",
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 116
+        }
+      ],
+      "sources": [
+        {
+          "file": "lib/expenses/accounts.server.ts",
+          "line": 100
+        },
+        {
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 123
+        },
+        {
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 131
+        },
+        {
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 160
+        },
+        {
+          "file": "lib/expenses/recurring-rules.server.ts",
+          "line": 178
+        },
+        {
+          "file": "lib/expenses/transfers.server.ts",
+          "line": 41
+        },
+        {
+          "file": "lib/mongodb.ts",
+          "line": 86
+        }
+      ],
+      "label": "帳戶轉帳",
+      "note": "兩帳戶間搬錢，不直接列入收入／支出；fee另記transactions。"
+    },
+    {
+      "name": "expenses.trash",
+      "declarations": [
+        {
+          "name": "TrashDoc",
+          "file": "lib/expenses/trash.server.ts",
+          "line": 10
+        }
+      ],
+      "fields": [
+        {
+          "name": "_id",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "MongoDB文件主鍵；對外DTO通常轉為字串id，不當成帳戶名稱",
+          "file": "lib/expenses/trash.server.ts",
+          "line": 11,
+          "origin": "declared"
+        },
+        {
+          "name": "userId",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "帳務集合為目前帳本作用域ID；養成為真實登入ownerId，詳見集合備註",
+          "file": "lib/expenses/trash.server.ts",
+          "line": 12,
+          "origin": "declared"
+        },
+        {
+          "name": "deletedAt",
+          "type": "Date",
+          "resolvedType": "Date",
+          "optional": false,
+          "description": "移入最近刪除的時間；沒有宣告自動到期TTL",
+          "file": "lib/expenses/trash.server.ts",
+          "line": 13,
+          "origin": "declared"
+        },
+        {
+          "name": "kind",
+          "type": "TrashKind",
+          "resolvedType": "\"transfer\" | \"transaction\" | \"goal\" | \"recurringRule\" | \"account\" | \"accountType\" | \"category\"",
+          "optional": false,
+          "description": "依欄位型別及對應業務函式使用；未另推定預設值",
+          "file": "lib/expenses/trash.server.ts",
+          "line": 14,
+          "origin": "declared"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "resolvedType": "string",
+          "optional": false,
+          "description": "依欄位型別及對應業務函式使用；未另推定預設值",
+          "file": "lib/expenses/trash.server.ts",
+          "line": 15,
+          "origin": "declared"
+        },
+        {
+          "name": "sublabel",
+          "type": "string",
+          "resolvedType": "string",
+          "optional": true,
+          "description": "依欄位型別及對應業務函式使用；未另推定預設值",
+          "file": "lib/expenses/trash.server.ts",
+          "line": 16,
+          "origin": "declared"
+        },
+        {
+          "name": "icon",
+          "type": "string",
+          "resolvedType": "string",
+          "optional": true,
+          "description": "分類／帳戶類型／目標的圖示識別或素材路徑",
+          "file": "lib/expenses/trash.server.ts",
+          "line": 19,
+          "origin": "declared"
+        },
+        {
+          "name": "color",
+          "type": "CategoryColor",
+          "resolvedType": "\"a\" | \"b\" | \"c\" | \"d\" | \"e\" | \"f\" | \"g\" | \"h\" | \"i\" | \"j\" | \"k\" | \"l\" | \"m\" | \"n\" | \"o\" | \"p\" | \"q\" | \"r\"",
+          "optional": true,
+          "description": "依欄位型別及對應業務函式使用；未另推定預設值",
+          "file": "lib/expenses/trash.server.ts",
+          "line": 20,
+          "origin": "declared"
+        },
+        {
+          "name": "categoryPath",
+          "type": "string",
+          "resolvedType": "string",
+          "optional": true,
+          "description": "交易刪除當下的分類路徑快照（見 trash.ts 的 TrashItemDTO）。",
+          "file": "lib/expenses/trash.server.ts",
+          "line": 22,
+          "origin": "declared"
+        },
+        {
+          "name": "entries",
+          "type": "{ collection: string; doc: Document }[]",
+          "resolvedType": "{ collection: string; doc: Document; }[]",
+          "optional": false,
+          "description": "一次刪除動作所含原集合及BSON文件快照陣列，不是單純ID清單",
+          "file": "lib/expenses/trash.server.ts",
+          "line": 23,
+          "origin": "declared"
+        },
+        {
+          "name": "reassigned",
+          "type": "{ collection: string; ids: ObjectId[]; fromCategoryId: ObjectId }[]",
+          "resolvedType": "{ collection: string; ids: ObjectId[]; fromCategoryId: ObjectId; }[]",
+          "optional": true,
+          "description": "刪分類時被改掛未分類的收支／規則參照，用於還原分類連動",
+          "file": "lib/expenses/trash.server.ts",
+          "line": 29,
+          "origin": "declared"
+        }
+      ],
+      "observedWrites": [
+        {
+          "name": "_id",
+          "operation": "insert",
+          "type": "ObjectId",
+          "file": "lib/expenses/trash.server.ts",
+          "line": 82
+        },
+        {
+          "name": "userId",
+          "operation": "insert",
+          "type": "ObjectId",
+          "file": "lib/expenses/trash.server.ts",
+          "line": 83
+        },
+        {
+          "name": "deletedAt",
+          "operation": "insert",
+          "type": "Date",
+          "file": "lib/expenses/trash.server.ts",
+          "line": 84
+        },
+        {
+          "name": "kind",
+          "operation": "insert",
+          "type": "TrashKind",
+          "file": "lib/expenses/trash.server.ts",
+          "line": 85
+        },
+        {
+          "name": "label",
+          "operation": "insert",
+          "type": "string",
+          "file": "lib/expenses/trash.server.ts",
+          "line": 86
+        },
+        {
+          "name": "sublabel",
+          "operation": "insert",
+          "type": "string | undefined",
+          "file": "lib/expenses/trash.server.ts",
+          "line": 87
+        },
+        {
+          "name": "icon",
+          "operation": "insert",
+          "type": "string | undefined",
+          "file": "lib/expenses/trash.server.ts",
+          "line": 88
+        },
+        {
+          "name": "color",
+          "operation": "insert",
+          "type": "CategoryColor | undefined",
+          "file": "lib/expenses/trash.server.ts",
+          "line": 89
+        },
+        {
+          "name": "categoryPath",
+          "operation": "insert",
+          "type": "string | undefined",
+          "file": "lib/expenses/trash.server.ts",
+          "line": 90
+        },
+        {
+          "name": "entries",
+          "operation": "insert",
+          "type": "{ collection: string; doc: Document; }[]",
+          "file": "lib/expenses/trash.server.ts",
+          "line": 91
+        },
+        {
+          "name": "reassigned",
+          "operation": "insert",
+          "type": "{ collection: string; ids: ObjectId[]; fromCategoryId: ObjectId; }[] | undefined",
+          "file": "lib/expenses/trash.server.ts",
+          "line": 92
+        }
+      ],
+      "sources": [
+        {
+          "file": "lib/expenses/demo-data.server.ts",
+          "line": 181
+        },
+        {
+          "file": "lib/expenses/trash.server.ts",
+          "line": 33
+        }
+      ],
+      "label": "最近刪除快照",
+      "note": "一次刪除動作可含多份文件；新目標、預算、固定規則刪除不走此集合，TrashKind中的相關字面值屬舊版相容。"
+    },
+    {
+      "name": "sessions",
+      "declarations": [
+        {
+          "name": "SessionDoc",
+          "file": "lib/auth.ts",
+          "line": 59
+        }
+      ],
+      "fields": [
+        {
+          "name": "_id",
+          "type": "string",
+          "resolvedType": "string",
+          "optional": false,
+          "description": "MongoDB文件主鍵；對外DTO通常轉為字串id，不當成帳戶名稱",
+          "file": "lib/auth.ts",
+          "line": 60,
+          "origin": "declared"
+        },
+        {
+          "name": "userId",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "帳務集合為目前帳本作用域ID；養成為真實登入ownerId，詳見集合備註",
+          "file": "lib/auth.ts",
+          "line": 61,
+          "origin": "declared"
+        },
+        {
+          "name": "expiresAt",
+          "type": "Date",
+          "resolvedType": "Date",
+          "optional": false,
+          "description": "到期時間；TTL是否存在請對照索引表，不對所有集合一概而論",
+          "file": "lib/auth.ts",
+          "line": 62,
+          "origin": "declared"
+        }
+      ],
+      "observedWrites": [
+        {
+          "name": "_id",
+          "operation": "insert",
+          "type": "string",
+          "file": "lib/auth.ts",
+          "line": 84
+        },
+        {
+          "name": "userId",
+          "operation": "insert",
+          "type": "ObjectId",
+          "file": "lib/auth.ts",
+          "line": 84
+        },
+        {
+          "name": "expiresAt",
+          "operation": "insert",
+          "type": "Date",
+          "file": "lib/auth.ts",
+          "line": 84
+        }
+      ],
+      "sources": [
+        {
+          "file": "lib/auth.ts",
+          "line": 84
+        },
+        {
+          "file": "lib/auth.ts",
+          "line": 102
+        },
+        {
+          "file": "lib/auth.ts",
+          "line": 119
+        },
+        {
+          "file": "lib/mongodb.ts",
+          "line": 48
+        }
+      ],
+      "label": "共用登入session",
+      "note": "隨機token作_id，userId指真實帳號；cookie為httpOnly，expiresAt有TTL宣告。"
+    },
+    {
+      "name": "users",
+      "declarations": [
+        {
+          "name": "UserDoc",
+          "file": "lib/auth.ts",
+          "line": 49
+        }
+      ],
+      "fields": [
+        {
+          "name": "lastLoginAt",
+          "type": "Date",
+          "resolvedType": "Date",
+          "optional": true,
+          "description": "每次建立登入session時更新的最後登入時間",
+          "file": "lib/auth.ts",
+          "line": 50,
+          "origin": "declared"
+        },
+        {
+          "name": "_id",
+          "type": "ObjectId",
+          "resolvedType": "ObjectId",
+          "optional": false,
+          "description": "MongoDB文件主鍵；對外DTO通常轉為字串id，不當成帳戶名稱",
+          "file": "lib/auth.ts",
+          "line": 51,
+          "origin": "declared"
+        },
+        {
+          "name": "username",
+          "type": "string",
+          "resolvedType": "string",
+          "optional": false,
+          "description": "登入帳號，users有unique索引宣告",
+          "file": "lib/auth.ts",
+          "line": 52,
+          "origin": "declared"
+        },
+        {
+          "name": "passwordHash",
+          "type": "string",
+          "resolvedType": "string",
+          "optional": false,
+          "description": "bcrypt密碼雜湊，不儲存明碼；本文件只列欄位，不包含雜湊值",
+          "file": "lib/auth.ts",
+          "line": 53,
+          "origin": "declared"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "resolvedType": "string",
+          "optional": false,
+          "description": "使用者可見名稱；同名判斷依對應業務函式，不以所有集合共用規則推定",
+          "file": "lib/auth.ts",
+          "line": 54,
+          "origin": "declared"
+        },
+        {
+          "name": "tools",
+          "type": "string[]",
+          "resolvedType": "string[]",
+          "optional": false,
+          "description": "可使用的工具ID清單，須包含expenses才可進記帳本",
+          "file": "lib/auth.ts",
+          "line": 55,
+          "origin": "declared"
+        },
+        {
+          "name": "isAdmin",
+          "type": "boolean",
+          "resolvedType": "boolean",
+          "optional": false,
+          "description": "後台管理權限；不自動取得全部工具使用權",
+          "file": "lib/auth.ts",
+          "line": 56,
+          "origin": "declared"
+        }
+      ],
+      "observedWrites": [
+        {
+          "name": "lastLoginAt",
+          "operation": "$set",
+          "type": "Date",
+          "file": "lib/auth.ts",
+          "line": 85
+        },
+        {
+          "name": "username",
+          "operation": "insert",
+          "type": "string",
+          "file": "lib/auth.ts",
+          "line": 140
+        },
+        {
+          "name": "passwordHash",
+          "operation": "insert",
+          "type": "string",
+          "file": "lib/auth.ts",
+          "line": 140
+        },
+        {
+          "name": "name",
+          "operation": "insert",
+          "type": "string",
+          "file": "lib/auth.ts",
+          "line": 140
+        },
+        {
+          "name": "tools",
+          "operation": "insert",
+          "type": "string[]",
+          "file": "lib/auth.ts",
+          "line": 140
+        },
+        {
+          "name": "isAdmin",
+          "operation": "insert",
+          "type": "boolean",
+          "file": "lib/auth.ts",
+          "line": 140
+        }
+      ],
+      "sources": [
+        {
+          "file": "lib/auth.ts",
+          "line": 85
+        },
+        {
+          "file": "lib/auth.ts",
+          "line": 122
+        },
+        {
+          "file": "lib/auth.ts",
+          "line": 130
+        },
+        {
+          "file": "lib/auth.ts",
+          "line": 140
+        },
+        {
+          "file": "lib/mongodb.ts",
+          "line": 47
+        }
+      ],
+      "label": "共用登入帳號",
+      "note": "此集合供工具包共用，不是記帳本專屬；只列UserDoc欄位，不輸出憑證與管理者推薦碼。"
+    }
+  ],
+  "types": [
+    {
+      "name": "AccountKind",
+      "code": "export type AccountKind = \"asset\" | \"liability\";",
+      "file": "lib/expenses/account-types.ts",
+      "line": 9
+    },
+    {
+      "name": "AiDraftSource",
+      "code": "export type AiDraftSource = \"text\" | \"csv\" | \"invoice\";",
+      "file": "lib/expenses/ai-drafts.ts",
+      "line": 12
+    },
+    {
+      "name": "AiDraftStatus",
+      "code": "export type AiDraftStatus = \"pending\" | \"committed\" | \"discarded\";",
+      "file": "lib/expenses/ai-drafts.ts",
+      "line": 14
+    },
+    {
+      "name": "AiDraftItemState",
+      "code": "export type AiDraftItemState = \"pending\" | \"committed\" | \"skipped\";",
+      "file": "lib/expenses/ai-drafts.ts",
+      "line": 17
+    },
+    {
+      "name": "AiDraftItemDTO",
+      "code": "export interface AiDraftItemDTO {\r\n  /** 批內唯一。編輯／刪除靠它定位，不用陣列索引——刪掉一筆之後索引會整個位移。 */\r\n  key: string;\r\n  /** null ＝ AI 判斷不出來該歸哪一類，要使用者自己補。 */\r\n  categoryId: string | null;\r\n  amount: number;\r\n  date: string;\r\n  note?: string;\r\n  accountId?: string;\r\n  state: AiDraftItemState;\r\n  /** 已經確定大分類、但判斷不出是哪個子項目時，把那個大分類的 id 放這裡。\r\n   *\r\n   *  「麥當勞 89」知道是餐飲，但沒人看得出那是早餐跟晚餐；「uniqlo 790」知道是服飾，\r\n   *  但不知道買的是衣服還是包包。這種時候把大分類交出來當提示，待確認區就能\r\n   *  直接展開那個大分類的項目讓使用者點一下，而不是从十幾個大分類重找一次。\r\n   *\r\n   *  **這不算分好類**：categoryId 依舊是 null，一樣擋住寫入（見 unclassifiedItems）。 */\r\n  categoryHintId?: string;\r\n  /** AI 原本判斷的分類路徑。使用者改過之後，還看得出它本來說什麼——之後要調 prompt\r\n   *  或換模型時，這是唯一的判斷依據。 */\r\n  aiGuess?: string;\r\n}",
+      "file": "lib/expenses/ai-drafts.ts",
+      "line": 19
+    },
+    {
+      "name": "CategoryColor",
+      "code": "export type CategoryColor = \"a\" | \"b\" | \"c\" | \"d\" | \"e\" | \"f\" | \"g\" | \"h\" | \"i\" | \"j\" | \"k\" | \"l\" | \"m\" | \"n\" | \"o\" | \"p\" | \"q\" | \"r\";",
+      "file": "lib/expenses/categories.ts",
+      "line": 6
+    },
+    {
+      "name": "CategoryKind",
+      "code": "export type CategoryKind = \"支出\" | \"收入\";",
+      "file": "lib/expenses/categories.ts",
+      "line": 7
+    },
+    {
+      "name": "DatePickerPurpose",
+      "code": "export type DatePickerPurpose = \"entry\" | \"filter\";",
+      "file": "lib/expenses/month-records.ts",
+      "line": 20
+    },
+    {
+      "name": "RecurringTransferDoc",
+      "code": "interface RecurringTransferDoc {\n  fromAccountId: ObjectId;\n  toAccountId: ObjectId;\n  fee?: number;\n}",
+      "file": "lib/expenses/recurring-rules.server.ts",
+      "line": 8
+    },
+    {
+      "name": "BreakdownKind",
+      "code": "export type BreakdownKind = \"加項\" | \"扣項\";",
+      "file": "lib/expenses/transactions.ts",
+      "line": 7
+    },
+    {
+      "name": "BreakdownItem",
+      "code": "export interface BreakdownItem {\n  label: string;\n  kind: BreakdownKind;\n  amount: number;\n}",
+      "file": "lib/expenses/transactions.ts",
+      "line": 12
+    },
+    {
+      "name": "TrashKind",
+      "code": "export type TrashKind = \"transaction\" | \"transfer\" | \"goal\" | \"recurringRule\" | \"account\" | \"accountType\" | \"category\";",
+      "file": "lib/expenses/trash.ts",
+      "line": 21
+    }
+  ],
+  "indexes": [
+    {
+      "collection": "expenses.demoTemplates",
+      "keys": "{ userId: 1 }",
+      "options": "{}",
+      "file": "lib/mongodb.ts",
+      "line": 44
+    },
+    {
+      "collection": "expenses.demoBooks",
+      "keys": "{ ownerId: 1, createdAt: -1 }",
+      "options": "{}",
+      "file": "lib/mongodb.ts",
+      "line": 45
+    },
+    {
+      "collection": "expenses.mutationRequests",
+      "keys": "{ expiresAt: 1 }",
+      "options": "{ expireAfterSeconds: 0 }",
+      "file": "lib/mongodb.ts",
+      "line": 46
+    },
+    {
+      "collection": "users",
+      "keys": "{ username: 1 }",
+      "options": "{ unique: true }",
+      "file": "lib/mongodb.ts",
+      "line": 47
+    },
+    {
+      "collection": "sessions",
+      "keys": "{ expiresAt: 1 }",
+      "options": "{ expireAfterSeconds: 0 }",
+      "file": "lib/mongodb.ts",
+      "line": 48
+    },
+    {
+      "collection": "expenses.categories",
+      "keys": "{ userId: 1, kind: 1, parentId: 1, order: 1 }",
+      "options": "{}",
+      "file": "lib/mongodb.ts",
+      "line": 73
+    },
+    {
+      "collection": "expenses.transactions",
+      "keys": "{ userId: 1, date: 1 }",
+      "options": "{}",
+      "file": "lib/mongodb.ts",
+      "line": 74
+    },
+    {
+      "collection": "expenses.transactions",
+      "keys": "{ userId: 1, sourceRuleId: 1, date: 1 }",
+      "options": "{ unique: true, partialFilterExpression: { sourceRuleId: { $exists: true } } }",
+      "file": "lib/mongodb.ts",
+      "line": 78
+    },
+    {
+      "collection": "expenses.goals",
+      "keys": "{ userId: 1, createdAt: 1 }",
+      "options": "{}",
+      "file": "lib/mongodb.ts",
+      "line": 82
+    },
+    {
+      "collection": "expenses.transfers",
+      "keys": "{ userId: 1, sourceRuleId: 1, date: 1 }",
+      "options": "{ unique: true, partialFilterExpression: { sourceRuleId: { $exists: true } } }",
+      "file": "lib/mongodb.ts",
+      "line": 86
+    },
+    {
+      "collection": "expenses.recurringRules",
+      "keys": "{ userId: 1, active: 1, createdAt: 1 }",
+      "options": "{}",
+      "file": "lib/mongodb.ts",
+      "line": 90
+    },
+    {
+      "collection": "expenses.accounts",
+      "keys": "{ userId: 1, createdAt: 1 }",
+      "options": "{}",
+      "file": "lib/mongodb.ts",
+      "line": 91
+    },
+    {
+      "collection": "expenses.accountTypes",
+      "keys": "{ userId: 1, kind: 1, order: 1 }",
+      "options": "{}",
+      "file": "lib/mongodb.ts",
+      "line": 92
+    },
+    {
+      "collection": "expenses.meta",
+      "keys": "{ userId: 1 }",
+      "options": "{ unique: true }",
+      "file": "lib/mongodb.ts",
+      "line": 104
+    }
+  ],
+  "apis": [
+    {
+      "route": "/api/expenses/account-types",
+      "methods": [
+        {
+          "method": "GET",
+          "file": "app/api/expenses/account-types/route.ts",
+          "line": 21
+        },
+        {
+          "method": "POST",
+          "file": "app/api/expenses/account-types/route.ts",
+          "line": 74
+        },
+        {
+          "method": "PUT",
+          "file": "app/api/expenses/account-types/route.ts",
+          "line": 42
+        },
+        {
+          "method": "DELETE",
+          "file": "app/api/expenses/account-types/route.ts",
+          "line": 60
+        }
+      ],
+      "fields": [
+        "name",
+        "icon",
+        "kind",
+        "color",
+        "id"
+      ],
+      "query": [
+        "id"
+      ],
+      "actions": [],
+      "auth": "requireTool(\"expenses\")",
+      "idempotent": true,
+      "file": "app/api/expenses/account-types/route.ts",
+      "line": 1,
+      "summary": "列出／建立／編輯／刪除帳戶類型；仍有帳戶使用時阻止刪除。"
+    },
+    {
+      "route": "/api/expenses/account-types/order",
+      "methods": [
+        {
+          "method": "PUT",
+          "file": "app/api/expenses/account-types/order/route.ts",
+          "line": 8
+        }
+      ],
+      "fields": [
+        "ids"
+      ],
+      "query": [],
+      "actions": [],
+      "auth": "requireTool(\"expenses\")",
+      "idempotent": false,
+      "file": "app/api/expenses/account-types/order/route.ts",
+      "line": 1,
+      "summary": "儲存同類型群組的排序。"
+    },
+    {
+      "route": "/api/expenses/accounts",
+      "methods": [
+        {
+          "method": "GET",
+          "file": "app/api/expenses/accounts/route.ts",
+          "line": 19
+        },
+        {
+          "method": "POST",
+          "file": "app/api/expenses/accounts/route.ts",
+          "line": 76
+        },
+        {
+          "method": "PUT",
+          "file": "app/api/expenses/accounts/route.ts",
+          "line": 40
+        },
+        {
+          "method": "DELETE",
+          "file": "app/api/expenses/accounts/route.ts",
+          "line": 54
+        }
+      ],
+      "fields": [
+        "name",
+        "accountTypeId",
+        "openingBalance",
+        "openingBalanceDate",
+        "id"
+      ],
+      "query": [
+        "id",
+        "force"
+      ],
+      "actions": [],
+      "auth": "requireTool(\"expenses\")",
+      "idempotent": true,
+      "file": "app/api/expenses/accounts/route.ts",
+      "line": 1,
+      "summary": "帳戶CRUD；開始計算日期、期初金額及刪除前使用情形。"
+    },
+    {
+      "route": "/api/expenses/ai/drafts",
+      "methods": [
+        {
+          "method": "GET",
+          "file": "app/api/expenses/ai/drafts/route.ts",
+          "line": 11
+        },
+        {
+          "method": "POST",
+          "file": "app/api/expenses/ai/drafts/route.ts",
+          "line": 110
+        },
+        {
+          "method": "PATCH",
+          "file": "app/api/expenses/ai/drafts/route.ts",
+          "line": 20
+        }
+      ],
+      "fields": [
+        "draftId",
+        "key",
+        "categoryId",
+        "amount",
+        "date",
+        "note",
+        "accountId",
+        "state",
+        "action"
+      ],
+      "query": [],
+      "actions": [
+        "clearClosed",
+        "discard",
+        "delete",
+        "commit"
+      ],
+      "auth": "requireTool(\"expenses\")",
+      "idempotent": true,
+      "file": "app/api/expenses/ai/drafts/route.ts",
+      "line": 1,
+      "summary": "列出、編輯、確認／捨棄／刪除草稿批次；入帳需合法分類與帳戶。"
+    },
+    {
+      "route": "/api/expenses/ai/parse",
+      "methods": [
+        {
+          "method": "POST",
+          "file": "app/api/expenses/ai/parse/route.ts",
+          "line": 102
+        }
+      ],
+      "fields": [
+        "invoice",
+        "text",
+        "parser",
+        "apiKey"
+      ],
+      "query": [],
+      "actions": [],
+      "auth": "requireTool(\"expenses\")",
+      "idempotent": true,
+      "file": "app/api/expenses/ai/parse/route.ts",
+      "line": 1,
+      "summary": "文字、BYOK或發票結構化解析；先產生／重用草稿，不直接入帳。"
+    },
+    {
+      "route": "/api/expenses/ai/settings",
+      "methods": [
+        {
+          "method": "PATCH",
+          "file": "app/api/expenses/ai/settings/route.ts",
+          "line": 8
+        }
+      ],
+      "fields": [
+        "aiEnabled"
+      ],
+      "query": [],
+      "actions": [],
+      "auth": "requireTool(\"expenses\")",
+      "idempotent": false,
+      "file": "app/api/expenses/ai/settings/route.ts",
+      "line": 1,
+      "summary": "更新目前帳本的快速記帳入口偏好，不是儲存API Key。"
+    },
+    {
+      "route": "/api/expenses/book-source",
+      "methods": [
+        {
+          "method": "POST",
+          "file": "app/api/expenses/book-source/route.ts",
+          "line": 7
+        }
+      ],
+      "fields": [
+        "mode"
+      ],
+      "query": [],
+      "actions": [],
+      "auth": "getSessionUser + hasToolAccess",
+      "idempotent": false,
+      "file": "app/api/expenses/book-source/route.ts",
+      "line": 1,
+      "summary": "以真實owner驗證後切換personal／demo，不複製帳務資料。"
+    },
+    {
+      "route": "/api/expenses/budgets",
+      "methods": [
+        {
+          "method": "GET",
+          "file": "app/api/expenses/budgets/route.ts",
+          "line": 8
+        },
+        {
+          "method": "POST",
+          "file": "app/api/expenses/budgets/route.ts",
+          "line": 47
+        },
+        {
+          "method": "DELETE",
+          "file": "app/api/expenses/budgets/route.ts",
+          "line": 34
+        }
+      ],
+      "fields": [
+        "categoryId",
+        "effectiveFrom",
+        "amount"
+      ],
+      "query": [
+        "id"
+      ],
+      "actions": [],
+      "auth": "requireTool(\"expenses\")",
+      "idempotent": true,
+      "file": "app/api/expenses/budgets/route.ts",
+      "line": 1,
+      "summary": "依分類及生效月份upsert預算；刪除為永久移除該次設定。"
+    },
+    {
+      "route": "/api/expenses/categories",
+      "methods": [
+        {
+          "method": "GET",
+          "file": "app/api/expenses/categories/route.ts",
+          "line": 9
+        },
+        {
+          "method": "POST",
+          "file": "app/api/expenses/categories/route.ts",
+          "line": 127
+        },
+        {
+          "method": "PUT",
+          "file": "app/api/expenses/categories/route.ts",
+          "line": 41
+        },
+        {
+          "method": "PATCH",
+          "file": "app/api/expenses/categories/route.ts",
+          "line": 84
+        },
+        {
+          "method": "DELETE",
+          "file": "app/api/expenses/categories/route.ts",
+          "line": 112
+        }
+      ],
+      "fields": [
+        "name",
+        "icon",
+        "color",
+        "kind",
+        "parentId",
+        "id",
+        "budgetAmount",
+        "defaultAccountId",
+        "ids"
+      ],
+      "query": [
+        "id",
+        "force"
+      ],
+      "actions": [],
+      "auth": "requireTool(\"expenses\")",
+      "idempotent": true,
+      "file": "app/api/expenses/categories/route.ts",
+      "line": 1,
+      "summary": "分類CRUD、子項目與預設帳戶；系統分類保護及刪除連動。"
+    },
+    {
+      "route": "/api/expenses/categories/order",
+      "methods": [
+        {
+          "method": "PUT",
+          "file": "app/api/expenses/categories/order/route.ts",
+          "line": 8
+        }
+      ],
+      "fields": [
+        "ids"
+      ],
+      "query": [],
+      "actions": [],
+      "auth": "requireTool(\"expenses\")",
+      "idempotent": false,
+      "file": "app/api/expenses/categories/order/route.ts",
+      "line": 1,
+      "summary": "儲存同層分類排序；不改其他層級排序。"
+    },
+    {
+      "route": "/api/expenses/demo-notice",
+      "methods": [
+        {
+          "method": "POST",
+          "file": "app/api/expenses/demo-notice/route.ts",
+          "line": 5
+        }
+      ],
+      "fields": [],
+      "query": [],
+      "actions": [],
+      "auth": "getSessionUser + hasToolAccess",
+      "idempotent": false,
+      "file": "app/api/expenses/demo-notice/route.ts",
+      "line": 1,
+      "summary": "記錄不再提醒，與清除範例／個人帳本資料分開。"
+    },
+    {
+      "route": "/api/expenses/goals",
+      "methods": [
+        {
+          "method": "GET",
+          "file": "app/api/expenses/goals/route.ts",
+          "line": 15
+        },
+        {
+          "method": "POST",
+          "file": "app/api/expenses/goals/route.ts",
+          "line": 106
+        },
+        {
+          "method": "PUT",
+          "file": "app/api/expenses/goals/route.ts",
+          "line": 54
+        },
+        {
+          "method": "DELETE",
+          "file": "app/api/expenses/goals/route.ts",
+          "line": 93
+        }
+      ],
+      "fields": [
+        "name",
+        "icon",
+        "targetAmount",
+        "currentAmount",
+        "startDate",
+        "targetDate",
+        "id",
+        "amount"
+      ],
+      "query": [
+        "id"
+      ],
+      "actions": [],
+      "auth": "requireTool(\"expenses\")",
+      "idempotent": true,
+      "file": "app/api/expenses/goals/route.ts",
+      "line": 1,
+      "summary": "存錢目標CRUD與手動累積操作；刪除不新增垃圾桶還原性。"
+    },
+    {
+      "route": "/api/expenses/pet",
+      "methods": [
+        {
+          "method": "GET",
+          "file": "app/api/expenses/pet/route.ts",
+          "line": 11
+        },
+        {
+          "method": "POST",
+          "file": "app/api/expenses/pet/route.ts",
+          "line": 91
+        }
+      ],
+      "fields": [
+        "action",
+        "today",
+        "code",
+        "itemId",
+        "count"
+      ],
+      "query": [
+        "today"
+      ],
+      "actions": [
+        "signin",
+        "redeem",
+        "feed",
+        "buy",
+        "equip",
+        "toggle"
+      ],
+      "auth": "requireTool(\"expenses\")",
+      "idempotent": true,
+      "file": "app/api/expenses/pet/route.ts",
+      "line": 1,
+      "summary": "養成讀取、簽到、兌換、購買、餵食與裝備；作用域改用真實owner。"
+    },
+    {
+      "route": "/api/expenses/recurring-rules",
+      "methods": [
+        {
+          "method": "GET",
+          "file": "app/api/expenses/recurring-rules/route.ts",
+          "line": 16
+        },
+        {
+          "method": "POST",
+          "file": "app/api/expenses/recurring-rules/route.ts",
+          "line": 118
+        },
+        {
+          "method": "PUT",
+          "file": "app/api/expenses/recurring-rules/route.ts",
+          "line": 85
+        },
+        {
+          "method": "DELETE",
+          "file": "app/api/expenses/recurring-rules/route.ts",
+          "line": 105
+        }
+      ],
+      "fields": [],
+      "query": [
+        "id"
+      ],
+      "actions": [],
+      "auth": "requireTool(\"expenses\")",
+      "idempotent": true,
+      "file": "app/api/expenses/recurring-rules/route.ts",
+      "line": 1,
+      "summary": "固定收支／轉帳規則CRUD；刪除不動已入帳的獨立快照。"
+    },
+    {
+      "route": "/api/expenses/recurring-rules/pending",
+      "methods": [
+        {
+          "method": "GET",
+          "file": "app/api/expenses/recurring-rules/pending/route.ts",
+          "line": 10
+        },
+        {
+          "method": "POST",
+          "file": "app/api/expenses/recurring-rules/pending/route.ts",
+          "line": 57
+        }
+      ],
+      "fields": [
+        "action",
+        "items"
+      ],
+      "query": [],
+      "actions": [
+        "confirm",
+        "skip"
+      ],
+      "auth": "requireTool(\"expenses\")",
+      "idempotent": true,
+      "file": "app/api/expenses/recurring-rules/pending/route.ts",
+      "line": 1,
+      "summary": "列到期待確認；確認或略過選定期數，回傳更新清單。"
+    },
+    {
+      "route": "/api/expenses/reset",
+      "methods": [
+        {
+          "method": "POST",
+          "file": "app/api/expenses/reset/route.ts",
+          "line": 111
+        }
+      ],
+      "fields": [
+        "expectedBook",
+        "scope",
+        "includePet"
+      ],
+      "query": [],
+      "actions": [],
+      "auth": "requireTool(\"expenses\")",
+      "idempotent": true,
+      "file": "app/api/expenses/reset/route.ts",
+      "line": 1,
+      "summary": "個人records／all、範例demo-added／demo-restore；檢查expectedBook及可選養成範圍。"
+    },
+    {
+      "route": "/api/expenses/transactions",
+      "methods": [
+        {
+          "method": "GET",
+          "file": "app/api/expenses/transactions/route.ts",
+          "line": 8
+        },
+        {
+          "method": "POST",
+          "file": "app/api/expenses/transactions/route.ts",
+          "line": 85
+        },
+        {
+          "method": "PUT",
+          "file": "app/api/expenses/transactions/route.ts",
+          "line": 58
+        },
+        {
+          "method": "DELETE",
+          "file": "app/api/expenses/transactions/route.ts",
+          "line": 71
+        }
+      ],
+      "fields": [
+        "categoryId",
+        "date",
+        "note",
+        "breakdown",
+        "accountId",
+        "amount",
+        "id"
+      ],
+      "query": [
+        "id"
+      ],
+      "actions": [],
+      "auth": "requireTool(\"expenses\")",
+      "idempotent": true,
+      "file": "app/api/expenses/transactions/route.ts",
+      "line": 1,
+      "summary": "收支CRUD；明細淨額與必要欄位以API及業務函式驗證。"
+    },
+    {
+      "route": "/api/expenses/transactions/bulk",
+      "methods": [
+        {
+          "method": "PATCH",
+          "file": "app/api/expenses/transactions/bulk/route.ts",
+          "line": 16
+        }
+      ],
+      "fields": [
+        "ids",
+        "categoryId",
+        "accountId"
+      ],
+      "query": [],
+      "actions": [],
+      "auth": "requireTool(\"expenses\")",
+      "idempotent": false,
+      "file": "app/api/expenses/transactions/bulk/route.ts",
+      "line": 1,
+      "summary": "批次修改既有收支的帳戶／分類；不是批次新增路由。"
+    },
+    {
+      "route": "/api/expenses/transactions/import",
+      "methods": [
+        {
+          "method": "POST",
+          "file": "app/api/expenses/transactions/import/route.ts",
+          "line": 108
+        }
+      ],
+      "fields": [
+        "rows"
+      ],
+      "query": [],
+      "actions": [],
+      "auth": "requireTool(\"expenses\")",
+      "idempotent": true,
+      "file": "app/api/expenses/transactions/import/route.ts",
+      "line": 1,
+      "summary": "匯入CSV整理好的收支陣列，驗證、去重後寫入。"
+    },
+    {
+      "route": "/api/expenses/transfers",
+      "methods": [
+        {
+          "method": "GET",
+          "file": "app/api/expenses/transfers/route.ts",
+          "line": 22
+        },
+        {
+          "method": "POST",
+          "file": "app/api/expenses/transfers/route.ts",
+          "line": 68
+        },
+        {
+          "method": "PUT",
+          "file": "app/api/expenses/transfers/route.ts",
+          "line": 42
+        },
+        {
+          "method": "DELETE",
+          "file": "app/api/expenses/transfers/route.ts",
+          "line": 55
+        }
+      ],
+      "fields": [
+        "fromAccountId",
+        "toAccountId",
+        "amount",
+        "date",
+        "note",
+        "fee",
+        "id"
+      ],
+      "query": [
+        "id"
+      ],
+      "actions": [],
+      "auth": "requireTool(\"expenses\")",
+      "idempotent": true,
+      "file": "app/api/expenses/transfers/route.ts",
+      "line": 1,
+      "summary": "轉帳CRUD與手續費同步；來源、目標帳戶必須不同。"
+    },
+    {
+      "route": "/api/expenses/trash",
+      "methods": [
+        {
+          "method": "GET",
+          "file": "app/api/expenses/trash/route.ts",
+          "line": 7
+        },
+        {
+          "method": "POST",
+          "file": "app/api/expenses/trash/route.ts",
+          "line": 56
+        }
+      ],
+      "fields": [
+        "action",
+        "ids",
+        "id"
+      ],
+      "query": [],
+      "actions": [
+        "empty",
+        "preview",
+        "purge",
+        "restore"
+      ],
+      "auth": "requireTool(\"expenses\")",
+      "idempotent": true,
+      "file": "app/api/expenses/trash/route.ts",
+      "line": 1,
+      "summary": "最近刪除查詢、還原預覽、還原、永久刪除與清空。"
+    }
+  ],
+  "pages": [
+    {
+      "route": "/tools/expenses/account-types",
+      "title": "帳戶類型",
+      "file": "app/tools/expenses/(workspace)/account-types/page.tsx"
+    },
+    {
+      "route": "/tools/expenses/assets",
+      "title": "帳戶總表",
+      "file": "app/tools/expenses/(workspace)/assets/page.tsx"
+    },
+    {
+      "route": "/tools/expenses/assets/[id]",
+      "title": "帳戶明細",
+      "file": "app/tools/expenses/(workspace)/assets/[id]/page.tsx"
+    },
+    {
+      "route": "/tools/expenses/budgets",
+      "title": "預算設定",
+      "file": "app/tools/expenses/(workspace)/budgets/page.tsx"
+    },
+    {
+      "route": "/tools/expenses/categories",
+      "title": "收支分類",
+      "file": "app/tools/expenses/(workspace)/categories/page.tsx"
+    },
+    {
+      "route": "/tools/expenses/goals",
+      "title": "存錢目標",
+      "file": "app/tools/expenses/(workspace)/goals/page.tsx"
+    },
+    {
+      "route": "/tools/expenses/more/ai-drafts",
+      "title": "待確認的解析結果",
+      "file": "app/tools/expenses/(workspace)/more/ai-drafts/page.tsx"
+    },
+    {
+      "route": "/tools/expenses/more/ai-drafts/[id]",
+      "title": "待確認",
+      "file": "app/tools/expenses/(workspace)/more/ai-drafts/[id]/page.tsx"
+    },
+    {
+      "route": "/tools/expenses/more/data",
+      "title": "匯出／匯入資料",
+      "file": "app/tools/expenses/(workspace)/more/data/page.tsx"
+    },
+    {
+      "route": "/tools/expenses/more",
+      "title": "設定",
+      "file": "app/tools/expenses/(workspace)/more/page.tsx"
+    },
+    {
+      "route": "/tools/expenses/more/trash",
+      "title": "最近刪除",
+      "file": "app/tools/expenses/(workspace)/more/trash/page.tsx"
+    },
+    {
+      "route": "/tools/expenses",
+      "title": "",
+      "file": "app/tools/expenses/(workspace)/page.tsx"
+    },
+    {
+      "route": "/tools/expenses/pet",
+      "title": "養成",
+      "file": "app/tools/expenses/(workspace)/pet/page.tsx"
+    },
+    {
+      "route": "/tools/expenses/recurring",
+      "title": "固定收支",
+      "file": "app/tools/expenses/(workspace)/recurring/page.tsx"
+    },
+    {
+      "route": "/tools/expenses/reports",
+      "title": "報表",
+      "file": "app/tools/expenses/(workspace)/reports/page.tsx"
+    },
+    {
+      "route": "/tools/expenses/transactions",
+      "title": "收支紀錄",
+      "file": "app/tools/expenses/(workspace)/transactions/page.tsx"
+    },
+    {
+      "route": "/tools/expenses/components",
+      "title": "記帳本元件對照",
+      "file": "app/tools/expenses/components/page.tsx"
+    },
+    {
+      "route": "/tools/expenses/demo",
+      "title": "",
+      "file": "app/tools/expenses/demo/page.tsx"
+    },
+    {
+      "route": "/tools/expenses/spec",
+      "title": "記帳本開發規劃與規格書",
+      "file": "app/tools/expenses/spec/page.tsx"
+    }
+  ],
+  "env": [
+    {
+      "name": "EXPENSES_AI_MODEL",
+      "sources": [
+        {
+          "file": "lib/expenses/ai-openai.server.ts",
+          "line": 23
+        }
+      ]
+    },
+    {
+      "name": "NODE_ENV",
+      "sources": [
+        {
+          "file": "lib/auth.ts",
+          "line": 90
+        }
+      ]
+    },
+    {
+      "name": "MONGODB_URI",
+      "sources": [
+        {
+          "file": "lib/mongodb.ts",
+          "line": 14
+        }
+      ]
+    }
+  ],
+  "package": {
+    "name": "cpx-tools",
+    "version": "0.1.0",
+    "private": true,
+    "scripts": {
+      "dev": "next dev",
+      "build": "next build",
+      "start": "next start",
+      "lint": "eslint",
+      "check:expenses": "tsx scripts/expenses-feature-check.mts",
+      "check:expenses:keep": "tsx scripts/expenses-feature-check.mts --keep-data",
+      "check:expenses:dates": "tsx scripts/expenses-date-check.mts",
+      "check:expenses:csv": "tsx scripts/expenses-csv-check.mts",
+      "check:gamebundle": "tsx scripts/gamebundle-feature-check.mts",
+      "check:freshwise": "tsx scripts/freshwise-feature-check.mts",
+      "check:transit": "tsx scripts/transit-feature-check.mts",
+      "sync:freshwise": "tsx scripts/freshwise-sync.mts",
+      "assets:optimize": "node scripts/optimize-tool-images.mjs",
+      "assets:pet": "tsx scripts/prepare-pet-previews.mts",
+      "assets:expenses": "node scripts/optimize-tool-images.mjs --dir \"../小工具素材/記帳本/v2/素材/原始大圖\" --out-dir public/expenses --url-prefix /expenses --heroes setting-hero,main-kv-01 --hero-width 860 --manifest lib/expenses/optimized-images.json --write",
+      "check:expenses:behavior": "tsx scripts/expenses-behavior-check.mts",
+      "check:expenses:builtin": "tsx scripts/expenses-builtin-check.mts",
+      "check:expenses:ai-flow": "tsx scripts/expenses-ai-flow-check.mts",
+      "check:expenses:demo": "node --import tsx --require tsx/cjs scripts/expenses-demo-check.cjs",
+      "check:expenses:period-picker": "node --import tsx --require tsx/cjs scripts/expenses-period-picker-check.cjs",
+      "check:mongodb": "node scripts/mongodb-recovery-check.mjs",
+      "check:expenses:filters": "node scripts/expenses-transaction-filter-check.mjs",
+      "spec:expenses": "tsx scripts/generate-expenses-spec.mts"
+    },
+    "dependencies": {
+      "@fortawesome/fontawesome-free": "^7.3.1",
+      "bcryptjs": "^3.0.3",
+      "jsqr": "^1.4.0",
+      "leaflet": "^1.9.4",
+      "mongodb": "^7.7.0",
+      "next": "16.3.8",
+      "react": "19.2.8",
+      "react-dom": "19.2.8"
+    },
+    "devDependencies": {
+      "@tailwindcss/postcss": "^4",
+      "@types/leaflet": "^1.9.22",
+      "@types/node": "^20",
+      "@types/react": "^19",
+      "@types/react-dom": "^19",
+      "eslint": "^9",
+      "eslint-config-next": "16.3.8",
+      "sharp": "^0.35.5",
+      "tailwindcss": "^4",
+      "tsx": "^4.23.15",
+      "typescript": "^5"
+    }
+  },
+  "glossary": [
+    [
+      "ownerId",
+      "真實登入帳號的 users._id；養成永遠使用這個ID"
+    ],
+    [
+      "bookId / userId",
+      "帳務集合實際的隔離範圍；個人模式等於ownerId，範例模式等於meta.demoBookId"
+    ],
+    [
+      "帳戶類型 → 帳戶",
+      "銀行帳戶、信用卡等類型底下分組呈現帳戶；accounts沒有parentId，並非帳戶互相嵌套"
+    ],
+    [
+      "收支紀錄",
+      "方向由分類kind決定；可不指定帳戶，但不會因此改變帳戶餘額"
+    ],
+    [
+      "轉帳",
+      "兩帳戶搬錢；不算收支，手續費另記支出"
+    ],
+    [
+      "待確認",
+      "解析草稿或固定收支到期項目；確認入帳前不算正式收支"
+    ],
+    [
+      "宣告 / 寫入證據",
+      "TS介面是程式型別；動態寫入另列，不等於MongoDB已設JSON Schema驗證"
+    ]
+  ],
+  "chapters": [
+    {
+      "id": "scope",
+      "title": "01 專案目標與範圍",
+      "intro": "這是一份依現行程式整理的開發規格與後續規劃底稿，不把建議當成已完成功能。",
+      "blocks": [
+        {
+          "title": "產品目的",
+          "body": [
+            "讓使用者記錄收支、查看帳戶與期間報表、設定預算及存錢目標；快速記帳先整理成草稿，使用者確認後才入帳。",
+            "單一APP版型：桌面也以手機框呈現；開發文件本頁採便於閱讀的寬版，不改動正式記帳頁。"
+          ]
+        },
+        {
+          "title": "角色與權限",
+          "headers": [
+            "角色",
+            "目前權限"
+          ],
+          "rows": [
+            [
+              "未登入",
+              "導向登入；API拒絕存取"
+            ],
+            [
+              "已登入且有expenses權限",
+              "操作自己的個人／範例帳本及帳號共用養成"
+            ],
+            [
+              "管理者",
+              "可進後台管理帳號與工具權限；仍須具expenses工具權限才能使用記帳本"
+            ]
+          ],
+          "sources": [
+            "lib/auth.ts",
+            "app/tools/expenses/layout.tsx"
+          ]
+        },
+        {
+          "title": "本規格的邊界",
+          "body": [
+            "記錄現有程式的資料模型及規則，不包含真實使用者資料、資料庫連線字串、API Key、活動序號內容或管理者推薦碼。",
+            "已實作表示在原始碼找到流程，不代表所有裝置、實際OpenAI付費請求與網路故障都已驗收。索引列的是程式宣告，未連線查核正式資料庫。",
+            "現有股票／黃金帳戶以帳務餘額計算；沒有持倉與自動報價功能，不能解讀為即時投資市值。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "02 系統架構與共用邊界",
+      "intro": "資料讀取、純計算、畫面互動與持久化分工清楚，避免逐頁複製相同邏輯。",
+      "blocks": [
+        {
+          "title": "請求與畫面分層",
+          "headers": [
+            "層級",
+            "現有責任",
+            "來源"
+          ],
+          "rows": [
+            [
+              "app/tools/expenses/**/page.tsx",
+              "伺服器讀取帳本資料，傳給view元件",
+              "Server Components"
+            ],
+            [
+              "*-view.tsx / components/expenses",
+              "互動、表單、篩選與圖表；透過API送出變更",
+              "Client Components"
+            ],
+            [
+              "lib/expenses/*.ts",
+              "純型別、金額、日期、報表、預算與養成計算",
+              "不直接連資料庫"
+            ],
+            [
+              "lib/expenses/*.server.ts",
+              "MongoDB讀寫、帳本作用域、解析與資料連動",
+              "伺服器端"
+            ],
+            [
+              "app/api/expenses/**/route.ts",
+              "權限、輸入驗證、呼叫業務函式、HTTP回應",
+              "Route Handlers"
+            ],
+            [
+              "lib/mongodb.ts",
+              "連線快取、索引建立、初始化失敗後可重試",
+              "MongoDB Tools資料庫"
+            ]
+          ]
+        },
+        {
+          "title": "資料主權",
+          "body": [
+            "requireTool(\"expenses\")會把帳務操作的id解析為目前bookId；養成API另取真實登入ownerId。不要把兩者混用。",
+            "範例及個人帳本的收支、分類、帳戶、預算、目標與草稿分開；養成、簽到、星星幣與裝備共用一份。設定與提醒以實際呼叫時的作用域為準，不假設所有資料都按owner儲存。"
+          ],
+          "sources": [
+            "lib/auth.ts",
+            "lib/expenses/book-source.server.ts",
+            "app/api/expenses/pet/route.ts",
+            "components/expenses/ai/use-ai-key.tsx"
+          ]
+        },
+        {
+          "title": "前端狀態",
+          "body": [
+            "DateFilterProvider共用日期條件與比較基準；金額篩選將正在輸入的草稿與最後有效條件分開。",
+            "隱碼狀態初始先遮住，再讀瀏覽器偏好，避免載入時洩露金額。API Key以真實帳號分格存於這台裝置的localStorage，並非存在settings集合。"
+          ],
+          "sources": [
+            "components/expenses/date-filter-context.tsx",
+            "components/expenses/hidden-amounts.tsx",
+            "components/expenses/ai/use-ai-key.tsx"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "features",
+      "title": "03 功能需求與驗收重點",
+      "intro": "下列是已找到實作的需求矩陣；驗收欄列出後續開發應持續保留的行為。",
+      "blocks": [
+        {
+          "headers": [
+            "功能",
+            "現有行為",
+            "驗收重點"
+          ],
+          "rows": [
+            [
+              "首次進入",
+              "建立預設結構，預設顯示範例帳本；使用說明可勾不再提醒",
+              "個人帳本不混入範例收支；重開不能重複初始化"
+            ],
+            [
+              "首頁總覽",
+              "收入／支出、預算、來源、目標、最近收支",
+              "點資料列開對應編輯彈窗；右側入口才跳清單"
+            ],
+            [
+              "收支管理",
+              "新增／編輯／刪除、分類、帳戶、日期、備註、加減明細",
+              "明細淨額由伺服器計算；未指定帳戶不影響帳戶餘額"
+            ],
+            [
+              "搜尋與篩選",
+              "關鍵字、分類複選、金額區間、未指定帳戶",
+              "搜尋時保留篩選摘要；最低大於最高不得套用或完成"
+            ],
+            [
+              "帳戶與轉帳",
+              "資產／負債、期初金額與開始計算日期、核對餘額",
+              "可選到負債；兩端不能相同；手續費只扣一次"
+            ],
+            [
+              "報表",
+              "支出／收入／結餘／資產、佔比、趨勢、年度比較",
+              "資產趨勢為期末存量；年度表是每月淨資產增減"
+            ],
+            [
+              "收支分類",
+              "主分類／子項目、預設帳戶、排序、選取、收合",
+              "新增後展開並捲到新分類；系統分類保護"
+            ],
+            [
+              "預算",
+              "以分類＋生效月份沿用規則，保留歷史",
+              "無規則與金額0不同；刪除設定不刪收支"
+            ],
+            [
+              "存錢目標",
+              "手動累積或綁定帳戶餘額，期限與所需存款估算",
+              "日期可留空／清除；顯示金額整數與千分位"
+            ],
+            [
+              "固定收支",
+              "重複收支／轉帳、總期數、到期待確認、略過或確認",
+              "不在讀頁時自動入帳；同規則同日期只入帳一次"
+            ],
+            [
+              "快速記帳",
+              "文字解析／AI解析、發票QR／語音、草稿編輯與確認",
+              "兩種解析獨立；失敗保留輸入；不自動入帳"
+            ],
+            [
+              "匯出／匯入",
+              "收支、分類、預算三種CSV，預覽、驗證及去重",
+              "不是完整帳本備份；同名收支分類以第七欄辨識"
+            ],
+            [
+              "最近刪除",
+              "可還原的刪除動作快照、永久刪除、清空",
+              "一次動作一次還原；目標／預算／固定規則不新增可還原性"
+            ],
+            [
+              "帳本切換／資料清除",
+              "個人／範例切換、個人清除、範例新增資料清除與原稿恢復",
+              "切換留設定頁；跨分頁變更回409，不能寫錯帳本"
+            ],
+            [
+              "養成",
+              "簽到、序號、商店、背包、餵食、孵化與裝備",
+              "0星星／0經驗起步；帳本切換共用；帳務操作不發獎勵"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rules",
+      "title": "04 計算、日期與狀態規格",
+      "intro": "區分顯示格式、資料值和期間計算，避免相同畫面代表不同意思。",
+      "blocks": [
+        {
+          "title": "金額與餘額",
+          "headers": [
+            "項目",
+            "規則"
+          ],
+          "rows": [
+            [
+              "收支方向",
+              "分類kind為收入／支出；分類與帳戶以ID關聯"
+            ],
+            [
+              "拆明細",
+              "amount＝加項合計－扣項合計；伺服器重新計算，不信任前端總額"
+            ],
+            [
+              "資產帳戶",
+              "期初＋收入－支出＋轉入－轉出；只計入帳戶開始日及期末範圍"
+            ],
+            [
+              "負債帳戶",
+              "期初＋支出－收入＋轉出－轉入；轉入可作還款、降低欠款"
+            ],
+            [
+              "淨資產",
+              "資產合計－負債合計；普通轉帳本身不改淨資產，手續費會減少"
+            ],
+            [
+              "帳戶開始計算日期",
+              "指定時，較早收支仍保留但不計入餘額；未指定的舊帳戶沿用既有算法"
+            ],
+            [
+              "顯示",
+              "formatCurrency採整數、千分位；原始計算值、資料庫與CSV精度保留"
+            ]
+          ],
+          "sources": [
+            "lib/expenses/accounts.ts",
+            "lib/expenses/transactions.server.ts",
+            "lib/format.ts"
+          ]
+        },
+        {
+          "title": "查詢、年份與報表",
+          "headers": [
+            "情境",
+            "規則"
+          ],
+          "rows": [
+            [
+              "查詢年份：有資料",
+              "最早有效紀錄年份～台灣今年＋2；共用最早紀錄可包含收支與轉帳"
+            ],
+            [
+              "查詢年份：無資料",
+              "台灣今年－2～今年＋2"
+            ],
+            [
+              "新增／編輯年份",
+              "以選擇方式從2000年～今年＋2，不提供自行輸入年份"
+            ],
+            [
+              "月份捷徑",
+              "最早月份、當前月份；預算可顯示最早預算設定"
+            ],
+            [
+              "報表資產趨勢",
+              "各期期末淨資產，不能用每月結餘代替"
+            ],
+            [
+              "資產年度表",
+              "本月期末淨資產－前月期末淨資產；全年加總增減"
+            ],
+            [
+              "升降色",
+              "上升紅、下降綠；不能以收入／支出顏色直接代替"
+            ],
+            [
+              "轉帳明細",
+              "依選定期間起訖；缺少帳戶修復清單明示全部期間"
+            ],
+            [
+              "金額篩選",
+              "最低大於最高時顯示「最低金額不能大於最高金額」，保留最後有效條件；完成停用，關閉捨棄無效草稿"
+            ]
+          ],
+          "sources": [
+            "lib/expenses/month-records.ts",
+            "lib/expenses/transactions.server.ts",
+            "app/tools/expenses/(workspace)/reports/reports-view.tsx",
+            "lib/expenses/amount-filter.ts"
+          ]
+        },
+        {
+          "title": "預算與目標",
+          "body": [
+            "預算不是每月重建一筆，而是取effectiveFrom不晚於查詢月份的最新規則；沒有規則為未設定，amount=0表示本月起不編預算。舊category.budgetAmount僅在沒有新規則時作相容。",
+            "綁定帳戶的目標讀取當下餘額作currentAmount；多個目標綁同帳戶會各自顯示同一餘額，不做互相分配。手動目標才儲存累積金額。",
+            "目標期限可留空；每週／每月估算是剩餘金額除以剩餘期數，顯示層統一整數，未另改成向上取整。"
+          ],
+          "sources": [
+            "lib/expenses/budgets.ts",
+            "lib/expenses/goals.ts",
+            "lib/expenses/goals.server.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "books",
+      "title": "05 範例帳本、個人帳本與養成",
+      "intro": "範例是可操作的獨立資料作用域，不是把個人帳本覆蓋成測試資料。",
+      "blocks": [
+        {
+          "title": "帳本生命週期",
+          "body": [
+            "新帳號的個人主檔建立預設分類、帳戶類型、零餘額帳戶；預設bookMode為demo。個人模式從空白收支開始，不能搬入範例新增資料。",
+            "meta.demoBookId固定指向範例帳本；接回舊範例或產生固定v2 ID，不每月換帳本與資料ID。養成永遠用ownerId。",
+            "初次建立以初始化狀態與租期配合MongoDB transaction；重試不能產生重複預設主檔。"
+          ],
+          "sources": [
+            "lib/expenses/presets.server.ts",
+            "lib/expenses/book-source.server.ts"
+          ]
+        },
+        {
+          "title": "36個月份與日期平移",
+          "body": [
+            "範例原稿保存於demoTemplates；每次開啟範例，以台灣當月和anchorMonth之差從原稿計算，初始涵蓋當月與前35個月。",
+            "自行新增日期不平移；手動修改或清空過的系統日期在原稿pinnedDates中釘選。手動刪除不自動補回，只有恢復原始範例才重設。",
+            "月底取有效最後一天並處理閏年；系統收支不晚於台灣今天，目標期限可在未來。預算平移撞到同分類同月的自行新增規則時保留原資料，不直接覆寫。"
+          ],
+          "sources": [
+            "lib/expenses/demo-data.server.ts",
+            "docs/expenses/demo-book-and-pet.md"
+          ]
+        },
+        {
+          "title": "養成規則",
+          "body": [
+            "新帳號等級由0經驗算起（Lv.1），星星幣0；簽到需主動點擊，伺服器以台灣當日防重複，連續簽到獎勵依現有公式累加。",
+            "食物先購買進背包、餵食才消耗並增加經驗；服裝可先買，達解鎖等級才裝備。Lv.10孵化與書房便服取得依現有程式處理。",
+            "商店已擁有物品不可重複買；免費等級服裝未解鎖顯示Lv.10獲得。活動序號可主動兌換；本規格不列出可用序號。",
+            "收支／預算操作、範例平移或恢復不增加星星；切換帳本不切換養成。"
+          ],
+          "sources": [
+            "lib/expenses/pet.ts",
+            "lib/expenses/pet.server.ts",
+            "app/api/expenses/pet/route.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "parsing",
+      "title": "06 快速記帳與外部整合",
+      "intro": "文字解析與使用自己的API Key兩條路獨立，最後都進入同一套待確認流程。",
+      "blocks": [
+        {
+          "title": "兩種解析模式",
+          "headers": [
+            "項目",
+            "文字解析 builtin",
+            "AI解析 openai"
+          ],
+          "rows": [
+            [
+              "處理方式",
+              "站內關鍵字、品牌、日期與金額規則",
+              "伺服器使用用戶BYOK呼叫Responses API"
+            ],
+            [
+              "API Key",
+              "不需要；有Key也不影響此模式",
+              "缺Key先引導設定；金鑰不寫入DB"
+            ],
+            [
+              "失敗",
+              "保留輸入與錯誤",
+              "保留輸入，提供重試或手動改用文字解析"
+            ],
+            [
+              "結果",
+              "持久化草稿，確認才入帳",
+              "同樣需補分類／日期等並確認"
+            ],
+            [
+              "發票／語音入口",
+              "文字模式可見；能力依裝置支援",
+              "依現行UI隱藏這兩個入口"
+            ]
+          ]
+        },
+        {
+          "title": "資料傳送與限制",
+          "body": [
+            "現行程式將本次輸入、台北今日、可選葉分類的ID／路徑／方向，以及帳戶ID／名稱送至OpenAI；不送既有交易清單或帳戶餘額。",
+            "API端驗證最多4000字；模型輸出最多20筆，分類與帳戶限既有ID。無法分類為null，確認入帳前需補齊，不讓模型自行新增分類。",
+            "相同文字在10分鐘內按parser分開找近期草稿，避免兩種模式互相取用結果。實際模型名稱可由EXPENSES_AI_MODEL覆寫；這是程式設定，不保證外部帳號的模型權限或費用。",
+            "發票QR照片在瀏覽器解碼，送出結構化資訊，不上傳原照片；以發票號檢查已處理草稿。語音受瀏覽器支援限制，不宣稱所有裝置皆可用。"
+          ],
+          "sources": [
+            "lib/expenses/ai-openai.server.ts",
+            "app/api/expenses/ai/parse/route.ts",
+            "components/expenses/ai/scan-invoice-qr.ts",
+            "components/expenses/ai/use-speech-input.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deletion",
+      "title": "07 刪除、還原與清除範圍",
+      "intro": "按實際資料規則說明，不能因按鈕外觀統一就把永久刪除說成可還原。",
+      "blocks": [
+        {
+          "title": "單筆／批次刪除",
+          "headers": [
+            "類型",
+            "目前行為",
+            "保留／連動"
+          ],
+          "rows": [
+            [
+              "收支／轉帳",
+              "移至trash，可還原",
+              "轉帳附屬手續費一起處理"
+            ],
+            [
+              "分類",
+              "分類、子項目與相關預算組成一次刪除快照",
+              "既有收支改掛未分類，reassigned記錄供還原"
+            ],
+            [
+              "帳戶",
+              "帳戶移至trash",
+              "收支及轉帳保留，失效帳戶參照可再整理；相關轉帳規則暫停"
+            ],
+            [
+              "帳戶類型",
+              "未使用時可刪除並還原",
+              "仍有帳戶使用時阻止刪除"
+            ],
+            [
+              "預算規則",
+              "永久刪除設定",
+              "保留收支，依其他生效規則重新計算"
+            ],
+            [
+              "存錢目標",
+              "永久刪除",
+              "解除固定收支目標連動，既有收支保留"
+            ],
+            [
+              "固定規則",
+              "永久刪除",
+              "已入帳快照保留，未來不再產生待確認"
+            ],
+            [
+              "trash永久刪除／清空",
+              "不可還原",
+              "不提供還原toast；一般成功回饋統一刪除成功"
+            ]
+          ]
+        },
+        {
+          "title": "帳本資料清除",
+          "headers": [
+            "模式／範圍",
+            "清除",
+            "保留"
+          ],
+          "rows": [
+            [
+              "個人：records",
+              "收支與帳戶轉帳",
+              "分類、帳戶、類型、預算、目標、規則等設定；此範圍不是全部清空"
+            ],
+            [
+              "個人：all",
+              "帳務及自訂設定、解析草稿與最近刪除",
+              "預設分類／帳戶／類型保留並修復連結、期初歸零；養成預設保留"
+            ],
+            [
+              "個人：all＋includePet",
+              "另清帳號共用養成",
+              "必須額外勾選，並明確確認"
+            ],
+            [
+              "範例：demo-added",
+              "範例中自行新增的紀錄／規則／草稿／最近刪除",
+              "系統原稿、結構主檔、個人資料及養成；未知來源保護"
+            ],
+            [
+              "範例：demo-restore",
+              "恢復有原稿的系統資料、原ID與日期狀態",
+              "自行新增內容與養成；撞名／撞月份回409，不覆寫"
+            ]
+          ],
+          "sources": [
+            "app/api/expenses/reset/route.ts",
+            "lib/expenses/demo-data.server.ts",
+            "lib/expenses/trash.server.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "csv",
+      "title": "08 CSV資料交換",
+      "intro": "現有匯出是三種資料檔，不是能還原全部帳本的完整備份。",
+      "blocks": [
+        {
+          "title": "格式與匯入順序",
+          "body": [
+            "收支CSV欄位：日期、分類、金額、備註、明細、帳戶、收支類型；保留舊六欄相容，但收入與支出分類同名時需第七欄。",
+            "換裝置時先建立帳戶類型與帳戶，再匯入分類，最後匯入預算及收支；以現有名稱對應，不保證跨裝置ID相同。",
+            "選擇檔案後先解析／預覽，錯誤需先修正；按確認匯入才寫入。匯出期間初始取最早及最新收支月份。"
+          ],
+          "sources": [
+            "lib/expenses/csv.ts",
+            "app/tools/expenses/(workspace)/more/data/data-view.tsx",
+            "app/api/expenses/transactions/import/route.ts"
+          ]
+        },
+        {
+          "title": "去重及範圍",
+          "body": [
+            "收支依日期、分類、金額、備註、明細與帳戶等內容判斷重複；分類同名略過，預算同分類同生效月份更新。",
+            "CSV不含帳戶類型、帳戶期初資料、轉帳、目標、固定規則、養成及系統範例原稿的完整還原資訊；規劃完整備份時必須另訂版本化格式與還原程序。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reliability",
+      "title": "09 API可靠性與資料保護",
+      "intro": "這些是已找到的保護機制，同時列出不能過度解讀的限制。",
+      "blocks": [
+        {
+          "title": "請求控制",
+          "body": [
+            "前端expenseFetch處理HTTP錯誤及非預期回應；失敗保留表單內容，不當成成功關窗。",
+            "新版POST附Idempotency-Key；相同指紋且done重播既有回應，pending／unknown回409並避免自動重複新增。成功收據24小時TTL；舊呼叫端未帶Key仍有相容路徑，不宣稱所有寫入都具全域冪等保證。",
+            "X-Expense-Book-Id與當前帳本比對；切換分頁後不應把舊輸入寫入另一份帳本。",
+            "同固定規則同日期的收支／轉帳有partial unique index；簽到及扣幣等操作以原子條件更新防重複或負庫存。"
+          ],
+          "sources": [
+            "lib/expenses/request.ts",
+            "lib/expenses/mutation.server.ts",
+            "lib/auth.ts",
+            "lib/mongodb.ts",
+            "lib/expenses/pet.server.ts"
+          ]
+        },
+        {
+          "title": "事務與限制",
+          "body": [
+            "範例初始化、範例恢復／清除等已用MongoDB transaction，需部署環境支援事務。個人清除目前由route逐集合執行，不能描述為全帳本原子交易。",
+            "沒有發現expenses.books、預約排程collection、投資持倉或市場價格collection的現行實作；到期待確認是由既有規則與已入帳／略過日期計算，不另建每一期資料表。",
+            "程式有部分JSON解析失敗後回null的相容處理；不以搜尋到這種模式就斷言每支API都有bug。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "development",
+      "title": "14 開發、測試與後續規劃",
+      "intro": "以依賴關係安排開發順序；未核准的提案不混入現行資料表。",
+      "blocks": [
+        {
+          "title": "建議開發順序",
+          "headers": [
+            "階段",
+            "產出與完成條件"
+          ],
+          "rows": [
+            [
+              "A 架構與主檔",
+              "登入權限、owner/book作用域、分類／類型／帳戶；先完成隔離與初始化測試"
+            ],
+            [
+              "B 核心記帳",
+              "收支、明細、轉帳、手續費、餘額與刪除還原；公式及連動先於圖表"
+            ],
+            [
+              "C 檢視與管理",
+              "日期篩選、報表、預算、目標、固定收支；先定期間與存量／流量語意"
+            ],
+            [
+              "D 資料輸入與交換",
+              "文字解析、BYOK、QR、草稿確認、CSV；不自動把解析結果入帳"
+            ],
+            [
+              "E 體驗與品質",
+              "範例平移、養成、元件對照、手機操作與回歸；不可用正式帳號做清除測試"
+            ]
+          ]
+        },
+        {
+          "title": "維護方式",
+          "body": [
+            "執行npm run spec:expenses，重新掃描欄位、索引、路由及環境變數名稱並產生離線HTML；內容解說在scripts/expenses-spec-content.cjs，呈現在lib/expenses/specification-html.ts。",
+            "更改業務規則時同步docs/expenses/rules.md、design.md及history.md；文案另維護audit-20261206/文案完整盤點.csv。",
+            "型別檢查與針對變更的檢查即可；涉及寫入的功能腳本必須用隔離測試帳號。正式Key、密碼、Cookie與真實資料不寫入規格。"
+          ]
+        },
+        {
+          "title": "未實作／待決策",
+          "body": [
+            "自訂角色對話與條件門檻：目前只有規劃提案；不能把osLines當成既有settings欄位。",
+            "投資持倉、自動報價與完整帳本備份：需要另訂資料模型、API與還原／計價規格，現行沒有宣稱這些能力。",
+            "資料型別債務：meta與範例動態欄位尚未全部收進正式Doc介面；可規劃補齊型別及執行期驗證，這份文件只標示，不擅自改資料模型。",
+            "舊status.md保留部分歷史待辦，不能據此斷定目前仍有相同缺陷；需對照現行碼與最新history後才排入修正。"
+          ]
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "entry",
+      "title": "登入、作用域與首次初始化",
+      "caption": "帳務用bookId，養成用ownerId；沒有額外的expenses.books集合。",
+      "sources": [
+        "lib/auth.ts",
+        "lib/expenses/book-source.server.ts",
+        "lib/expenses/presets.server.ts"
+      ],
+      "nodes": [
+        {
+          "id": "start",
+          "col": 0,
+          "row": 0,
+          "title": "開啟記帳本",
+          "body": "讀取登入session",
+          "kind": "action"
+        },
+        {
+          "id": "auth",
+          "col": 1,
+          "row": 0,
+          "title": "登入及工具權限？",
+          "body": "沒有則返回登入／入口",
+          "kind": "decision"
+        },
+        {
+          "id": "meta",
+          "col": 2,
+          "row": 0,
+          "title": "讀取owner meta",
+          "body": "新帳號建立預設主檔",
+          "kind": "action"
+        },
+        {
+          "id": "mode",
+          "col": 2,
+          "row": 1,
+          "title": "目前帳本模式？",
+          "body": "新用戶預設範例",
+          "kind": "decision"
+        },
+        {
+          "id": "personal",
+          "col": 0,
+          "row": 2,
+          "title": "個人帳本",
+          "body": "bookId＝ownerId",
+          "kind": "data"
+        },
+        {
+          "id": "demo",
+          "col": 2,
+          "row": 2,
+          "title": "範例帳本",
+          "body": "固定demoBookId＋原稿",
+          "kind": "data"
+        },
+        {
+          "id": "view",
+          "col": 1,
+          "row": 3,
+          "title": "讀取帳務並呈現頁面",
+          "body": "範例依台灣當月平移",
+          "kind": "action"
+        },
+        {
+          "id": "pet",
+          "col": 1,
+          "row": 4,
+          "title": "養成仍用ownerId",
+          "body": "不因模式切換而重建",
+          "kind": "data"
+        }
+      ],
+      "edges": [
+        {
+          "from": "start",
+          "to": "auth",
+          "label": ""
+        },
+        {
+          "from": "auth",
+          "to": "meta",
+          "label": "通過"
+        },
+        {
+          "from": "meta",
+          "to": "mode",
+          "label": ""
+        },
+        {
+          "from": "mode",
+          "to": "personal",
+          "label": "personal"
+        },
+        {
+          "from": "mode",
+          "to": "demo",
+          "label": "demo"
+        },
+        {
+          "from": "personal",
+          "to": "view",
+          "label": ""
+        },
+        {
+          "from": "demo",
+          "to": "view",
+          "label": ""
+        },
+        {
+          "from": "view",
+          "to": "pet",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "record",
+      "title": "新增／編輯收支",
+      "caption": "分類決定方向；未指定帳戶仍計入收支，拆明細以伺服器淨額為準。",
+      "sources": [
+        "components/expenses/transaction-modal.tsx",
+        "app/api/expenses/transactions/route.ts",
+        "lib/expenses/transactions.server.ts"
+      ],
+      "nodes": [
+        {
+          "id": "input",
+          "col": 0,
+          "row": 0,
+          "title": "填寫分類／日期／金額",
+          "body": "可加明細與備註",
+          "kind": "action"
+        },
+        {
+          "id": "account",
+          "col": 1,
+          "row": 0,
+          "title": "選擇帳戶（選填）",
+          "body": "先帶主分類預設帳戶",
+          "kind": "action"
+        },
+        {
+          "id": "validate",
+          "col": 2,
+          "row": 0,
+          "title": "必要欄位有效？",
+          "body": "無效保留表單",
+          "kind": "decision"
+        },
+        {
+          "id": "api",
+          "col": 2,
+          "row": 1,
+          "title": "權限與帳本驗證",
+          "body": "檢查操作編號",
+          "kind": "action"
+        },
+        {
+          "id": "amount",
+          "col": 1,
+          "row": 1,
+          "title": "伺服器計算明細淨額",
+          "body": "不信任前端總額",
+          "kind": "action"
+        },
+        {
+          "id": "save",
+          "col": 0,
+          "row": 1,
+          "title": "寫入transactions",
+          "body": "回傳最新清單",
+          "kind": "data"
+        },
+        {
+          "id": "result",
+          "col": 0,
+          "row": 2,
+          "title": "儲存成功",
+          "body": "帳戶餘額／報表重新計算",
+          "kind": "action"
+        }
+      ],
+      "edges": [
+        {
+          "from": "input",
+          "to": "account",
+          "label": ""
+        },
+        {
+          "from": "account",
+          "to": "validate",
+          "label": ""
+        },
+        {
+          "from": "validate",
+          "to": "api",
+          "label": "有效"
+        },
+        {
+          "from": "api",
+          "to": "amount",
+          "label": ""
+        },
+        {
+          "from": "amount",
+          "to": "save",
+          "label": ""
+        },
+        {
+          "from": "save",
+          "to": "result",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "quick",
+      "title": "文字解析與AI解析",
+      "caption": "模式分開快取草稿；解析結果不能直接算正式收支。",
+      "sources": [
+        "components/expenses/ai/ai-compose-modal.tsx",
+        "app/api/expenses/ai/parse/route.ts",
+        "app/api/expenses/ai/drafts/route.ts"
+      ],
+      "nodes": [
+        {
+          "id": "input",
+          "col": 1,
+          "row": 0,
+          "title": "輸入文字並選擇解析方式",
+          "body": "最多4000字",
+          "kind": "action"
+        },
+        {
+          "id": "builtin",
+          "col": 0,
+          "row": 1,
+          "title": "文字解析",
+          "body": "站內規則，不呼叫OpenAI",
+          "kind": "action"
+        },
+        {
+          "id": "byok",
+          "col": 2,
+          "row": 1,
+          "title": "AI解析",
+          "body": "檢查Key，依提供ID解析",
+          "kind": "action"
+        },
+        {
+          "id": "draft",
+          "col": 1,
+          "row": 2,
+          "title": "建立／重用對應模式草稿",
+          "body": "aiDrafts.status＝pending",
+          "kind": "data"
+        },
+        {
+          "id": "review",
+          "col": 1,
+          "row": 3,
+          "title": "檢查每筆日期／金額／分類",
+          "body": "可編輯或略過",
+          "kind": "action"
+        },
+        {
+          "id": "confirm",
+          "col": 1,
+          "row": 4,
+          "title": "確認選定項目入帳",
+          "body": "補齊分類與合法ID",
+          "kind": "action"
+        },
+        {
+          "id": "save",
+          "col": 1,
+          "row": 5,
+          "title": "寫入正式transactions",
+          "body": "更新草稿項目狀態",
+          "kind": "data"
+        }
+      ],
+      "edges": [
+        {
+          "from": "input",
+          "to": "builtin",
+          "label": "builtin"
+        },
+        {
+          "from": "input",
+          "to": "byok",
+          "label": "openai"
+        },
+        {
+          "from": "builtin",
+          "to": "draft",
+          "label": ""
+        },
+        {
+          "from": "byok",
+          "to": "draft",
+          "label": ""
+        },
+        {
+          "from": "draft",
+          "to": "review",
+          "label": ""
+        },
+        {
+          "from": "review",
+          "to": "confirm",
+          "label": ""
+        },
+        {
+          "from": "confirm",
+          "to": "save",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "transfer",
+      "title": "轉帳與手續費",
+      "caption": "普通轉帳不算收支；手續費作獨立支出並跟隨母轉帳更新。",
+      "sources": [
+        "components/expenses/transfer-modal.tsx",
+        "lib/expenses/transfers.server.ts"
+      ],
+      "nodes": [
+        {
+          "id": "choose",
+          "col": 0,
+          "row": 0,
+          "title": "選擇轉出與轉入帳戶",
+          "body": "選單排除另一端",
+          "kind": "action"
+        },
+        {
+          "id": "validate",
+          "col": 1,
+          "row": 0,
+          "title": "兩端不同且金額有效？",
+          "body": "前端與API雙重驗證",
+          "kind": "decision"
+        },
+        {
+          "id": "transfer",
+          "col": 2,
+          "row": 0,
+          "title": "寫入transfers",
+          "body": "兩端餘額反映轉帳",
+          "kind": "data"
+        },
+        {
+          "id": "fee",
+          "col": 2,
+          "row": 1,
+          "title": "有手續費？",
+          "body": "清空則移除舊費用",
+          "kind": "decision"
+        },
+        {
+          "id": "tx",
+          "col": 1,
+          "row": 2,
+          "title": "建立／更新手續費支出",
+          "body": "sourceTransferId連回母轉帳",
+          "kind": "data"
+        },
+        {
+          "id": "done",
+          "col": 0,
+          "row": 2,
+          "title": "更新餘額與清單",
+          "body": "手續費影響支出／淨資產",
+          "kind": "action"
+        }
+      ],
+      "edges": [
+        {
+          "from": "choose",
+          "to": "validate",
+          "label": ""
+        },
+        {
+          "from": "validate",
+          "to": "transfer",
+          "label": "有效"
+        },
+        {
+          "from": "transfer",
+          "to": "fee",
+          "label": ""
+        },
+        {
+          "from": "fee",
+          "to": "tx",
+          "label": "有"
+        },
+        {
+          "from": "fee",
+          "to": "done",
+          "label": "無"
+        },
+        {
+          "from": "tx",
+          "to": "done",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "recurring",
+      "title": "固定收支到期與確認",
+      "caption": "不另建每一期資料表；到期讀取不會自動寫入收支。",
+      "sources": [
+        "lib/expenses/recurring-rules.ts",
+        "lib/expenses/recurring-rules.server.ts",
+        "app/api/expenses/recurring-rules/pending/route.ts"
+      ],
+      "nodes": [
+        {
+          "id": "rule",
+          "col": 0,
+          "row": 0,
+          "title": "建立固定規則",
+          "body": "頻率／間隔／總期數",
+          "kind": "action"
+        },
+        {
+          "id": "due",
+          "col": 1,
+          "row": 0,
+          "title": "計算已到期日期",
+          "body": "扣除已確認與略過",
+          "kind": "action"
+        },
+        {
+          "id": "pending",
+          "col": 2,
+          "row": 0,
+          "title": "呈現待確認",
+          "body": "可調本期金額",
+          "kind": "data"
+        },
+        {
+          "id": "decision",
+          "col": 2,
+          "row": 1,
+          "title": "本期如何處理？",
+          "body": "選擇確認或略過",
+          "kind": "decision"
+        },
+        {
+          "id": "skip",
+          "col": 0,
+          "row": 2,
+          "title": "加入skippedDates",
+          "body": "不寫入收支",
+          "kind": "action"
+        },
+        {
+          "id": "commit",
+          "col": 2,
+          "row": 2,
+          "title": "寫入收支或轉帳",
+          "body": "sourceRuleId＋date防重複",
+          "kind": "data"
+        },
+        {
+          "id": "finish",
+          "col": 1,
+          "row": 3,
+          "title": "更新待確認清單",
+          "body": "符合條件才連動手動目標",
+          "kind": "action"
+        }
+      ],
+      "edges": [
+        {
+          "from": "rule",
+          "to": "due",
+          "label": ""
+        },
+        {
+          "from": "due",
+          "to": "pending",
+          "label": ""
+        },
+        {
+          "from": "pending",
+          "to": "decision",
+          "label": ""
+        },
+        {
+          "from": "decision",
+          "to": "skip",
+          "label": "略過"
+        },
+        {
+          "from": "decision",
+          "to": "commit",
+          "label": "確認"
+        },
+        {
+          "from": "skip",
+          "to": "finish",
+          "label": ""
+        },
+        {
+          "from": "commit",
+          "to": "finish",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "budget",
+      "title": "預算生效與歷史",
+      "caption": "0是停止編列；刪除某次設定與新增0規則是不同操作。",
+      "sources": [
+        "lib/expenses/budgets.ts",
+        "lib/expenses/budgets.server.ts"
+      ],
+      "nodes": [
+        {
+          "id": "month",
+          "col": 0,
+          "row": 0,
+          "title": "選分類與生效月份",
+          "body": "設定每月金額或不編預算",
+          "kind": "action"
+        },
+        {
+          "id": "save",
+          "col": 1,
+          "row": 0,
+          "title": "同分類＋月份upsert",
+          "body": "保存budgets規則",
+          "kind": "data"
+        },
+        {
+          "id": "query",
+          "col": 2,
+          "row": 0,
+          "title": "查詢指定月份",
+          "body": "找effectiveFrom≤該月",
+          "kind": "action"
+        },
+        {
+          "id": "rule",
+          "col": 2,
+          "row": 1,
+          "title": "取最近的生效規則",
+          "body": "沒有則未設定預算",
+          "kind": "action"
+        },
+        {
+          "id": "result",
+          "col": 1,
+          "row": 1,
+          "title": "顯示當月預算與支出",
+          "body": "不回寫先前月份",
+          "kind": "action"
+        },
+        {
+          "id": "delete",
+          "col": 0,
+          "row": 1,
+          "title": "刪除這次設定",
+          "body": "改由其他規則承接",
+          "kind": "action"
+        }
+      ],
+      "edges": [
+        {
+          "from": "month",
+          "to": "save",
+          "label": ""
+        },
+        {
+          "from": "save",
+          "to": "query",
+          "label": ""
+        },
+        {
+          "from": "query",
+          "to": "rule",
+          "label": ""
+        },
+        {
+          "from": "rule",
+          "to": "result",
+          "label": ""
+        },
+        {
+          "from": "delete",
+          "to": "query",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "goals",
+      "title": "目標進度計算",
+      "caption": "綁帳戶的多個目標不會分配餘額，各自引用同一帳戶餘額。",
+      "sources": [
+        "components/expenses/goal-modal.tsx",
+        "lib/expenses/goals.ts",
+        "lib/expenses/goals.server.ts"
+      ],
+      "nodes": [
+        {
+          "id": "new",
+          "col": 1,
+          "row": 0,
+          "title": "設定目標金額與日期",
+          "body": "日期可留空",
+          "kind": "action"
+        },
+        {
+          "id": "mode",
+          "col": 1,
+          "row": 1,
+          "title": "進度計算方式？",
+          "body": "手動或綁定帳戶",
+          "kind": "decision"
+        },
+        {
+          "id": "manual",
+          "col": 0,
+          "row": 2,
+          "title": "手動累積金額",
+          "body": "儲存currentAmount",
+          "kind": "data"
+        },
+        {
+          "id": "bound",
+          "col": 2,
+          "row": 2,
+          "title": "綁定帳戶",
+          "body": "讀取帳戶餘額",
+          "kind": "data"
+        },
+        {
+          "id": "progress",
+          "col": 1,
+          "row": 3,
+          "title": "計算完成比例與剩餘",
+          "body": "期限有效才估所需存款",
+          "kind": "action"
+        },
+        {
+          "id": "display",
+          "col": 1,
+          "row": 4,
+          "title": "顯示整數與千分位",
+          "body": "原始計算不取整",
+          "kind": "action"
+        }
+      ],
+      "edges": [
+        {
+          "from": "new",
+          "to": "mode",
+          "label": ""
+        },
+        {
+          "from": "mode",
+          "to": "manual",
+          "label": "手動"
+        },
+        {
+          "from": "mode",
+          "to": "bound",
+          "label": "帳戶"
+        },
+        {
+          "from": "manual",
+          "to": "progress",
+          "label": ""
+        },
+        {
+          "from": "bound",
+          "to": "progress",
+          "label": ""
+        },
+        {
+          "from": "progress",
+          "to": "display",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "delete",
+      "title": "刪除與最近刪除",
+      "caption": "預算／目標／固定規則的新刪除不進垃圾桶；舊型別可能仍含歷史種類。",
+      "sources": [
+        "components/expenses/confirm-modal.tsx",
+        "lib/expenses/trash.server.ts",
+        "lib/expenses/goals.server.ts",
+        "lib/expenses/recurring-rules.server.ts"
+      ],
+      "nodes": [
+        {
+          "id": "click",
+          "col": 1,
+          "row": 0,
+          "title": "點刪除並確認",
+          "body": "說明實際影響範圍",
+          "kind": "action"
+        },
+        {
+          "id": "kind",
+          "col": 1,
+          "row": 1,
+          "title": "此類資料可還原？",
+          "body": "依業務規則判定",
+          "kind": "decision"
+        },
+        {
+          "id": "trash",
+          "col": 0,
+          "row": 2,
+          "title": "保存一次刪除快照",
+          "body": "entries＋必要reassigned",
+          "kind": "data"
+        },
+        {
+          "id": "permanent",
+          "col": 2,
+          "row": 2,
+          "title": "永久刪除設定",
+          "body": "不提供還原操作",
+          "kind": "action"
+        },
+        {
+          "id": "restore",
+          "col": 0,
+          "row": 3,
+          "title": "從最近刪除還原",
+          "body": "原ID插回並處理衝突",
+          "kind": "action"
+        },
+        {
+          "id": "purge",
+          "col": 1,
+          "row": 4,
+          "title": "永久刪除垃圾桶項目",
+          "body": "清空後不能再還原",
+          "kind": "action"
+        }
+      ],
+      "edges": [
+        {
+          "from": "click",
+          "to": "kind",
+          "label": ""
+        },
+        {
+          "from": "kind",
+          "to": "trash",
+          "label": "收支等"
+        },
+        {
+          "from": "kind",
+          "to": "permanent",
+          "label": "設定等"
+        },
+        {
+          "from": "trash",
+          "to": "restore",
+          "label": ""
+        },
+        {
+          "from": "trash",
+          "to": "purge",
+          "label": "永久刪除"
+        }
+      ]
+    },
+    {
+      "id": "clear",
+      "title": "帳本切換與資料清除",
+      "caption": "切換不搬資料；個人all及範例恢復／清除的事務保證不同。",
+      "sources": [
+        "components/expenses/data-management-modal.tsx",
+        "app/api/expenses/book-source/route.ts",
+        "app/api/expenses/reset/route.ts"
+      ],
+      "nodes": [
+        {
+          "id": "entry",
+          "col": 1,
+          "row": 0,
+          "title": "設定：帳本切換／資料清除",
+          "body": "選擇操作",
+          "kind": "action"
+        },
+        {
+          "id": "switch",
+          "col": 0,
+          "row": 1,
+          "title": "切換帳本模式",
+          "body": "不刪除或搬移資料",
+          "kind": "action"
+        },
+        {
+          "id": "clear",
+          "col": 2,
+          "row": 1,
+          "title": "依當前模式選範圍",
+          "body": "個人或範例清除",
+          "kind": "action"
+        },
+        {
+          "id": "save",
+          "col": 0,
+          "row": 2,
+          "title": "更新owner meta.bookMode",
+          "body": "重載後留在設定頁",
+          "kind": "data"
+        },
+        {
+          "id": "confirm",
+          "col": 2,
+          "row": 2,
+          "title": "再次確認與輸入文字",
+          "body": "個人all才可額外清養成",
+          "kind": "action"
+        },
+        {
+          "id": "verify",
+          "col": 2,
+          "row": 3,
+          "title": "驗證expectedBook",
+          "body": "其他分頁切換則回409",
+          "kind": "decision"
+        },
+        {
+          "id": "execute",
+          "col": 1,
+          "row": 4,
+          "title": "執行對應清除／恢復",
+          "body": "原稿與個人隔離規則生效",
+          "kind": "action"
+        }
+      ],
+      "edges": [
+        {
+          "from": "entry",
+          "to": "switch",
+          "label": ""
+        },
+        {
+          "from": "entry",
+          "to": "clear",
+          "label": ""
+        },
+        {
+          "from": "switch",
+          "to": "save",
+          "label": ""
+        },
+        {
+          "from": "clear",
+          "to": "confirm",
+          "label": ""
+        },
+        {
+          "from": "confirm",
+          "to": "verify",
+          "label": ""
+        },
+        {
+          "from": "verify",
+          "to": "execute",
+          "label": "一致"
+        }
+      ]
+    },
+    {
+      "id": "pet",
+      "title": "簽到、購買、餵食與孵化",
+      "caption": "帳號共用一份養成；收支／預算與範例平移不發獎勵。",
+      "sources": [
+        "lib/expenses/pet.server.ts",
+        "lib/expenses/pet.ts"
+      ],
+      "nodes": [
+        {
+          "id": "owner",
+          "col": 1,
+          "row": 0,
+          "title": "讀取owner養成",
+          "body": "首次0星星／0經驗",
+          "kind": "data"
+        },
+        {
+          "id": "signin",
+          "col": 0,
+          "row": 1,
+          "title": "今日簽到",
+          "body": "原子檢查signin key",
+          "kind": "action"
+        },
+        {
+          "id": "redeem",
+          "col": 2,
+          "row": 1,
+          "title": "活動序號兌換",
+          "body": "驗證後增加星星",
+          "kind": "action"
+        },
+        {
+          "id": "coins",
+          "col": 1,
+          "row": 2,
+          "title": "星星幣餘額",
+          "body": "切換帳本仍共用",
+          "kind": "data"
+        },
+        {
+          "id": "buy",
+          "col": 1,
+          "row": 3,
+          "title": "檢查餘額並購買",
+          "body": "扣幣與物品更新",
+          "kind": "action"
+        },
+        {
+          "id": "food",
+          "col": 0,
+          "row": 4,
+          "title": "食物進背包再餵食",
+          "body": "消耗庫存→經驗→等級",
+          "kind": "action"
+        },
+        {
+          "id": "equip",
+          "col": 2,
+          "row": 4,
+          "title": "服裝／背景進背包",
+          "body": "服裝達等級才可裝備",
+          "kind": "action"
+        },
+        {
+          "id": "hatch",
+          "col": 0,
+          "row": 5,
+          "title": "Lv.10孵化",
+          "body": "免費便服／孵化狀態",
+          "kind": "action"
+        }
+      ],
+      "edges": [
+        {
+          "from": "owner",
+          "to": "signin",
+          "label": ""
+        },
+        {
+          "from": "owner",
+          "to": "redeem",
+          "label": ""
+        },
+        {
+          "from": "signin",
+          "to": "coins",
+          "label": ""
+        },
+        {
+          "from": "redeem",
+          "to": "coins",
+          "label": ""
+        },
+        {
+          "from": "coins",
+          "to": "buy",
+          "label": ""
+        },
+        {
+          "from": "buy",
+          "to": "food",
+          "label": ""
+        },
+        {
+          "from": "buy",
+          "to": "equip",
+          "label": ""
+        },
+        {
+          "from": "food",
+          "to": "hatch",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "retry",
+      "title": "API錯誤與重試",
+      "caption": "這是已接withExpenseMutation的POST流程；未帶Key的相容路徑不享同等保證。",
+      "sources": [
+        "lib/expenses/request.ts",
+        "lib/expenses/mutation.server.ts"
+      ],
+      "nodes": [
+        {
+          "id": "send",
+          "col": 0,
+          "row": 0,
+          "title": "送出POST與操作編號",
+          "body": "附當前帳本ID",
+          "kind": "action"
+        },
+        {
+          "id": "guard",
+          "col": 1,
+          "row": 0,
+          "title": "權限／帳本／輸入驗證",
+          "body": "失敗保留輸入",
+          "kind": "action"
+        },
+        {
+          "id": "receipt",
+          "col": 2,
+          "row": 0,
+          "title": "查操作收據",
+          "body": "比對指紋與state",
+          "kind": "decision"
+        },
+        {
+          "id": "replay",
+          "col": 0,
+          "row": 2,
+          "title": "done：回傳先前結果",
+          "body": "相同內容不重做",
+          "kind": "action"
+        },
+        {
+          "id": "execute",
+          "col": 2,
+          "row": 2,
+          "title": "新操作：pending→執行",
+          "body": "成功保存done回應",
+          "kind": "data"
+        },
+        {
+          "id": "unknown",
+          "col": 1,
+          "row": 3,
+          "title": "pending／unknown",
+          "body": "回409，先確認實際資料",
+          "kind": "action"
+        }
+      ],
+      "edges": [
+        {
+          "from": "send",
+          "to": "guard",
+          "label": ""
+        },
+        {
+          "from": "guard",
+          "to": "receipt",
+          "label": ""
+        },
+        {
+          "from": "receipt",
+          "to": "replay",
+          "label": "已完成"
+        },
+        {
+          "from": "receipt",
+          "to": "execute",
+          "label": "首次"
+        },
+        {
+          "from": "receipt",
+          "to": "unknown",
+          "label": "未確認"
+        }
+      ]
+    },
+    {
+      "id": "csv",
+      "title": "CSV匯出、預覽與確認匯入",
+      "caption": "三種CSV不是完整備份；帳戶主檔需先建立，同名收支分類以類型欄辨識。",
+      "sources": [
+        "lib/expenses/csv.ts",
+        "app/tools/expenses/(workspace)/more/data/data-view.tsx",
+        "app/api/expenses/transactions/import/route.ts"
+      ],
+      "nodes": [
+        {
+          "id": "choose",
+          "col": 1,
+          "row": 0,
+          "title": "選資料類型與操作",
+          "body": "收支／分類／預算",
+          "kind": "action"
+        },
+        {
+          "id": "export",
+          "col": 0,
+          "row": 1,
+          "title": "匯出：選期間並下載",
+          "body": "原資料精度保留",
+          "kind": "action"
+        },
+        {
+          "id": "import",
+          "col": 2,
+          "row": 1,
+          "title": "匯入：選擇CSV",
+          "body": "先在畫面解析／預覽",
+          "kind": "action"
+        },
+        {
+          "id": "valid",
+          "col": 2,
+          "row": 2,
+          "title": "格式與對應有效？",
+          "body": "錯誤先修正，不直接寫入",
+          "kind": "decision"
+        },
+        {
+          "id": "confirm",
+          "col": 2,
+          "row": 3,
+          "title": "確認匯入",
+          "body": "API再驗證及去重",
+          "kind": "action"
+        },
+        {
+          "id": "save",
+          "col": 1,
+          "row": 4,
+          "title": "寫入對應集合",
+          "body": "回報實際新增／略過結果",
+          "kind": "data"
+        }
+      ],
+      "edges": [
+        {
+          "from": "choose",
+          "to": "export",
+          "label": "匯出"
+        },
+        {
+          "from": "choose",
+          "to": "import",
+          "label": "匯入"
+        },
+        {
+          "from": "import",
+          "to": "valid",
+          "label": ""
+        },
+        {
+          "from": "valid",
+          "to": "confirm",
+          "label": "通過"
+        },
+        {
+          "from": "confirm",
+          "to": "save",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "reports",
+      "title": "日期篩選與報表計算",
+      "caption": "收支是期間流量；資產是期末存量，年度增減表另取相鄰期末差額。",
+      "sources": [
+        "components/expenses/date-filter-context.tsx",
+        "lib/expenses/date-filter.ts",
+        "app/tools/expenses/(workspace)/reports/reports-view.tsx"
+      ],
+      "nodes": [
+        {
+          "id": "filter",
+          "col": 1,
+          "row": 0,
+          "title": "選日期與報表類型",
+          "body": "日／週／月／年／自訂",
+          "kind": "action"
+        },
+        {
+          "id": "range",
+          "col": 1,
+          "row": 1,
+          "title": "共用日期轉起訖",
+          "body": "條件改變時重算",
+          "kind": "action"
+        },
+        {
+          "id": "flows",
+          "col": 0,
+          "row": 2,
+          "title": "支出／收入／結餘",
+          "body": "以期間內交易加總",
+          "kind": "action"
+        },
+        {
+          "id": "assets",
+          "col": 2,
+          "row": 2,
+          "title": "資產：期末淨資產",
+          "body": "帳戶開始日與期末過濾",
+          "kind": "action"
+        },
+        {
+          "id": "compare",
+          "col": 0,
+          "row": 3,
+          "title": "分類佔比與年度比較",
+          "body": "比較基準與顯示方式",
+          "kind": "action"
+        },
+        {
+          "id": "delta",
+          "col": 2,
+          "row": 3,
+          "title": "每月淨資產增減",
+          "body": "本月期末減前月期末",
+          "kind": "action"
+        },
+        {
+          "id": "display",
+          "col": 1,
+          "row": 4,
+          "title": "顯示圖表與點選細項",
+          "body": "金額顯示統一formatter",
+          "kind": "action"
+        }
+      ],
+      "edges": [
+        {
+          "from": "filter",
+          "to": "range",
+          "label": ""
+        },
+        {
+          "from": "range",
+          "to": "flows",
+          "label": "流量"
+        },
+        {
+          "from": "range",
+          "to": "assets",
+          "label": "存量"
+        },
+        {
+          "from": "flows",
+          "to": "compare",
+          "label": ""
+        },
+        {
+          "from": "assets",
+          "to": "delta",
+          "label": ""
+        },
+        {
+          "from": "compare",
+          "to": "display",
+          "label": ""
+        },
+        {
+          "from": "delta",
+          "to": "display",
+          "label": ""
+        }
+      ]
+    }
+  ],
+  "relations": [
+    [
+      "users._id",
+      "expenses.meta.userId",
+      "帳號的模式、首次提示及初始化資訊"
+    ],
+    [
+      "expenses.meta.demoBookId",
+      "expenses.demoBooks._id",
+      "固定範例作用域，不是共享帳本成員模型"
+    ],
+    [
+      "expenses.demoBooks.ownerId",
+      "users._id",
+      "範例帳本擁有者"
+    ],
+    [
+      "各帳務集合.userId",
+      "ownerId 或 demoBookId",
+      "同一作用域內才可互相引用；MongoDB無外鍵約束"
+    ],
+    [
+      "expenses.accounts.accountTypeId",
+      "expenses.accountTypes._id",
+      "每個帳戶歸一種類型（資產／負債）"
+    ],
+    [
+      "expenses.categories.parentId",
+      "expenses.categories._id",
+      "null為主分類；子項目指主分類"
+    ],
+    [
+      "expenses.categories.defaultAccountId",
+      "expenses.accounts._id",
+      "主分類預設帳戶，非每筆紀錄強制帳戶"
+    ],
+    [
+      "expenses.transactions.categoryId",
+      "expenses.categories._id",
+      "收支方向由分類kind決定"
+    ],
+    [
+      "expenses.transactions.accountId",
+      "expenses.accounts._id",
+      "可不指定；未指定不改帳戶餘額"
+    ],
+    [
+      "expenses.transfers.fromAccountId / toAccountId",
+      "expenses.accounts._id",
+      "兩端必填且不得相同"
+    ],
+    [
+      "expenses.transactions.sourceTransferId",
+      "expenses.transfers._id",
+      "轉帳手續費附屬交易"
+    ],
+    [
+      "expenses.transactions / transfers.sourceRuleId",
+      "expenses.recurringRules._id",
+      "同規則同日期防重複入帳"
+    ],
+    [
+      "expenses.budgets.categoryId",
+      "expenses.categories._id",
+      "按分類及生效月份選規則"
+    ],
+    [
+      "expenses.goals.accountId",
+      "expenses.accounts._id",
+      "綁定時進度由帳戶餘額衍生"
+    ],
+    [
+      "expenses.recurringRules.linkedGoalId",
+      "expenses.goals._id",
+      "符合條件的入帳增加手動目標累積"
+    ],
+    [
+      "expenses.demoTemplates._id",
+      "原資料._id",
+      "保存同ID原稿、日期平移及釘選資訊"
+    ],
+    [
+      "expenses.trash.entries[].doc",
+      "原集合文件快照",
+      "一次刪除動作可包含多份文件"
+    ],
+    [
+      "expenses.pet.userId",
+      "users._id（owner）",
+      "個人／範例共用，與帳務作用域不同"
+    ],
+    [
+      "sessions.userId",
+      "users._id",
+      "登入session；expiresAt有TTL宣告"
+    ]
+  ],
+  "sourceBase": "https://github.com/cpx-14320/tools/blob/03403b0/"
+}
