@@ -3230,3 +3230,10 @@ background:
 
 E、F、G 三段是同一顆連結連續改三輪的紀錄：E 統一樣式（14px 綠、定在 CSS）、F 改字級
 （13px）、G 換顏色並把樣式搬到 Tailwind。現行狀態看 G 與 `design.md`。
+
+
+## 2026-12-13 開發規劃與規格網頁
+
+依現行碼新增/tools/freshwise/spec、離線HTML及可重生JSON；沿用規格書的搜尋、下載、列印及SVG／Mermaid功能，渲染器與色票維持freshwise獨立。欄位、API、索引由靜態掃描，需求與流程人工核對，不連DB或行情、不輸出活動序號。設定頁帳號標題右方新增文件入口；讀取路徑沿用既有layout，未改正式資料流程。見開發規格書.md及npm run spec:freshwise。
+
+驗證：TypeScript、ESLint與離線規格一致性檢查通過；未登入入口回307至/login。新增純文件檢查腳本，不連資料庫或外部行情。

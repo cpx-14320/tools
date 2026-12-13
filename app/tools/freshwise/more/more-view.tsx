@@ -173,7 +173,7 @@ export function MoreView({
 
       {/* ── 帳號 ───────────────────────────────────────────── */}
       <section className="flex flex-col gap-2.5">
-        <SectionTitle leaf>帳號</SectionTitle>
+        <SectionTitle leaf action={<Link href="/tools/freshwise/spec">開發規格書 →</Link>}>帳號</SectionTitle>
         <Paper variant="flush" className="flex flex-col gap-2.5">
           <div className="flex items-center justify-between gap-3">
           <Note>{user?.name ? `目前登入：${user.name}` : "目前登入中"}</Note>

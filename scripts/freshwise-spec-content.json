@@ -1,0 +1,834 @@
+{
+  "glossary": [
+    [
+      "實測行情",
+      "有資料來源的訪價或成交代表價，不代表每家商店實際售價"
+    ],
+    [
+      "估算",
+      "依來源價格及倍率推估，不顯示漲跌與划算度"
+    ],
+    [
+      "資料日",
+      "最近實際有價的日期，可能早於今天"
+    ],
+    [
+      "菜籃",
+      "帳號所屬分類與項目，不是公開行情資料"
+    ],
+    [
+      "夥伴",
+      "帳號所屬養成進度，與行情快取分開保存"
+    ]
+  ],
+  "chapters": [
+    {
+      "id": "scope",
+      "title": "01 產品目標與範圍",
+      "intro": "讓不熟悉買菜價格的人查行情、整理食材與份量，透過夥伴陪伴持續使用。",
+      "blocks": [
+        {
+          "title": "使用者與權限",
+          "body": [
+            "需要登入且具freshwise工具權限；管理員透過工具包後台調整權限。新帳號權限與既有帳號授權不同，不假設舊帳號會自動增加新工具。",
+            "功能分為首頁、行情、品項詳情、菜籃、食譜、夥伴與設定；本規劃書不將未實作提案寫成既有功能。"
+          ],
+          "sources": [
+            "lib/auth.ts",
+            "app/tools/freshwise/layout.tsx"
+          ]
+        },
+        {
+          "title": "開發文件入口",
+          "body": [
+            "提供站內閱讀與離線HTML，包含來源連結、欄位搜尋、流程圖SVG與Mermaid、CSV／JSON下載及列印。產生器只分析原始碼，不連資料庫、不抓外部行情。",
+            "站內文件位於既有freshwise layout之下，仍會載入既有帳號偏好／夥伴Provider；文件本身不呼叫價格同步、寫入或清除API。離線版完全不需要登入與資料庫。"
+          ],
+          "sources": []
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "02 架構與共用元件",
+      "intro": "資料擷取、整理、純計算、互動與持久化分層。",
+      "blocks": [
+        {
+          "headers": [
+            "層級",
+            "責任"
+          ],
+          "rows": [
+            [
+              "app/tools/freshwise",
+              "伺服器page取得資料；view處理畫面互動"
+            ],
+            [
+              "lib/freshwise/moa-client.ts",
+              "原始開放資料、分頁與快取"
+            ],
+            [
+              "prices.server.ts",
+              "來源比對、代表價、估算、快照與走勢"
+            ],
+            [
+              "price／search／basket／recipes／companions",
+              "純邏輯及型別"
+            ],
+            [
+              "user-data.server／companions.server",
+              "以帳號隔離的持久化"
+            ],
+            [
+              "components/freshwise",
+              "Paper、Field、SectionTitle、PriceListRow、EditorSheet等共用UI"
+            ]
+          ],
+          "sources": [
+            "lib/freshwise/page-data.server.ts",
+            "components/freshwise/ui.tsx",
+            "components/freshwise/store.tsx"
+          ]
+        },
+        {
+          "title": "設計系統",
+          "body": [
+            "使用freshwise自己的theme.ts及game.css，保留綠色／奶油紙張，不import記帳本或搭乘車tokens。class使用cx，固定視覺使用既有--fw-*變數。",
+            "文件的版型功能參考記帳本規格書，但渲染器與色票獨立，不把兩個工具的品牌樣式串在一起。"
+          ],
+          "sources": [
+            "components/freshwise/theme.ts",
+            "components/freshwise/game.css",
+            "docs/freshwise/design.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "features",
+      "title": "03 功能需求與驗收",
+      "intro": "以現有功能為基準建立可持續檢查的需求矩陣。",
+      "blocks": [
+        {
+          "headers": [
+            "功能",
+            "現有內容",
+            "驗收重點"
+          ],
+          "rows": [
+            [
+              "首頁",
+              "今日行情、季節與任務入口",
+              "資料日、來源與估算標示清楚"
+            ],
+            [
+              "行情",
+              "分類、關鍵字、場所／市場、排序",
+              "俗名／別名可搜；估算不參與漲跌與划算度排序"
+            ],
+            [
+              "品項詳情",
+              "走勢、場所比較、市場明細、有標章比較",
+              "沒有資料不偽造價格；批發與零售不可混解"
+            ],
+            [
+              "菜籃",
+              "分類／項目增刪改、排序、份量與成本",
+              "空菜籃不自動補回預設；份量未知與0區分"
+            ],
+            [
+              "食譜",
+              "人份換算、補食材、套用份量",
+              "新增缺項與覆寫份量為不同操作"
+            ],
+            [
+              "夥伴",
+              "任務、領獎、澆水、陪玩、階段與外觀",
+              "先檢查資源；重複操作不多領；未解鎖不能換"
+            ],
+            [
+              "設定",
+              "偏好、資料清除、序號與其他工具",
+              "清除範圍以實際勾選為準；不刪公開行情"
+            ]
+          ],
+          "sources": [
+            "app/tools/freshwise/home-view.tsx",
+            "app/tools/freshwise/browse/browse-view.tsx",
+            "app/tools/freshwise/basket/basket-view.tsx",
+            "app/tools/freshwise/recipe/[groupId]/recipe-view.tsx",
+            "app/tools/freshwise/more/more-view.tsx"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "price-rules",
+      "title": "04 行情、數字與日期規格",
+      "intro": "把資料值、顯示值與來源可信度分開。",
+      "blocks": [
+        {
+          "headers": [
+            "項目",
+            "規則"
+          ],
+          "rows": [
+            [
+              "單位",
+              "資料層存元／公斤，顯示依偏好換算；1台斤=0.6公斤"
+            ],
+            [
+              "代表價",
+              "成交資料依交易量加權，沒有成交量的訪價使用中位數"
+            ],
+            [
+              "資料日",
+              "以Asia/Taipei計算今天；休市回退上一交易日並提示"
+            ],
+            [
+              "漲跌",
+              "漲紅跌綠，±1.5%內視為持平"
+            ],
+            [
+              "歷史基準",
+              "少於30天不下划算度判斷；少於300天不宣稱近一年"
+            ],
+            [
+              "估算",
+              "零售／批發推估係數依樣本或預設範圍，採P25～P75；標估算，無假的精確售價"
+            ],
+            [
+              "場所",
+              "傳統市場含實測與估算；超市量販為估算；批發不可作消費者可選場所"
+            ]
+          ],
+          "sources": [
+            "lib/freshwise/price.ts",
+            "lib/freshwise/prices.server.ts",
+            "lib/freshwise/catalog.ts",
+            "lib/freshwise/dates.ts",
+            "docs/freshwise/rules.md"
+          ]
+        },
+        {
+          "title": "來源與降級",
+          "body": [
+            "農業部與臺中開放資料由moa-client取得；零售資料以實際訪價區域說明，不能宣稱全台商店價格。來源參數、民國年格式及分頁行為集中在來源層。",
+            "批發歷史依同步累積，不能宣稱新接品項立即有完整一年。失敗可用既有快照；完全沒資料時顯示缺資料，不使用mock-prices冒充正式行情。"
+          ],
+          "sources": [
+            "lib/freshwise/moa-client.ts",
+            "lib/freshwise/source-map.ts",
+            "lib/freshwise/prices.server.ts",
+            "scripts/freshwise-sync.mts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "user-data",
+      "title": "05 菜籃、食譜與帳號同步",
+      "intro": "使用者資料與公開行情快取分離。",
+      "blocks": [
+        {
+          "title": "偏好與菜籃",
+          "body": [
+            "freshwise.userData以帳號ID字串為_id，prefs及basket以normalize校正後儲存。SSR讀取後注入Provider，避免先閃預設再跳成使用者資料。",
+            "沒有文件／沒有basket欄位的新帳號可使用預設菜籃；已儲存空菜籃要保留空狀態。clearUserData寫入空菜籃，不直接刪文件，以避免預設內容回來。",
+            "偏好與菜籃更新為整體欄位寫入，沒有與夥伴相同的revision比對；多裝置同時改菜籃的覆寫風險列為後續決策，不宣稱已解決。"
+          ],
+          "sources": [
+            "lib/freshwise/user-data.server.ts",
+            "components/freshwise/store.tsx",
+            "lib/freshwise/basket.ts"
+          ]
+        },
+        {
+          "title": "食譜套用",
+          "body": [
+            "食譜是程式提供的內容，不存成使用者自訂食譜集合。人份存在菜籃分類servings。",
+            "main依人份換算，有行情code才計成本；extra保留適量／少許等文字，不計費。缺行情顯示無行情；補缺項與改用食譜份量分開，避免默默覆蓋。"
+          ],
+          "sources": [
+            "lib/freshwise/recipes.ts",
+            "lib/freshwise/recipes-extra.ts",
+            "app/tools/freshwise/recipe/[groupId]/recipe-view.tsx"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "companion",
+      "title": "06 夥伴養成與併發",
+      "intro": "前端預覽與伺服器使用同一套純邏輯，回應以伺服器為準。",
+      "blocks": [
+        {
+          "title": "成長與任務",
+          "body": [
+            "新帳號露珠從0開始；任務、澆水、陪玩、領獎、成長階段與外觀規則集中companions.ts，畫面不重複寫獎勵常數。",
+            "每日狀態依日期解析；外觀只能選已解鎖階段，跨階段自動換新樣子。此工具的養成規則與記帳本不同，不混用星星幣或簽到規則。"
+          ],
+          "sources": [
+            "lib/freshwise/companions.ts",
+            "components/freshwise/companion-store.tsx",
+            "components/freshwise/game-art.tsx"
+          ]
+        },
+        {
+          "title": "版本與序號",
+          "body": [
+            "夥伴文件revision條件更新，衝突重新讀取與計算，最多32次；首次插入撞_id會重試。客戶端用ref檢查連點，不僅依畫面disabled。",
+            "序號由伺服器核對，現行有效序號每次可兌換；本文件不揭露序號值。若未來要限制單次／活動到期，必須另訂資料模型，不宣稱目前已有兌換次數表。",
+            "API日期目前以格式檢查為主並接受客戶端day；若要防止偽造跨日領取，需另以伺服器台灣日期作權威驗證。"
+          ],
+          "sources": [
+            "lib/freshwise/companions.server.ts",
+            "app/api/freshwise/companion/route.ts",
+            "components/freshwise/companion-store.tsx"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "operations",
+      "title": "07 維護、測試與開發順序",
+      "intro": "先保護使用者資料，再處理可重建的公開行情。",
+      "blocks": [
+        {
+          "title": "開發順序",
+          "body": [
+            "1. 核對規則、DTO與資料來源，確保缺資料／估算／實測的邊界。",
+            "2. 純計算與來源資料正規化 → 伺服器快照及走勢 → API驗證 → Provider及共用元件 → 頁面互動。",
+            "3. 以新測試帳號驗證清空、重新建立、食譜套用、領獎與跨裝置衝突；不要拿正式帳號刪除資料。",
+            "4. 變更規則後同步rules、design、history、operations及本規格來源，再跑相關檢查，不為樣式重跑昂貴資料同步。"
+          ],
+          "sources": [
+            "docs/freshwise/rules.md",
+            "docs/freshwise/operations.md"
+          ]
+        },
+        {
+          "title": "運維與風險",
+          "body": [
+            "行情快取可重建，userData與companions不可由公開行情重建；備份策略必須分開。索引與TTL以程式宣告為證，本文件不連正式資料庫查驗。",
+            "外部來源格式及網址可能變動，文件只記錄程式當下使用方式，沒有為了製作文件發送行情請求。",
+            "basket.ts檔頭仍有舊版localStorage說明，現行以user-data.server.ts與store.tsx為準；此落差已列為維護提醒，未擅自改業務邏輯。",
+            "完整使用者資料備份／還原、多裝置菜籃合併、序號單次兌換及服務端日期權威，均屬後續評估，不是假定已有功能。"
+          ],
+          "sources": [
+            "docs/freshwise/operations.md",
+            "lib/freshwise/basket.ts",
+            "scripts/freshwise-feature-check.mts"
+          ]
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "access",
+      "title": "登入與初始化",
+      "caption": "權限與帳號資料隔離；不是每次開頁都重建菜籃。",
+      "sources": [
+        "app/tools/freshwise/layout.tsx",
+        "lib/freshwise/page-data.server.ts"
+      ],
+      "nodes": [
+        {
+          "id": "n0",
+          "col": 0,
+          "row": 0,
+          "title": "登入／工具權限",
+          "body": "user.tools包含freshwise",
+          "kind": "action"
+        },
+        {
+          "id": "n1",
+          "col": 1,
+          "row": 0,
+          "title": "載入帳號偏好與菜籃",
+          "body": "沒有basket才提供預設",
+          "kind": "action"
+        },
+        {
+          "id": "n2",
+          "col": 0,
+          "row": 1,
+          "title": "Provider注入SSR資料",
+          "body": "保留已儲存空菜籃",
+          "kind": "action"
+        },
+        {
+          "id": "n3",
+          "col": 1,
+          "row": 1,
+          "title": "各頁取得所需資料",
+          "body": "台灣今天／場所／市場",
+          "kind": "action"
+        }
+      ],
+      "edges": [
+        {
+          "from": "n0",
+          "to": "n1",
+          "label": ""
+        },
+        {
+          "from": "n1",
+          "to": "n2",
+          "label": ""
+        },
+        {
+          "from": "n2",
+          "to": "n3",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "prices",
+      "title": "行情資料管線",
+      "caption": "只有生成原始碼快照，不執行這條外部同步。",
+      "sources": [
+        "lib/freshwise/moa-client.ts",
+        "lib/freshwise/prices.server.ts"
+      ],
+      "nodes": [
+        {
+          "id": "n0",
+          "col": 0,
+          "row": 0,
+          "title": "來源請求與快取",
+          "body": "農業部／臺中",
+          "kind": "action"
+        },
+        {
+          "id": "n1",
+          "col": 1,
+          "row": 0,
+          "title": "正規化與來源比對",
+          "body": "日期、單位、代碼、異常值",
+          "kind": "action"
+        },
+        {
+          "id": "n2",
+          "col": 0,
+          "row": 1,
+          "title": "寫入快照／走勢",
+          "body": "byCode、points、stats",
+          "kind": "action"
+        },
+        {
+          "id": "n3",
+          "col": 1,
+          "row": 1,
+          "title": "組合PriceBook",
+          "body": "實測或估算、資料日",
+          "kind": "action"
+        },
+        {
+          "id": "n4",
+          "col": 0,
+          "row": 2,
+          "title": "搜尋與排序",
+          "body": "目錄、別名與分類",
+          "kind": "action"
+        },
+        {
+          "id": "n5",
+          "col": 1,
+          "row": 2,
+          "title": "行情與詳情顯示",
+          "body": "來源、估算區間與歷史",
+          "kind": "action"
+        }
+      ],
+      "edges": [
+        {
+          "from": "n0",
+          "to": "n1",
+          "label": ""
+        },
+        {
+          "from": "n1",
+          "to": "n2",
+          "label": ""
+        },
+        {
+          "from": "n2",
+          "to": "n3",
+          "label": ""
+        },
+        {
+          "from": "n3",
+          "to": "n4",
+          "label": ""
+        },
+        {
+          "from": "n4",
+          "to": "n5",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "basket",
+      "title": "菜籃編輯與儲存",
+      "caption": "分類及項目屬於登入帳號，與行情快取分開。",
+      "sources": [
+        "lib/freshwise/basket.ts",
+        "app/api/freshwise/user-data/route.ts"
+      ],
+      "nodes": [
+        {
+          "id": "n0",
+          "col": 0,
+          "row": 0,
+          "title": "新增／編輯／排序",
+          "body": "分類、項目與份量",
+          "kind": "action"
+        },
+        {
+          "id": "n1",
+          "col": 1,
+          "row": 0,
+          "title": "純函式更新BasketState",
+          "body": "normalize及ID關聯",
+          "kind": "action"
+        },
+        {
+          "id": "n2",
+          "col": 0,
+          "row": 1,
+          "title": "POST user-data",
+          "body": "帳號驗證及正規化",
+          "kind": "action"
+        },
+        {
+          "id": "n3",
+          "col": 1,
+          "row": 1,
+          "title": "寫入userData.basket",
+          "body": "另一裝置可讀取",
+          "kind": "action"
+        }
+      ],
+      "edges": [
+        {
+          "from": "n0",
+          "to": "n1",
+          "label": ""
+        },
+        {
+          "from": "n1",
+          "to": "n2",
+          "label": ""
+        },
+        {
+          "from": "n2",
+          "to": "n3",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "recipe",
+      "title": "食譜與份量",
+      "caption": "新增缺項與覆寫既有份量是兩種動作。",
+      "sources": [
+        "app/tools/freshwise/recipe/[groupId]/recipe-view.tsx",
+        "lib/freshwise/recipes.ts"
+      ],
+      "nodes": [
+        {
+          "id": "n0",
+          "col": 0,
+          "row": 0,
+          "title": "開啟分類食譜",
+          "body": "程式提供食譜",
+          "kind": "action"
+        },
+        {
+          "id": "n1",
+          "col": 1,
+          "row": 0,
+          "title": "設定人份",
+          "body": "main／extra換算規則",
+          "kind": "action"
+        },
+        {
+          "id": "n2",
+          "col": 0,
+          "row": 1,
+          "title": "選擇套用方式",
+          "body": "補缺項或改用份量",
+          "kind": "action"
+        },
+        {
+          "id": "n3",
+          "col": 1,
+          "row": 1,
+          "title": "更新菜籃並儲存",
+          "body": "無行情材料不偽造成本",
+          "kind": "action"
+        }
+      ],
+      "edges": [
+        {
+          "from": "n0",
+          "to": "n1",
+          "label": ""
+        },
+        {
+          "from": "n1",
+          "to": "n2",
+          "label": ""
+        },
+        {
+          "from": "n2",
+          "to": "n3",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "care",
+      "title": "任務、照顧與版本更新",
+      "caption": "資源與成長同一份狀態計算，伺服器revision防覆寫。",
+      "sources": [
+        "components/freshwise/companion-store.tsx",
+        "lib/freshwise/companions.server.ts"
+      ],
+      "nodes": [
+        {
+          "id": "n0",
+          "col": 0,
+          "row": 0,
+          "title": "點任務／照顧／換外觀",
+          "body": "客戶端ref防連點",
+          "kind": "action"
+        },
+        {
+          "id": "n1",
+          "col": 1,
+          "row": 0,
+          "title": "純函式預覽結果",
+          "body": "不可越級或不足扣款",
+          "kind": "action"
+        },
+        {
+          "id": "n2",
+          "col": 0,
+          "row": 1,
+          "title": "POST companion",
+          "body": "驗證action與day格式",
+          "kind": "action"
+        },
+        {
+          "id": "n3",
+          "col": 1,
+          "row": 1,
+          "title": "revision條件更新",
+          "body": "衝突讀取重算",
+          "kind": "action"
+        },
+        {
+          "id": "n4",
+          "col": 0,
+          "row": 2,
+          "title": "回應正式狀態",
+          "body": "以伺服器為準",
+          "kind": "action"
+        },
+        {
+          "id": "n5",
+          "col": 1,
+          "row": 2,
+          "title": "顯示階段與獎勵",
+          "body": "使用實際差額",
+          "kind": "action"
+        }
+      ],
+      "edges": [
+        {
+          "from": "n0",
+          "to": "n1",
+          "label": ""
+        },
+        {
+          "from": "n1",
+          "to": "n2",
+          "label": ""
+        },
+        {
+          "from": "n2",
+          "to": "n3",
+          "label": ""
+        },
+        {
+          "from": "n3",
+          "to": "n4",
+          "label": ""
+        },
+        {
+          "from": "n4",
+          "to": "n5",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "redeem",
+      "title": "活動序號",
+      "caption": "只描述流程，不公開實際序號。",
+      "sources": [
+        "app/api/freshwise/companion/route.ts",
+        "lib/freshwise/companions.server.ts"
+      ],
+      "nodes": [
+        {
+          "id": "n0",
+          "col": 0,
+          "row": 0,
+          "title": "使用者輸入序號",
+          "body": "設定頁入口",
+          "kind": "action"
+        },
+        {
+          "id": "n1",
+          "col": 1,
+          "row": 0,
+          "title": "伺服器檢查有效性",
+          "body": "不合法回400",
+          "kind": "action"
+        },
+        {
+          "id": "n2",
+          "col": 0,
+          "row": 1,
+          "title": "版本控制增加露珠",
+          "body": "目前可重複有效兌換",
+          "kind": "action"
+        },
+        {
+          "id": "n3",
+          "col": 1,
+          "row": 1,
+          "title": "回應狀態與獎勵",
+          "body": "更新帳號夥伴",
+          "kind": "action"
+        }
+      ],
+      "edges": [
+        {
+          "from": "n0",
+          "to": "n1",
+          "label": ""
+        },
+        {
+          "from": "n1",
+          "to": "n2",
+          "label": ""
+        },
+        {
+          "from": "n2",
+          "to": "n3",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "clear",
+      "title": "選擇範圍並清除資料",
+      "caption": "UI清除與API DELETE範圍須依實際呼叫區分。",
+      "sources": [
+        "app/tools/freshwise/more/more-view.tsx",
+        "lib/freshwise/user-data.server.ts",
+        "lib/freshwise/companions.server.ts"
+      ],
+      "nodes": [
+        {
+          "id": "n0",
+          "col": 0,
+          "row": 0,
+          "title": "設定清除資料",
+          "body": "勾選菜籃／夥伴",
+          "kind": "action"
+        },
+        {
+          "id": "n1",
+          "col": 1,
+          "row": 0,
+          "title": "再次確認",
+          "body": "不可還原",
+          "kind": "action"
+        },
+        {
+          "id": "n2",
+          "col": 0,
+          "row": 1,
+          "title": "執行所選操作",
+          "body": "空菜籃／reset夥伴",
+          "kind": "action"
+        },
+        {
+          "id": "n3",
+          "col": 1,
+          "row": 1,
+          "title": "刷新帳號狀態",
+          "body": "查詢偏好依UI實際保留",
+          "kind": "action"
+        }
+      ],
+      "edges": [
+        {
+          "from": "n0",
+          "to": "n1",
+          "label": ""
+        },
+        {
+          "from": "n1",
+          "to": "n2",
+          "label": ""
+        },
+        {
+          "from": "n2",
+          "to": "n3",
+          "label": ""
+        }
+      ]
+    }
+  ],
+  "relations": [
+    [
+      "users._id",
+      "freshwise.userData._id",
+      "以登入帳號ID字串隔離偏好與菜籃"
+    ],
+    [
+      "users._id",
+      "freshwise.companions._id",
+      "每帳號共用一份夥伴進度"
+    ],
+    [
+      "freshwise.snapshots.byCode",
+      "catalog.code",
+      "每日代表價與品項對應"
+    ],
+    [
+      "freshwise.series.code",
+      "catalog.code",
+      "歷史走勢與品項對應"
+    ],
+    [
+      "BasketState.entries[].groupId",
+      "BasketState.groups[].id",
+      "菜籃項目所屬分類"
+    ],
+    [
+      "BasketEntry.code",
+      "catalog.code",
+      "對應查價品項；食譜無行情材料不可偽造價格"
+    ]
+  ]
+}
