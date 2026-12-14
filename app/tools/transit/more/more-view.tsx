@@ -149,7 +149,7 @@ export function MoreView() {
 
   return (
     <div className="flex flex-col px-5 pb-6 pt-6">
-      <PageTitle>設定</PageTitle>
+      <div className="flex items-center justify-between gap-3"><PageTitle>設定</PageTitle><Link href="/tools/transit/spec" className={text.note}>開發規格書 →</Link></div>
 
       <div className="mt-5 flex flex-col gap-5">
         <div>

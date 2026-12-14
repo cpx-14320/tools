@@ -1,0 +1,955 @@
+{
+  "chapters": [
+    {
+      "id": "scope",
+      "title": "01 產品目標與範圍",
+      "intro": "以固定通勤及常用行程為主，查詢交通、附近站點與天氣。",
+      "blocks": [
+        {
+          "title": "使用者與入口",
+          "body": [
+            "涵蓋台鐵、高鐵、捷運／輕軌、公車、YouBike、天氣、我的行程及設定。實際支援城市與站點以靜態目錄及來源為準，不宣稱全國每條路線都可查。",
+            "頁面需登入且具有transit工具權限；產品頁metadata目前使用「搭車咻一下」，本文件以使用者稱呼「搭乘車」呈現，不另改產品名稱。"
+          ],
+          "sources": [
+            "app/tools/transit/layout.tsx",
+            "app/tools/transit/home-view.tsx"
+          ]
+        },
+        {
+          "title": "文件範圍",
+          "body": [
+            "提供登入後網頁與離線HTML，含章節／欄位搜尋、SVG與Mermaid、CSV／JSON下載及列印。",
+            "產生器只讀原始碼，不讀.env值、不連資料庫、不打TDX／CWA；未實作的功能不混入現行資料模型。"
+          ],
+          "sources": []
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "02 架構與設計邊界",
+      "intro": "來源、純計算、API、個人資料與畫面分層。",
+      "blocks": [
+        {
+          "headers": [
+            "層級",
+            "責任"
+          ],
+          "rows": [
+            [
+              "app/tools/transit",
+              "手機框內的首頁／結果／行程／YouBike／設定"
+            ],
+            [
+              "app/api/transit",
+              "交通查詢與帳號資料HTTP入口"
+            ],
+            [
+              "tdx-client／cwa-client",
+              "只在伺服器認證與取來源資料"
+            ],
+            [
+              "metro-routing／bus-routing／ubike",
+              "路線、站序、到站與附近距離整理"
+            ],
+            [
+              "frequent-trips／trip-groups／memos",
+              "帳號隔離的持久化及排序"
+            ],
+            [
+              "theme／ui／skeleton",
+              "工具獨立tokens、共用元件與對應骨架"
+            ]
+          ],
+          "sources": [
+            "components/transit/transit-shell.tsx",
+            "components/transit/ui.tsx",
+            "components/transit/skeleton.tsx"
+          ]
+        },
+        {
+          "title": "共用與骨架",
+          "body": [
+            "搭乘車沿用自己的theme.ts，不能跨import記帳本、菜鳥買菜記品牌色。桌面也使用手機版框，不新增另一套桌面設計。",
+            "保留骨架；可增減清單以裝置上次筆數估計，新帳號沒有筆數時不捏造至少幾列。畫面結構變更時同步skeleton.tsx及skeleton-count.ts。"
+          ],
+          "sources": [
+            "components/transit/theme.ts",
+            "components/transit/skeleton-count.ts",
+            "docs/transit/design.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "features",
+      "title": "03 功能與驗收矩陣",
+      "intro": "以下依現有程式列出，不把來源可提供的所有能力當作產品功能。",
+      "blocks": [
+        {
+          "headers": [
+            "功能",
+            "呈現與資料",
+            "驗收重點"
+          ],
+          "rows": [
+            [
+              "首頁",
+              "常用分類、查詢入口、備忘與個人首頁圖文",
+              "載入、空清單與預設圖文區分"
+            ],
+            [
+              "台鐵／高鐵",
+              "站點、日期／時間、時刻表",
+              "台／臺對照、跨午夜、帶秒數時間"
+            ],
+            [
+              "捷運／輕軌",
+              "系統、路線、起訖與轉乘結果",
+              "系統跨行政區；站序與轉乘資料一致"
+            ],
+            [
+              "公車",
+              "路線優先、方向、站牌、到站與附近站牌",
+              "不是以兩個車站套用鐵路查詢；狀態不是單一分鐘值"
+            ],
+            [
+              "YouBike",
+              "城市、站點、附近距離與可用數量",
+              "區分站點靜態資料與即時車柱狀態"
+            ],
+            [
+              "天氣",
+              "36小時／鄉鎮預報",
+              "縣市對應正確dataset，來源失敗有回饋"
+            ],
+            [
+              "我的行程",
+              "車種分類、行程編輯、排序、刪分類",
+              "刪分類會刪其行程；完整分類清單diff同步"
+            ],
+            [
+              "設定",
+              "首頁主視覺與橫幅圖文、其他工具與帳號",
+              "資料屬於登入帳號，不誤改其他人的清單"
+            ]
+          ],
+          "sources": [
+            "app/tools/transit/home-view.tsx",
+            "app/tools/transit/results/results-view.tsx",
+            "app/tools/transit/trips/trips-view.tsx",
+            "app/tools/transit/ubike/ubike-view.tsx",
+            "app/tools/transit/more/more-view.tsx"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sources",
+      "title": "04 外部來源、認證與快取",
+      "intro": "外部額度有限，快取是功能正確性與可用性的一部分。",
+      "blocks": [
+        {
+          "title": "來源認證",
+          "body": [
+            "TDX_CLIENT_ID與TDX_CLIENT_SECRET只供伺服器取得token；請求body使用URLSearchParams編碼。CWA_API_KEY僅由氣象來源層使用。",
+            "既有規則記錄TDX每分鐘5次為當時量測與設計依據；本輪未連外重新確認現行方案額度，不將歷史數字宣稱為所有TDX方案的固定上限。"
+          ],
+          "sources": [
+            "lib/transit/tdx-client.ts",
+            "lib/transit/cwa-client.ts",
+            "docs/transit/rules.md"
+          ]
+        },
+        {
+          "headers": [
+            "層級",
+            "現行行為"
+          ],
+          "rows": [
+            [
+              "TDX記憶體",
+              "快取Promise，同一instance同path併發共用請求"
+            ],
+            [
+              "TDX MongoDB",
+              "transit.tdxCache保存data及expiresAt；即時60秒／時刻表6小時／靜態24小時"
+            ],
+            [
+              "HTTP回應",
+              "private：靜態86400秒、搜尋300秒、時刻表300秒、即時30秒、天氣1800秒"
+            ],
+            [
+              "CWA",
+              "process內Promise快取，預設30分鐘；不能假設也有TDX相同Mongo持久層"
+            ]
+          ],
+          "sources": [
+            "lib/transit/api-cache.ts",
+            "lib/transit/tdx-client.ts",
+            "lib/transit/cwa-client.ts"
+          ]
+        },
+        {
+          "title": "失敗與併發邊界",
+          "body": [
+            "TDX Mongo快取在冷啟動仍可使用，但不同instance冷快取可能各發一次，記憶體Promise不是分散式鎖。",
+            "CWA失敗會移除失敗Promise以便重試；各API錯誤狀態與空清單語意以route為準，不把來源失敗全部說成沒有班次。"
+          ],
+          "sources": [
+            "lib/transit/tdx-client.ts",
+            "lib/transit/cwa-client.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "queries",
+      "title": "05 日期、路線與定位",
+      "intro": "查詢語意依車種區分，資料新鮮度與定位權限必須說明。",
+      "blocks": [
+        {
+          "title": "鐵路與捷運",
+          "body": [
+            "跨午夜與帶秒數時間由tdx-time.ts處理；站名及ID對照由tdx-stations與train-cities-client分隔前後端依賴。",
+            "捷運／輕軌以系統名稱分組，不以行政區當唯一系統；站點清單及轉乘圖要一起核對。"
+          ],
+          "sources": [
+            "lib/transit/tdx-time.ts",
+            "lib/transit/tdx-stations.ts",
+            "lib/transit/train-cities-client.ts",
+            "lib/transit/metro-lines.ts",
+            "lib/transit/metro-routing.ts"
+          ]
+        },
+        {
+          "title": "公車與YouBike",
+          "body": [
+            "公車常用行程的origin存路線名稱、dest存站牌、originCity存城市、busDirection存方向；不應依欄位名解讀成一般鐵路起訖。",
+            "附近查詢依座標先粗篩有限縣市，再取得站點及計算距離，避免對所有縣市發送來源請求。公車與YouBike支援城市清單分開，但前後端名稱／代碼應一致。",
+            "定位由使用者決定是否允許；本規格不執行定位、不發送真實座標。拒絕／失敗的操作流程仍需在目標裝置人工驗收。"
+          ],
+          "sources": [
+            "lib/transit/bus-routing.ts",
+            "lib/transit/ubike.ts",
+            "lib/geo.ts",
+            "app/api/transit/bus/nearby-stops/route.ts"
+          ]
+        },
+        {
+          "title": "天氣與提醒",
+          "body": [
+            "鄉鎮天氣依縣市對應F-D0047系列dataset，不能把鄉鎮當全國共用單一dataset。",
+            "memos有remindAt欄位，但本輪未在工具元件找到Notification／背景推播實作；不可把畫面提醒或儲存時間宣稱為關閉網頁後仍會推播。"
+          ],
+          "sources": [
+            "lib/transit/cwa-districts.ts",
+            "app/api/transit/weather/forecast/route.ts",
+            "lib/transit/memos.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "data",
+      "title": "06 個人資料、排序與刪除",
+      "intro": "個人設定不可由TDX快取重新建立。",
+      "blocks": [
+        {
+          "title": "分類與常用行程",
+          "body": [
+            "tripGroups按userId及mode隔離；frequentTrips再以groupId區分。編輯某分類時，整份items與資料庫diff，保留ID更新、缺ID新增、未保留舊ID刪除。",
+            "刪分類會一併刪除所屬行程，並非放入記帳本最近刪除。分類排序會保留不在舊前端清單的新分類於後面。",
+            "整批diff目前不是收據式冪等或多裝置合併；同時編輯同一分類可能覆蓋彼此，後續若要改成revision需另規劃。"
+          ],
+          "sources": [
+            "lib/transit/trip-groups.ts",
+            "lib/transit/frequent-trips.ts"
+          ]
+        },
+        {
+          "title": "備忘與首頁圖文",
+          "body": [
+            "備忘、主視覺、橫幅各自保存userId、order及時間欄位，屬使用者資料；刪除／排序依各API實作。",
+            "標題、說明與圖片路徑與公開交通資料無關；不要因為清TDX快取而清除這些集合。"
+          ],
+          "sources": [
+            "lib/transit/memos.ts",
+            "lib/transit/hero-banners.ts",
+            "lib/transit/weekend-trips.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "title": "07 權限、限制與開發順序",
+      "intro": "如實列出目前程式邊界，不順便擴大變更業務。",
+      "blocks": [
+        {
+          "title": "頁面與API權限",
+          "body": [
+            "頁面layout檢查登入與transit權限；個人資料API使用requireTool。部分交通／天氣查詢GET未直接包含同樣守衛，不能假設頁面layout自動保護API。",
+            "本文件依API欄位分別標示守衛線索；是否全面限制查詢API、增加分散式限流、HTTP private快取逾期的登入檢查，屬後續安全／產品決策，本輪不修改。"
+          ],
+          "sources": [
+            "app/tools/transit/layout.tsx",
+            "app/api/transit/frequent-trips/route.ts",
+            "app/api/transit/bus/nearby-stops/route.ts"
+          ]
+        },
+        {
+          "title": "建議順序與驗收",
+          "body": [
+            "先核對車種／縣市／站點目錄，再處理純時間、距離與快取規則；接著來源整理、API輸入驗證、共用元件及對應骨架，最後各頁流程。",
+            "npm run check:transit只驗純邏輯與靜態資料；真實TDX回應、定位權限、載入骨架及錯誤回饋需另外人工驗收，避免CI消耗來源額度。",
+            "站點搬移、來源格式、實際額度及時刻資訊可能變動；本規格是程式碼快照，不能代替官方即時交通資訊。",
+            "後續候選：交通GET權限政策、跨instance快取鎖與限流、多裝置行程版本控制、完整備份／還原、真正背景通知；未找到者不列為已完成。"
+          ],
+          "sources": [
+            "scripts/transit-feature-check.mts",
+            "docs/transit/rules.md",
+            "docs/transit/design.md"
+          ]
+        }
+      ]
+    }
+  ],
+  "glossary": [
+    [
+      "TDX",
+      "交通資料來源，認證與快取只在伺服器"
+    ],
+    [
+      "CWA",
+      "中央氣象署來源，金鑰只在伺服器"
+    ],
+    [
+      "常用行程",
+      "帳號依車種、分類保存的通勤設定"
+    ],
+    [
+      "資料快取",
+      "可失效重抓的外部回應，不是使用者行程"
+    ],
+    [
+      "remindAt",
+      "備忘的提醒時間欄位；不等於已存在背景推播服務"
+    ]
+  ],
+  "relations": [
+    [
+      "users._id",
+      "transit.frequentTrips.userId",
+      "登入帳號ObjectId"
+    ],
+    [
+      "users._id",
+      "transit.tripGroups.userId",
+      "登入帳號ObjectId"
+    ],
+    [
+      "tripGroups._id轉字串",
+      "frequentTrips.groupId",
+      "依帳號及mode處理分類與行程"
+    ],
+    [
+      "users._id",
+      "transit.memos.userId",
+      "個人備忘"
+    ],
+    [
+      "users._id",
+      "heroBanners／weekendTrips.userId",
+      "個人首頁圖文"
+    ],
+    [
+      "TDX path",
+      "transit.tdxCache._id",
+      "外部資料快取；不存使用者Cookie或金鑰值"
+    ]
+  ],
+  "flows": [
+    {
+      "id": "access",
+      "title": "登入與工具權限",
+      "caption": "依現行程式分層整理；外部來源與資料寫入未在本輪執行。",
+      "sources": [
+        "app/tools/transit/layout.tsx"
+      ],
+      "nodes": [
+        {
+          "id": "n0",
+          "col": 0,
+          "row": 0,
+          "title": "進入搭乘車頁面",
+          "body": "讀取登入session",
+          "kind": "action"
+        },
+        {
+          "id": "n1",
+          "col": 1,
+          "row": 0,
+          "title": "檢查transit權限",
+          "body": "未登入導登入；無權限顯示拒絕",
+          "kind": "action"
+        },
+        {
+          "id": "n2",
+          "col": 0,
+          "row": 1,
+          "title": "顯示手機框及內容",
+          "body": "文件採獨立寬版",
+          "kind": "action"
+        }
+      ],
+      "edges": [
+        {
+          "from": "n0",
+          "to": "n1",
+          "label": ""
+        },
+        {
+          "from": "n1",
+          "to": "n2",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "rail",
+      "title": "鐵路／捷運查詢",
+      "caption": "依現行程式分層整理；外部來源與資料寫入未在本輪執行。",
+      "sources": [
+        "app/tools/transit/results/results-view.tsx",
+        "lib/transit/metro-routing.ts"
+      ],
+      "nodes": [
+        {
+          "id": "n0",
+          "col": 0,
+          "row": 0,
+          "title": "選車種與起訖",
+          "body": "城市／系統／站點",
+          "kind": "action"
+        },
+        {
+          "id": "n1",
+          "col": 1,
+          "row": 0,
+          "title": "選日期與時間",
+          "body": "使用既有時間工具",
+          "kind": "action"
+        },
+        {
+          "id": "n2",
+          "col": 0,
+          "row": 1,
+          "title": "對應查詢API",
+          "body": "TRA／THSR／Metro",
+          "kind": "action"
+        },
+        {
+          "id": "n3",
+          "col": 1,
+          "row": 1,
+          "title": "來源與快取",
+          "body": "TDX憑證只在server",
+          "kind": "action"
+        },
+        {
+          "id": "n4",
+          "col": 0,
+          "row": 2,
+          "title": "整理班次與路徑",
+          "body": "時間／轉乘／票價依資料",
+          "kind": "action"
+        },
+        {
+          "id": "n5",
+          "col": 1,
+          "row": 2,
+          "title": "結果或錯誤回饋",
+          "body": "不把失敗當無班次",
+          "kind": "action"
+        }
+      ],
+      "edges": [
+        {
+          "from": "n0",
+          "to": "n1",
+          "label": ""
+        },
+        {
+          "from": "n1",
+          "to": "n2",
+          "label": ""
+        },
+        {
+          "from": "n2",
+          "to": "n3",
+          "label": ""
+        },
+        {
+          "from": "n3",
+          "to": "n4",
+          "label": ""
+        },
+        {
+          "from": "n4",
+          "to": "n5",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "bus",
+      "title": "公車路線與到站",
+      "caption": "依現行程式分層整理；外部來源與資料寫入未在本輪執行。",
+      "sources": [
+        "lib/transit/bus-routing.ts",
+        "lib/transit/frequent-trips.ts"
+      ],
+      "nodes": [
+        {
+          "id": "n0",
+          "col": 0,
+          "row": 0,
+          "title": "選城市／路線",
+          "body": "支援城市對照",
+          "kind": "action"
+        },
+        {
+          "id": "n1",
+          "col": 1,
+          "row": 0,
+          "title": "選方向及站牌",
+          "body": "站序與路線資料",
+          "kind": "action"
+        },
+        {
+          "id": "n2",
+          "col": 0,
+          "row": 1,
+          "title": "查即時到站",
+          "body": "分鐘與非正常營運狀態",
+          "kind": "action"
+        },
+        {
+          "id": "n3",
+          "col": 1,
+          "row": 1,
+          "title": "加入常用分類",
+          "body": "保存公車特有欄位",
+          "kind": "action"
+        }
+      ],
+      "edges": [
+        {
+          "from": "n0",
+          "to": "n1",
+          "label": ""
+        },
+        {
+          "from": "n1",
+          "to": "n2",
+          "label": ""
+        },
+        {
+          "from": "n2",
+          "to": "n3",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "nearby",
+      "title": "附近站牌與YouBike",
+      "caption": "依現行程式分層整理；外部來源與資料寫入未在本輪執行。",
+      "sources": [
+        "lib/transit/ubike.ts",
+        "app/api/transit/bus/nearby-stops/route.ts"
+      ],
+      "nodes": [
+        {
+          "id": "n0",
+          "col": 0,
+          "row": 0,
+          "title": "取得使用者座標",
+          "body": "權限或失敗處理",
+          "kind": "action"
+        },
+        {
+          "id": "n1",
+          "col": 1,
+          "row": 0,
+          "title": "前端送查詢API",
+          "body": "不把金鑰傳給瀏覽器",
+          "kind": "action"
+        },
+        {
+          "id": "n2",
+          "col": 0,
+          "row": 1,
+          "title": "有限縣市粗篩",
+          "body": "避免全城市冷查詢",
+          "kind": "action"
+        },
+        {
+          "id": "n3",
+          "col": 1,
+          "row": 1,
+          "title": "距離排序與裁切",
+          "body": "站牌或單車站",
+          "kind": "action"
+        },
+        {
+          "id": "n4",
+          "col": 0,
+          "row": 2,
+          "title": "顯示結果",
+          "body": "即時資訊依來源更新",
+          "kind": "action"
+        }
+      ],
+      "edges": [
+        {
+          "from": "n0",
+          "to": "n1",
+          "label": ""
+        },
+        {
+          "from": "n1",
+          "to": "n2",
+          "label": ""
+        },
+        {
+          "from": "n2",
+          "to": "n3",
+          "label": ""
+        },
+        {
+          "from": "n3",
+          "to": "n4",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "cache",
+      "title": "TDX三層快取",
+      "caption": "依現行程式分層整理；外部來源與資料寫入未在本輪執行。",
+      "sources": [
+        "lib/transit/tdx-client.ts",
+        "lib/transit/api-cache.ts"
+      ],
+      "nodes": [
+        {
+          "id": "n0",
+          "col": 0,
+          "row": 0,
+          "title": "瀏覽器private快取",
+          "body": "有效時不送route",
+          "kind": "action"
+        },
+        {
+          "id": "n1",
+          "col": 1,
+          "row": 0,
+          "title": "process Promise快取",
+          "body": "同instance同path共用",
+          "kind": "action"
+        },
+        {
+          "id": "n2",
+          "col": 0,
+          "row": 1,
+          "title": "Mongo快取",
+          "body": "expiresAt判斷新鮮度",
+          "kind": "action"
+        },
+        {
+          "id": "n3",
+          "col": 1,
+          "row": 1,
+          "title": "來源認證及請求",
+          "body": "cache miss才呼叫",
+          "kind": "action"
+        },
+        {
+          "id": "n4",
+          "col": 0,
+          "row": 2,
+          "title": "回填快取並回應",
+          "body": "失敗依來源層處理",
+          "kind": "action"
+        }
+      ],
+      "edges": [
+        {
+          "from": "n0",
+          "to": "n1",
+          "label": ""
+        },
+        {
+          "from": "n1",
+          "to": "n2",
+          "label": ""
+        },
+        {
+          "from": "n2",
+          "to": "n3",
+          "label": ""
+        },
+        {
+          "from": "n3",
+          "to": "n4",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "weather",
+      "title": "天氣查詢",
+      "caption": "依現行程式分層整理；外部來源與資料寫入未在本輪執行。",
+      "sources": [
+        "lib/transit/cwa-client.ts",
+        "lib/transit/cwa-districts.ts",
+        "app/api/transit/weather/forecast/route.ts"
+      ],
+      "nodes": [
+        {
+          "id": "n0",
+          "col": 0,
+          "row": 0,
+          "title": "選縣市／鄉鎮",
+          "body": "對照dataset",
+          "kind": "action"
+        },
+        {
+          "id": "n1",
+          "col": 1,
+          "row": 0,
+          "title": "氣象API route",
+          "body": "驗證對應參數",
+          "kind": "action"
+        },
+        {
+          "id": "n2",
+          "col": 0,
+          "row": 1,
+          "title": "CWA Promise快取",
+          "body": "預設30分鐘",
+          "kind": "action"
+        },
+        {
+          "id": "n3",
+          "col": 1,
+          "row": 1,
+          "title": "回傳預報",
+          "body": "來源失敗顯示回饋",
+          "kind": "action"
+        }
+      ],
+      "edges": [
+        {
+          "from": "n0",
+          "to": "n1",
+          "label": ""
+        },
+        {
+          "from": "n1",
+          "to": "n2",
+          "label": ""
+        },
+        {
+          "from": "n2",
+          "to": "n3",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "trips",
+      "title": "常用行程編輯與排序",
+      "caption": "依現行程式分層整理；外部來源與資料寫入未在本輪執行。",
+      "sources": [
+        "lib/transit/frequent-trips.ts",
+        "app/api/transit/frequent-trips/route.ts"
+      ],
+      "nodes": [
+        {
+          "id": "n0",
+          "col": 0,
+          "row": 0,
+          "title": "選車種與分類",
+          "body": "userId／mode／groupId",
+          "kind": "action"
+        },
+        {
+          "id": "n1",
+          "col": 1,
+          "row": 0,
+          "title": "編輯完整行程清單",
+          "body": "欄位與方向",
+          "kind": "action"
+        },
+        {
+          "id": "n2",
+          "col": 0,
+          "row": 1,
+          "title": "伺服器diff同步",
+          "body": "保留ID／新增／刪除",
+          "kind": "action"
+        },
+        {
+          "id": "n3",
+          "col": 1,
+          "row": 1,
+          "title": "儲存order並重讀",
+          "body": "不動其他分類",
+          "kind": "action"
+        }
+      ],
+      "edges": [
+        {
+          "from": "n0",
+          "to": "n1",
+          "label": ""
+        },
+        {
+          "from": "n1",
+          "to": "n2",
+          "label": ""
+        },
+        {
+          "from": "n2",
+          "to": "n3",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "delete",
+      "title": "刪除行程分類",
+      "caption": "依現行程式分層整理；外部來源與資料寫入未在本輪執行。",
+      "sources": [
+        "lib/transit/trip-groups.ts",
+        "app/api/transit/trip-groups/route.ts"
+      ],
+      "nodes": [
+        {
+          "id": "n0",
+          "col": 0,
+          "row": 0,
+          "title": "使用者選分類刪除",
+          "body": "確認影響",
+          "kind": "action"
+        },
+        {
+          "id": "n1",
+          "col": 1,
+          "row": 0,
+          "title": "驗證帳號與分類ID",
+          "body": "API及資料作用域",
+          "kind": "action"
+        },
+        {
+          "id": "n2",
+          "col": 0,
+          "row": 1,
+          "title": "刪除分類及所屬行程",
+          "body": "無最近刪除還原",
+          "kind": "action"
+        },
+        {
+          "id": "n3",
+          "col": 1,
+          "row": 1,
+          "title": "回傳剩餘分類",
+          "body": "前端更新顯示",
+          "kind": "action"
+        }
+      ],
+      "edges": [
+        {
+          "from": "n0",
+          "to": "n1",
+          "label": ""
+        },
+        {
+          "from": "n1",
+          "to": "n2",
+          "label": ""
+        },
+        {
+          "from": "n2",
+          "to": "n3",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "title": "備忘與首頁圖文",
+      "caption": "依現行程式分層整理；外部來源與資料寫入未在本輪執行。",
+      "sources": [
+        "lib/transit/memos.ts",
+        "lib/transit/hero-banners.ts",
+        "lib/transit/weekend-trips.ts"
+      ],
+      "nodes": [
+        {
+          "id": "n0",
+          "col": 0,
+          "row": 0,
+          "title": "開啟編輯彈窗",
+          "body": "memos／hero／weekend",
+          "kind": "action"
+        },
+        {
+          "id": "n1",
+          "col": 1,
+          "row": 0,
+          "title": "編輯標題內容與順序",
+          "body": "圖片或提醒時間",
+          "kind": "action"
+        },
+        {
+          "id": "n2",
+          "col": 0,
+          "row": 1,
+          "title": "帳號範圍整批同步",
+          "body": "既有ID更新／缺項刪除",
+          "kind": "action"
+        },
+        {
+          "id": "n3",
+          "col": 1,
+          "row": 1,
+          "title": "載入與空狀態",
+          "body": "骨架列數對應實際清單",
+          "kind": "action"
+        }
+      ],
+      "edges": [
+        {
+          "from": "n0",
+          "to": "n1",
+          "label": ""
+        },
+        {
+          "from": "n1",
+          "to": "n2",
+          "label": ""
+        },
+        {
+          "from": "n2",
+          "to": "n3",
+          "label": ""
+        }
+      ]
+    }
+  ]
+}

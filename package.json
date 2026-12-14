@@ -26,7 +26,8 @@
     "check:mongodb": "node scripts/mongodb-recovery-check.mjs",
     "check:expenses:filters": "node scripts/expenses-transaction-filter-check.mjs",
     "spec:expenses": "tsx scripts/generate-expenses-spec.mts",
-    "spec:freshwise": "tsx scripts/generate-freshwise-spec.mts"
+    "spec:freshwise": "tsx scripts/generate-freshwise-spec.mts",
+    "spec:transit": "tsx scripts/generate-transit-spec.mts"
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^7.3.1",
