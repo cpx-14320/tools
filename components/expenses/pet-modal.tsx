@@ -2,6 +2,8 @@
 
 import { expenseEvent } from "@/lib/expenses/request";
 import type { ReactNode } from "react";
+import { PetIllustratedModal } from "./pet-illustrated-modal";
+import { petIllustrated, petLegacyModalHeight } from "./pet-help-theme";
 
 /** 養成頁專用的彈窗外觀——跟記帳本其他地方那個從底部滑上來的白色 Modal（modal.tsx）
  *  刻意不共用：養成頁是一整張遊戲畫面，彈出一塊方方正正的白色表單會像是跳到另一個 App。
@@ -40,6 +42,8 @@ export function PetModal({
    *  一次列十幾格的彈窗，選好一格之後要按的「確認購買」如果跟著捲走，使用者得先捲到底
    *  才按得到。內容短的時候它就貼在內容下面，看起來跟以前一樣。 */
   footer,
+  appearance = "classic",
+  headerIcon,
 }: {
   open: boolean;
   onClose: () => void;
@@ -49,7 +53,11 @@ export function PetModal({
   subtitle?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
+  /** 養成說明、簽到、商店、背包與序號等彈窗共用新版；classic保留相容。 */
+  appearance?: "classic" | "illustrated";
+  headerIcon?: string;
 }) {
+  if (appearance === "illustrated") return <PetIllustratedModal open={open} onClose={onClose} title={title} headerIcon={headerIcon} subtitle={subtitle} footer={footer}>{children}</PetIllustratedModal>;
   if (!open) return null;
 
   // 不 portal 到 document.body（記帳本其他彈窗是那樣做的）：這個彈窗要以**手機卡片**
@@ -67,11 +75,9 @@ export function PetModal({
             也跟著上下跳，感覺像好幾個不同的東西。固定之後不管點哪一顆，框都開在同一個
             位置、同一個大小，內容比框長就在中間那一段捲動（框線、標題緞帶、底部按鈕
             都不動）。
-            `min(540px, 78dvh)`：540 是裝得下簽到七格的高度；小螢幕（iPhone SE 那種 568px
-            高）上 78dvh 比 540 小，這時改用 78dvh，框才不會比可視範圍還高、底下的按鈕
-            被切掉。 */}
+            此高度只供舊緞帶相容外觀；新版尺寸沿用theme.ts的modalLayout。 */}
         <div
-          className="grid h-[min(540px,78dvh)]"
+          className={`grid ${petLegacyModalHeight}`}
           style={{ gridTemplateColumns: `${FRAME}px 1fr ${FRAME}px`, gridTemplateRows: `${FRAME}px minmax(0, 1fr) ${FRAME}px` }}
         >
           <Slice name="top-left" className="col-start-1 row-start-1" />
@@ -141,12 +147,22 @@ export function PetModalButton({
   onClick,
   tone = "primary",
   disabled = false,
+  appearance = "classic",
 }: {
   children: ReactNode;
   onClick?: () => void;
   tone?: "primary" | "secondary";
   disabled?: boolean;
+  appearance?: "classic" | "illustrated";
 }) {
+  if (appearance === "illustrated") {
+    const appearanceClass = disabled ? petIllustrated.disabledButton : tone === "primary" ? petIllustrated.primaryButton : petIllustrated.secondaryButton;
+    return (
+      <button type="button" disabled={disabled} onClick={() => { if (onClick) expenseEvent(onClick)(); }} className={`grid min-h-11 w-full place-items-center rounded-full border-2 px-5 py-2.5 text-sm font-bold shadow-[inset_0_2px_0_rgba(255,255,255,0.45)] transition-transform enabled:active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9B7BD6] ${appearanceClass}`}>
+        {children}
+      </button>
+    );
+  }
   // 主要動作是粉紫漸層（跟養成頁那組插畫同一個色系），次要是淡紫白底。停用時整顆降彩度，
   // 不是調透明度——透明度會讓底下的插畫背景透出來，看起來像沒畫完。
   const fill = disabled

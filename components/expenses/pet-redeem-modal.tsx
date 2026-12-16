@@ -4,6 +4,7 @@ import { expenseEvent } from "@/lib/expenses/request";
 
 import { useState } from "react";
 import { PetModal, PetModalButton } from "./pet-modal";
+import { petIllustrated } from "./pet-help-theme";
 
 /** 活動序號——從狀態列那個星星幣框點進來，輸入序號換星星幣。
  *
@@ -55,15 +56,17 @@ export function PetRedeemModal({
     <PetModal
       open={open}
       onClose={close}
+      appearance="illustrated"
       title="序號兌換"
-      subtitle="輸入序號，領取獎勵"
       footer={
-        <PetModalButton disabled={busy || code.trim().length === 0} onClick={() => expenseEvent(submit)()}>
+        <PetModalButton appearance="illustrated" disabled={busy || code.trim().length === 0} onClick={() => expenseEvent(submit)()}>
           {busy ? "兌換中…" : "兌換"}
         </PetModalButton>
       }
     >
-      <input
+      <label className="flex flex-col gap-1.5">
+        <span className={petIllustrated.fieldLabel}>活動序號</span>
+        <input
         value={code}
         onChange={(e) => {
           setCode(e.target.value);
@@ -77,11 +80,12 @@ export function PetRedeemModal({
         placeholder="請輸入序號"
         autoComplete="off"
         spellCheck={false}
-        className="w-full rounded-2xl border-2 border-[#E3D4F5] bg-white/85 px-4 py-2.5 text-center text-sm font-bold tracking-wider text-[#5B3B8C] outline-none placeholder:font-normal placeholder:tracking-normal placeholder:text-[#B9A6D6] focus:border-[#9B7BD6]"
-      />
+        className={petIllustrated.input}
+        />
+      </label>
 
-      {error && <p className="text-center text-xs text-[#D1517E]">{error}</p>}
-      {done && <p className="text-center text-xs text-[#2FAE82]">{done}</p>}
+      {error && <p role="alert" className="text-center text-xs text-[#D1517E]">{error}</p>}
+      {done && <p role="status" className="text-center text-xs text-[#2FAE82]">{done}</p>}
     </PetModal>
   );
 }

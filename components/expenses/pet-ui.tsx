@@ -1,6 +1,8 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { SegmentedControl } from "./button";
+import { petIllustrated } from "./pet-help-theme";
 
 /** 養成頁彈窗（PetModal）裡面共用的那幾種零件。
  *
@@ -31,19 +33,22 @@ export function PetTabs<T extends string>({
   return <SegmentedControl appearance="pet" fullWidth size="xs" value={value} onChange={onChange} options={options} className={className} />;
 }
 
+/** 商品與背包物品固定三欄；服裝、背景、狀態均沿用同一配置。 */
+export function PetItemGrid({ children }: { children: ReactNode }) {
+  return <div className={petIllustrated.catalogGrid}>{children}</div>;
+}
+
 /** 格狀清單裡的一格（商店的商品、背包的服裝／背景）。
  *  selected ＝ 選取中或使用中；locked ＝ 等級不夠，點不動但仍然看得到。 */
 export function petTileClass({ selected = false, locked = false }: { selected?: boolean; locked?: boolean } = {}): string {
-  return `relative flex flex-col items-center gap-1.5 rounded-2xl border-2 p-2 text-center transition-colors ${
-    selected ? "border-[#9B7BD6] bg-[#F1E7FD]" : "border-[#E3D4F5] bg-white/85"
-  } ${locked ? "opacity-55" : ""}`;
+  return `${petIllustrated.tile} ${selected ? petIllustrated.tileSelected : petIllustrated.tileDefault} ${locked ? "opacity-55" : ""}`;
 }
 
 /** 格子裡的名稱。 */
-export const petTileLabelClass = "line-clamp-1 w-full text-[11px] font-bold text-[#5B3B8C]";
+export const petTileLabelClass = petIllustrated.tileLabel;
 
 /** 格子裡的價格／狀態那一行。 */
-export const petTileNoteClass = "text-[10px]  text-[#8A6BBE]";
+export const petTileNoteClass = petIllustrated.tileNote;
 
 /** 縮圖外框（背景、服裝那種整張圖的縮圖）。 */
-export const petThumbClass = "aspect-square w-full rounded-xl border border-[#E3D4F5]";
+export const petThumbClass = petIllustrated.thumbnail;

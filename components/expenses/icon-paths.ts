@@ -32,6 +32,21 @@ export const ICON_PATHS = {
   // Windows 又是另一種），跟整頁的插畫風格對不上。
   petStar: "/expenses/pet-star.png",
 
+  // 新版養成說明的獨立去背圖，不與動畫／商品預覽共用。
+  petHelpEgg: "/expenses/pet-help-egg.webp",
+  petHelpHatch: "/expenses/pet-help-hatch.webp",
+  petHelpCharacter: "/expenses/pet-help-character.webp",
+  petHelpBook: "/expenses/pet-help-book.webp",
+  petHelpFood: "/expenses/pet-help-food.webp",
+  petHelpStar: "/expenses/pet-help-star.webp",
+  petHelpOutfit: "/expenses/pet-help-outfit.webp",
+  // 每日簽到新版獨立素材，原本入口／寶箱圖保留。
+  petSigninCalendar: "/expenses/pet-signin-calendar.webp",
+  petSigninChest: "/expenses/pet-signin-chest.webp",
+  petDialogShop: "/expenses/pet-dialog-shop.webp",
+  petDialogBag: "/expenses/pet-dialog-bag.webp",
+  petDialogRedeem: "/expenses/pet-dialog-redeem.webp",
+
   // 設定頁各項功能
   settingCategories: "/expenses/setting-category.png",
   settingBudgets: "/expenses/setting-budget.png",

@@ -47,15 +47,9 @@ const FOOD_FRAME_MS = 240;
 /** 食物專屬動畫（單列 7 格、演兩輪）要多久。 */
 const FOOD_ANIMATION_MS = FOOD_SPRITE_COLS * FOOD_SPRITE_LOOPS * FOOD_FRAME_MS;
 
-/** 食物畫在角色旁邊的大小與位置，都是「佔角色幾成」的比例（乘上角色的 size）。
- *  用比例不用固定 px：場地上的角色是 180px、背包預覽是 130px，比例寫一次兩邊都對。
- *
- *  FOOD_LEFT／FOOD_TOP 量的是食物左上角落在角色那個正方形框的幾成處。角色在自己的
- *  500×500 格子裡是置中偏上、腳底大約在七成高的位置，所以食物擺在「右邊 0.58、
- *  上緣 0.42」時盤子剛好落在腳邊的地面上，不會浮在半空也不會疊到角色身上。 */
+/** 食物尺寸維持角色大小的46%；位置由FoodBite的Tailwind class控制，
+ *  放在角色框右側75%、高度50%再下移8px，避開角色身體。 */
 const FOOD_SCALE = 0.46;
-const FOOD_LEFT = 0.58;
-const FOOD_TOP = 0.42;
 
 /** 餵食那一輪要演多久（呼叫端拿它設定「演完切回待機」的計時器）。
  *
@@ -169,18 +163,15 @@ function FoodBite({ src, characterSize }: { src: string; characterSize: number }
     return () => clearInterval(timer);
   }, [src, total]);
 
-  // 尺寸與位置都跟著角色的大小等比算，換場地、換預覽框（背包那個 130px 的角色）都不用
-  // 另外調。食物大約是角色的一半，擺在角色右邊、底部對齊腳邊的地面高度。
+  // 尺寸跟著角色等比縮放；定位使用既有Tailwind utilities，往右下避開角色。
   const size = Math.round(characterSize * FOOD_SCALE);
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute"
+      className="pointer-events-none absolute left-3/4 top-1/2 translate-y-2"
       style={{
         width: size,
         height: size,
-        left: Math.round(characterSize * FOOD_LEFT),
-        top: Math.round(characterSize * FOOD_TOP),
         backgroundImage: `url("${src}")`,
         backgroundSize: `${FOOD_SPRITE_COLS * 100}% 100%`,
         // 單列圖永遠落在第 0 列；frame % 7 讓第二輪回到同樣那七格。

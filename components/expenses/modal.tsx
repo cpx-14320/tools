@@ -7,7 +7,7 @@ import { expenseEvent } from "@/lib/expenses/request";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { AppOverlayPortal } from "./app-overlay-portal";
 import { Button } from "./button";
-import { panel, text } from "./theme";
+import { modalLayout, panel, text } from "./theme";
 import { useToast } from "./toast";
 import { expenseErrorMessage } from "@/lib/expenses/request";
 import { TRASH_RESTORE_NOTE } from "@/lib/expenses/trash";
@@ -81,15 +81,15 @@ export function Modal({
 
   return (
     <AppOverlayPortal>
-      <div className="ex-modal fixed inset-0 z-50" onClick={onClose}>
+      <div className={modalLayout.overlay} onClick={onClose}>
         <div className="absolute inset-0 bg-black/30" />
         {/* 與 Busy／Toast 共用 APP 定位範圍；彈窗統一靠下，既有 fullHeight 表單維持滿高。 */}
-        <div className="relative flex h-full w-full items-end justify-center">
+        <div className={modalLayout.placement}>
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            className={`flex min-h-0 w-full max-w-[430px] flex-col overflow-hidden bg-white ${text.modalBody} ${fullHeight ? "h-full max-h-full" : "max-h-[80%] rounded-t-[1.75rem]"}`}
+            className={`${modalLayout.panel} bg-white ${text.modalBody} ${fullHeight ? modalLayout.fullHeight : modalLayout.standard}`}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex shrink-0 items-center justify-between border-b border-[#ECE4FA] px-5 py-4">

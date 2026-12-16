@@ -38,12 +38,12 @@ export function PetBuyResultModal({
   const isFood = item.kind === "食物";
 
   return (
-    <PetModal open={open} onClose={onClose} title="購買成功" footer={<PetModalButton onClick={onClose}>知道了</PetModalButton>}>
+    <PetModal open={open} onClose={onClose} appearance="illustrated" headerIcon={ICON_PATHS.petDialogShop} title="購買成功" footer={<PetModalButton appearance="illustrated" onClick={onClose}>知道了</PetModalButton>}>
       <div className="flex flex-col items-center gap-2 py-2">
         {thumb ? (
           <span className="size-16 shrink-0 rounded-xl border-2 border-[#E3D4F5]" style={{ background: thumb }} />
         ) : (
-          <IconImg src={item.image} alt={item.name} size={64} />
+          <IconImg src={item.image} alt={item.name} size={64} background={false} />
         )}
         <p className="text-sm font-medium text-[#5B3B8C]">
           {item.name}
@@ -51,12 +51,12 @@ export function PetBuyResultModal({
         </p>
         <p className="flex items-center gap-1 text-xs text-[#8A6BBE]">
           花了
-          <InlineIcon icon={ICON_PATHS.petStar} className="size-3.5" />
-          <span className="tabular-nums">{totalPrice}</span>
+          <InlineIcon icon={ICON_PATHS.petHelpStar} className="size-4" />
+          <span className="tabular-nums">{totalPrice.toLocaleString("zh-TW")}</span>
         </p>
         {/* 告訴使用者東西去哪了：食物進了餵食欄（養成頁那排固定圖示），服裝／背景買了
             還沒換上（要去背包挑），避免買完之後跑去場地上找卻找不到而以為沒買到。 */}
-        <p className="text-center text-[11px] leading-relaxed text-[#9C7FC0]">
+        <p className="text-center text-xs leading-relaxed text-[#8A6BBE]">
           {isFood ? "已經放進餵食欄了" : "已經收進背包了，去背包把它換上吧"}
         </p>
       </div>

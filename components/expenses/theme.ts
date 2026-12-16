@@ -6,6 +6,15 @@ import type { CSSProperties } from "react";
 // 只給記帳本模組（components/expenses/**、app/tools/expenses/**）用，不要讓登入／註冊／
 // 管理後台／搭乘車去 import 這裡——那些共用 components/ui.tsx 那一套舊色票。
 
+/** 一般與夥伴彈窗共用App內靠下定位、寬度及高度上限；色彩另由各外觀管理。 */
+export const modalLayout = {
+  overlay: "ex-modal fixed inset-0 z-50",
+  placement: "relative flex h-full w-full items-end justify-center",
+  panel: "flex min-h-0 w-full max-w-[430px] flex-col overflow-hidden",
+  standard: "max-h-[80%] rounded-t-[1.75rem]",
+  fullHeight: "h-full max-h-full",
+} as const;
+
 export const colors = {
   ink: "#4A3B7C", // 主要文字／標題
   muted: "#9C94C4", // 次要說明文字

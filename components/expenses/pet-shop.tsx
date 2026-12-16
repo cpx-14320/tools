@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { PetModal, PetModalButton } from "./pet-modal";
-import { PetTabs, petThumbClass, petTileClass, petTileLabelClass, petTileNoteClass } from "./pet-ui";
+import { petIllustrated } from "./pet-help-theme";
+import { PetItemGrid, PetTabs, petThumbClass, petTileClass, petTileLabelClass, petTileNoteClass } from "./pet-ui";
 import { AmountKeypad, evaluateExpr } from "./amount-keypad";
 import { IconButton } from "./icon-button";
 import { IconImg } from "./icon-img";
@@ -90,24 +91,27 @@ export function PetShopModal({
   }
 
   return (
+    <>
     <PetModal
       open={open}
       onClose={() => {
         setSelected(null);
         onClose();
       }}
+      appearance="illustrated"
+      headerIcon={ICON_PATHS.petDialogShop}
       title="商店"
-      subtitle={<StarAmount amount={pet.coins} />}
+      subtitle={<span className={petIllustrated.balance}><StarAmount amount={pet.coins} /></span>}
       footer={
         // 選好一格之後才長出來的購買列。釘在框底（PetModal 的 footer 不跟著捲），
         // 不然在十幾格的清單裡選完要按的按鈕會跟著內容捲走。
         selectedItem ? (
-          <div className="flex flex-col gap-2 rounded-2xl border-2 border-[#E3D4F5] bg-white/85 p-2">
+          <div className={petIllustrated.cart}>
             <div className="flex items-center gap-2">
               {selectedThumb ? (
                 <span className="size-9 shrink-0 rounded-lg border border-[#E3D4F5]" style={{ background: selectedThumb }} />
               ) : (
-                <IconImg src={selectedItem.image} alt={selectedItem.name} size={36} />
+                <IconImg src={selectedItem.image} alt={selectedItem.name} size={36} background={false} />
               )}
               <div className="min-w-0 flex-1">
                 <p className="truncate text-xs font-medium text-[#5B3B8C]">{selectedItem.name}</p>
@@ -132,10 +136,10 @@ export function PetShopModal({
               )}
             </div>
             <div className="flex items-center gap-2">
-              <PetModalButton tone="secondary" onClick={() => setSelected(null)}>
+              <PetModalButton appearance="illustrated" tone="secondary" onClick={() => setSelected(null)}>
                 取消
               </PetModalButton>
-              <PetModalButton disabled={!canAfford} onClick={confirmBuy}>
+              <PetModalButton appearance="illustrated" disabled={!canAfford} onClick={confirmBuy}>
                 {canAfford ? "購買" : "星星幣不夠"}
               </PetModalButton>
             </div>
@@ -156,22 +160,22 @@ export function PetShopModal({
         ]}
       />
 
-      {/* 食物三欄（圖小、只要看得出是哪一種），服裝跟背景兩欄——它們的縮圖是整張場景圖
-          跟整個角色，裁進三欄的小格子裡看不出差別（跟背包同一個理由）。 */}
+      {/* 食物、服裝與背景統一三欄；與背包共用縮圖與商品格排版。 */}
       {items.length === 0 ? (
         <p className="text-center text-xs text-[#9C7FC0]">準備中</p>
       ) : (
-        <div className={`grid gap-2 ${kind === "食物" ? "grid-cols-3" : "grid-cols-2"}`}>
+        <PetItemGrid>
           {items.map((item) => (
             <ShopTile key={item.id} item={item} pet={pet} level={level} selected={item.id === selected} onClick={() => handleTileClick(item)} />
           ))}
-        </div>
+        </PetItemGrid>
       )}
 
-      {/* key 綁目前數量：彈窗是常駐掛著、只靠 open 切換顯示的，不換 key 的話裡面的
-          useState 只會在第一次掛載時初始化，第二次打開看到的還是上一次的數字。 */}
-      <QtyKeypadModal key={`qty-${qty}`} open={qtyKeypadOpen} initial={qty} onClose={() => setQtyKeypadOpen(false)} onSave={setQty} />
     </PetModal>
+    {/* 與商店同層，避免數量視窗落在商品捲動區或圓角裁切範圍內。
+        key跟著數量，重新開啟仍使用目前數量。 */}
+    <QtyKeypadModal key={`qty-${qty}`} open={qtyKeypadOpen} initial={qty} onClose={() => setQtyKeypadOpen(false)} onSave={setQty} />
+    </>
   );
 }
 
@@ -200,13 +204,16 @@ function QtyKeypadModal({
     <PetModal
       open={open}
       onClose={onClose}
+      appearance="illustrated"
+      headerIcon={ICON_PATHS.petDialogShop}
       title="要買幾份"
       footer={
         <div className="flex items-center gap-2">
-          <PetModalButton tone="secondary" onClick={onClose}>
+          <PetModalButton appearance="illustrated" tone="secondary" onClick={onClose}>
             取消
           </PetModalButton>
           <PetModalButton
+            appearance="illustrated"
             disabled={!canSave}
             onClick={() => {
               onSave(Math.floor(value));
@@ -252,7 +259,7 @@ function ShopTile({
         {thumb ? (
           <span className={"block " + petThumbClass} style={{ background: thumb }} />
         ) : (
-          <IconImg src={item.image} alt={item.name} size={52} />
+          <IconImg src={item.image} alt={item.name} size={52} background={false} />
         )}
         {item.kind === "服裝" && item.minLevel && (
           <span className="absolute right-1.5 top-1.5 rounded-full bg-[#5B3B8C]/75 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">Lv.{item.minLevel}</span>
@@ -263,7 +270,7 @@ function ShopTile({
         {/* 持有數量接在名稱後面（飯糰 ×3），不另外做徽章——跟養成頁那排食物同一個寫法。 */}
         {count > 0 && <span className="tabular-nums"> ×{count}</span>}
       </span>
-      <span className={petTileNoteClass}>
+      <span className={`${petTileNoteClass} ${!unavailable && item.price > 0 ? petIllustrated.price : ""}`}>
         {pendingReward ? `Lv.${item.minLevel}獲得` : owned
           ? <span className="rounded-full bg-[#F3EFFC] px-2 py-0.5 text-[#9C94C4]">已擁有</span>
           : item.price === 0 ? "免費" : <StarAmount amount={item.price} />}
@@ -277,8 +284,8 @@ function ShopTile({
 function StarAmount({ amount }: { amount: number }) {
   return (
     <span className="inline-flex items-center gap-1 align-middle">
-      <InlineIcon icon={ICON_PATHS.petStar} className="size-3.5" />
-      <span className="tabular-nums">{amount}</span>
+      <InlineIcon icon={ICON_PATHS.petHelpStar} className="size-4" />
+      <span className="tabular-nums">{amount.toLocaleString("zh-TW")}</span>
     </span>
   );
 }

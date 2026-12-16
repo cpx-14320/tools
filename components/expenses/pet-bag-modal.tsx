@@ -4,7 +4,9 @@ import { expenseEvent } from "@/lib/expenses/request";
 import { useEffect, useState } from "react";
 
 import { PetModal } from "./pet-modal";
-import { PetTabs, petThumbClass, petTileClass, petTileLabelClass } from "./pet-ui";
+import { ICON_PATHS } from "./icon-paths";
+import { petIllustrated } from "./pet-help-theme";
+import { PetItemGrid, PetTabs, petThumbClass, petTileClass, petTileLabelClass } from "./pet-ui";
 import { IconImg } from "./icon-img";
 import { PetSprite, PET_ANIMATION_MS, type PetMood } from "./pet-sprite";
 import { PET_ITEMS, PET_HATCH_LEVEL, effectiveOutfitId, outfitUnlocked, petBackground, petItemThumb, type PetItem, type PetItemKind } from "@/lib/expenses/pet";
@@ -83,13 +85,13 @@ export function PetBagModal({
   }, [mood]);
 
   return (
-    <PetModal open={open} onClose={onClose} title="背包">
-      {/* 預覽：16:9 的橫幅，角色 130px 置中——換裝、換背景的結果直接在上面看得到，不用
+    <PetModal open={open} onClose={onClose} appearance="illustrated" headerIcon={ICON_PATHS.petDialogBag} title="背包">
+      {/* 預覽：16:9 橫幅且最高150px，角色 130px 置中——換裝、換背景的結果直接在上面看得到，不用
           關掉彈窗才知道換起來長怎樣。背景圖本身是 9:16 的直式房間圖，在這個扁框裡只看得到
           其中一條；裁切位置往上挪到 42%（不是置中）——置中會切在地板那一段，往上一點才
           帶到房間的陳設，角色也不會看起來像站在一片空地上。 */}
       <div
-        className="grid aspect-[16/9] w-full place-items-center rounded-2xl border-2 border-[#E3D4F5] p-2"
+        className={petIllustrated.preview}
         style={{ background: petBackground(pet.backgroundId, "center 42%") }}
       >
         <PetSprite mood={mood} outfitId={currentOutfit} size={130} />
@@ -106,11 +108,9 @@ export function PetBagModal({
       />
 
       {items.length === 0 ? (
-        <p className="text-center text-xs text-[#9C7FC0]">背包裡還沒有{kind}，去商店買一件吧。</p>
+        <p className={`py-4 text-center ${petIllustrated.rowBody}`}>目前沒有可使用的{kind}</p>
       ) : (
-        /* 一列兩格：縮圖改成正方形之後，三格一列的每一格只剩 100px 出頭，背景圖裁成那麼
-           小看不出是哪個房間、服裝也只剩一個小人影。 */
-        <div className="grid grid-cols-2 gap-2">
+        <PetItemGrid>
           {items.map((item) => {
             const { equipped } = ownedState(item, pet, currentOutfit);
             const thumb = petItemThumb(item);
@@ -141,7 +141,7 @@ export function PetBagModal({
                   {thumb ? (
                     <span className={`block ${petThumbClass}`} style={{ background: thumb }} />
                   ) : (
-                    <IconImg src={item.image} alt={item.name} size={40} />
+                    <IconImg src={item.image} alt={item.name} size={40} background={false} />
                   )}
                   {/* 「使用中」壓在縮圖右上角、往內縮一點。本來是名字底下固定留一行高
                       （沒在用的就留空），結果每一格的下緣都空著一條；之後改成貼著角落
@@ -162,7 +162,7 @@ export function PetBagModal({
               </button>
             );
           })}
-        </div>
+        </PetItemGrid>
       )}
     </PetModal>
   );
