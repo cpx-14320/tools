@@ -1,5 +1,7 @@
 "use client";
 
+import pageArt from "@/components/transit/page-art.module.css";
+
 import { useEffect, useState } from "react";
 import { FaIcon } from "@/components/transit/fa-icon";
 import { BottomSheetModal } from "@/components/transit/bottom-sheet-modal";
@@ -228,7 +230,7 @@ export function UbikeView() {
   }, [cityName, query, nearbyActive]);
 
   return (
-    <div className="flex flex-col px-5 pb-6 pt-6">
+    <div className={`flex flex-col px-5 pb-6 pt-6 ${pageArt.pageBackground}`}>
       <PageTitle
         actions={<NearbyButton active={nearbyActive} locating={locating} label="附近站點" onClick={nearbyActive ? cancelNearby : requestNearby} />}
       >

@@ -1,5 +1,7 @@
 "use client";
 
+import pageArt from "@/components/transit/page-art.module.css";
+
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { FaIcon } from "@/components/transit/fa-icon";
@@ -577,12 +579,12 @@ export function ResultsView({
   }, [busStops]);
 
   return (
-    <div className="flex flex-col">
+    <div className={`flex flex-col ${pageArt.pageBackground}`}>
       {/* 起訖站標題跟分類頁籤 sticky 固定在頂端——列表資料一多，使用者切換頁籤或想看
           共幾筆班次時不用先滑回最上面。sticky 是相對這個可捲動區域本身，不像 fixed
           需要額外處理寬螢幕手機外框卡片置中的問題。背景要蓋住，不然捲動時後面的卡片
           會透出來。 */}
-      <div className="sticky top-0 z-10 bg-[#F3EFFC] px-5 pb-4 pt-6">
+      <div className="sticky top-0 z-10 bg-white px-5 pb-4 pt-6">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             {isBus ? (

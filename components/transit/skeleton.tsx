@@ -4,6 +4,7 @@
  *  而 count 應該來自 skeleton-count.ts 記住的「上次實際筆數」，不是隨便寫死一個數字。 */
 
 import { colors, shadow } from "./theme";
+import { ListCard } from "./ui";
 
 /** 骨架的單一色塊。寬度用 % 或 px 字串都可以。 */
 export function SkeletonBar({ width, height = 12, className = "" }: { width: number | string; height?: number; className?: string }) {
@@ -35,13 +36,13 @@ export function ListRowSkeleton({ iconSize = 40, lines = 2 }: { iconSize?: numbe
 }
 
 /** 一疊白底卡片的骨架（備忘錄、常用行程那種每一列各自一張卡的清單）。 */
-export function CardListSkeleton({ count, iconSize = 48, lines = 2 }: { count: number; iconSize?: number; lines?: number }) {
+export function CardListSkeleton({ count, iconSize = 48, lines = 2, bordered = false }: { count: number; iconSize?: number; lines?: number; bordered?: boolean }) {
   return (
     <div className="flex flex-col gap-2.5">
       {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="rounded-2xl bg-white p-3" style={{ boxShadow: shadow.card }}>
+        <ListCard key={i} bordered={bordered}>
           <ListRowSkeleton iconSize={iconSize} lines={lines} />
-        </div>
+        </ListCard>
       ))}
     </div>
   );

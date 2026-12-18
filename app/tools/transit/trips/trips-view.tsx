@@ -1,5 +1,7 @@
 "use client";
 
+import pageArt from "@/components/transit/page-art.module.css";
+
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FrequentTripModal, type FrequentTripDraft } from "@/components/transit/frequent-trip-modal";
@@ -313,7 +315,7 @@ export function TripsView() {
   }
 
   return (
-    <div className="flex flex-col px-5 pb-6 pt-6">
+    <div className={`flex flex-col px-5 pb-6 pt-6 ${pageArt.pageBackground}`}>
       <PageTitle
         actions={<NearbyButton active={false} locating={locatingNearbyStation} label="附近站點" onClick={openNearbyStationsMap} />}
       >
@@ -437,7 +439,7 @@ export function TripsView() {
         </>
       )}
 
-      <AddButton className="mt-4" onClick={() => setGroupModal({ groupId: null, name: "" })}>
+      <AddButton className="mt-4 bg-white" onClick={() => setGroupModal({ groupId: null, name: "" })}>
         新增{copy.group}
       </AddButton>
 

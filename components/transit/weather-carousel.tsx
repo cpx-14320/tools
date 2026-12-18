@@ -118,13 +118,15 @@ function infoFor(forecast: BlockForecast | undefined, city: string, dayOffset: n
   };
 }
 
-const CARD_SHELL = "flex min-w-0 items-center gap-2 rounded-2xl bg-[#F3EFFC] p-3";
+type WeatherSurface = "soft" | "white";
+const CARD_SURFACE: Record<WeatherSurface, string> = { soft: "bg-[#F3EFFC]", white: "bg-white" };
+const CARD_SHELL = "flex min-w-0 items-center gap-2 rounded-2xl p-3";
 
 /** 查詢中的卡片骨架——連 city/district 那行文字都一起灰掉，不要讓使用者在其他兩行還是
  *  骨架的時候就先看到這行文字，看起來像只有一部分在載入、一部分已經載入好的不一致狀態。 */
-function WeatherCardSkeleton() {
+function WeatherCardSkeleton({ surface = "soft" }: { surface?: WeatherSurface } = {}) {
   return (
-    <div className={CARD_SHELL}>
+    <div className={`${CARD_SHELL} ${CARD_SURFACE[surface]}`}>
       <div className="size-10 shrink-0 animate-pulse rounded-lg bg-[#E4DBF9]" />
       <div className="min-w-0 flex-1">
         <SkeletonBar width={64} height={11} />
@@ -139,9 +141,9 @@ function WeatherCardSkeleton() {
   );
 }
 
-function WeatherCard({ block, weather }: { block: WeatherBlock; weather: WeatherInfo }) {
+function WeatherCard({ block, weather, surface = "soft" }: { block: WeatherBlock; weather: WeatherInfo; surface?: WeatherSurface }) {
   return (
-    <div className={CARD_SHELL}>
+    <div className={`${CARD_SHELL} ${CARD_SURFACE[surface]}`}>
       <ImageSlot src={weather.icon} alt={weather.label} className="size-10 shrink-0 rounded-lg" />
       <div className="min-w-0 flex-1">
         <p className={`truncate ${text.meta}`}>
@@ -173,7 +175,7 @@ function DayIndicator({ activeIndex }: { activeIndex: number }) {
  *  只有觸控裝置的原生滑動手勢才會動，桌面滑鼠用拖曳不會觸發捲動，桌面測試/操作時會
  *  完全沒反應。這裡改成用 translateX 自己算位移，滑鼠拖曳跟手指觸控都走同一套邏輯，
  *  放手時依拖曳距離決定留在原張還是切到下一張／上一張，再補一個過渡動畫做歸位。 */
-export function WeatherCarousel({ blocks }: { blocks: WeatherBlock[] }) {
+export function WeatherCarousel({ blocks, surface = "soft" }: { blocks: WeatherBlock[]; surface?: WeatherSurface }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [index, setIndex] = useState(0);
   const [dragOffset, setDragOffset] = useState(0);
@@ -205,7 +207,7 @@ export function WeatherCarousel({ blocks }: { blocks: WeatherBlock[] }) {
   }
 
   if (blocks.length === 0) {
-    return <p className={`rounded-2xl bg-[#F3EFFC] px-3 py-4 text-center ${text.hint}`}>還沒有設定天氣地區，點右上角編輯新增</p>;
+    return <p className={`rounded-2xl ${CARD_SURFACE[surface]} px-3 py-4 text-center ${text.hint}`}>還沒有設定天氣地區，點右上角編輯新增</p>;
   }
 
   return (
@@ -232,9 +234,9 @@ export function WeatherCarousel({ blocks }: { blocks: WeatherBlock[] }) {
               {blocks.map((block) =>
                 forecast === null ? (
                   // 骨架數量＝實際區塊數量，資料回來時格子數不會變，版面高度完全不跳。
-                  <WeatherCardSkeleton key={block.id} />
+                  <WeatherCardSkeleton key={block.id} surface={surface} />
                 ) : (
-                  <WeatherCard key={block.id} block={block} weather={infoFor(forecast.get(blockKey(block.city, block.district)), block.city, dayOffset)} />
+                  <WeatherCard key={block.id} surface={surface} block={block} weather={infoFor(forecast.get(blockKey(block.city, block.district)), block.city, dayOffset)} />
                 ),
               )}
             </div>
@@ -248,7 +250,7 @@ export function WeatherCarousel({ blocks }: { blocks: WeatherBlock[] }) {
 /** 給「連要顯示哪些地區都還不知道」（還沒讀完使用者偏好設定）的情況用。
  *  `count` 要傳上次記住的區塊數（見 components/transit/skeleton-count.ts），不要寫死——
  *  設計系統規定骨架數量必須跟載入完的實際數量一致。 */
-export function WeatherCarouselSkeleton({ count }: { count: number }) {
+export function WeatherCarouselSkeleton({ count, surface = "soft" }: { count: number; surface?: WeatherSurface }) {
   return (
     <div>
       {/* 「今天／明天」是固定的輪播 UI，不等天氣資料或使用者偏好載入才顯示。
@@ -256,7 +258,7 @@ export function WeatherCarouselSkeleton({ count }: { count: number }) {
       <DayIndicator activeIndex={0} />
       <div className="grid grid-cols-2 gap-2">
         {Array.from({ length: Math.max(1, count) }, (_, i) => (
-          <WeatherCardSkeleton key={i} />
+          <WeatherCardSkeleton key={i} surface={surface} />
         ))}
       </div>
     </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import pageArt from "@/components/transit/page-art.module.css";
+
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -7,6 +9,7 @@ import { useAuth } from "@/components/auth-provider";
 import { TOOLS_REGISTRY } from "@/lib/tools-registry";
 import { FaIcon } from "@/components/transit/fa-icon";
 import { ImageSlot } from "@/components/transit/image-slot";
+import { transitToolArtwork } from "@/components/transit/artwork";
 import { DividedRowsSkeleton } from "@/components/transit/skeleton";
 import { loadSkeletonCount, saveSkeletonCount } from "@/components/transit/skeleton-count";
 import { DividedCard, FieldLabel, Hint, IconButton, PageTitle } from "@/components/transit/ui";
@@ -148,8 +151,8 @@ export function MoreView() {
   }
 
   return (
-    <div className="flex flex-col px-5 pb-6 pt-6">
-      <div className="flex items-center justify-between gap-3"><PageTitle>設定</PageTitle><Link href="/tools/transit/spec" className={text.note}>開發規格書 →</Link></div>
+    <div className={`flex flex-col px-5 pb-6 pt-6 ${pageArt.pageBackground}`}>
+      <div className="flex items-center justify-between gap-3"><PageTitle>設定</PageTitle></div>
 
       <div className="mt-5 flex flex-col gap-5">
         <div>
@@ -236,7 +239,7 @@ export function MoreView() {
                       <span
                         aria-hidden
                         className="absolute inset-1 bg-contain bg-center bg-no-repeat"
-                        style={{ backgroundImage: `url("${tool.iconImage}")` }}
+                        style={{ backgroundImage: `url("${transitToolArtwork(tool.toolId, tool.iconImage)}")` }}
                       />
                     )}
                   </span>

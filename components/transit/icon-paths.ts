@@ -1,6 +1,7 @@
 // 統一命名、集中管理的圖示路徑清單。相同概念（例如火車圖示）在不同檔案都指向同一個路徑字串，
 // 之後只要把檔案放到對應路徑，所有用到的地方會一次全部換成真圖，不用逐一改程式碼。
 // 檔案還沒上傳前，ImageSlot／IconImg 會自動用漸層佔位顯示，圖片 404 也不會壞掉。
+// 紙感版圖示使用獨立WebP檔名；舊原圖保留於public及素材包。
 export const ICON_PATHS = {
   // 首頁最上方的大張插畫 Banner，使用者在「其他」頁編輯時從這幾張裡挑一張，key 跟
   // components/transit/caption-image-options.ts 的 HERO_BANNER_IMAGE_OPTIONS 對應。
@@ -17,33 +18,33 @@ export const ICON_PATHS = {
   // 完全沒設定過任何一組時，畫面退回的預設圖，用第一張代表。
   weekendTripBanner: "/transit/banner-getup.png",
 
-  navHome: "/transit/nav-home.png",
-  navTrips: "/transit/nav-trips.png",
-  navUbike: "/transit/nav_ubike.png",
-  navOther: "/transit/nav-other.png",
+  navHome: "/transit/nav-home-paper-v3.webp",
+  navTrips: "/transit/nav-trips-paper-v3.webp",
+  navUbike: "/transit/nav-ubike-paper-v3.webp",
+  navOther: "/transit/nav-other-paper-v3.webp",
 
-  modeTrain: "/transit/mode-train.png",
-  modeThsr: "/transit/mode-thsr.png",
-  modeBus: "/transit/mode-bus.png",
-  modeMetro: "/transit/mode-metro.png",
+  modeTrain: "/transit/mode-train-paper-v3.webp",
+  modeThsr: "/transit/mode-thsr-paper-v3.webp",
+  modeBus: "/transit/mode-bus-paper-v3.webp",
+  modeMetro: "/transit/mode-metro-paper-v3.webp",
 
-  weatherSunny: "/transit/weather-sunny.png",
-  weatherCloudy: "/transit/weather-cloudy.png",
-  weatherRain: "/transit/weather-rain.png",
+  weatherSunny: "/transit/weather-sunny-paper-v3.webp",
+  weatherCloudy: "/transit/weather-cloudy-paper-v3.webp",
+  weatherRain: "/transit/weather-rain-paper-v3.webp",
 
   // 備忘錄可選的圖示，key 跟 components/transit/memo-icons.ts 的 MEMO_ICON_OPTIONS 對應。
-  memoDrinks: "/transit/memo-drinks.png",
-  memoTicket: "/transit/memo-ticket.png",
-  memoWork: "/transit/memo-work.png",
-  memoShop: "/transit/memo-shop.png",
-  memoBill: "/transit/memo-bill.png",
-  memoTime: "/transit/memo-time.png",
-  memoMap: "/transit/memo-map.png",
-  memoMeal: "/transit/memo-meal.png",
+  memoDrinks: "/transit/memo-drinks-sticker-v4.webp",
+  memoTicket: "/transit/memo-ticket-sticker-v4.webp",
+  memoWork: "/transit/memo-work-sticker-v4.webp",
+  memoShop: "/transit/memo-shop-sticker-v4.webp",
+  memoBill: "/transit/memo-bill-sticker-v4.webp",
+  memoTime: "/transit/memo-time-sticker-v4.webp",
+  memoMap: "/transit/memo-map-sticker-v4.webp",
+  memoMeal: "/transit/memo-meal-sticker-v4.webp",
 
   // 常用行程可選的圖示，key 跟 components/transit/frequent-trip-icons.ts 的
   // FREQUENT_TRIP_ICON_OPTIONS 對應。
-  tripOutbound: "/transit/trip-outbound.png",
-  tripInbound: "/transit/trip-inbound.png",
-  tripGoout: "/transit/trip-goout.png",
+  tripOutbound: "/transit/trip-outbound-paper-v3.webp",
+  tripInbound: "/transit/trip-inbound-paper-v3.webp",
+  tripGoout: "/transit/trip-goout-paper-v3.webp",
 } as const;

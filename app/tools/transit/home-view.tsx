@@ -19,6 +19,7 @@ import { loadSkeletonCount, saveSkeletonCount } from "@/components/transit/skele
 import { fetchTrainStationCities } from "@/lib/transit/train-cities-client";
 import { Field, FieldRow, Hint, IconButton, ListCard, PrimaryButton, SectionTitle, SelectButton } from "@/components/transit/ui";
 import { copy, text } from "@/components/transit/theme";
+import homeArt from "@/components/transit/page-art.module.css";
 
 const DEFAULTS_KEY = "cpx-tools:transit:home-defaults";
 // 備忘錄是使用者自己增減的清單，筆數會變動，骨架列數用這個 key 記住上次實際筆數；
@@ -615,24 +616,25 @@ export function TransitHomeView() {
           </div>
         );
       })()}
-      <div className="relative z-10 -mt-16 flex-1 rounded-t-[2rem] bg-white px-5 pb-6 pt-5 shadow-[0_-8px_24px_-8px_rgba(111,95,214,0.2)]">
+      <div className={`relative z-10 -mt-16 flex-1 rounded-t-[2rem] bg-white px-5 pb-6 pt-5 shadow-[0_-8px_24px_-8px_rgba(111,95,214,0.2)] ${homeArt.contentBackground}`}>
         <div className="mb-2">
-          {weatherReady ? <WeatherCarousel blocks={weatherBlocks} /> : <WeatherCarouselSkeleton count={weatherSkeletonCount} />}
+          {weatherReady ? <WeatherCarousel blocks={weatherBlocks} surface="white" /> : <WeatherCarouselSkeleton count={weatherSkeletonCount} surface="white" />}
         </div>
         <div className="flex items-center gap-2">
           {MODES.map((m) => {
             // modeReady 前不顯示任何 active 背景；
-            // 確認使用者最後停留的車種後，才只替該按鈕加上 bg-[#EFEAFC]。
+            // 保留車種選中底色的設定，目前透明顯示。
             const active = modeReady && mode === m.key;
             return (
               <button
                 key={m.key}
                 type="button"
                 onClick={() => selectMode(m.key)}
-                className={`flex h-[80px] flex-1 shrink-0 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2.5 text-xs transition-colors ${active ? "bg-[#EFEAFC] font-semibold text-[#6F5FD6]" : "text-[#9C94C4]"
+                aria-pressed={active}
+                className={`flex h-[80px] flex-1 shrink-0 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2.5 text-xs transition-colors ${active ? "bg-[#EFEAFC]/0 font-semibold text-[#6F5FD6]" : "text-[#B3ABD4]"
                   }`}
               >
-                <ImageSlot src={m.icon} alt={`${m.label}圖示`} className="size-10 rounded-lg" />
+                <ImageSlot src={m.icon} alt={`${m.label}圖示`} className={`size-10 rounded-lg ${active ? "" : "opacity-50"}`} />
                 {m.label}
               </button>
             );
@@ -830,7 +832,7 @@ export function TransitHomeView() {
           ) : (
             // 骨架張數＝上次實際的備忘錄筆數，卡片內部結構也跟真正的備忘錄卡一致。
             <div className="mt-2">
-              <CardListSkeleton count={memosSkeletonCount} iconSize={48} />
+              <CardListSkeleton count={memosSkeletonCount} iconSize={48} bordered />
             </div>
           )
         ) : memos.length === 0 ? (
@@ -840,7 +842,7 @@ export function TransitHomeView() {
             {memos.map((m) => {
               const countdown = m.remindAt ? formatRemindCountdown(m.remindAt) : null;
               return (
-                <ListCard key={m.id} className="flex items-center gap-3">
+                <ListCard key={m.id} bordered className="flex items-center gap-3">
                   <ImageSlot src={memoIconPath(m.icon)} alt={copy.memo} className="size-12 shrink-0 rounded-xl" />
                   <div className="min-w-0 flex-1">
                     {/* 備忘錄內容是這張卡真正的主要內容，字級／字重要跟其他清單卡片

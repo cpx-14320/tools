@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { transitArtworkPath } from "./artwork";
 
 /** 圖片還沒給之前先用柔和漸層佔位，之後直接把 src 換成真的圖片路徑就會顯示真圖。
  *  路徑先指定好、檔案還沒上傳（404）時也會自動退回佔位，不會顯示壞掉的圖示。瀏覽器真的
  *  在下載／解碼這張圖的期間（尤其是第一次沒有快取時），img 標籤本身在載完之前是空的，
  *  這裡額外疊一層骨架佔住版面，load 完才讓圖片淡入，不會讓使用者看到一塊空白。 */
-export function ImageSlot({ src, alt, className = "" }: { src?: string; alt: string; className?: string }) {
+export function ImageSlot({ src: source, alt, className = "" }: { src?: string; alt: string; className?: string }) {
+  const src = transitArtworkPath(source);
   const [errored, setErrored] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);

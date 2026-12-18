@@ -327,7 +327,8 @@ export function Field({
   );
 }
 
-const FIELD_SHELL = "flex items-center gap-2 rounded-2xl border border-[#ECE4FA] bg-white px-3 py-3 text-left";
+const FIELD_BORDER = "border border-[#ECE4FA]";
+const FIELD_SHELL = `flex items-center gap-2 rounded-2xl ${FIELD_BORDER} bg-white px-3 py-3 text-left`;
 
 /** 文字輸入框。 */
 export function TextInput({ className = "", ...rest }: InputHTMLAttributes<HTMLInputElement>) {
@@ -400,15 +401,17 @@ export function ListCard({
   children,
   className = "",
   strong = false,
+  bordered = false,
   ...rest
 }: {
   children: ReactNode;
   className?: string;
   /** 班次卡片用比較深的陰影。 */
   strong?: boolean;
+  bordered?: boolean;
 } & Omit<HTMLAttributes<HTMLDivElement>, "className" | "children" | "style">) {
   return (
-    <div className={`rounded-2xl bg-white p-3 ${className}`} style={{ boxShadow: strong ? shadow.cardStrong : shadow.card }} {...rest}>
+    <div className={`rounded-2xl bg-white p-3 ${bordered ? FIELD_BORDER : ""} ${className}`} style={{ boxShadow: strong ? shadow.cardStrong : shadow.card }} {...rest}>
       {children}
     </div>
   );
