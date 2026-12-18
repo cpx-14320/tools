@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ImageSlot } from "./image-slot";
 import { EditorSheet } from "./editor-sheet";
-import { AddButton, DragHandle, EditorItemCard, EditorItemHeader, TextInput } from "./ui";
+import { AddButton, DragHandle, EditorItemCard, EditorItemHeader, ErrorText, GhostButton, PrimaryButton, TextInput } from "./ui";
 import { moveItem, useDragReorder } from "./use-drag-reorder";
 
 export interface CaptionImageDraft {
@@ -46,7 +46,7 @@ export function CaptionImageEditorModal({
   imageOptions: string[];
   initial: CaptionImageInitial[];
   onClose: () => void;
-  onSave: (items: CaptionImageDraft[]) => void;
+  onSave: (items: CaptionImageDraft[]) => Promise<void>;
 }) {
   // 使用者還沒存過任何一組時，清單就是空的，不要先塞一批假資料讓使用者自己刪——首頁那邊
   // 本來就有「還沒設定時顯示預設文案」的退回邏輯（見 home-view.tsx／more-view.tsx），
@@ -54,6 +54,8 @@ export function CaptionImageEditorModal({
   const [items, setItems] = useState<CaptionImageDraft[]>(
     initial.map((t) => ({ id: t.id, title: t.title, caption: t.caption, image: t.image })),
   );
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   const drag = useDragReorder(
     items.length,
     (from, to) => setItems((list) => moveItem(list, from, to)),
@@ -68,14 +70,29 @@ export function CaptionImageEditorModal({
     setItems((list) => list.filter((_, i) => i !== index));
   }
 
+  async function save() {
+    if (saving) return;
+    if (items.some((item) => !item.image.trim())) { setError("請選擇背景圖"); return; }
+    setSaving(true);
+    setError("");
+    try {
+      await onSave(items);
+    } catch {
+      setError("儲存失敗，請再試一次");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return (
     <EditorSheet
       open={open}
       title={heading}
       description={description}
-      onClose={onClose}
-      onSave={() => onSave(items.filter((it) => it.title.trim() && it.caption.trim() && it.image.trim()))}
+      onClose={() => { if (!saving) onClose(); }}
+      footer={<><GhostButton disabled={saving} onClick={onClose}>取消</GhostButton><PrimaryButton disabled={saving} onClick={save}>{saving ? "儲存中…" : "儲存"}</PrimaryButton></>}
     >
+      {error && <ErrorText>{error}</ErrorText>}
       {items.map((item, i) => (
         <div key={i} ref={drag.rowRef(i)} className={drag.rowClass(i)}>
           <EditorItemCard>
@@ -100,8 +117,8 @@ export function CaptionImageEditorModal({
               ))}
             </div>
 
-            <TextInput type="text" placeholder="標題" value={item.title} onChange={(e) => updateItem(i, { title: e.target.value })} />
-            <TextInput type="text" placeholder="文案" value={item.caption} onChange={(e) => updateItem(i, { caption: e.target.value })} />
+            <TextInput type="text" placeholder="標題（選填）" value={item.title} onChange={(e) => updateItem(i, { title: e.target.value })} />
+            <TextInput type="text" placeholder="文案（選填）" value={item.caption} onChange={(e) => updateItem(i, { caption: e.target.value })} />
           </EditorItemCard>
         </div>
       ))}

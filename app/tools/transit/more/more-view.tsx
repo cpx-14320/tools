@@ -111,37 +111,33 @@ export function MoreView() {
     };
   }, []);
 
-  function saveWeekendTrips(drafts: CaptionImageDraft[]) {
-    fetch("/api/transit/weekend-trips", {
+  async function saveWeekendTrips(drafts: CaptionImageDraft[]) {
+    const res = await fetch("/api/transit/weekend-trips", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ items: drafts }),
-    })
-      .then((res) => res.json())
-      .then((data: { items?: CaptionImageInitial[] }) => {
-        const items = data.items ?? [];
-        setWeekendTrips(items);
-        saveSkeletonCount(WEEKEND_COUNT_KEY, items.length);
-        setToast(copy.saved);
-      })
-      .catch(() => {});
+    });
+    if (!res.ok) throw Error("Save failed");
+    const data: { items?: CaptionImageInitial[] } = await res.json();
+    if (!Array.isArray(data.items)) throw Error("Invalid response");
+    setWeekendTrips(data.items);
+    saveSkeletonCount(WEEKEND_COUNT_KEY, data.items.length);
+    setToast(copy.saved);
     setWeekendEditorOpen(false);
   }
 
-  function saveHeroBanners(drafts: CaptionImageDraft[]) {
-    fetch("/api/transit/hero-banners", {
+  async function saveHeroBanners(drafts: CaptionImageDraft[]) {
+    const res = await fetch("/api/transit/hero-banners", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ items: drafts }),
-    })
-      .then((res) => res.json())
-      .then((data: { items?: CaptionImageInitial[] }) => {
-        const items = data.items ?? [];
-        setHeroBanners(items);
-        saveSkeletonCount(HERO_COUNT_KEY, items.length);
-        setToast(copy.saved);
-      })
-      .catch(() => {});
+    });
+    if (!res.ok) throw Error("Save failed");
+    const data: { items?: CaptionImageInitial[] } = await res.json();
+    if (!Array.isArray(data.items)) throw Error("Invalid response");
+    setHeroBanners(data.items);
+    saveSkeletonCount(HERO_COUNT_KEY, data.items.length);
+    setToast(copy.saved);
     setHeroEditorOpen(false);
   }
 
@@ -174,10 +170,10 @@ export function MoreView() {
             ) : (
               heroBanners.map((b) => (
                 <div key={b.id} className="flex w-full items-center gap-3 px-4 py-3 text-left">
-                  <ImageSlot src={b.image} alt={b.title} className="size-10 shrink-0 rounded-xl" />
+                  <ImageSlot src={b.image} alt={b.title || "主視覺"} className="size-10 shrink-0 rounded-xl" />
                   <div className="min-w-0 flex-1">
-                    <p className={`truncate ${text.bodyStrong}`}>{b.title}</p>
-                    <p className={`truncate ${text.meta}`}>{b.caption}</p>
+                    {b.title && <p className={`truncate ${text.bodyStrong}`}>{b.title}</p>}
+                    {b.caption && <p className={`truncate ${text.meta}`}>{b.caption}</p>}
                   </div>
                 </div>
               ))
@@ -202,10 +198,10 @@ export function MoreView() {
             ) : (
               weekendTrips.map((t) => (
                 <div key={t.id} className="flex w-full items-center gap-3 px-4 py-3 text-left">
-                  <ImageSlot src={t.image} alt={t.title} className="size-10 shrink-0 rounded-xl" />
+                  <ImageSlot src={t.image} alt={t.title || "橫幅"} className="size-10 shrink-0 rounded-xl" />
                   <div className="min-w-0 flex-1">
-                    <p className={`truncate ${text.bodyStrong}`}>{t.title}</p>
-                    <p className={`truncate ${text.meta}`}>{t.caption}</p>
+                    {t.title && <p className={`truncate ${text.bodyStrong}`}>{t.title}</p>}
+                    {t.caption && <p className={`truncate ${text.meta}`}>{t.caption}</p>}
                   </div>
                 </div>
               ))
@@ -266,7 +262,7 @@ export function MoreView() {
         key={heroEditorOpen ? "hero-open" : "hero-closed"}
         open={heroEditorOpen}
         heading="編輯主視覺"
-        description="首頁最上方的大張插畫 Banner，每次進頁面／重新整理會從下面這幾組裡隨機挑一組顯示標題、文案跟背景圖。"
+        description="首頁最上方的大張插畫 Banner，每次進頁面或重新整理時隨機顯示一組背景圖，標題及文案皆可留空"
         itemLabel="組"
         imageOptions={HERO_BANNER_IMAGE_OPTIONS}
         initial={heroBanners}
@@ -278,7 +274,7 @@ export function MoreView() {
         key={weekendEditorOpen ? "weekend-open" : "weekend-closed"}
         open={weekendEditorOpen}
         heading="編輯橫幅"
-        description="首頁「橫幅」每次進頁面／重新整理會從下面這幾組裡隨機挑一組顯示標題、文案跟背景圖。"
+        description="首頁「橫幅」每次進頁面或重新整理時隨機顯示一組背景圖，標題及文案皆可留空"
         itemLabel="組"
         imageOptions={WEEKEND_TRIP_IMAGE_OPTIONS}
         initial={weekendTrips}

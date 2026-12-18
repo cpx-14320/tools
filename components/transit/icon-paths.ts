@@ -23,28 +23,28 @@ export const ICON_PATHS = {
   navUbike: "/transit/nav-ubike-paper-v3.webp",
   navOther: "/transit/nav-other-paper-v3.webp",
 
-  modeTrain: "/transit/mode-train-paper-v3.webp",
-  modeThsr: "/transit/mode-thsr-paper-v3.webp",
-  modeBus: "/transit/mode-bus-paper-v3.webp",
-  modeMetro: "/transit/mode-metro-paper-v3.webp",
+  modeTrain: "/transit/mode-train-cohesive-v1.webp",
+  modeThsr: "/transit/mode-thsr-cohesive-v1.webp",
+  modeBus: "/transit/mode-bus-cohesive-v1.webp",
+  modeMetro: "/transit/mode-metro-cohesive-v1.webp",
 
-  weatherSunny: "/transit/weather-sunny-paper-v3.webp",
-  weatherCloudy: "/transit/weather-cloudy-paper-v3.webp",
-  weatherRain: "/transit/weather-rain-paper-v3.webp",
+  weatherSunny: "/transit/weather-sunny-cohesive-v1.webp",
+  weatherCloudy: "/transit/weather-cloudy-cohesive-v1.webp",
+  weatherRain: "/transit/weather-rain-cohesive-v1.webp",
 
   // 備忘錄可選的圖示，key 跟 components/transit/memo-icons.ts 的 MEMO_ICON_OPTIONS 對應。
-  memoDrinks: "/transit/memo-drinks-sticker-v4.webp",
-  memoTicket: "/transit/memo-ticket-sticker-v4.webp",
-  memoWork: "/transit/memo-work-sticker-v4.webp",
-  memoShop: "/transit/memo-shop-sticker-v4.webp",
-  memoBill: "/transit/memo-bill-sticker-v4.webp",
-  memoTime: "/transit/memo-time-sticker-v4.webp",
-  memoMap: "/transit/memo-map-sticker-v4.webp",
-  memoMeal: "/transit/memo-meal-sticker-v4.webp",
+  memoDrinks: "/transit/memo-drinks-cohesive-v1.webp",
+  memoTicket: "/transit/memo-ticket-cohesive-v1.webp",
+  memoWork: "/transit/memo-work-cohesive-v1.webp",
+  memoShop: "/transit/memo-shop-cohesive-v1.webp",
+  memoBill: "/transit/memo-bill-cohesive-v1.webp",
+  memoTime: "/transit/memo-time-cohesive-v1.webp",
+  memoMap: "/transit/memo-map-cohesive-v1.webp",
+  memoMeal: "/transit/memo-meal-cohesive-v1.webp",
 
   // 常用行程可選的圖示，key 跟 components/transit/frequent-trip-icons.ts 的
   // FREQUENT_TRIP_ICON_OPTIONS 對應。
-  tripOutbound: "/transit/trip-outbound-paper-v3.webp",
-  tripInbound: "/transit/trip-inbound-paper-v3.webp",
-  tripGoout: "/transit/trip-goout-paper-v3.webp",
+  tripOutbound: "/transit/trip-outbound-cohesive-v1.webp",
+  tripInbound: "/transit/trip-inbound-cohesive-v1.webp",
+  tripGoout: "/transit/trip-goout-cohesive-v1.webp",
 } as const;

@@ -26,7 +26,7 @@ import {
   SectionTitle,
   SegmentedTabs,
 } from "@/components/transit/ui";
-import { copy, shadow, text } from "@/components/transit/theme";
+import { copy, text } from "@/components/transit/theme";
 import { moveItem, useDragReorder } from "@/components/transit/use-drag-reorder";
 
 type Mode = "bus" | "train" | "metro" | "thsr";
@@ -359,9 +359,9 @@ export function TripsView() {
                 <SkeletonBar width="40%" height={12} />
               ) : (
                 Array.from({ length: rows }, (_, i) => (
-                  <div key={i} className="rounded-2xl bg-white p-3" style={{ boxShadow: shadow.card }}>
+                  <ListCard key={i} bordered>
                     <ListRowSkeleton iconSize={48} />
-                  </div>
+                  </ListCard>
                 ))
               )}
             </div>
@@ -388,7 +388,7 @@ export function TripsView() {
                 ) : (
                   <div className="mt-2 flex flex-col gap-2.5">
                     {groupTrips.map((f) => (
-                      <ListCard key={f.id} className="flex items-center gap-3">
+                      <ListCard key={f.id} bordered className="flex items-center gap-3">
                         <ImageSlot src={frequentTripIconPath(f.icon)} alt={`${f.origin}到${f.dest}`} className="size-12 shrink-0 rounded-xl" />
                         <div className="min-w-0 flex-1">
                           {tab === "bus" ? (

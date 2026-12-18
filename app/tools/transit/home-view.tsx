@@ -577,7 +577,7 @@ export function TransitHomeView() {
                 的那張圖，不會先載一張錯的。 */}
             <ImageSlot
               src={heroReady ? (todayHeroBanner?.image ?? ICON_PATHS.heroMain) : undefined}
-              alt={todayHeroBanner?.title ?? "夢幻紫彩火車旅行插畫"}
+              alt={todayHeroBanner?.title || "夢幻紫彩火車旅行插畫"}
               className="absolute inset-0 h-full w-full"
             />
             <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-transparent" />
@@ -603,8 +603,8 @@ export function TransitHomeView() {
                 </div>
               ) : todayHeroBanner ? (
                 <>
-                  <p className={text.heroTitle}>{todayHeroBanner.title}</p>
-                  <p className="mt-2 text-sm opacity-90">{todayHeroBanner.caption}</p>
+                  {todayHeroBanner.title && <p className={text.heroTitle}>{todayHeroBanner.title}</p>}
+                  {todayHeroBanner.caption && <p className={`${todayHeroBanner.title ? "mt-2 " : ""}text-sm opacity-90`}>{todayHeroBanner.caption}</p>}
                 </>
               ) : (
                 <>
@@ -631,10 +631,10 @@ export function TransitHomeView() {
                 type="button"
                 onClick={() => selectMode(m.key)}
                 aria-pressed={active}
-                className={`flex h-[80px] flex-1 shrink-0 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2.5 text-xs transition-colors ${active ? "bg-[#EFEAFC]/0 font-semibold text-[#6F5FD6]" : "text-[#B3ABD4]"
+                className={`flex h-[88px] flex-1 shrink-0 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2.5 text-xs transition-colors ${active ? "bg-[#EFEAFC]/0 font-semibold text-[#6F5FD6]" : "text-[#B3ABD4]"
                   }`}
               >
-                <ImageSlot src={m.icon} alt={`${m.label}圖示`} className={`size-10 rounded-lg ${active ? "" : "opacity-50"}`} />
+                <ImageSlot src={m.icon} alt={`${m.label}圖示`} className={`size-12 shrink-0 rounded-lg ${active ? "" : "opacity-50"}`} />
                 {m.label}
               </button>
             );
@@ -832,7 +832,7 @@ export function TransitHomeView() {
           ) : (
             // 骨架張數＝上次實際的備忘錄筆數，卡片內部結構也跟真正的備忘錄卡一致。
             <div className="mt-2">
-              <CardListSkeleton count={memosSkeletonCount} iconSize={48} bordered />
+              <CardListSkeleton count={memosSkeletonCount} iconSize={40} bordered />
             </div>
           )
         ) : memos.length === 0 ? (
@@ -843,7 +843,7 @@ export function TransitHomeView() {
               const countdown = m.remindAt ? formatRemindCountdown(m.remindAt) : null;
               return (
                 <ListCard key={m.id} bordered className="flex items-center gap-3">
-                  <ImageSlot src={memoIconPath(m.icon)} alt={copy.memo} className="size-12 shrink-0 rounded-xl" />
+                  <ImageSlot src={memoIconPath(m.icon)} alt={copy.memo} className="size-10 shrink-0 rounded-xl" />
                   <div className="min-w-0 flex-1">
                     {/* 備忘錄內容是這張卡真正的主要內容，字級／字重要跟其他清單卡片
                         （我的行程卡片、Ubike 站名）的主要內容一樣，用 cardTitle（14px
@@ -877,7 +877,7 @@ export function TransitHomeView() {
                   的那張，使用者會看到背景圖切換的瞬間。 */}
               <ImageSlot
                 src={weekendReady ? (todayWeekendTrip?.image ?? ICON_PATHS.weekendTripBanner) : undefined}
-                alt={todayWeekendTrip?.title ?? "週末小旅行"}
+                alt={todayWeekendTrip?.title || "週末小旅行"}
                 className="absolute inset-0 h-full w-full"
               />
               <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/20" />
@@ -891,8 +891,8 @@ export function TransitHomeView() {
                   </div>
                 ) : (
                   <div style={{ textShadow: "0 1px 6px rgba(0,0,0,0.5), 0 1px 2px rgba(0,0,0,0.6)" }}>
-                    <p className="text-base font-bold text-white">{todayWeekendTrip?.title ?? "週末小旅行"}</p>
-                    <p className="mt-0.5 text-xs text-white/85">{todayWeekendTrip?.caption ?? "找尋屬於自己的風景"}</p>
+                    {(todayWeekendTrip?.title ?? "週末小旅行") && <p className="text-base font-bold text-white">{todayWeekendTrip?.title ?? "週末小旅行"}</p>}
+                    {(todayWeekendTrip?.caption ?? "找尋屬於自己的風景") && <p className={`${(todayWeekendTrip?.title ?? "週末小旅行") ? "mt-0.5 " : ""}text-xs text-white/85`}>{todayWeekendTrip?.caption ?? "找尋屬於自己的風景"}</p>}
                   </div>
                 )}
               </div>

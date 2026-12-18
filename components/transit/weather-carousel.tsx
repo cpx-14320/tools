@@ -127,7 +127,7 @@ const CARD_SHELL = "flex min-w-0 items-center gap-2 rounded-2xl p-3";
 function WeatherCardSkeleton({ surface = "soft" }: { surface?: WeatherSurface } = {}) {
   return (
     <div className={`${CARD_SHELL} ${CARD_SURFACE[surface]}`}>
-      <div className="size-10 shrink-0 animate-pulse rounded-lg bg-[#E4DBF9]" />
+      <div className="size-8 shrink-0 animate-pulse rounded-lg bg-[#E4DBF9]" />
       <div className="min-w-0 flex-1">
         <SkeletonBar width={64} height={11} />
         <div className="mt-1">
@@ -144,7 +144,7 @@ function WeatherCardSkeleton({ surface = "soft" }: { surface?: WeatherSurface } 
 function WeatherCard({ block, weather, surface = "soft" }: { block: WeatherBlock; weather: WeatherInfo; surface?: WeatherSurface }) {
   return (
     <div className={`${CARD_SHELL} ${CARD_SURFACE[surface]}`}>
-      <ImageSlot src={weather.icon} alt={weather.label} className="size-10 shrink-0 rounded-lg" />
+      <ImageSlot src={weather.icon} alt={weather.label} className="size-8 shrink-0 rounded-lg" />
       <div className="min-w-0 flex-1">
         <p className={`truncate ${text.meta}`}>
           {block.city} {block.district}

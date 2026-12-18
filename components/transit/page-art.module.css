@@ -2,8 +2,9 @@
 .contentBackground,
 .pageBackground {
   isolation: isolate;
-  background-image: url("/transit/home-content-background-texture-v1.webp");
-  background-size: 128px;
+  background-image: url("/transit/page-middle-paper-v2.webp");
+  background-size: 100% auto;
+  background-repeat: repeat-y;
 }
 
 .contentBackground::before,
@@ -16,7 +17,8 @@
   z-index: -1;
   left: 0;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 2 / 1;
+  max-height: 50%;
   border-radius: inherit;
   background-size: 100% 100%;
   background-repeat: no-repeat;
@@ -25,15 +27,15 @@
 .contentBackground::before,
 .pageBackground::before {
   top: 0;
-  background-image: url("/transit/home-content-background-top-v1.webp");
-  mask-image: linear-gradient(to bottom, black 72%, transparent);
+  background-image: url("/transit/page-top-paper-v2.webp");
+  mask-image: linear-gradient(to bottom, black 65%, transparent);
 }
 
 .contentBackground::after,
 .pageBackground::after {
   bottom: 0;
-  background-image: url("/transit/home-content-background-bottom-v1.webp");
-  mask-image: linear-gradient(to top, black 72%, transparent);
+  background-image: url("/transit/page-bottom-paper-v2.webp");
+  mask-image: linear-gradient(to top, black 65%, transparent);
 }
 
 .pageBackground {
