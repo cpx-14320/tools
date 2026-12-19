@@ -34,7 +34,7 @@ export function TransitMobileShell({ children }: { children: ReactNode }) {
         // 直接 inset-x-0／right-*／bottom-* 就會精確貼齊卡片邊界，不用再湊。
         style={{ background: "#EFE5FB", transform: "translateZ(0)" }}
       >
-        <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
+        <main className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:thin] [scrollbar-color:#bca5da_#efe6fa]">{children}</main>
 
         {/* TransitMobileNav 用 useSearchParams 判斷搜尋結果頁是從哪個分頁點進來的，Next.js
             要求用到 useSearchParams 的元件外面要包 Suspense，不然 build 時會報錯。 */}

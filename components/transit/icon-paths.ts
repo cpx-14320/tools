@@ -13,6 +13,7 @@ export const ICON_PATHS = {
   headerTrips: "/transit/header-trips-notebook-v1.webp",
   headerUbike: "/transit/header-ubike-notebook-v1.webp",
   headerSettings: "/transit/header-settings-notebook-v1.webp",
+  settingLogout: "/transit/setting-logout-notebook-v1.webp",
 
   // 首頁「週末小旅行」區塊可選的右側插畫，key 跟
   // components/transit/caption-image-options.ts 的 WEEKEND_TRIP_IMAGE_OPTIONS 對應。
@@ -22,14 +23,14 @@ export const ICON_PATHS = {
   weekendTripBanner: "/transit/banner-getup.png",
 
   navHome: "/transit/nav-home-notebook-v1.webp",
-  navTrips: "/transit/nav-trips-notebook-v1.webp",
+  navTrips: "/transit/nav-trips-notebook-v2.webp",
   navUbike: "/transit/nav-ubike-notebook-v1.webp",
-  navOther: "/transit/nav-other-notebook-v1.webp",
+  navOther: "/transit/nav-other-notebook-v2.webp",
 
-  modeTrain: "/transit/mode-train-notebook-v1.webp",
-  modeThsr: "/transit/mode-thsr-notebook-v1.webp",
-  modeBus: "/transit/mode-bus-notebook-v1.webp",
-  modeMetro: "/transit/mode-metro-notebook-v1.webp",
+  modeTrain: "/transit/mode-train-notebook-v3.webp",
+  modeThsr: "/transit/mode-thsr-notebook-v3.webp",
+  modeBus: "/transit/mode-bus-notebook-v3.webp",
+  modeMetro: "/transit/mode-metro-notebook-v3.webp",
 
   weatherSunny: "/transit/weather-sunny-notebook-v1.webp",
   weatherCloudy: "/transit/weather-cloudy-notebook-v1.webp",

@@ -108,14 +108,15 @@ export function MemoEditorModal({
                 dragHandle={<DragHandle label={`拖曳排序 第 ${i + 1} 則${copy.memo}`} {...drag.handleProps(i)} />}
               />
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="grid grid-cols-6 items-center gap-2">
                 {MEMO_ICON_OPTIONS.map((option) => (
                   <button
                     key={option.key}
                     type="button"
                     onClick={() => updateItem(i, { icon: option.key })}
                     aria-label={`選擇圖示 ${option.key}`}
-                    className={item.icon === option.key ? "" : "opacity-50"}
+                    aria-pressed={item.icon === option.key}
+                    className={`grid place-items-center ${item.icon === option.key ? "" : "opacity-50"}`}
                   >
                     <ImageSlot src={option.icon} alt={option.key} className="size-8 rounded-lg" />
                   </button>

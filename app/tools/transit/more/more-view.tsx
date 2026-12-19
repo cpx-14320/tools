@@ -1,7 +1,7 @@
 "use client";
 
 import pageArt from "@/components/transit/page-art.module.css";
-import { NotebookSheet } from "@/components/transit/notebook";
+import { NotebookAvatar, NotebookSection, NotebookSheet, notebookRowClass } from "@/components/transit/notebook";
 import { ICON_PATHS } from "@/components/transit/icon-paths";
 
 import Link from "next/link";
@@ -9,12 +9,10 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth-provider";
 import { TOOLS_REGISTRY } from "@/lib/tools-registry";
-import { FaIcon } from "@/components/transit/fa-icon";
-import { ImageSlot } from "@/components/transit/image-slot";
 import { transitToolArtwork } from "@/components/transit/artwork";
 import { DividedRowsSkeleton } from "@/components/transit/skeleton";
 import { loadSkeletonCount, saveSkeletonCount } from "@/components/transit/skeleton-count";
-import { DividedCard, Hint, IconButton, PageTitle, SectionTitle } from "@/components/transit/ui";
+import { DividedCard, Hint, IconButton, PageTitle } from "@/components/transit/ui";
 import { copy, text } from "@/components/transit/theme";
 import { HERO_BANNER_IMAGE_OPTIONS, WEEKEND_TRIP_IMAGE_OPTIONS } from "@/components/transit/caption-image-options";
 import { CaptionImageEditorModal, type CaptionImageDraft, type CaptionImageInitial } from "@/components/transit/caption-image-editor-modal";
@@ -149,13 +147,10 @@ export function MoreView() {
   }
 
   return (
-    <div className={`flex flex-col px-4 py-5 ${pageArt.pageBackground}`}>
-      <PageTitle image={ICON_PATHS.headerSettings}>設定</PageTitle>
-      <NotebookSheet>
-
-      <div className="flex flex-col gap-6">
-        <div>
-          <SectionTitle action={<IconButton icon="pen" size={24} iconSize={12} onClick={() => setHeroEditorOpen(true)} aria-label="編輯主視覺" />}>主視覺</SectionTitle>
+    <div className={`flex flex-col px-4 pb-6 pt-6 ${pageArt.pageBackground}`}>
+      <PageTitle image={ICON_PATHS.headerSettings} dialogue={["整理設定，出門更順手。"]}>設定</PageTitle>
+      <NotebookSheet bodyClassName="gap-6">
+        <NotebookSection title="主視覺" action={<IconButton icon="pen" size={28} onClick={() => setHeroEditorOpen(true)} aria-label="編輯主視覺" />}>
           <DividedCard>
             {!heroReady ? (
               heroSkeletonCount === 0 ? (
@@ -169,8 +164,8 @@ export function MoreView() {
               <Hint className="px-4 py-3">還沒設定，首頁目前顯示預設的主視覺插畫</Hint>
             ) : (
               heroBanners.map((b) => (
-                <div key={b.id} className="flex w-full items-center gap-3 px-4 py-3 text-left">
-                  <ImageSlot src={b.image} alt={b.title || "主視覺"} fit="contain" className="size-10 shrink-0 rounded-xl" />
+                <div key={b.id} className={notebookRowClass}>
+                  <NotebookAvatar src={b.image} settings />
                   <div className="min-w-0 flex-1">
                     {b.title && <p className={`truncate ${text.bodyStrong}`}>{b.title}</p>}
                     {b.caption && <p className={`truncate ${text.meta}`}>{b.caption}</p>}
@@ -179,10 +174,9 @@ export function MoreView() {
               ))
             )}
           </DividedCard>
-        </div>
+        </NotebookSection>
 
-        <div>
-          <SectionTitle action={<IconButton icon="pen" size={24} iconSize={12} onClick={() => setWeekendEditorOpen(true)} aria-label="編輯橫幅" />}>橫幅</SectionTitle>
+        <NotebookSection title="橫幅" action={<IconButton icon="pen" size={28} onClick={() => setWeekendEditorOpen(true)} aria-label="編輯橫幅" />}>
           <DividedCard>
             {!weekendReady ? (
               weekendSkeletonCount === 0 ? (
@@ -194,8 +188,8 @@ export function MoreView() {
               <Hint className="px-4 py-3">還沒設定，首頁目前顯示預設的文案跟背景圖</Hint>
             ) : (
               weekendTrips.map((t) => (
-                <div key={t.id} className="flex w-full items-center gap-3 px-4 py-3 text-left">
-                  <ImageSlot src={t.image} alt={t.title || "橫幅"} fit="contain" className="size-10 shrink-0 rounded-xl" />
+                <div key={t.id} className={notebookRowClass}>
+                  <NotebookAvatar src={t.image} settings />
                   <div className="min-w-0 flex-1">
                     {t.title && <p className={`truncate ${text.bodyStrong}`}>{t.title}</p>}
                     {t.caption && <p className={`truncate ${text.meta}`}>{t.caption}</p>}
@@ -204,10 +198,9 @@ export function MoreView() {
               ))
             )}
           </DividedCard>
-        </div>
+        </NotebookSection>
 
-        <div>
-          <SectionTitle>其他小工具</SectionTitle>
+        <NotebookSection title="其他小工具">
           <DividedCard>
             {loading ? (
               otherToolsSkeletonCount === 0 ? (
@@ -219,39 +212,27 @@ export function MoreView() {
               <Hint className="px-4 py-3">目前沒有其他小工具的使用權限</Hint>
             ) : (
               otherTools.map((tool) => (
-                <Link key={tool.toolId} href={tool.href} className="flex w-full items-center gap-3 px-4 py-3 text-left">
-                  {/* 插畫疊在線條圖示上面：tools-registry 的 iconImage 允許「路徑先填好、
-                      圖之後再補」，所以圖檔可能還不存在。CSS background 404 時什麼都不畫、
-                      露出底下那顆線條圖示，不像 <img> 會留一個破圖。不直接印 tool.icon
-                      那個表情符號——它的長相由作業系統字型決定，跟旁邊幾列的插畫不同調。 */}
-                  <span className="relative grid size-10 shrink-0 place-items-center rounded-xl">
-                    <FaIcon icon={tool.faIcon ?? "shapes"} size={16} className="text-[#9A82C8]" />
-                    {tool.iconImage && (
-                      <span
-                        aria-hidden
-                        className="absolute inset-1 bg-contain bg-center bg-no-repeat"
-                        style={{ backgroundImage: `url("${transitToolArtwork(tool.toolId, tool.iconImage)}")` }}
-                      />
-                    )}
-                  </span>
-                  <span className={`flex-1 ${text.body}`}>{tool.name}</span>
-                  <span aria-hidden className="text-[#C7BFE6]">
+                <Link key={tool.toolId} href={tool.href} className={notebookRowClass}>
+                  <NotebookAvatar src={transitToolArtwork(tool.toolId, tool.iconImage)} icon={tool.faIcon ?? "shapes"} settings />
+                  <span className={`flex-1 ${text.cardTitle}`}>{tool.name}</span>
+                  <span aria-hidden className="shrink-0 text-2xl font-normal text-[#9C94C4]">
                     ›
                   </span>
                 </Link>
               ))
             )}
           </DividedCard>
-        </div>
+        </NotebookSection>
 
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="rounded-xl border border-[#D5C7ED] bg-white px-4 py-3 text-center text-sm font-medium text-[#D1517E]"
-        >
-          登出
-        </button>
-      </div>
+        <NotebookSection title="帳號" action={<span className="text-xs text-[#9C94C4]" title={user ? `登入帳號：${user.username}` : undefined}>{user?.username}</span>}>
+          <DividedCard>
+            <button type="button" onClick={handleLogout} className={notebookRowClass}>
+              <NotebookAvatar src={ICON_PATHS.settingLogout} settings />
+              <span className={`flex-1 ${text.cardTitle}`}>登出</span>
+              <span aria-hidden="true" className="shrink-0 text-2xl font-normal text-[#9C94C4]">›</span>
+            </button>
+          </DividedCard>
+        </NotebookSection>
 
       </NotebookSheet>
       <CaptionImageEditorModal

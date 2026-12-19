@@ -263,12 +263,14 @@
           "title": "分類與常用行程",
           "body": [
             "tripGroups按userId及mode隔離；frequentTrips再以groupId區分。編輯某分類時，整份items與資料庫diff，保留ID更新、缺ID新增、未保留舊ID刪除。",
-            "刪分類會一併刪除所屬行程，並非放入記帳本最近刪除。分類排序會保留不在舊前端清單的新分類於後面。",
+            "刪分類會一併刪除所屬行程，並非放入記帳本最近刪除。我的行程點排序才出現群組上下箭頭；每次移動即送出該車種orderedIds，失敗恢復原順序。分類排序會保留不在舊前端清單的新分類於後面。",
             "整批diff目前不是收據式冪等或多裝置合併；同時編輯同一分類可能覆蓋彼此，後續若要改成revision需另規劃。"
           ],
           "sources": [
             "lib/transit/trip-groups.ts",
-            "lib/transit/frequent-trips.ts"
+            "lib/transit/frequent-trips.ts",
+            "app/tools/transit/trips/trips-view.tsx",
+            "components/transit/sort-controls.tsx"
           ]
         },
         {

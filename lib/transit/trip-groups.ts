@@ -45,7 +45,7 @@ export async function renameTripGroup(userId: ObjectId, id: string, name: string
 }
 
 /**
- * 重新排序某個車種底下的分類。前端把拖曳完的完整 id 順序送上來，這裡照陣列索引寫回
+ * 重新排序某個車種底下的分類。前端把每次移動後的完整 id 順序送上來，這裡照陣列索引寫回
  * order 欄位（listTripGroups 本來就是用 order 排序）。
  *
  * 以前只有 createTripGroup 在設 order（＝建立當下已有幾個分類），所以順序永遠是建立

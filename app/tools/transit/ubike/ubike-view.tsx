@@ -1,11 +1,10 @@
 "use client";
 
 import pageArt from "@/components/transit/page-art.module.css";
-import { NotebookSheet } from "@/components/transit/notebook";
+import { NotebookAvatar, NotebookSheet, notebookRowClass } from "@/components/transit/notebook";
 import { ICON_PATHS } from "@/components/transit/icon-paths";
 
 import { useEffect, useState } from "react";
-import { FaIcon } from "@/components/transit/fa-icon";
 import { BottomSheetModal } from "@/components/transit/bottom-sheet-modal";
 import { NearbyButton } from "@/components/transit/nearby-button";
 import { UBIKE_CITIES } from "@/components/transit/ubike-cities";
@@ -71,10 +70,8 @@ function StationRow({
   availability?: UbikeAvailability | null;
 }) {
   return (
-    <div className="flex items-center gap-3 px-4 py-3">
-      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#F3EFFC]">
-        <FaIcon icon="bicycle" size={16} className="text-[#9A82C8]" />
-      </span>
+    <div className={notebookRowClass}>
+      <NotebookAvatar icon="bicycle" />
       <div className="min-w-0 flex-1">
         <p className={`truncate ${text.bodyStrong}`}>{station.name}</p>
         {distance && <p className={`mt-0.5 ${text.meta}`}>{distance}</p>}
@@ -232,8 +229,8 @@ export function UbikeView() {
   }, [cityName, query, nearbyActive]);
 
   return (
-    <div className={`flex flex-col px-4 py-5 ${pageArt.pageBackground}`}>
-      <PageTitle image={ICON_PATHS.headerUbike}
+    <div className={`flex flex-col px-4 pb-6 pt-6 ${pageArt.pageBackground}`}>
+      <PageTitle image={ICON_PATHS.headerUbike} dialogue={["今天騎車去哪裡？", "出發前記得確認站點。"]}
         actions={<NearbyButton active={nearbyActive} locating={locating} label="附近站點" onClick={nearbyActive ? cancelNearby : requestNearby} />}
       >
         Ubike
@@ -257,7 +254,7 @@ export function UbikeView() {
               ) : (
                 // 附近站點現在多了第三行車輛數徽章，骨架列數跟著加到 3 行，不然資料
                 // 回來時列高會變高、版面往下跳一截。
-                <DividedRowsSkeleton count={nearbySkeletonCount} iconSize={36} lines={3} />
+                <DividedRowsSkeleton count={nearbySkeletonCount} iconSize={40} lines={3} />
               )
             ) : nearbyStations.length === 0 ? (
               <Hint center className="px-4 py-6">
@@ -311,7 +308,7 @@ export function UbikeView() {
                 <Hint>{copy.loading}</Hint>
               ) : (
                 <DividedCard>
-                  <DividedRowsSkeleton count={citySkeletonCount} iconSize={36} lines={1} />
+                  <DividedRowsSkeleton count={citySkeletonCount} iconSize={40} lines={1} />
                 </DividedCard>
               )}
             </div>

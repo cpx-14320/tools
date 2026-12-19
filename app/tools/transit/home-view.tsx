@@ -14,12 +14,12 @@ import { BUS_CITIES } from "@/components/transit/bus-cities";
 import { MemoEditorModal, type MemoDraft } from "@/components/transit/memo-editor-modal";
 import { memoIconPath } from "@/components/transit/memo-icons";
 import { WeatherCarousel, WeatherCarouselSkeleton, type WeatherBlock } from "@/components/transit/weather-carousel";
-import { CardListSkeleton } from "@/components/transit/skeleton";
+import { DividedRowsSkeleton } from "@/components/transit/skeleton";
 import { loadSkeletonCount, saveSkeletonCount } from "@/components/transit/skeleton-count";
 import { fetchTrainStationCities } from "@/lib/transit/train-cities-client";
-import { Field, FieldRow, Hint, IconButton, ListCard, PageTitle, PrimaryButton, SectionTitle, SelectButton } from "@/components/transit/ui";
+import { DividedCard, Field, FieldRow, Hint, IconButton, PageTitle, PrimaryButton, SelectButton } from "@/components/transit/ui";
 import { copy, text } from "@/components/transit/theme";
-import { NotebookPanel, NotebookSheet } from "@/components/transit/notebook";
+import { NotebookAvatar, NotebookPanel, NotebookSection, NotebookSheet, notebookRowClass } from "@/components/transit/notebook";
 import homeArt from "@/components/transit/page-art.module.css";
 
 const DEFAULTS_KEY = "cpx-tools:transit:home-defaults";
@@ -565,16 +565,14 @@ export function TransitHomeView() {
   }
   const todayHeroBanner = heroBannerIndex !== null ? heroBanners[heroBannerIndex] : null;
   return (
-    <div className={`flex flex-col px-4 py-5 ${homeArt.pageBackground}`}>
+    <div className={`flex flex-col px-4 pb-6 pt-6 ${homeArt.pageBackground}`}>
       <PageTitle image={heroReady ? (todayHeroBanner?.image ?? ICON_PATHS.heroMain) : undefined}
-        actions={<IconButton icon="pen" tone="white" size={32} onClick={openSettings} aria-label="天氣區域設定" />}
+        dialogue={["下一站，準備出發！", "出門前別忘了看天氣。"]}
       >搭乘車</PageTitle>
-      <NotebookSheet bodyClassName="gap-4">
-        <NotebookPanel role="region" aria-label="天氣">
-          {weatherReady ? <WeatherCarousel blocks={weatherBlocks} /> : <WeatherCarouselSkeleton count={weatherSkeletonCount} />}
-        </NotebookPanel>
-        <NotebookPanel role="region" aria-label="行程查詢">
-        <SectionTitle>行程查詢</SectionTitle>
+      <NotebookSheet bodyClassName="gap-6">
+        {weatherReady ? <WeatherCarousel blocks={weatherBlocks} onEdit={openSettings} /> : <WeatherCarouselSkeleton count={weatherSkeletonCount} onEdit={openSettings} />}
+        <NotebookSection title="行程查詢" aria-label="行程查詢">
+        <NotebookPanel>
         <div className="grid grid-cols-4 gap-1">
           {MODES.map((m) => {
             // modeReady 前不顯示任何 active 背景；
@@ -775,51 +773,38 @@ export function TransitHomeView() {
           </PrimaryButton>
         )}
         </NotebookPanel>
-        <NotebookPanel role="region" aria-label={copy.memo}>
-        <SectionTitle
-          action={<IconButton icon="pen" onClick={() => setMemoEditorOpen(true)} aria-label={`編輯${copy.memo}`} size={28} />}
-        >
-          {copy.memo}
-        </SectionTitle>
-        {!memosReady ? (
-          memosSkeletonCount === 0 ? (
-            <Hint>{copy.loading}</Hint>
-          ) : (
-            // 骨架張數＝上次實際的備忘錄筆數，卡片內部結構也跟真正的備忘錄卡一致。
-            <div>
-              <CardListSkeleton count={memosSkeletonCount} iconSize={40} bordered />
-            </div>
-          )
-        ) : memos.length === 0 ? (
-          <Hint>還沒有{copy.memo}，點右邊的編輯新增</Hint>
-        ) : (
-          <div className="flex flex-col gap-2.5">
-            {memos.map((m) => {
-              const countdown = m.remindAt ? formatRemindCountdown(m.remindAt) : null;
-              return (
-                <ListCard key={m.id} bordered className="flex items-center gap-3">
-                  <ImageSlot src={memoIconPath(m.icon)} alt={copy.memo} className="size-10 shrink-0 rounded-xl" />
-                  <div className="min-w-0 flex-1">
-                    {/* 備忘錄內容是這張卡真正的主要內容，字級／字重要跟其他清單卡片
-                        （我的行程卡片、Ubike 站名）的主要內容一樣，用 cardTitle（14px
-                        font-semibold）——以前用 text.body 雖然大小一樣，但沒有字重，
-                        看起來比頁面上其他卡片的文字細一號，像是備註而不是主要內容。 */}
-                    <p className={`truncate ${text.cardTitle}`}>{m.content}</p>
-                    {m.remindAt && countdown && (
-                      <div className="mt-1.5 flex items-center justify-between gap-2">
-                        <span className={`inline-block w-fit shrink-0 rounded-full px-2 py-0.5 font-medium ${text.micro} ${REMIND_TONE_STYLE[countdown.tone]}`}>
-                          {countdown.text}
-                        </span>
-                        <span className={`truncate ${text.micro} text-[#9C94C4]`}>{formatRemindDateTime(m.remindAt)}</span>
-                      </div>
-                    )}
+        </NotebookSection>
+        <NotebookSection title={copy.memo} aria-label={copy.memo}
+          action={<IconButton icon="pen" onClick={() => setMemoEditorOpen(true)} aria-label={`編輯${copy.memo}`} size={28} />}>
+          <DividedCard>
+            {!memosReady ? (
+              memosSkeletonCount === 0 ? <Hint className="p-4 py-6" center>{copy.loading}</Hint> :
+                <DividedRowsSkeleton count={memosSkeletonCount} />
+            ) : memos.length === 0 ? (
+              <Hint className="p-4 py-6" center>還沒有{copy.memo}，點右邊的編輯新增</Hint>
+            ) : (
+              memos.map((m) => {
+                const countdown = m.remindAt ? formatRemindCountdown(m.remindAt) : null;
+                return (
+                  <div key={m.id} className={notebookRowClass}>
+                    <NotebookAvatar src={memoIconPath(m.icon)} />
+                    <div className="min-w-0 flex-1">
+                      <p className={`truncate ${text.cardTitle}`}>{m.content}</p>
+                      {m.remindAt && countdown && (
+                        <div className="mt-1.5 flex items-center justify-between gap-2">
+                          <span className={`inline-block w-fit shrink-0 rounded-full px-2 py-0.5 font-medium ${text.micro} ${REMIND_TONE_STYLE[countdown.tone]}`}>
+                            {countdown.text}
+                          </span>
+                          <span className={`truncate ${text.micro} text-[#9C94C4]`}>{formatRemindDateTime(m.remindAt)}</span>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </ListCard>
-              );
-            })}
-          </div>
-        )}
-        </NotebookPanel>
+                );
+              })
+            )}
+          </DividedCard>
+        </NotebookSection>
         {/* 使用者在「設定」頁設定過幾組標題＋文案＋背景圖的話，每次進頁面／重新整理隨機挑
             一組（見掛載時那個 effect）；還沒設定過（weekendTrips 是空陣列）就退回原本寫死
             的那組，不影響舊有畫面。 */}
@@ -828,12 +813,7 @@ export function TransitHomeView() {
           return (
             <NotebookPanel className="relative min-h-28 !flex-row items-center overflow-hidden">
               <div className="relative z-10 flex min-w-0 flex-1 flex-col gap-1">
-                {!weekendReady ? (
-                  <div className="flex flex-col gap-2">
-                    <div className="h-4 w-3/4 animate-pulse rounded-full bg-[#E4DBF9]" />
-                    <div className="h-3 w-2/3 animate-pulse rounded-full bg-[#E4DBF9]" />
-                  </div>
-                ) : (
+                {weekendReady && (
                   <>
                     {(todayWeekendTrip?.title ?? "週末小旅行") && <p className="text-base font-bold text-[#4A3B7C]">{todayWeekendTrip?.title ?? "週末小旅行"}</p>}
                     {(todayWeekendTrip?.caption ?? "找尋屬於自己的風景") && <p className={text.meta}>{todayWeekendTrip?.caption ?? "找尋屬於自己的風景"}</p>}
@@ -841,7 +821,7 @@ export function TransitHomeView() {
                 )}
               </div>
               <ImageSlot src={weekendReady ? (todayWeekendTrip?.image ?? ICON_PATHS.weekendTripBanner) : undefined}
-                alt="" fit="contain" className="aspect-[3/2] w-[43%] shrink-0" />
+                alt="" fit="contain" skeleton={false} className="aspect-[3/2] w-[43%] shrink-0" />
             </NotebookPanel>
           );
         })()}

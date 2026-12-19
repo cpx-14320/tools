@@ -18,7 +18,7 @@ import { formatDuration, todayInTaipei, nowHHmmInTaipei } from "@/lib/transit/td
 import { routeBadgeStyle, etaLabel, etaToneStyle } from "@/components/transit/bus-route-picker-modal";
 import { fetchTrainStationCities } from "@/lib/transit/train-cities-client";
 import { Badge, ErrorText, Hint, IconButton, SegmentedTabs } from "@/components/transit/ui";
-import { copy, panel, text } from "@/components/transit/theme";
+import { copy, panel, paperShadow, text } from "@/components/transit/theme";
 import { ResultCardSkeleton, StopCardSkeleton } from "@/components/transit/skeleton";
 import { loadSkeletonCount, saveSkeletonCount } from "@/components/transit/skeleton-count";
 
@@ -676,7 +676,7 @@ export function ResultsView({
               // 未發車的站灰階處理，跟火車／高鐵「已過站」卡片同一個 opacity-50 效果——
               // 都是「現在搭不到這班／這段」的意思，用同一套視覺語言使用者才看得出來
               // 是同一種狀態，不用分別學兩種樣式。
-              className={`flex items-center justify-between gap-3 ${panel.row} p-4 ${
+              className={`flex items-center justify-between gap-3 ${panel.row} ${paperShadow} p-4 ${
                 s.name === busStop ? "ring-2 ring-[#9A82C8]" : ""
               } ${s.status === "notStarted" ? "opacity-50" : ""}`}
             >
@@ -695,7 +695,7 @@ export function ResultsView({
             ref={(el) => {
               cardRefs.current[i] = el;
             }}
-            className={`${panel.row} p-4 ${r.isPast ? "opacity-50" : ""}`}
+            className={`${panel.row} ${paperShadow} p-4 ${r.isPast ? "opacity-50" : ""}`}
           >
             <div className="flex items-start gap-3">
               <div className="min-w-0 flex-1">

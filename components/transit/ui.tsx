@@ -1,9 +1,10 @@
 "use client";
 
-import type { ButtonHTMLAttributes, CSSProperties, HTMLAttributes, InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from "react";
-import { colors, gradient, panel, shadow, text } from "./theme";
+import type { ButtonHTMLAttributes, CSSProperties, InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from "react";
+import { colors, gradient, panel, paperShadow, shadow, text } from "./theme";
 import { FaIcon } from "./fa-icon";
 import { ImageSlot } from "./image-slot";
+import { CharacterBubble } from "./character-bubble";
 import art from "./page-art.module.css";
 
 // 「搭乘車」工具的共用元件庫，搭配 theme.ts 的 token 一起用。
@@ -18,14 +19,17 @@ import art from "./page-art.module.css";
 /* ───────────────────────── 文字 ───────────────────────── */
 
 /** 每一頁最上方的標題列（h1 ＋ 右側可選的操作區）。 */
-export function PageTitle({ children, actions, image }: { children: ReactNode; actions?: ReactNode; image?: string }) {
+export function PageTitle({ children, actions, image, dialogue }: { children: ReactNode; actions?: ReactNode; image?: string; dialogue?: readonly string[] }) {
   return (
     <header className={art.header}>
-      <div className="relative col-start-1 row-start-1 flex w-fit max-w-[55%] flex-col items-start gap-2">
-        <h1 className={`text-3xl font-bold ${art.headerTitle}`}>{children}</h1>
-        {actions}
+      <div className="relative flex min-w-0 flex-col">
+        <div className="flex items-center justify-between gap-3">
+          <h1 className={`text-3xl font-bold ${art.headerTitle}`}>{children}</h1>
+          {actions && <div className="shrink-0">{actions}</div>}
+        </div>
+        {dialogue && <CharacterBubble lines={dialogue} />}
       </div>
-      <ImageSlot key={image ?? "loading"} src={image} alt="" fit="contain" className={art.headerArt} />
+      <ImageSlot key={image ?? "loading"} src={image} alt="" fit="contain" skeleton={false} className={`absolute ${art.headerArt}`} />
     </header>
   );
 }
@@ -45,7 +49,7 @@ export function SectionTitle({
       <h2 className={art.bookmark}>
         {children}
       </h2>
-      {action && <span className="shrink-0">{action}</span>}
+      {action && <span className="flex shrink-0 items-center gap-1">{action}</span>}
     </div>
   );
 }
@@ -221,7 +225,7 @@ export function IconButton({
   return (
     <button
       type="button"
-      className={`grid shrink-0 place-items-center rounded-full ${toneCls} ${className}`}
+      className={`grid shrink-0 place-items-center rounded-full disabled:opacity-40 ${toneCls} ${className}`}
       style={{ width: size, height: size }}
       {...rest}
     >
@@ -397,31 +401,10 @@ export function FieldRow({ children, className = "" }: { children: ReactNode; cl
 
 /* ───────────────────── 容器 ───────────────────── */
 
-/** 白底清單卡片（備忘錄、常用行程、班次卡）。 */
-export function ListCard({
-  children,
-  className = "",
-  strong = false,
-  bordered = false,
-  ...rest
-}: {
-  children: ReactNode;
-  className?: string;
-  /** 班次卡片用比較深的陰影。 */
-  strong?: boolean;
-  bordered?: boolean;
-} & Omit<HTMLAttributes<HTMLDivElement>, "className" | "children" | "style">) {
-  return (
-    <div className={`${bordered ? panel.row : "rounded-[12px_13px_14px_12px] bg-white"} p-3 ${className}`} style={strong ? { boxShadow: shadow.cardStrong } : undefined} {...rest}>
-      {children}
-    </div>
-  );
-}
-
 /** 白底、列與列之間有淡分隔線的清單容器（設定頁的幾個清單、Ubike 站點清單）。 */
 export function DividedCard({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`flex flex-col divide-y divide-dashed divide-[#D5C7ED] overflow-hidden ${FIELD_SURFACE} ${className}`}>
+    <div className={`flex flex-col divide-y divide-dashed divide-[#D5C7ED] overflow-hidden ${FIELD_SURFACE} ${paperShadow} [.transit-modal_&]:shadow-none ${className}`}>
       {children}
     </div>
   );
@@ -506,10 +489,8 @@ export function EditorItemHeader({
  */
 export function DragHandle({
   label,
-  compact = false,
   ...rest
 }: {
-  compact?: boolean;
   /** 無障礙用的說明，例如「拖曳排序 上班」。 */
   label: string;
 } & ButtonHTMLAttributes<HTMLButtonElement>) {
@@ -517,7 +498,7 @@ export function DragHandle({
     <button
       type="button"
       aria-label={label}
-      className={`grid ${compact ? "size-5" : "size-7"} shrink-0 place-items-center rounded-lg text-[#C7BFE6] transition-colors hover:bg-[#F3EFFC] hover:text-[#9A82C8]`}
+      className="grid size-7 shrink-0 place-items-center rounded-lg text-[#C7BFE6] transition-colors hover:bg-[#F3EFFC] hover:text-[#9A82C8]"
       {...rest}
     >
       <FaIcon icon="grip-vertical" size={13} className="text-current" />

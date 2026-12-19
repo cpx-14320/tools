@@ -13,10 +13,10 @@ export function transitArtworkPath(src: string | undefined): string | undefined 
 
 /** 僅搭乘車「其他小工具」使用；不更改全站工具清單或其他工具的圖示。 */
 const TOOL_ARTWORK: Readonly<Record<string, string>> = {
-  expenses: "/transit/tool-expenses-notebook-v1.webp",
-  freshwise: "/transit/tool-freshwise-notebook-v1.webp",
-  gamebundle: "/transit/tool-gamebundle-notebook-v1.webp",
-  compress: "/transit/tool-compress-notebook-v1.webp",
+  expenses: "/transit/tool-expenses-notebook-v2.webp",
+  freshwise: "/transit/tool-freshwise-notebook-v2.webp",
+  gamebundle: "/transit/tool-gamebundle-notebook-v2.webp",
+  compress: "/transit/tool-compress-notebook-v2.webp",
 };
 
 export function transitToolArtwork(toolId: string, fallback?: string): string | undefined {

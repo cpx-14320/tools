@@ -1,35 +1,33 @@
 "use client";
 
 import pageArt from "@/components/transit/page-art.module.css";
-import { NotebookSheet, NotebookPanel } from "@/components/transit/notebook";
+import { NotebookAvatar, NotebookSection, NotebookSheet, notebookRowClass } from "@/components/transit/notebook";
 import { ICON_PATHS } from "@/components/transit/icon-paths";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FrequentTripModal, type FrequentTripDraft } from "@/components/transit/frequent-trip-modal";
 import { frequentTripIconPath } from "@/components/transit/frequent-trip-icons";
-import { ImageSlot } from "@/components/transit/image-slot";
 import { routeBadgeStyle } from "@/components/transit/bus-route-picker-modal";
 import { NearbyButton } from "@/components/transit/nearby-button";
 import { GoTopButton } from "@/components/transit/go-top-button";
-import { ListRowSkeleton, SkeletonBar } from "@/components/transit/skeleton";
+import { DividedRowsSkeleton, SkeletonBar } from "@/components/transit/skeleton";
 import { loadSkeletonShape, saveSkeletonCount, saveSkeletonShape } from "@/components/transit/skeleton-count";
 import { CenterToast } from "@/components/transit/center-toast";
 import {
   AddButton,
   Badge,
-  DragHandle,
   ErrorText,
   Hint,
   IconButton,
-  ListCard,
+  DividedCard,
   PageTitle,
   PillButton,
-  SectionTitle,
   SegmentedTabs,
 } from "@/components/transit/ui";
 import { copy, text } from "@/components/transit/theme";
-import { moveItem, useDragReorder } from "@/components/transit/use-drag-reorder";
+import { moveItem } from "@/components/transit/use-drag-reorder";
+import { SortArrows, SortToggle } from "@/components/transit/sort-controls";
 
 type Mode = "bus" | "train" | "metro" | "thsr";
 
@@ -116,6 +114,10 @@ export function TripsView() {
   // 新增／儲存分類成功後的提示文字，跟結果頁「加入行程」同一個 CenterToast 元件。
   const [toast, setToast] = useState<string | null>(null);
   const groupsForTab = tripGroups.filter((g) => g.mode === tab);
+  const [sorting, setSorting] = useState(false);
+  const [orderSaving, setOrderSaving] = useState(false);
+  const [sortError, setSortError] = useState<string | null>(null);
+  const orderLock = useRef(false);
 
   // 標題旁「附近站點」：使用者只是想知道現在的位置離火車站、捷運站、高鐵站哪一個比較近，
   // 不需要查班次，所以不自己刻一套距離計算＋清單（那套要先幫火車/高鐵/捷運三種車種都
@@ -151,6 +153,9 @@ export function TripsView() {
   }
 
   function selectTab(key: Mode) {
+    if (orderLock.current) return;
+    setSorting(false);
+    setSortError(null);
     setTab(key);
     saveLastTab(key);
   }
@@ -195,38 +200,36 @@ export function TripsView() {
     };
   }, []);
 
-  // 分類的顯示順序＝資料庫 order 欄位（見 lib/transit/trip-groups.ts）。以前 order 只有
-  // 新增當下寫一次，所以永遠是建立順序，想把「上班」固定在最上面只能砍掉重建；現在用
-  // 拖曳握把改順序，放手時把整個車種的 id 順序送回後端。
-  //
-  // 畫面上先樂觀更新（拖曳過程中就已經是新順序了），API 回來再用後端算出來的結果覆蓋，
-  // 失敗就維持畫面上的順序——下次重新整理會回到後端的真實順序，不會卡在一個假的狀態。
-  function moveGroup(from: number, to: number) {
-    setTripGroups((all) => {
-      const forTab = all.filter((g) => g.mode === tab);
-      const reordered = moveItem(forTab, from, to);
-      // 其他車種的分類原封不動留在原位，只有目前這個車種的那幾筆重新排。
-      const others = all.filter((g) => g.mode !== tab);
-      return [...reordered, ...others];
-    });
-  }
+  // 每次移動一個分類立即儲存；無法儲存時恢復移動前的順序。
+  async function moveGroup(from: number, to: number) {
+    if (orderLock.current) return;
+    const previous = tripGroups;
+    const reordered = moveItem(groupsForTab, from, to);
+    if (reordered === groupsForTab) return;
 
-  async function commitGroupOrder() {
-    const orderedIds = tripGroups.filter((g) => g.mode === tab).map((g) => g.id);
-    const data: { groups?: TripGroup[] } = await fetch("/api/transit/trip-groups", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mode: tab, orderedIds }),
-    })
-      .then((res) => res.json())
-      .catch(() => ({}));
-    if (data.groups) {
+    orderLock.current = true;
+    setOrderSaving(true);
+    setSortError(null);
+    setTripGroups([...reordered, ...previous.filter((group) => group.mode !== tab)]);
+    try {
+      const response = await fetch("/api/transit/trip-groups", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: tab, orderedIds: reordered.map((group) => group.id) }),
+      });
+      if (!response.ok) throw Error("排序儲存失敗");
+      const data: { groups?: TripGroup[] } = await response.json();
+      if (!Array.isArray(data.groups)) throw Error("排序儲存失敗");
       setTripGroups(data.groups);
       saveTripSkeletonShape(data.groups, frequentTrips);
+    } catch {
+      setTripGroups(previous);
+      setSortError("排序儲存失敗，請稍後再試");
+    } finally {
+      orderLock.current = false;
+      setOrderSaving(false);
     }
   }
-
-  const drag = useDragReorder(groupsForTab.length, moveGroup, commitGroupOrder);
 
   // 分類名稱、底下的行程清單在同一個彈窗一次編輯：新增分類時先建立分類拿到 id，
   // 再用這個 id 把填好的行程存進去；編輯既有分類則是改名＋同步清單兩件事一起做。
@@ -317,13 +320,13 @@ export function TripsView() {
   }
 
   return (
-    <div className={`flex flex-col px-4 py-5 ${pageArt.pageBackground}`}>
-      <PageTitle image={ICON_PATHS.headerTrips}
+    <div className={`flex flex-col px-4 pb-6 pt-6 ${pageArt.pageBackground}`}>
+      <PageTitle image={ICON_PATHS.headerTrips} dialogue={["常走的路，也要好好規劃。", "把喜歡的路線收藏起來！"]}
         actions={<NearbyButton active={false} locating={locatingNearbyStation} label="附近站點" onClick={openNearbyStationsMap} />}
       >
         我的{copy.tripItem}
       </PageTitle>
-      <NotebookSheet>
+      <NotebookSheet bodyClassName="gap-6">
       {nearbyStationError && <ErrorText className="mt-2">{nearbyStationError}</ErrorText>}
 
       <FrequentTripModal
@@ -342,32 +345,27 @@ export function TripsView() {
         }
       />
 
-      <div className="mt-4 self-start">
-        <SegmentedTabs tone="solid" items={TABS} value={tab} onChange={selectTab} />
+      <div className="flex items-center justify-between gap-2">
+        <SegmentedTabs tone="solid" items={TABS} value={tab} onChange={selectTab} className="min-w-0 [&>button]:px-2.5" />
+        <SortToggle sorting={sorting} disabled={!tripsReady || orderSaving || groupsForTab.length < 2} onToggle={() => setSorting((value) => !value)} />
       </div>
+      {sortError && <ErrorText>{sortError}</ErrorText>}
 
       {!tripsReady ? (
         skeletonShape === null ? (
           // 沒有上次記住的形狀可以猜（新帳號、或這個車種從來沒存過分類）時，骨架會是空的，
           // 畫面上什麼都不顯示——在真正查完之前會有一段空白，容易讓人誤會頁面卡住，所以
           // 這裡額外補一個「載入中」文字。
-          <Hint className="mt-5">{copy.loading}</Hint>
+          <Hint>{copy.loading}</Hint>
         ) : (
           // 骨架的分類數、每個分類底下的行程列數都跟上次實際的一模一樣（不是用總數平均
           // 分配），資料回來那一刻版面高度不會跳。
           skeletonShape.map((rows, groupIndex) => (
-            <NotebookPanel key={groupIndex} className="mt-4">
-              <SectionTitle action={<div className="size-7" />}><SkeletonBar width={56} height={12} /></SectionTitle>
-              {rows === 0 ? (
-                <SkeletonBar width="40%" height={12} />
-              ) : (
-                Array.from({ length: rows }, (_, i) => (
-                  <ListCard key={i} bordered>
-                    <ListRowSkeleton iconSize={48} />
-                  </ListCard>
-                ))
-              )}
-            </NotebookPanel>
+            <NotebookSection key={groupIndex} title={<SkeletonBar width={56} height={12} />} action={<div className="size-7" />}>
+              <DividedCard>
+                {rows === 0 ? <div className="p-4 py-6"><SkeletonBar width="40%" height={12} /></div> : <DividedRowsSkeleton count={rows} />}
+              </DividedCard>
+            </NotebookSection>
           ))
         )
       ) : (
@@ -375,23 +373,22 @@ export function TripsView() {
           {groupsForTab.map((g, groupIndex) => {
             const groupTrips = frequentTrips.filter((f) => f.groupId === g.id);
             return (
-              <NotebookPanel key={g.id} ref={drag.rowRef(groupIndex)} className={`mt-4 ${drag.rowClass(groupIndex)}`}>
-                <SectionTitle
-                  action={
-                    <IconButton icon="pen" size={28} onClick={() => setGroupModal({ groupId: g.id, name: g.name })} aria-label={`編輯${g.name}`} />
-                  }
-                >
-                  {/* 只有兩個以上的分類才需要排序，單一分類時不顯示握把（拖也沒意義）。 */}
-                  {groupsForTab.length > 1 && <DragHandle compact label={`拖曳排序 ${g.name}`} {...drag.handleProps(groupIndex)} />}
-                  <span className="truncate">{g.name}</span>
-                </SectionTitle>
-                {groupTrips.length === 0 ? (
-                  <Hint>還沒有{copy.tripItem}，點{copy.group}右邊的編輯新增</Hint>
+              <NotebookSection key={g.id} title={<span className="truncate">{g.name}</span>}
+                action={sorting ? (
+                  <SortArrows label={g.name} canUp={!orderSaving && groupIndex > 0}
+                    canDown={!orderSaving && groupIndex < groupsForTab.length - 1}
+                    onUp={() => void moveGroup(groupIndex, groupIndex - 1)}
+                    onDown={() => void moveGroup(groupIndex, groupIndex + 1)} />
                 ) : (
-                  <div className="flex flex-col gap-2.5">
-                    {groupTrips.map((f) => (
-                      <ListCard key={f.id} bordered className="flex items-center gap-3">
-                        <ImageSlot src={frequentTripIconPath(f.icon)} alt={`${f.origin}到${f.dest}`} className="size-12 shrink-0 rounded-xl" />
+                  <IconButton icon="pen" size={28} onClick={() => setGroupModal({ groupId: g.id, name: g.name })} aria-label={`編輯${g.name}`} />
+                )}>
+                <DividedCard>
+                  {groupTrips.length === 0 ? (
+                    <Hint className="p-4 py-6" center>還沒有{copy.tripItem}，點{copy.group}右邊的編輯新增</Hint>
+                  ) : (
+                    groupTrips.map((f) => (
+                      <div key={f.id} className={notebookRowClass}>
+                        <NotebookAvatar src={frequentTripIconPath(f.icon)} />
                         <div className="min-w-0 flex-1">
                           {tab === "bus" ? (
                             <>
@@ -425,23 +422,23 @@ export function TripsView() {
                         >
                           搜尋班次 →
                         </PillButton>
-                      </ListCard>
-                    ))}
-                  </div>
-                )}
-              </NotebookPanel>
+                      </div>
+                    ))
+                  )}
+                </DividedCard>
+              </NotebookSection>
             );
           })}
 
           {groupsForTab.length === 0 && (
-            <Hint className="mt-5">
+            <Hint>
               還沒有任何{copy.group}，點下方新增第一個{copy.group}
             </Hint>
           )}
         </>
       )}
 
-      <AddButton className="mt-4 bg-white" onClick={() => setGroupModal({ groupId: null, name: "" })}>
+      <AddButton className="bg-white" disabled={sorting || orderSaving} onClick={() => setGroupModal({ groupId: null, name: "" })}>
         新增{copy.group}
       </AddButton>
 

@@ -113,7 +113,9 @@ export const text = {
   placeholder: "text-sm text-[#C7BFE6]",
 } as const;
 
-/** 間距規範——區塊之間、欄位之間統一用這幾階，不要每個頁面自己湊 gap-2／gap-3／gap-5。 */
+/** 紙張上的內容卡片與資料列共用記帳本的陰影。 */
+export const paperShadow = "shadow-[0_3px_0_#DED1F1,0_7px_14px_-9px_#7E659C4D]";
+
 /** 首頁功能區塊及我的行程各分類共用白底卡片。 */
 export const panel = {
   base: "flex min-w-0 flex-col gap-3 rounded-[12px_13px_14px_12px] border border-[#D5C7ED] bg-white p-3",

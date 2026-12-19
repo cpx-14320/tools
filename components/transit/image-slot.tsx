@@ -7,7 +7,7 @@ import { transitArtworkPath } from "./artwork";
  *  路徑先指定好、檔案還沒上傳（404）時也會自動退回佔位，不會顯示壞掉的圖示。瀏覽器真的
  *  在下載／解碼這張圖的期間（尤其是第一次沒有快取時），img 標籤本身在載完之前是空的，
  *  這裡額外疊一層骨架佔住版面，load 完才讓圖片淡入，不會讓使用者看到一塊空白。 */
-export function ImageSlot({ src: source, alt, className = "", fit = "cover" }: { src?: string; alt: string; className?: string; fit?: "cover" | "contain" }) {
+export function ImageSlot({ src: source, alt, className = "", fit = "cover", skeleton = true }: { src?: string; alt: string; className?: string; fit?: "cover" | "contain"; skeleton?: boolean }) {
   const src = transitArtworkPath(source);
   const [errored, setErrored] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -32,7 +32,7 @@ export function ImageSlot({ src: source, alt, className = "", fit = "cover" }: {
     const positioned = className.includes("absolute") ? "" : "relative";
     return (
       <div className={`${positioned} overflow-hidden ${className}`}>
-        {!loaded && <div className="absolute inset-0 animate-pulse rounded-xl bg-[#E4DBF9]/55" />}
+        {skeleton && !loaded && <div className="absolute inset-0 animate-pulse rounded-xl bg-[#E4DBF9]/55" />}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           ref={imgRef}
@@ -45,5 +45,5 @@ export function ImageSlot({ src: source, alt, className = "", fit = "cover" }: {
       </div>
     );
   }
-  return <div aria-label={alt} className={`bg-gradient-to-br from-[#E4DCFB] to-[#F6D9EE] ${className}`} />;
+  return <div aria-label={alt || undefined} className={`${skeleton ? "bg-gradient-to-br from-[#E4DCFB] to-[#F6D9EE] " : ""}${className}`} />;
 }

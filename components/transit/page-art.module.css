@@ -11,20 +11,21 @@
   position: relative;
   z-index: 2;
   isolation: isolate;
-  display: grid;
-  align-items: start;
-  padding: 8px 8px 0;
+  min-height: 192px;
+  padding: 8px 8px 24px;
 }
 
 .headerArt {
-  position: relative;
+  position: absolute;
   z-index: -1;
-  grid-area: 1 / 1;
-  width: calc(100% + 16px);
-  aspect-ratio: 2.5;
-  margin: 0 -8px -24px;
+  left: 0;
+  bottom: -24px;
+  width: 100%;
+  height: 190px;
   pointer-events: none;
 }
+
+.headerArt img { object-position: center bottom; }
 
 .headerTitle {
   display: flex;
@@ -36,6 +37,30 @@
   -webkit-text-stroke: 5px white;
   paint-order: stroke fill;
   filter: drop-shadow(0 3px 1px #a58cc54d);
+}
+
+.characterBubble {
+  position: relative;
+  width: fit-content;
+  max-width: 56%;
+  border: 1px solid #D5C7ED;
+  border-radius: 12px 13px 14px 12px;
+  background: #FCFBFE;
+  box-shadow: 2px 3px 0 #DED1F1;
+  pointer-events: none;
+}
+
+.characterBubble::after {
+  content: "";
+  position: absolute;
+  top: 15px;
+  right: -6px;
+  width: 10px;
+  height: 10px;
+  border-top: 1px solid #D5C7ED;
+  border-right: 1px solid #D5C7ED;
+  background: #FCFBFE;
+  transform: rotate(45deg);
 }
 
 .sheet {
@@ -139,9 +164,3 @@
 }
 .bookmark::before { z-index: -2; inset: 0; background: #D5C7ED; }
 .bookmark::after { z-index: -1; inset: 1px; background: #FBF3DE; }
-
-/* 面板內標籤與設定頁標籤對齊同一個紙張邊緣；卡片本身保留12px內距。 */
-.panel .bookmark {
-  margin-bottom: 0;
-  transform: translate(-33px, -2px);
-}

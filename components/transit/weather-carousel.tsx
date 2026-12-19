@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import {
   FORECAST_DAYS, forecastDateLabel, forecastDates,
   forecastPeriodLabel, taipeiForecastDate, type BlockForecast, type ForecastResponse, type WeatherReading,
@@ -9,8 +9,9 @@ import { ImageSlot } from "./image-slot";
 import { ICON_PATHS } from "./icon-paths";
 import { SkeletonBar } from "./skeleton";
 import { BottomSheetModal } from "./bottom-sheet-modal";
-import { DividedCard, Hint, LinkButton, SectionTitle, SegmentedTabs } from "./ui";
+import { DividedCard, Hint, IconButton, SegmentedTabs } from "./ui";
 import { text } from "./theme";
+import { NotebookPanel, NotebookSection } from "./notebook";
 
 export interface WeatherBlock {
   id: string;
@@ -155,10 +156,10 @@ function WeatherCard({ block, reading }: { block: WeatherBlock; reading?: Weathe
 
 function DayDots({ dates, index, onChange }: { dates: string[]; index: number; onChange?: (index: number) => void }) {
   return (
-    <div className="flex items-center justify-center gap-1.5">
+    <div className="flex items-center justify-center gap-2">
       {dates.map((date, i) => (
         <button key={date} type="button" aria-label={`切換至 ${forecastDateLabel(date)}`} aria-current={index === i ? "date" : undefined}
-          disabled={!onChange} onClick={() => onChange?.(i)} className="grid size-5 place-items-center rounded-full">
+          disabled={!onChange} onClick={() => onChange?.(i)} className="grid place-items-center rounded-full">
           <span className={`size-2 rounded-full transition-colors ${index === i ? "bg-[#9A82C8]" : "bg-[#E4DBF9]"}`} />
         </button>
       ))}
@@ -166,11 +167,16 @@ function DayDots({ dates, index, onChange }: { dates: string[]; index: number; o
   );
 }
 
-function WeatherHeading({ date, onDetails }: { date: string; onDetails?: () => void }) {
+function WeatherSection({ date, onDetails, onEdit, children }: { date: string; onDetails?: () => void; onEdit: () => void; children: ReactNode }) {
   return (
-    <SectionTitle action={<LinkButton disabled={!onDetails} onClick={onDetails}>詳情</LinkButton>}>
-      <span>天氣 <span className="font-medium">{forecastDateLabel(date)}</span></span>
-    </SectionTitle>
+    <NotebookSection aria-label="天氣" title={`天氣 ${forecastDateLabel(date)}`} action={
+      <>
+        <IconButton icon="list-ul" size={28} onClick={onDetails} disabled={!onDetails} aria-label="天氣詳情" />
+        <IconButton icon="pen" size={28} onClick={onEdit} aria-label="天氣區域設定" />
+      </>
+    }>
+      <NotebookPanel>{children}</NotebookPanel>
+    </NotebookSection>
   );
 }
 
@@ -219,7 +225,7 @@ function WeatherDetails({ date, blocks, forecast, onClose }: { date: string; blo
   );
 }
 
-export function WeatherCarousel({ blocks }: { blocks: WeatherBlock[] }) {
+export function WeatherCarousel({ blocks, onEdit }: { blocks: WeatherBlock[]; onEdit: () => void }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const gesture = useRef<{ id: number; x: number } | null>(null);
   const [index, setIndex] = useState(0);
@@ -256,8 +262,7 @@ export function WeatherCarousel({ blocks }: { blocks: WeatherBlock[] }) {
   }
 
   return (
-    <div className="flex min-w-0 flex-col gap-3">
-      <WeatherHeading date={date} onDetails={blocks.length ? () => setDetailsOpen(true) : undefined} />
+    <WeatherSection date={date} onDetails={blocks.length ? () => setDetailsOpen(true) : undefined} onEdit={onEdit}>
       {blocks.length === 0 ? <Hint>還沒有設定天氣地區，點右上角編輯新增</Hint> : (
         <>
           <div ref={containerRef} className="touch-pan-y select-none overflow-hidden" style={{ cursor: dragging ? "grabbing" : "grab" }}
@@ -277,19 +282,18 @@ export function WeatherCarousel({ blocks }: { blocks: WeatherBlock[] }) {
         </>
       )}
       {detailsOpen && <WeatherDetails date={date} blocks={blocks} forecast={forecast} onClose={() => setDetailsOpen(false)} />}
-    </div>
+    </WeatherSection>
   );
 }
 
-export function WeatherCarouselSkeleton({ count }: { count: number }) {
+export function WeatherCarouselSkeleton({ count, onEdit }: { count: number; onEdit: () => void }) {
   const dates = forecastDates();
   return (
-    <div className="flex flex-col gap-3">
-      <WeatherHeading date={dates[0]} />
+    <WeatherSection date={dates[0]} onEdit={onEdit}>
       <div className="grid grid-cols-2 gap-2">
         {Array.from({ length: Math.max(1, count) }, (_, i) => <WeatherCardSkeleton key={i} />)}
       </div>
       <DayDots dates={dates} index={0} />
-    </div>
+    </WeatherSection>
   );
 }
