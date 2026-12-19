@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth-provider";
-import { ICON_PATHS } from "@/components/expenses/icon-paths";
+import { EXPENSE_TOOL_ICONS, ICON_PATHS } from "@/components/expenses/icon-paths";
 import { DataManagementModal } from "@/components/expenses/data-management-modal";
 import { ConfirmModal } from "@/components/expenses/confirm-modal";
 import { TOOLS_REGISTRY } from "@/lib/tools-registry";
@@ -163,7 +163,7 @@ export function MoreView({
           <NotebookSection appearance="bookmark" title="其他小工具" action={<a href="https://tools-orpin-seven.vercel.app/" className="text-xs text-[#9C94C4]">工具總覽</a>}>
             {otherTools.map((tool) => (
               <Link key={tool.toolId} href={tool.href} className="ex-notebook-row gap-[var(--ex-row-gap,9px)] p-3">
-                <IconAvatar className="bg-cat-a-bg text-cat-a-fg" icon={tool.iconImage ?? ICON_PATHS.navSettings} />
+                <IconAvatar className="bg-cat-a-bg text-cat-a-fg" icon={EXPENSE_TOOL_ICONS[tool.toolId] ?? ICON_PATHS.navSettings} />
                 <span className="ex-notebook-row__copy">
                   <span className={`ex-notebook-row__title ${text.rowTitle}`}>{tool.name}</span>
                 </span>

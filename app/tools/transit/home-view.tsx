@@ -18,7 +18,7 @@ import { CardListSkeleton } from "@/components/transit/skeleton";
 import { loadSkeletonCount, saveSkeletonCount } from "@/components/transit/skeleton-count";
 import { fetchTrainStationCities } from "@/lib/transit/train-cities-client";
 import { Field, FieldRow, Hint, IconButton, ListCard, PrimaryButton, SectionTitle, SelectButton } from "@/components/transit/ui";
-import { copy, text } from "@/components/transit/theme";
+import { panel, copy, text } from "@/components/transit/theme";
 import homeArt from "@/components/transit/page-art.module.css";
 
 const DEFAULTS_KEY = "cpx-tools:transit:home-defaults";
@@ -563,7 +563,7 @@ export function TransitHomeView() {
     router.push(`/tools/transit/results?${qs.toString()}`);
   }
   return (
-    <div className="-mb-24 flex min-h-full flex-col bg-white pb-24">
+    <div className="flex min-h-full flex-col bg-white">
       {(() => {
         // 跟 todayWeekendTrip 同一套：還沒在「設定」頁設定過（heroBanners 是空陣列）就退回
         // 原本寫死的那組文案＋圖片，連同原本固定 2 行的排版（<br/> 強制斷行）一起保留；
@@ -616,10 +616,12 @@ export function TransitHomeView() {
           </div>
         );
       })()}
-      <div className={`relative z-10 -mt-16 flex-1 rounded-t-[2rem] bg-white px-5 pb-6 pt-5 shadow-[0_-8px_24px_-8px_rgba(111,95,214,0.2)] ${homeArt.contentBackground}`}>
-        <div className="mb-2">
+      <div className={`relative z-10 -mt-6 flex flex-1 flex-col gap-5 rounded-t-3xl bg-[#EFE9FB] px-5 pb-6 pt-4 ${homeArt.contentBackground}`}>
+        <section aria-label="天氣" className={`${panel.base} ${panel.plain}`}>
           {weatherReady ? <WeatherCarousel blocks={weatherBlocks} surface="white" /> : <WeatherCarouselSkeleton count={weatherSkeletonCount} surface="white" />}
-        </div>
+        </section>
+        <section aria-label="行程查詢" className={`${panel.base} ${panel.stacked}`}>
+        <SectionTitle diamond>行程查詢</SectionTitle>
         <div className="flex items-center gap-2">
           {MODES.map((m) => {
             // modeReady 前不顯示任何 active 背景；
@@ -641,7 +643,7 @@ export function TransitHomeView() {
           })}
         </div>
         {mode === "bus" ? (
-          <div className="mt-4 flex flex-col gap-3">
+          <div className="flex flex-col gap-3">
             {/* 彈窗預設就是「站牌」優先（見 bus-route-picker-modal.tsx），首頁這塊預覽
                 跟著改成縣市＋站牌名稱這兩個使用者看得懂的欄位，不再秀路線色塊——選好的
                 路線本身還是存在 busSelection 裡，只是不在首頁這塊摘要上特別標出來。
@@ -696,7 +698,7 @@ export function TransitHomeView() {
             </PrimaryButton>
           </div>
         ) : (
-          <div className="mt-4 flex flex-col gap-3">
+          <div className="relative flex flex-col gap-3">
             {/* 縣市、站名兩個欄位都開同一個 StationPickerModal，互動方式一樣，都要有箭頭——
                 理由跟上面公車的縣市／站牌欄位一致，不要只留站名那一個有箭頭。站名顯示值
                 保留原始字串（捷運會帶路線代碼，例如「BL12台北車站」）——同一個「台北車站」
@@ -784,7 +786,7 @@ export function TransitHomeView() {
         )}
         {mode !== "bus" && (
           <>
-            <FieldRow className="mt-3 gap-3">
+            <FieldRow className="gap-3">
               <Field as="div" label="日期">
                 <SelectButton chevron={false} value={date.replaceAll("-", "/")} onClick={() => setDatePickerOpen(true)} />
               </Field>
@@ -815,30 +817,31 @@ export function TransitHomeView() {
           </>
         )}
         {mode !== "bus" && (
-          <PrimaryButton size="block" icon="magnifying-glass" trailingArrow className="mt-4" onClick={searchTrains}>
+          <PrimaryButton size="block" icon="magnifying-glass" trailingArrow onClick={searchTrains}>
             {`搜尋${MODES.find((m) => m.key === mode)?.label}班次`}
           </PrimaryButton>
         )}
+        </section>
+        <section aria-label={copy.memo} className={`${panel.base} ${panel.stacked}`}>
         <SectionTitle
           diamond
-          className="mt-6"
           action={<IconButton icon="pen" onClick={() => setMemoEditorOpen(true)} aria-label={`編輯${copy.memo}`} size={28} />}
         >
           {copy.memo}
         </SectionTitle>
         {!memosReady ? (
           memosSkeletonCount === 0 ? (
-            <Hint className="mt-2">{copy.loading}</Hint>
+            <Hint>{copy.loading}</Hint>
           ) : (
             // 骨架張數＝上次實際的備忘錄筆數，卡片內部結構也跟真正的備忘錄卡一致。
-            <div className="mt-2">
+            <div>
               <CardListSkeleton count={memosSkeletonCount} iconSize={40} bordered />
             </div>
           )
         ) : memos.length === 0 ? (
-          <Hint className="mt-2">還沒有{copy.memo}，點右邊的編輯新增</Hint>
+          <Hint>還沒有{copy.memo}，點右邊的編輯新增</Hint>
         ) : (
-          <div className="mt-2 flex flex-col gap-2.5">
+          <div className="flex flex-col gap-2.5">
             {memos.map((m) => {
               const countdown = m.remindAt ? formatRemindCountdown(m.remindAt) : null;
               return (
@@ -864,13 +867,14 @@ export function TransitHomeView() {
             })}
           </div>
         )}
+        </section>
         {/* 使用者在「設定」頁設定過幾組標題＋文案＋背景圖的話，每次進頁面／重新整理隨機挑
             一組（見掛載時那個 effect）；還沒設定過（weekendTrips 是空陣列）就退回原本寫死
             的那組，不影響舊有畫面。 */}
         {(() => {
           const todayWeekendTrip = weekendTripIndex !== null ? weekendTrips[weekendTripIndex] : null;
           return (
-            <div className="relative mt-6 h-28 overflow-hidden rounded-2xl">
+            <div className="relative h-28 overflow-hidden rounded-2xl">
               {/* 整個卡片背景換成真圖，不是右邊一個小圖示；圖還沒上傳前 ImageSlot 會自動退回
                   漸層佔位，所以這裡不用再額外寫死一層漸層背景。src 要等 weekendReady 才給
                   值，理由跟上面首頁主視覺那段一樣：避免先顯示預設圖、資料回來才又換成抽到

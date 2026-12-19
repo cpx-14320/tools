@@ -1,6 +1,14 @@
 // 記帳本的圖示路徑集中管理，做法比照搭乘車的 components/transit/icon-paths.ts：同一個
 // 概念在不同檔案都指向同一個路徑字串，之後把圖檔放進 public/expenses/ 就會一次全部換成
 // 真圖，不用逐一改程式碼。圖還沒放進去之前 IconImg 會用漸層佔位頂著，404 也不會壞畫面。
+/** 記帳本「其他小工具」專屬圖片，工具權限及路由仍由工具清單提供。 */
+export const EXPENSE_TOOL_ICONS: Readonly<Record<string, string>> = {
+  transit: "/expenses/tool-transit.webp",
+  freshwise: "/expenses/tool-freshwise.webp",
+  gamebundle: "/expenses/tool-gamebundle.webp",
+  compress: "/expenses/tool-compress.webp",
+};
+
 export const ICON_PATHS = {
   // 底部導覽列：手繪紙感版，保留原本的紫／粉／淡藍配色。
   navHome: "/expenses/nav-home-handdrawn.png",

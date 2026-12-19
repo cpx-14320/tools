@@ -26,7 +26,7 @@ import {
   SectionTitle,
   SegmentedTabs,
 } from "@/components/transit/ui";
-import { copy, text } from "@/components/transit/theme";
+import { copy, panel, text } from "@/components/transit/theme";
 import { moveItem, useDragReorder } from "@/components/transit/use-drag-reorder";
 
 type Mode = "bus" | "train" | "metro" | "thsr";
@@ -353,7 +353,7 @@ export function TripsView() {
           // 骨架的分類數、每個分類底下的行程列數都跟上次實際的一模一樣（不是用總數平均
           // 分配），資料回來那一刻版面高度不會跳。
           skeletonShape.map((rows, groupIndex) => (
-            <div key={groupIndex} className="mt-5 flex flex-col gap-2.5">
+            <div key={groupIndex} className={`mt-5 ${panel.base} ${panel.stacked}`}>
               <SkeletonBar width={96} height={16} />
               {rows === 0 ? (
                 <SkeletonBar width="40%" height={12} />
@@ -372,9 +372,8 @@ export function TripsView() {
           {groupsForTab.map((g, groupIndex) => {
             const groupTrips = frequentTrips.filter((f) => f.groupId === g.id);
             return (
-              <div key={g.id} ref={drag.rowRef(groupIndex)} className={drag.rowClass(groupIndex)}>
+              <div key={g.id} ref={drag.rowRef(groupIndex)} className={`mt-5 ${panel.base} ${panel.stacked} ${drag.rowClass(groupIndex)}`}>
                 <SectionTitle
-                  className="mt-5"
                   action={
                     <IconButton icon="pen" size={28} onClick={() => setGroupModal({ groupId: g.id, name: g.name })} aria-label={`編輯${g.name}`} />
                   }
@@ -384,9 +383,9 @@ export function TripsView() {
                   <span className="truncate">{g.name}</span>
                 </SectionTitle>
                 {groupTrips.length === 0 ? (
-                  <Hint className="mt-2">還沒有{copy.tripItem}，點{copy.group}右邊的編輯新增</Hint>
+                  <Hint>還沒有{copy.tripItem}，點{copy.group}右邊的編輯新增</Hint>
                 ) : (
-                  <div className="mt-2 flex flex-col gap-2.5">
+                  <div className="flex flex-col gap-2.5">
                     {groupTrips.map((f) => (
                       <ListCard key={f.id} bordered className="flex items-center gap-3">
                         <ImageSlot src={frequentTripIconPath(f.icon)} alt={`${f.origin}到${f.dest}`} className="size-12 shrink-0 rounded-xl" />

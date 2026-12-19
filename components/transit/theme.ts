@@ -113,6 +113,13 @@ export const text = {
 } as const;
 
 /** 間距規範——區塊之間、欄位之間統一用這幾階，不要每個頁面自己湊 gap-2／gap-3／gap-5。 */
+/** 首頁功能區塊及我的行程各分類共用白底卡片。 */
+export const panel = {
+  base: "flex flex-col gap-3 rounded-3xl bg-white p-4",
+  plain: "shadow-[0_6px_20px_-8px_rgba(111,95,214,0.2)]",
+  stacked: "shadow-[5px_6px_0_#F3E1FA,0_6px_20px_-8px_rgba(111,95,214,0.2)]",
+} as const;
+
 export const spacing = {
   /** 圖示格、徽章這種本來就密集的排列 */
   tight: "gap-2",

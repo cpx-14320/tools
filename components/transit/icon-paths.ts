@@ -23,14 +23,15 @@ export const ICON_PATHS = {
   navUbike: "/transit/nav-ubike-paper-v3.webp",
   navOther: "/transit/nav-other-paper-v3.webp",
 
-  modeTrain: "/transit/mode-train-cohesive-v1.webp",
-  modeThsr: "/transit/mode-thsr-cohesive-v1.webp",
-  modeBus: "/transit/mode-bus-cohesive-v1.webp",
-  modeMetro: "/transit/mode-metro-cohesive-v1.webp",
+  modeTrain: "/transit/mode-train-paper-v3.webp",
+  modeThsr: "/transit/mode-thsr-paper-v3.webp",
+  modeBus: "/transit/mode-bus-paper-v3.webp",
+  modeMetro: "/transit/mode-metro-paper-v3.webp",
 
-  weatherSunny: "/transit/weather-sunny-cohesive-v1.webp",
-  weatherCloudy: "/transit/weather-cloudy-cohesive-v1.webp",
-  weatherRain: "/transit/weather-rain-cohesive-v1.webp",
+  weatherSunny: "/transit/weather-sunny-paper-v3.webp",
+  weatherCloudy: "/transit/weather-cloudy-paper-v3.webp",
+  weatherPartlyCloudy: "/transit/weather-partly-cloudy-paper-v3.webp",
+  weatherRain: "/transit/weather-rain-paper-v3.webp",
 
   // 備忘錄可選的圖示，key 跟 components/transit/memo-icons.ts 的 MEMO_ICON_OPTIONS 對應。
   memoDrinks: "/transit/memo-drinks-cohesive-v1.webp",

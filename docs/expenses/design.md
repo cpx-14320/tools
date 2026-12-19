@@ -688,3 +688,8 @@ header上下改py-2（8px），左右沿用px-5（20px）；內容與footer仍20
 ### 2026-12-17 餵食動畫往右下避開角色
 
 FoodBite由角色框left 58%／top 42%改用既有Tailwind class left-3/4 top-1/2 translate-y-2，移除inline left／top及對應常數。以場景180px角色計算，食物約右移31px、下移22px；大小仍46%，精靈圖、播放速度、餵食及扣庫存流程不變。沒有新增CSS或inline style，沒有文案／圖檔異動，先不commit/push。
+
+
+## 其他小工具圖示獨立
+
+記帳本設定頁的搭乘車、菜鳥買菜記、聚會遊戲室、圖片壓縮圖示自原圖另存至 public/expenses/tool-*.webp（192×192，透明），由 EXPENSE_TOOL_ICONS 依工具ID引用，其他工具的權限、名稱、路由仍沿用工具清單。登入、註冊與後台維持原本的 public/hub 路徑。原始素材與轉檔記錄備份在記帳本 v2/素材/原始大圖/其他小工具獨立版，網站用圖另存 v2/素材/網站素材/其他小工具獨立版。

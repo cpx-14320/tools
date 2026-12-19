@@ -110,8 +110,9 @@ function useWeatherForecast(blocks: WeatherBlock[]): Map<string, BlockForecast> 
 function infoFor(forecast: BlockForecast | undefined, city: string, dayOffset: number): WeatherInfo {
   const day = forecast?.days.find((d) => d.dayOffset === dayOffset);
   if (!day || day.temp === undefined || !day.bucket) return mockWeather(city);
+  const partlyCloudy = day.bucket !== "rain" && /晴/.test(day.label ?? "") && /雲/.test(day.label ?? "");
   return {
-    icon: WEATHER_ICON_BY_BUCKET[day.bucket] ?? ICON_PATHS.weatherCloudy,
+    icon: partlyCloudy ? ICON_PATHS.weatherPartlyCloudy : (WEATHER_ICON_BY_BUCKET[day.bucket] ?? ICON_PATHS.weatherCloudy),
     label: day.label ?? "未知",
     temp: day.temp,
     pop: day.pop,

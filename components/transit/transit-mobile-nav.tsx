@@ -26,10 +26,8 @@ export function TransitMobileNav() {
   const resultsFrom = pathname.startsWith("/tools/transit/results") ? RESULTS_FROM_HREF[searchParams.get("from") ?? ""] : null;
 
   return (
-    // fixed 貼在手機外觀容器（卡片）正下方——TransitMobileShell 的卡片容器本身有
-    // transform，會變成 fixed 後代的定位基準，不是整個瀏覽器視窗，所以 inset-x-0
-    // 直接就貼齊卡片左右邊界，不用再額外用 mx-auto／max-w 去手動湊寬度。
-    <div className="fixed inset-x-0 bottom-0 z-10">
+    // 導覽列佔用手機外框底部實際高度，上面的 main 獨立捲動。
+    <div className="relative z-10 shrink-0">
       <nav
         className="flex items-center justify-around border-t border-[#ECE4FA] bg-white px-2 py-2.5"
         style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 10px)" }}
