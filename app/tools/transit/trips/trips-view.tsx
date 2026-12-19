@@ -2,7 +2,6 @@
 
 import pageArt from "@/components/transit/page-art.module.css";
 import { NotebookAvatar, NotebookSection, NotebookSheet, notebookRowClass } from "@/components/transit/notebook";
-import { ICON_PATHS } from "@/components/transit/icon-paths";
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -320,12 +319,16 @@ export function TripsView() {
   }
 
   return (
-    <div className={`flex flex-col px-4 pb-6 pt-6 ${pageArt.pageBackground}`}>
-      <PageTitle image={ICON_PATHS.headerTrips} dialogue={["常走的路，也要好好規劃。", "把喜歡的路線收藏起來！"]}
+    <div className={`flex flex-col gap-4 px-4 pb-6 pt-6 ${pageArt.pageBackground}`}>
+      <PageTitle compact
         actions={<NearbyButton active={false} locating={locatingNearbyStation} label="附近站點" onClick={openNearbyStationsMap} />}
       >
         我的{copy.tripItem}
       </PageTitle>
+      <div className="flex items-center justify-between gap-2">
+        <SegmentedTabs tone="solid" items={TABS} value={tab} onChange={selectTab} className="min-w-0 [&>button]:px-2.5" />
+        <SortToggle sorting={sorting} disabled={!tripsReady || orderSaving || groupsForTab.length < 2} onToggle={() => setSorting((value) => !value)} />
+      </div>
       <NotebookSheet bodyClassName="gap-6">
       {nearbyStationError && <ErrorText className="mt-2">{nearbyStationError}</ErrorText>}
 
@@ -345,10 +348,7 @@ export function TripsView() {
         }
       />
 
-      <div className="flex items-center justify-between gap-2">
-        <SegmentedTabs tone="solid" items={TABS} value={tab} onChange={selectTab} className="min-w-0 [&>button]:px-2.5" />
-        <SortToggle sorting={sorting} disabled={!tripsReady || orderSaving || groupsForTab.length < 2} onToggle={() => setSorting((value) => !value)} />
-      </div>
+
       {sortError && <ErrorText>{sortError}</ErrorText>}
 
       {!tripsReady ? (

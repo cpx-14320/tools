@@ -19,17 +19,23 @@ import art from "./page-art.module.css";
 /* ───────────────────────── 文字 ───────────────────────── */
 
 /** 每一頁最上方的標題列（h1 ＋ 右側可選的操作區）。 */
-export function PageTitle({ children, actions, image, dialogue }: { children: ReactNode; actions?: ReactNode; image?: string; dialogue?: readonly string[] }) {
+export function PageTitle({ children, actions, image, dialogue, compact = false }: {
+  children: ReactNode;
+  actions?: ReactNode;
+  image?: string;
+  dialogue?: readonly string[];
+  compact?: boolean;
+}) {
   return (
-    <header className={art.header}>
+    <header className={compact ? "w-full min-w-0 px-1" : art.header}>
       <div className="relative flex min-w-0 flex-col">
         <div className="flex items-center justify-between gap-3">
-          <h1 className={`text-3xl font-bold ${art.headerTitle}`}>{children}</h1>
+          <h1 className={`${art.titleOutline} ${compact ? `pl-1.5 ${text.pageTitle}` : `text-3xl font-bold ${art.headerTitle}`}`}>{children}</h1>
           {actions && <div className="shrink-0">{actions}</div>}
         </div>
-        {dialogue && <CharacterBubble lines={dialogue} />}
+        {!compact && dialogue && <CharacterBubble key={JSON.stringify(dialogue)} lines={dialogue} />}
       </div>
-      <ImageSlot key={image ?? "loading"} src={image} alt="" fit="contain" skeleton={false} className={`absolute ${art.headerArt}`} />
+      {!compact && <ImageSlot key={image ?? "loading"} src={image} alt="" fit="contain" skeleton={false} className={`absolute ${art.headerArt}`} />}
     </header>
   );
 }
@@ -483,7 +489,7 @@ export function EditorItemHeader({
 }
 
 /**
- * 拖曳排序的握把。所有可以排序的清單（分類、行程、備忘錄、主視覺／橫幅、天氣區塊）
+ * 拖曳排序的握把。所有可以排序的清單（分類、行程、備忘錄、主視覺、天氣區塊）
  * 都用同一顆握把，使用者一看到這個圖示就知道「這裡可以按住拖」。
  * props 由 useDragReorder 的 handleProps(index) 提供。
  */

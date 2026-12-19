@@ -3,8 +3,6 @@ const BANNER_ARTWORK: Readonly<Record<string, string>> = {
   "/transit/main-think.png": "/transit/hero-think-notebook-v1.webp",
   "/transit/main-work.png": "/transit/hero-work-notebook-v1.webp",
   "/transit/main-playgame.png": "/transit/hero-playgame-notebook-v1.webp",
-  "/transit/banner-getup.png": "/transit/banner-getup-notebook-v1.webp",
-  "/transit/banner-tired.png": "/transit/banner-tired-notebook-v1.webp",
 };
 
 export function transitArtworkPath(src: string | undefined): string | undefined {

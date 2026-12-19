@@ -25,8 +25,8 @@ export function CharacterBubble({ lines }: { lines: readonly string[] }) {
 
   if (!lines.length) return null;
   return (
-    <div className={`${styles.characterBubble} mt-6 py-2.5 px-3`}>
-      <p className="text-sm font-normal text-[#4A3B7C] transition-opacity duration-[400ms] motion-reduce:transition-none" style={{ opacity: visible ? 1 : 0 }}>
+    <div className={`${styles.characterBubble} mt-8 py-2.5 px-3`}>
+      <p className="text-sm font-normal text-[#4A3B7C] [overflow-wrap:anywhere] transition-opacity duration-[400ms] motion-reduce:transition-none" style={{ opacity: visible ? 1 : 0 }}>
         {lines[index % lines.length]}
       </p>
     </div>

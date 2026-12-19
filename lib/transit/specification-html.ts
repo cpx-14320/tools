@@ -65,7 +65,7 @@ export function renderTransitSpecification(data: TransitSpecification): string {
 {id:'groups',col:0,row:1,title:'transit.tripGroups',body:'userId／mode／name／order',kind:'data'},
 {id:'trips',col:0,row:2,title:'transit.frequentTrips',body:'userId／mode／groupId',kind:'data'},
 {id:'memos',col:1,row:1,title:'transit.memos',body:'備忘與remindAt',kind:'data'},
-{id:'art',col:2,row:1,title:'heroBanners／weekendTrips',body:'帳號的標題、文案與圖片',kind:'data'},
+{id:'art',col:2,row:1,title:'heroBanners',body:'首頁圖片與對話',kind:'data'},
 {id:'cache',col:1,row:3,title:'transit.tdxCache',body:'path／data／expiresAt',kind:'data'},
 {id:'bus',col:2,row:3,title:'transit.busRoutes',body:'公車查詢用壓縮路線快取',kind:'data'},
 ],edges:[{from:'user',to:'groups',label:'userId'},{from:'groups',to:'trips',label:'groupId字串'},{from:'user',to:'memos',label:'userId'},{from:'user',to:'art',label:'userId'}] };

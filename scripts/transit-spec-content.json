@@ -131,7 +131,7 @@
             ],
             [
               "設定",
-              "首頁主視覺與橫幅圖文、其他工具與帳號",
+              "其他工具與帳號；首頁主視覺改由首頁編輯",
               "資料屬於登入帳號，不誤改其他人的清單"
             ]
           ],
@@ -276,13 +276,12 @@
         {
           "title": "備忘與首頁圖文",
           "body": [
-            "備忘、主視覺、橫幅各自保存userId、order及時間欄位，屬使用者資料；刪除／排序依各API實作。",
+            "備忘與首頁主視覺各自保存userId、order及時間欄位，屬使用者資料；刪除／排序依各API實作。首頁主視覺每組圖片必填，單一對話欄位選填。",
             "標題、說明與圖片路徑與公開交通資料無關；不要因為清TDX快取而清除這些集合。"
           ],
           "sources": [
             "lib/transit/memos.ts",
-            "lib/transit/hero-banners.ts",
-            "lib/transit/weekend-trips.ts"
+            "lib/transit/hero-banners.ts"
           ]
         }
       ]
@@ -366,7 +365,7 @@
     ],
     [
       "users._id",
-      "heroBanners／weekendTrips.userId",
+      "heroBanners.userId",
       "個人首頁圖文"
     ],
     [
@@ -903,8 +902,7 @@
       "caption": "依現行程式分層整理；外部來源與資料寫入未在本輪執行。",
       "sources": [
         "lib/transit/memos.ts",
-        "lib/transit/hero-banners.ts",
-        "lib/transit/weekend-trips.ts"
+        "lib/transit/hero-banners.ts"
       ],
       "nodes": [
         {
@@ -912,7 +910,7 @@
           "col": 0,
           "row": 0,
           "title": "開啟編輯彈窗",
-          "body": "memos／hero／weekend",
+          "body": "memos／hero",
           "kind": "action"
         },
         {

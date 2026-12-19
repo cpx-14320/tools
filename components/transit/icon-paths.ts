@@ -3,7 +3,7 @@
 // 檔案還沒上傳前，ImageSlot／IconImg 會自動用漸層佔位顯示，圖片 404 也不會壞掉。
 // 紙感版圖示使用獨立WebP檔名；舊原圖保留於public及素材包。
 export const ICON_PATHS = {
-  // 首頁手帳頁首插畫，使用者在「設定」頁編輯時從這幾張裡挑一張，key 跟
+  // 首頁手帳頁首插畫，使用者可在首頁主視覺彈窗內挑選，key 跟
   // components/transit/caption-image-options.ts 的 HERO_BANNER_IMAGE_OPTIONS 對應。
   heroMainThink: "/transit/main-think.png",
   heroMainWork: "/transit/main-work.png",
@@ -14,13 +14,6 @@ export const ICON_PATHS = {
   headerUbike: "/transit/header-ubike-notebook-v1.webp",
   headerSettings: "/transit/header-settings-notebook-v1.webp",
   settingLogout: "/transit/setting-logout-notebook-v1.webp",
-
-  // 首頁「週末小旅行」區塊可選的右側插畫，key 跟
-  // components/transit/caption-image-options.ts 的 WEEKEND_TRIP_IMAGE_OPTIONS 對應。
-  weekendTripBannerGetup: "/transit/banner-getup.png",
-  weekendTripBannerTired: "/transit/banner-tired.png",
-  // 完全沒設定過任何一組時，畫面退回的預設圖，用第一張代表。
-  weekendTripBanner: "/transit/banner-getup.png",
 
   navHome: "/transit/nav-home-notebook-v1.webp",
   navTrips: "/transit/nav-trips-notebook-v2.webp",

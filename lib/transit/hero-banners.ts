@@ -36,7 +36,7 @@ export async function listHeroBanners(userId: ObjectId): Promise<HeroBannerDTO[]
   return docs.map(toDTO);
 }
 
-/** 跟 lib/weekend-trips.ts 的 syncWeekendTrips 同一套整批同步做法。 */
+/** 首頁主視覺編輯器以完整圖片與對話清單同步帳號設定。 */
 export async function syncHeroBanners(userId: ObjectId, items: HeroBannerInput[]): Promise<HeroBannerDTO[]> {
   const db = await getDb();
   const collection = db.collection<HeroBannerDoc>("transit.heroBanners");

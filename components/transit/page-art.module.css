@@ -11,7 +11,7 @@
   position: relative;
   z-index: 2;
   isolation: isolate;
-  min-height: 192px;
+  min-height: 180px;
   padding: 8px 8px 24px;
 }
 
@@ -34,6 +34,9 @@
   white-space: nowrap;
   color: #665098;
   letter-spacing: .06em;
+}
+
+.titleOutline {
   -webkit-text-stroke: 5px white;
   paint-order: stroke fill;
   filter: drop-shadow(0 3px 1px #a58cc54d);

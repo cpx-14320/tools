@@ -20,27 +20,15 @@ export interface CaptionImageInitial {
   image: string;
 }
 
-/** 首頁「主視覺」「橫幅」共用同一套編輯邏輯：好幾組標題＋文案＋背景圖，每次進首頁／
- *  重新整理隨機挑一組顯示——兩個功能的資料形狀、編輯流程完全一樣，差別只在存在哪個
- *  API、說明文字是什麼，所以不各自寫一份彈窗，呼叫端傳自己的標題／說明文字／預設清單
- *  就好。 */
+/** 首頁主視覺編輯：每組選一張圖與一句對話，保留既有多組設定與排序。 */
 export function CaptionImageEditorModal({
   open,
-  heading,
-  description,
-  itemLabel,
   imageOptions,
   initial,
   onClose,
   onSave,
 }: {
   open: boolean;
-  /** 彈窗標題列文字，例如「編輯橫幅」。 */
-  heading: string;
-  /** 標題列下方的說明文字。 */
-  description: string;
-  /** 每一組的稱呼，例如「組」。 */
-  itemLabel: string;
   /** 背景圖只能從這幾張裡選，不給使用者自己輸入路徑／上傳——避免存進資料庫的路徑打錯字
    *  或指到不存在的檔案，跟備忘錄的圖示選擇用同一套做法。 */
   imageOptions: string[];
@@ -48,11 +36,11 @@ export function CaptionImageEditorModal({
   onClose: () => void;
   onSave: (items: CaptionImageDraft[]) => Promise<void>;
 }) {
-  // 使用者還沒存過任何一組時，清單就是空的，不要先塞一批假資料讓使用者自己刪——首頁那邊
-  // 本來就有「還沒設定時顯示預設文案」的退回邏輯（見 home-view.tsx／more-view.tsx），
-  // 不需要在編輯彈窗裡重複一份。
+  // 舊資料只填標題時，沿用該文字作為對話；新帳號可直接選圖。
   const [items, setItems] = useState<CaptionImageDraft[]>(
-    initial.map((t) => ({ id: t.id, title: t.title, caption: t.caption, image: t.image })),
+    initial.length
+      ? initial.map((item) => ({ ...item, caption: item.caption?.trim() || item.title?.trim() || "" }))
+      : [{ title: "", caption: "", image: imageOptions[0] ?? "" }],
   );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -87,8 +75,8 @@ export function CaptionImageEditorModal({
   return (
     <EditorSheet
       open={open}
-      title={heading}
-      description={description}
+      title="編輯主視覺"
+      description="新增多組圖片與對話文字，首頁每次進入時隨機顯示一組。"
       onClose={() => { if (!saving) onClose(); }}
       footer={<><GhostButton disabled={saving} onClick={onClose}>取消</GhostButton><PrimaryButton disabled={saving} onClick={save}>{saving ? "儲存中…" : "儲存"}</PrimaryButton></>}
     >
@@ -98,33 +86,34 @@ export function CaptionImageEditorModal({
           <EditorItemCard>
             <EditorItemHeader
               index={i}
-              unit={itemLabel}
+              unit="組"
               onDelete={() => removeItem(i)}
-              dragHandle={<DragHandle label={`拖曳排序 第 ${i + 1} ${itemLabel}`} {...drag.handleProps(i)} />}
+              dragHandle={<DragHandle label={`拖曳排序 第 ${i + 1} 組`} {...drag.handleProps(i)} />}
             />
 
-            <div className="flex items-center gap-2">
+            <div className="grid grid-cols-3 gap-2">
               {imageOptions.map((option) => (
                 <button
                   key={option}
                   type="button"
                   onClick={() => updateItem(i, { image: option })}
-                  aria-label={`選擇背景圖 ${option}`}
-                  className={item.image === option ? "" : "opacity-50"}
+                  aria-label={`選擇主視覺 ${option}`}
+                  aria-pressed={item.image === option}
+                  className={`min-w-0 ${item.image === option ? "" : "opacity-50"}`}
                 >
-                  <ImageSlot src={option} alt="背景圖選項" fit="contain" className="h-14 w-20 rounded-xl" />
+                  <ImageSlot src={option} alt="主視覺選項" fit="contain" className="aspect-[2.5] w-full rounded-xl" />
                 </button>
               ))}
             </div>
 
-            <TextInput type="text" placeholder="標題（選填）" value={item.title} onChange={(e) => updateItem(i, { title: e.target.value })} />
-            <TextInput type="text" placeholder="文案（選填）" value={item.caption} onChange={(e) => updateItem(i, { caption: e.target.value })} />
+            <TextInput type="text" placeholder="對話文字（選填）" aria-label="對話文字" value={item.caption}
+              onChange={(e) => updateItem(i, { caption: e.target.value, ...(e.target.value.trim() ? {} : { title: "" }) })} />
           </EditorItemCard>
         </div>
       ))}
 
       <AddButton onClick={() => setItems((list) => [...list, { title: "", caption: "", image: imageOptions[0] ?? "" }])}>
-        新增一{itemLabel}
+        新增一組
       </AddButton>
     </EditorSheet>
   );

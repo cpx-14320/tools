@@ -118,7 +118,7 @@ export function MemoEditorModal({
                     aria-pressed={item.icon === option.key}
                     className={`grid place-items-center ${item.icon === option.key ? "" : "opacity-50"}`}
                   >
-                    <ImageSlot src={option.icon} alt={option.key} className="size-8 rounded-lg" />
+                    <ImageSlot src={option.icon} alt={option.key} className="size-10 rounded-lg" />
                   </button>
                 ))}
               </div>

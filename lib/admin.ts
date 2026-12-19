@@ -39,7 +39,7 @@ const USER_DATA_COLLECTIONS = [
   "sessions",
   "transit.frequentTrips",
   "transit.tripGroups",
-  "transit.weekendTrips",
+  "transit.weekendTrips", // 舊版已移除橫幅功能，帳號刪除時仍需清理既存資料。
   "transit.heroBanners",
   "transit.memos",
   "expenses.demoTemplates",

@@ -1,6 +1,6 @@
 {
   "date": "2026-12-20",
-  "sourceCommit": "a4c6d49",
+  "sourceCommit": "e759de3",
   "database": "Tools",
   "schemas": [
     {
@@ -1140,203 +1140,6 @@
       "note": "個人車種分類；groupId由_id轉字串使用"
     },
     {
-      "name": "transit.weekendTrips",
-      "declarations": [
-        {
-          "name": "WeekendTripDoc",
-          "file": "lib/transit/weekend-trips.ts",
-          "line": 4
-        }
-      ],
-      "fields": [
-        {
-          "name": "_id",
-          "type": "ObjectId",
-          "resolvedType": "ObjectId",
-          "optional": false,
-          "description": "依型別與來源使用，未自行推定預設值",
-          "file": "lib/transit/weekend-trips.ts",
-          "line": 5,
-          "origin": "declared"
-        },
-        {
-          "name": "userId",
-          "type": "ObjectId",
-          "resolvedType": "ObjectId",
-          "optional": false,
-          "description": "依型別與來源使用，未自行推定預設值",
-          "file": "lib/transit/weekend-trips.ts",
-          "line": 6,
-          "origin": "declared"
-        },
-        {
-          "name": "title",
-          "type": "string",
-          "resolvedType": "string",
-          "optional": false,
-          "description": "依型別與來源使用，未自行推定預設值",
-          "file": "lib/transit/weekend-trips.ts",
-          "line": 7,
-          "origin": "declared"
-        },
-        {
-          "name": "caption",
-          "type": "string",
-          "resolvedType": "string",
-          "optional": false,
-          "description": "依型別與來源使用，未自行推定預設值",
-          "file": "lib/transit/weekend-trips.ts",
-          "line": 8,
-          "origin": "declared"
-        },
-        {
-          "name": "image",
-          "type": "string",
-          "resolvedType": "string",
-          "optional": false,
-          "description": "依型別與來源使用，未自行推定預設值",
-          "file": "lib/transit/weekend-trips.ts",
-          "line": 9,
-          "origin": "declared"
-        },
-        {
-          "name": "order",
-          "type": "number",
-          "resolvedType": "number",
-          "optional": false,
-          "description": "依型別與來源使用，未自行推定預設值",
-          "file": "lib/transit/weekend-trips.ts",
-          "line": 10,
-          "origin": "declared"
-        },
-        {
-          "name": "createdAt",
-          "type": "Date",
-          "resolvedType": "Date",
-          "optional": false,
-          "description": "依型別與來源使用，未自行推定預設值",
-          "file": "lib/transit/weekend-trips.ts",
-          "line": 11,
-          "origin": "declared"
-        },
-        {
-          "name": "updatedAt",
-          "type": "Date",
-          "resolvedType": "Date",
-          "optional": false,
-          "description": "依型別與來源使用，未自行推定預設值",
-          "file": "lib/transit/weekend-trips.ts",
-          "line": 12,
-          "origin": "declared"
-        }
-      ],
-      "observedWrites": [
-        {
-          "name": "title",
-          "operation": "$set",
-          "type": "string",
-          "file": "lib/transit/weekend-trips.ts",
-          "line": 61
-        },
-        {
-          "name": "caption",
-          "operation": "$set",
-          "type": "string",
-          "file": "lib/transit/weekend-trips.ts",
-          "line": 61
-        },
-        {
-          "name": "image",
-          "operation": "$set",
-          "type": "string",
-          "file": "lib/transit/weekend-trips.ts",
-          "line": 61
-        },
-        {
-          "name": "order",
-          "operation": "$set",
-          "type": "number",
-          "file": "lib/transit/weekend-trips.ts",
-          "line": 61
-        },
-        {
-          "name": "updatedAt",
-          "operation": "$set",
-          "type": "Date",
-          "file": "lib/transit/weekend-trips.ts",
-          "line": 61
-        },
-        {
-          "name": "_id",
-          "operation": "insert",
-          "type": "ObjectId",
-          "file": "lib/transit/weekend-trips.ts",
-          "line": 65
-        },
-        {
-          "name": "userId",
-          "operation": "insert",
-          "type": "ObjectId",
-          "file": "lib/transit/weekend-trips.ts",
-          "line": 66
-        },
-        {
-          "name": "title",
-          "operation": "insert",
-          "type": "string",
-          "file": "lib/transit/weekend-trips.ts",
-          "line": 67
-        },
-        {
-          "name": "caption",
-          "operation": "insert",
-          "type": "string",
-          "file": "lib/transit/weekend-trips.ts",
-          "line": 68
-        },
-        {
-          "name": "image",
-          "operation": "insert",
-          "type": "string",
-          "file": "lib/transit/weekend-trips.ts",
-          "line": 69
-        },
-        {
-          "name": "order",
-          "operation": "insert",
-          "type": "number",
-          "file": "lib/transit/weekend-trips.ts",
-          "line": 70
-        },
-        {
-          "name": "createdAt",
-          "operation": "insert",
-          "type": "Date",
-          "file": "lib/transit/weekend-trips.ts",
-          "line": 71
-        },
-        {
-          "name": "updatedAt",
-          "operation": "insert",
-          "type": "Date",
-          "file": "lib/transit/weekend-trips.ts",
-          "line": 72
-        }
-      ],
-      "sources": [
-        {
-          "file": "lib/transit/weekend-trips.ts",
-          "line": 35
-        },
-        {
-          "file": "lib/transit/weekend-trips.ts",
-          "line": 44
-        }
-      ],
-      "label": "transit.weekendTrips",
-      "note": "個人首頁橫幅圖文"
-    },
-    {
       "name": "users",
       "declarations": [
         {
@@ -1541,12 +1344,6 @@
       "code": "export interface TripGroupDTO {\r\n  id: string;\r\n  mode: string;\r\n  name: string;\r\n}",
       "file": "lib/transit/trip-groups.ts",
       "line": 13
-    },
-    {
-      "name": "WeekendTripDTO",
-      "code": "export interface WeekendTripDTO {\r\n  id: string;\r\n  title: string;\r\n  caption: string;\r\n  image: string;\r\n}",
-      "file": "lib/transit/weekend-trips.ts",
-      "line": 15
     }
   ],
   "indexes": [
@@ -1944,31 +1741,6 @@
       "file": "app/api/transit/weather/forecast/route.ts",
       "line": 1,
       "summary": "天氣預報"
-    },
-    {
-      "route": "/api/transit/weekend-trips",
-      "methods": [
-        {
-          "method": "GET",
-          "file": "app/api/transit/weekend-trips/route.ts",
-          "line": 6
-        },
-        {
-          "method": "PUT",
-          "file": "app/api/transit/weekend-trips/route.ts",
-          "line": 14
-        }
-      ],
-      "fields": [
-        "items"
-      ],
-      "query": [],
-      "actions": [],
-      "auth": "requireTool(\"transit\")",
-      "idempotent": false,
-      "file": "app/api/transit/weekend-trips/route.ts",
-      "line": 1,
-      "summary": "個人橫幅整批同步"
     }
   ],
   "pages": [
@@ -2237,7 +2009,7 @@
             ],
             [
               "設定",
-              "首頁主視覺與橫幅圖文、其他工具與帳號",
+              "其他工具與帳號；首頁主視覺改由首頁編輯",
               "資料屬於登入帳號，不誤改其他人的清單"
             ]
           ],
@@ -2382,13 +2154,12 @@
         {
           "title": "備忘與首頁圖文",
           "body": [
-            "備忘、主視覺、橫幅各自保存userId、order及時間欄位，屬使用者資料；刪除／排序依各API實作。",
+            "備忘與首頁主視覺各自保存userId、order及時間欄位，屬使用者資料；刪除／排序依各API實作。首頁主視覺每組圖片必填，單一對話欄位選填。",
             "標題、說明與圖片路徑與公開交通資料無關；不要因為清TDX快取而清除這些集合。"
           ],
           "sources": [
             "lib/transit/memos.ts",
-            "lib/transit/hero-banners.ts",
-            "lib/transit/weekend-trips.ts"
+            "lib/transit/hero-banners.ts"
           ]
         }
       ]
@@ -2472,7 +2243,7 @@
     ],
     [
       "users._id",
-      "heroBanners／weekendTrips.userId",
+      "heroBanners.userId",
       "個人首頁圖文"
     ],
     [
@@ -3009,8 +2780,7 @@
       "caption": "依現行程式分層整理；外部來源與資料寫入未在本輪執行。",
       "sources": [
         "lib/transit/memos.ts",
-        "lib/transit/hero-banners.ts",
-        "lib/transit/weekend-trips.ts"
+        "lib/transit/hero-banners.ts"
       ],
       "nodes": [
         {
@@ -3018,7 +2788,7 @@
           "col": 0,
           "row": 0,
           "title": "開啟編輯彈窗",
-          "body": "memos／hero／weekend",
+          "body": "memos／hero",
           "kind": "action"
         },
         {
@@ -3065,5 +2835,5 @@
       ]
     }
   ],
-  "sourceBase": "https://github.com/cpx-14320/tools/blob/a4c6d49/"
+  "sourceBase": "https://github.com/cpx-14320/tools/blob/e759de3/"
 }
