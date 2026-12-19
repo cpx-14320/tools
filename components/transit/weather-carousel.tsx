@@ -1,267 +1,295 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import {
+  FORECAST_DAYS, forecastDateLabel, forecastDates,
+  forecastPeriodLabel, taipeiForecastDate, type BlockForecast, type ForecastResponse, type WeatherReading,
+} from "@/lib/transit/weather-forecast";
 import { ImageSlot } from "./image-slot";
 import { ICON_PATHS } from "./icon-paths";
 import { SkeletonBar } from "./skeleton";
+import { BottomSheetModal } from "./bottom-sheet-modal";
+import { DividedCard, Hint, LinkButton, SectionTitle, SegmentedTabs } from "./ui";
 import { text } from "./theme";
 
-// 使用者自訂、可以新增任意多個「區塊」——每個區塊就是一個縣市＋行政區。輪播的那一層是
-// 「今天／明天」，不是逐個地區各自一張卡：每一則輪播卡會把目前所有區塊的資料一起並排
-// 顯示（2 個區塊就是左右兩格，像原本出發／抵達並排的樣子），左右滑動切換的是「今天」
-// 跟「明天」這兩天，不是切換到別的地區。
 export interface WeatherBlock {
   id: string;
   city: string;
   district: string;
 }
 
-// 今天／明天兩張輪播卡中間的間距（px）——拖曳切換時中間會露出這段背景，不會兩張卡
-// 緊貼在一起；平移距離要連這段間距一起算進去（見下面 translateX 的 calc），不然卡片會
-// 疊到彼此身上或切換後對不齊視窗邊緣。
-const CARD_GAP_PX = 8;
-
-const DAY_OFFSETS = [0, 1] as const;
-const DAY_LABEL: Record<(typeof DAY_OFFSETS)[number], string> = { 0: "今天", 1: "明天" };
-
-interface WeatherInfo {
-  icon: string;
-  label: string;
-  temp: number;
-  pop?: number;
-}
-
-const WEATHER_ICONS = [ICON_PATHS.weatherSunny, ICON_PATHS.weatherCloudy, ICON_PATHS.weatherRain];
-const WEATHER_LABELS = ["晴天", "多雲", "小雨"];
-const WEATHER_ICON_BY_BUCKET: Record<string, string> = {
-  sunny: ICON_PATHS.weatherSunny,
-  cloudy: ICON_PATHS.weatherCloudy,
-  rain: ICON_PATHS.weatherRain,
-};
-
-// 查詢「失敗」時（不是還在查詢中）才用縣市名稱算一個固定（非隨機）的假天氣頂著畫面，
-// 避免整張卡壞掉時是空的；查詢中要顯示骨架，不能先塞這組假資料，不然等真資料
-// 回來會整個跳掉、看起來像資料閃爍。
-function mockWeather(city: string): WeatherInfo {
-  let hash = 0;
-  for (const ch of city) hash = (hash * 31 + ch.charCodeAt(0)) % 997;
-  const idx = hash % WEATHER_LABELS.length;
-  return { icon: WEATHER_ICONS[idx], label: WEATHER_LABELS[idx], temp: 20 + (hash % 10), pop: hash % 101 };
-}
-
-interface DayForecast {
-  dayOffset: number;
-  bucket?: string;
-  label?: string;
-  temp?: number;
-  pop?: number;
-}
-
-interface BlockForecast {
-  city: string;
-  district: string;
-  days: DayForecast[];
-  error?: string;
-}
-
+const HOUR = 60 * 60 * 1000;
+const CARD_GAP = 8;
 const blockKey = (city: string, district: string) => `${city}|${district}`;
 
-/**
- * 所有區塊、今天＋明天兩天的天氣一次查完。
- *
- * 以前是每張卡（區塊 × 天）各自一個 useCityWeather，2 個區塊就是 4 個請求，而且「今天」
- * 「明天」本來就在同一包 CWA 回應裡——拆成兩個請求純粹是白跑的。現在在輪播這一層查一次
- * （見 app/api/transit/weather/forecast 的 blocks 參數），每張卡只負責顯示。
- */
-function useWeatherForecast(blocks: WeatherBlock[]): Map<string, BlockForecast> | null {
-  const [data, setData] = useState<Map<string, BlockForecast> | null>(null);
-  // 區塊清單是陣列，每次 render 都是新物件，不能直接當 effect 的相依值；用「縣市|行政區」
-  // 組成的字串當指紋，真的換了地區才重新查。
-  const fingerprint = blocks.map((b) => blockKey(b.city, b.district)).join(",");
+interface ForecastState {
+  now: number;
+  data: Map<string, BlockForecast> | null;
+  failed: boolean;
+}
 
+function useWeatherForecast(blocks: WeatherBlock[]): ForecastState {
+  const [state, setState] = useState<ForecastState>(() => ({ now: Date.now(), data: null, failed: false }));
+  const fingerprint = [...new Set(blocks.map((b) => blockKey(b.city, b.district)))].join(",");
   useEffect(() => {
-    if (!fingerprint) return;
-    let cancelled = false;
-    // 地區換了就要重新查，故意同步把上一次的結果清掉讓畫面回到骨架狀態，不是在訂閱外部
-    // 事件、也不會連鎖觸發其他 effect，屬於這個規則容許的例外。
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout>;
+    let pending = false;
+    let lastHour = -1;
+
+    function schedule() {
+      clearTimeout(timer);
+      timer = setTimeout(tick, HOUR - (Date.now() % HOUR) + 500);
+    }
+
+    async function refresh() {
+      if (pending || !fingerprint || controller.signal.aborted) return;
+      pending = true;
+      const now = Date.now();
+      lastHour = Math.floor(now / HOUR);
+      const date = taipeiForecastDate(now);
+      setState((old) => ({
+        ...old,
+        now,
+        data: taipeiForecastDate(old.now) === date ? old.data : null,
+      }));
+      try {
+        const unique = fingerprint.split(",");
+        const chunks = Array.from({ length: Math.ceil(unique.length / 8) }, (_, i) => unique.slice(i * 8, i * 8 + 8));
+        // The API accepts eight regions per request; existing configurations
+        // with more areas still display all of their cards.
+        const responses = await Promise.allSettled(chunks.map(async (chunk) => {
+          const response = await fetch(`/api/transit/weather/forecast?blocks=${encodeURIComponent(chunk.join(","))}`, {
+            cache: "no-store",
+            signal: controller.signal,
+          });
+          if (!response.ok) throw Error("Weather request failed");
+          return await response.json() as ForecastResponse;
+        }));
+        if (controller.signal.aborted) return;
+        const data = new Map<string, BlockForecast>();
+        let failed = false;
+        for (const result of responses) {
+          if (result.status === "rejected" || !result.value || result.value.date !== date || !Array.isArray(result.value.blocks)) {
+            failed = true;
+            continue;
+          }
+          for (const item of result.value.blocks) {
+            data.set(blockKey(item.city, item.district), item);
+            if (item.error) failed = true;
+          }
+        }
+        setState((old) => ({ now, data: data.size ? data : (old.data ?? data), failed }));
+      } finally {
+        pending = false;
+        if (!controller.signal.aborted && Math.floor(Date.now() / HOUR) !== lastHour) void refresh();
+      }
+    }
+
+    function tick() {
+      if (Math.floor(Date.now() / HOUR) !== lastHour && document.visibilityState === "visible") void refresh();
+      schedule();
+    }
+
+    function visibilityChanged() {
+      if (document.visibilityState === "visible") tick();
+    }
+
+    // A changed location list must not display the previous location's data.
     /* eslint-disable-next-line react-hooks/set-state-in-effect */
-    setData(null);
-    fetch(`/api/transit/weather/forecast?blocks=${encodeURIComponent(fingerprint)}`)
-      .then((res) => res.json())
-      .then((json: { blocks?: BlockForecast[] }) => {
-        if (cancelled) return;
-        const map = new Map<string, BlockForecast>();
-        for (const b of json.blocks ?? []) map.set(blockKey(b.city, b.district), b);
-        setData(map);
-      })
-      .catch(() => {
-        // 整包查失敗時給一個空 Map（不是維持 null）——null 代表「還在查」，空 Map 代表
-        // 「查完了但沒有資料」，下面每張卡會各自退回 mockWeather 頂著，不會卡在骨架。
-        if (!cancelled) setData(new Map());
-      });
+    setState({ now: Date.now(), data: null, failed: false });
+    if (fingerprint) void refresh();
+    schedule();
+    document.addEventListener("visibilitychange", visibilityChanged);
     return () => {
-      cancelled = true;
+      controller.abort();
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", visibilityChanged);
     };
   }, [fingerprint]);
-
-  return data;
+  return state;
 }
 
-function infoFor(forecast: BlockForecast | undefined, city: string, dayOffset: number): WeatherInfo {
-  const day = forecast?.days.find((d) => d.dayOffset === dayOffset);
-  if (!day || day.temp === undefined || !day.bucket) return mockWeather(city);
-  const partlyCloudy = day.bucket !== "rain" && /晴/.test(day.label ?? "") && /雲/.test(day.label ?? "");
-  return {
-    icon: partlyCloudy ? ICON_PATHS.weatherPartlyCloudy : (WEATHER_ICON_BY_BUCKET[day.bucket] ?? ICON_PATHS.weatherCloudy),
-    label: day.label ?? "未知",
-    temp: day.temp,
-    pop: day.pop,
-  };
+function weatherIcon(reading: WeatherReading) {
+  if (reading.bucket === "rain") return ICON_PATHS.weatherRain;
+  if (reading.label?.includes("晴") && reading.label.includes("雲")) return ICON_PATHS.weatherPartlyCloudy;
+  if (reading.bucket === "sunny") return ICON_PATHS.weatherSunny;
+  return reading.bucket === "cloudy" ? ICON_PATHS.weatherCloudy : undefined;
 }
 
-type WeatherSurface = "soft" | "white";
-const CARD_SURFACE: Record<WeatherSurface, string> = { soft: "bg-[#F3EFFC]", white: "bg-white" };
-const CARD_SHELL = "flex min-w-0 items-center gap-2 rounded-2xl p-3";
+function hasReading(reading?: WeatherReading | null): reading is WeatherReading {
+  return !!reading && (reading.temp !== undefined || !!reading.label || reading.pop !== undefined);
+}
 
-/** 查詢中的卡片骨架——連 city/district 那行文字都一起灰掉，不要讓使用者在其他兩行還是
- *  骨架的時候就先看到這行文字，看起來像只有一部分在載入、一部分已經載入好的不一致狀態。 */
-function WeatherCardSkeleton({ surface = "soft" }: { surface?: WeatherSurface } = {}) {
+function WeatherCardSkeleton() {
   return (
-    <div className={`${CARD_SHELL} ${CARD_SURFACE[surface]}`}>
+    <div className="flex min-w-0 items-center gap-2">
       <div className="size-8 shrink-0 animate-pulse rounded-lg bg-[#E4DBF9]" />
-      <div className="min-w-0 flex-1">
-        <SkeletonBar width={64} height={11} />
-        <div className="mt-1">
-          <SkeletonBar width={40} height={11} />
-        </div>
-        <div className="mt-1">
-          <SkeletonBar width={64} height={12} />
-        </div>
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <SkeletonBar width="72%" height={11} />
+        <SkeletonBar width="54%" height={11} />
+        <SkeletonBar width="86%" height={12} />
       </div>
     </div>
   );
 }
 
-function WeatherCard({ block, weather, surface = "soft" }: { block: WeatherBlock; weather: WeatherInfo; surface?: WeatherSurface }) {
+function WeatherCard({ block, reading }: { block: WeatherBlock; reading?: WeatherReading | null }) {
+  const icon = reading && weatherIcon(reading);
   return (
-    <div className={`${CARD_SHELL} ${CARD_SURFACE[surface]}`}>
-      <ImageSlot src={weather.icon} alt={weather.label} className="size-8 shrink-0 rounded-lg" />
-      <div className="min-w-0 flex-1">
-        <p className={`truncate ${text.meta}`}>
-          {block.city} {block.district}
-        </p>
-        {weather.pop !== undefined && <p className={`truncate ${text.meta}`}>降雨機率 {weather.pop}%</p>}
-        <p className="truncate text-xs font-semibold text-[#4A3B7C]">
-          {weather.temp}°C・{weather.label}
+    <div className="flex min-w-0 items-center gap-2">
+      {icon ? <ImageSlot src={icon} alt={reading?.label ?? "天氣"} className="size-8 shrink-0 rounded-lg" />
+        : <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center text-xl text-[#9C94C4]">—</span>}
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <p className={`${text.meta} truncate`}>{block.city} {block.district}</p>
+        <p className={text.meta}>降雨機率 {reading?.pop !== undefined ? `${reading.pop}%` : "—"}</p>
+        <p className="text-xs font-medium text-[#4A3B7C]">
+          {hasReading(reading)
+            ? <>{reading.temp !== undefined ? `${reading.temp}°C` : "—"}{reading.label && `・${reading.label}`}</>
+            : "暫無預報"}
         </p>
       </div>
     </div>
   );
 }
 
-/** 今天／明天的頁籤指示，骨架跟正式內容共用同一份，切換時版面不會跳。 */
-function DayIndicator({ activeIndex }: { activeIndex: number }) {
+function DayDots({ dates, index, onChange }: { dates: string[]; index: number; onChange?: (index: number) => void }) {
   return (
-    <div className="mb-1.5 flex items-center justify-center gap-1.5">
-      {DAY_OFFSETS.map((dayOffset, i) => (
-        <span key={dayOffset} className={`text-[10px] font-medium ${i === activeIndex ? "text-[#6F5FD6]" : "text-[#C7BFE6]"}`}>
-          {DAY_LABEL[dayOffset]}
-        </span>
+    <div className="flex items-center justify-center gap-1.5">
+      {dates.map((date, i) => (
+        <button key={date} type="button" aria-label={`切換至 ${forecastDateLabel(date)}`} aria-current={index === i ? "date" : undefined}
+          disabled={!onChange} onClick={() => onChange?.(i)} className="grid size-5 place-items-center rounded-full">
+          <span className={`size-2 rounded-full transition-colors ${index === i ? "bg-[#9A82C8]" : "bg-[#E4DBF9]"}`} />
+        </button>
       ))}
     </div>
   );
 }
 
-/** 自己用 pointer 事件做拖曳＋貫性歸位的輪播，不是單靠 CSS scroll-snap——scroll-snap
- *  只有觸控裝置的原生滑動手勢才會動，桌面滑鼠用拖曳不會觸發捲動，桌面測試/操作時會
- *  完全沒反應。這裡改成用 translateX 自己算位移，滑鼠拖曳跟手指觸控都走同一套邏輯，
- *  放手時依拖曳距離決定留在原張還是切到下一張／上一張，再補一個過渡動畫做歸位。 */
-export function WeatherCarousel({ blocks, surface = "soft" }: { blocks: WeatherBlock[]; surface?: WeatherSurface }) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const [index, setIndex] = useState(0);
-  const [dragOffset, setDragOffset] = useState(0);
-  const [dragging, setDragging] = useState(false);
-  const dragStartX = useRef(0);
-  const forecast = useWeatherForecast(blocks);
+function WeatherHeading({ date, onDetails }: { date: string; onDetails?: () => void }) {
+  return (
+    <SectionTitle action={<LinkButton disabled={!onDetails} onClick={onDetails}>詳情</LinkButton>}>
+      <span>天氣 <span className="font-medium">{forecastDateLabel(date)}</span></span>
+    </SectionTitle>
+  );
+}
 
-  const safeIndex = Math.min(index, DAY_OFFSETS.length - 1);
+function WeatherDetails({ date, blocks, forecast, onClose }: { date: string; blocks: WeatherBlock[]; forecast: ForecastState; onClose: () => void }) {
+  const [regionId, setRegionId] = useState(blocks[0]?.id ?? "");
+  const selected = blocks.find((b) => b.id === regionId) ?? blocks[0];
+  const day = selected && forecast.data?.get(blockKey(selected.city, selected.district))?.days.find((d) => d.date === date);
+  return (
+    <BottomSheetModal open title="天氣詳情" onClose={onClose} bodyClassName="flex flex-col gap-3 px-5 py-4">
+      <p className={text.sectionTitle}>{forecastDateLabel(date)}</p>
+      {blocks.length > 1 && (
+        <div className="overflow-x-auto">
+          <SegmentedTabs items={blocks.map((b) => ({ key: b.id, label: `${b.city} ${b.district}` }))} value={selected?.id ?? ""} onChange={setRegionId} />
+        </div>
+      )}
+      {selected && <p className={text.bodyStrong}>{selected.city} {selected.district}</p>}
+      <p className={text.note}>中央氣象署提供近一天逐時氣溫、近3天分時天氣，以及7天逐12小時預報。每小時顯示所屬預報時段，缺少資料以「—」表示</p>
+      {forecast.data === null ? (
+        <DividedCard>{Array.from({ length: 5 }, (_, i) => <div key={i} className="px-3 py-3"><WeatherCardSkeleton /></div>)}</DividedCard>
+      ) : !day ? <Hint center>此地區暫無預報</Hint> : (
+        <DividedCard>
+          {day.hours.map((reading) => {
+            const icon = weatherIcon(reading);
+            const period = forecastPeriodLabel(reading.weatherFrom, reading.weatherTo);
+            const tempTime = forecastPeriodLabel(reading.temperatureFrom, reading.temperatureTo);
+            const rainTime = forecastPeriodLabel(reading.popFrom, reading.popTo);
+            return (
+              <div key={reading.hour} className="flex items-start gap-2 px-3 py-2.5 text-xs">
+                <span className="w-11 shrink-0 pt-2 font-medium tabular-nums text-[#4A3B7C]">{String(reading.hour).padStart(2, "0")}:00</span>
+                {icon ? <ImageSlot src={icon} alt={reading.label ?? "天氣"} className="size-8 shrink-0" /> : <span className="size-8 shrink-0" />}
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <p className="text-[#4A3B7C]">{reading.label ?? "—"}{period && <span className="ml-1 text-[#9C94C4]">{period}</span>}</p>
+                  {tempTime && (!reading.temperatureTo && tempTime !== `${String(reading.hour).padStart(2, "0")}:00` || reading.temperatureTo) && <p className={text.meta}>氣溫預報 {tempTime}</p>}
+                  {rainTime && rainTime !== period && <p className={text.meta}>降雨預報 {rainTime}</p>}
+                </div>
+                <div className="flex shrink-0 flex-col items-end gap-0.5 tabular-nums text-[#4A3B7C]">
+                  <span>{reading.temp !== undefined ? `${reading.temp}°C` : "—"}</span>
+                  <span className={text.meta}>{reading.pop !== undefined ? `降雨 ${reading.pop}%` : "降雨 —"}</span>
+                </div>
+              </div>
+            );
+          })}
+        </DividedCard>
+      )}
+    </BottomSheetModal>
+  );
+}
+
+export function WeatherCarousel({ blocks }: { blocks: WeatherBlock[] }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const gesture = useRef<{ id: number; x: number } | null>(null);
+  const [index, setIndex] = useState(0);
+  const [offset, setOffset] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const forecast = useWeatherForecast(blocks);
+  const dates = forecastDates(forecast.now);
+  const date = dates[index];
 
   function onPointerDown(e: ReactPointerEvent<HTMLDivElement>) {
-    dragStartX.current = e.clientX;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    gesture.current = { id: e.pointerId, x: e.clientX };
     setDragging(true);
-    containerRef.current?.setPointerCapture(e.pointerId);
+    e.currentTarget.setPointerCapture(e.pointerId);
   }
 
   function onPointerMove(e: ReactPointerEvent<HTMLDivElement>) {
-    if (!dragging) return;
-    setDragOffset(e.clientX - dragStartX.current);
+    if (gesture.current?.id !== e.pointerId) return;
+    setOffset(e.clientX - gesture.current.x);
   }
 
-  function endDrag() {
-    if (!dragging) return;
-    const width = containerRef.current?.clientWidth ?? 1;
-    const threshold = width * 0.2;
-    if (dragOffset <= -threshold) setIndex((i) => Math.min(DAY_OFFSETS.length - 1, i + 1));
-    else if (dragOffset >= threshold) setIndex((i) => Math.max(0, i - 1));
-    setDragOffset(0);
+  function finishDrag(e: ReactPointerEvent<HTMLDivElement>, commit: boolean) {
+    if (gesture.current?.id !== e.pointerId) return;
+    if (commit) {
+      const delta = e.clientX - gesture.current.x;
+      const threshold = (containerRef.current?.clientWidth ?? 1) * 0.2;
+      if (delta < -threshold) setIndex((i) => Math.min(FORECAST_DAYS - 1, i + 1));
+      else if (delta > threshold) setIndex((i) => Math.max(0, i - 1));
+    }
+    gesture.current = null;
+    setOffset(0);
     setDragging(false);
   }
 
-  if (blocks.length === 0) {
-    return <p className={`rounded-2xl ${CARD_SURFACE[surface]} px-3 py-4 text-center ${text.hint}`}>還沒有設定天氣地區，點右上角編輯新增</p>;
-  }
-
   return (
-    <div>
-      <DayIndicator activeIndex={safeIndex} />
-      <div
-        ref={containerRef}
-        className="touch-pan-y select-none overflow-hidden rounded-2xl"
-        style={{ cursor: dragging ? "grabbing" : "grab" }}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={endDrag}
-        onPointerCancel={endDrag}
-      >
-        <div
-          className="flex gap-2"
-          style={{
-            transform: `translateX(calc(${-safeIndex * 100}% + ${-safeIndex * CARD_GAP_PX}px + ${dragOffset}px))`,
-            transition: dragging ? "none" : "transform 280ms ease",
-          }}
-        >
-          {DAY_OFFSETS.map((dayOffset) => (
-            <div key={dayOffset} className="grid w-full shrink-0 grid-cols-2 gap-2">
-              {blocks.map((block) =>
-                forecast === null ? (
-                  // 骨架數量＝實際區塊數量，資料回來時格子數不會變，版面高度完全不跳。
-                  <WeatherCardSkeleton key={block.id} surface={surface} />
-                ) : (
-                  <WeatherCard key={block.id} surface={surface} block={block} weather={infoFor(forecast.get(blockKey(block.city, block.district)), block.city, dayOffset)} />
-                ),
-              )}
+    <div className="flex min-w-0 flex-col gap-3">
+      <WeatherHeading date={date} onDetails={blocks.length ? () => setDetailsOpen(true) : undefined} />
+      {blocks.length === 0 ? <Hint>還沒有設定天氣地區，點右上角編輯新增</Hint> : (
+        <>
+          <div ref={containerRef} className="touch-pan-y select-none overflow-hidden" style={{ cursor: dragging ? "grabbing" : "grab" }}
+            onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={(e) => finishDrag(e, true)}
+            onPointerCancel={(e) => finishDrag(e, false)} onLostPointerCapture={(e) => finishDrag(e, false)}>
+            <div className="flex gap-2" style={{ transform: `translateX(calc(${-index * 100}% - ${index * CARD_GAP}px + ${offset}px))`, transition: dragging ? "none" : "transform 280ms ease" }}>
+              {dates.map((day, dayIndex) => (
+                <div key={day} aria-hidden={dayIndex !== index} className="grid w-full shrink-0 grid-cols-2 gap-2">
+                  {blocks.map((block) => forecast.data === null ? <WeatherCardSkeleton key={block.id} />
+                    : <WeatherCard key={block.id} block={block} reading={forecast.data.get(blockKey(block.city, block.district))?.days.find((d) => d.date === day)?.summary} />)}
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      </div>
+          </div>
+          <DayDots dates={dates} index={index} onChange={setIndex} />
+          {forecast.failed && <Hint>部分天氣預報暫時無法取得，稍後自動更新</Hint>}
+        </>
+      )}
+      {detailsOpen && <WeatherDetails date={date} blocks={blocks} forecast={forecast} onClose={() => setDetailsOpen(false)} />}
     </div>
   );
 }
 
-/** 給「連要顯示哪些地區都還不知道」（還沒讀完使用者偏好設定）的情況用。
- *  `count` 要傳上次記住的區塊數（見 components/transit/skeleton-count.ts），不要寫死——
- *  設計系統規定骨架數量必須跟載入完的實際數量一致。 */
-export function WeatherCarouselSkeleton({ count, surface = "soft" }: { count: number; surface?: WeatherSurface }) {
+export function WeatherCarouselSkeleton({ count }: { count: number }) {
+  const dates = forecastDates();
   return (
-    <div>
-      {/* 「今天／明天」是固定的輪播 UI，不等天氣資料或使用者偏好載入才顯示。
-          這樣 skeleton 切換成正式資料時，上方標題不會跟著消失／重新出現，版面高度也比較穩定。 */}
-      <DayIndicator activeIndex={0} />
+    <div className="flex flex-col gap-3">
+      <WeatherHeading date={dates[0]} />
       <div className="grid grid-cols-2 gap-2">
-        {Array.from({ length: Math.max(1, count) }, (_, i) => (
-          <WeatherCardSkeleton key={i} surface={surface} />
-        ))}
+        {Array.from({ length: Math.max(1, count) }, (_, i) => <WeatherCardSkeleton key={i} />)}
       </div>
+      <DayDots dates={dates} index={0} />
     </div>
   );
 }

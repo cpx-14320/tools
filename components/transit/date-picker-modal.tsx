@@ -99,7 +99,7 @@ export function DatePickerModal({
               type="button"
               onClick={() => changeMonth(-1)}
               aria-label="上個月"
-              className="grid size-8 place-items-center rounded-full text-[#6F5FD6] hover:bg-[#F3EFFC]"
+              className="grid size-8 place-items-center rounded-full text-[#8A7CEE] hover:bg-[#F3EFFC]"
             >
               ‹
             </button>
@@ -110,7 +110,7 @@ export function DatePickerModal({
               type="button"
               onClick={() => changeMonth(1)}
               aria-label="下個月"
-              className="grid size-8 place-items-center rounded-full text-[#6F5FD6] hover:bg-[#F3EFFC]"
+              className="grid size-8 place-items-center rounded-full text-[#8A7CEE] hover:bg-[#F3EFFC]"
             >
               ›
             </button>
@@ -118,7 +118,7 @@ export function DatePickerModal({
 
           <div className="grid w-full grid-cols-7 gap-y-1.5">
             {WEEKDAYS.map((w) => (
-              <span key={w} className="text-center text-xs font-medium text-[#B3ABD4]">
+              <span key={w} className="text-center text-xs font-medium text-[#9C94C4]">
                 {w}
               </span>
             ))}
@@ -132,7 +132,7 @@ export function DatePickerModal({
                   type="button"
                   onClick={() => setDay(d)}
                   className={`mx-auto grid size-9 place-items-center rounded-full text-sm font-medium transition-colors ${
-                    isSelected ? "bg-[#6F5FD6] text-white" : isToday ? "bg-[#EFEAFC] text-[#6F5FD6]" : "text-[#4A3B7C] hover:bg-[#EFEAFC]"
+                    isSelected ? "bg-[#8A7CEE] text-white" : isToday ? "bg-[#EFEAFC] text-[#8A7CEE]" : "text-[#4A3B7C] hover:bg-[#EFEAFC]"
                   }`}
                 >
                   {d}

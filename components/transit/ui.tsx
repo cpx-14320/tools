@@ -1,8 +1,10 @@
 "use client";
 
 import type { ButtonHTMLAttributes, CSSProperties, HTMLAttributes, InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from "react";
-import { colors, gradient, shadow, text } from "./theme";
+import { colors, gradient, panel, shadow, text } from "./theme";
 import { FaIcon } from "./fa-icon";
+import { ImageSlot } from "./image-slot";
+import art from "./page-art.module.css";
 
 // 「搭乘車」工具的共用元件庫，搭配 theme.ts 的 token 一起用。
 //
@@ -16,36 +18,34 @@ import { FaIcon } from "./fa-icon";
 /* ───────────────────────── 文字 ───────────────────────── */
 
 /** 每一頁最上方的標題列（h1 ＋ 右側可選的操作區）。 */
-export function PageTitle({ children, actions }: { children: ReactNode; actions?: ReactNode }) {
+export function PageTitle({ children, actions, image }: { children: ReactNode; actions?: ReactNode; image?: string }) {
   return (
-    <div className="flex items-start justify-between gap-3">
-      <h1 className={text.pageTitle}>{children}</h1>
-      {actions}
-    </div>
+    <header className={art.header}>
+      <div className="relative col-start-1 row-start-1 flex w-fit max-w-[55%] flex-col items-start gap-2">
+        <h1 className={`text-3xl font-bold ${art.headerTitle}`}>{children}</h1>
+        {actions}
+      </div>
+      <ImageSlot key={image ?? "loading"} src={image} alt="" fit="contain" className={art.headerArt} />
+    </header>
   );
 }
 
-/** 頁面內的區塊標題（備忘錄、分類名稱…）。左邊可帶一個菱形裝飾，右邊可帶一顆操作鈕。 */
+/** 頁面內的區塊標題（備忘錄、分類名稱…）。右邊可帶一顆操作鈕。 */
 export function SectionTitle({
   children,
-  diamond = false,
   action,
   className = "",
 }: {
   children: ReactNode;
-  diamond?: boolean;
   action?: ReactNode;
   className?: string;
 }) {
   return (
-    <div className={`flex items-center gap-1.5 ${text.sectionTitle} ${className}`}>
-      {diamond && (
-        <span aria-hidden className="text-[#C9A6F2]">
-          ♦
-        </span>
-      )}
-      {children}
-      {action && <span className="ml-auto shrink-0">{action}</span>}
+    <div className={`flex min-w-0 items-center justify-between gap-2 text-sm font-medium text-[#4A3B7C] ${className}`}>
+      <h2 className={art.bookmark}>
+        {children}
+      </h2>
+      {action && <span className="shrink-0">{action}</span>}
     </div>
   );
 }
@@ -74,7 +74,7 @@ export function ErrorText({ children, className = "", center = false }: { childr
 type ButtonBaseProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className" | "children">;
 
 /**
- * 主要行動按鈕（實心漸層）。兩種尺寸：
+ * 主要行動按鈕（實心紫色）。兩種尺寸：
  * - `block`：整列滿版，用在「搜尋OO班次」「搜尋附近站牌」這種頁面主要行動。
  * - `inline`：彈窗右下角的「儲存」「確定」「新增並加入」。
  */
@@ -98,8 +98,8 @@ export function PrimaryButton({
   return (
     <button
       type="button"
-      className={`shrink-0 rounded-full text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60 ${sizeCls} ${className}`}
-      style={{ background: gradient.primary, boxShadow: shadow.cta }}
+      className={`shrink-0 rounded-full text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-60 ${sizeCls} ${className}`}
+      style={{ background: colors.brandLight, boxShadow: shadow.cta }}
       {...rest}
     >
       {icon && <FaIcon icon={icon} size={14} className="text-white" />}
@@ -112,7 +112,7 @@ export function PrimaryButton({
 /** 次要行動（取消）——純文字按鈕，不要有底色跟其他按鈕搶視覺。 */
 export function GhostButton({ children, className = "", ...rest }: { children: ReactNode; className?: string } & ButtonBaseProps) {
   return (
-    <button type="button" className={`px-4 py-2 text-sm text-[#9C94C4] transition-colors hover:text-[#6F5FD6] ${className}`} {...rest}>
+    <button type="button" className={`px-4 py-2 text-sm text-[#9C94C4] transition-colors hover:text-[#9A82C8] ${className}`} {...rest}>
       {children}
     </button>
   );
@@ -155,7 +155,7 @@ export function PillButton({
   as?: "button" | "a";
   href?: string;
 } & ButtonBaseProps) {
-  const cls = `shrink-0 rounded-full bg-[#F3EFFC] px-3 py-1.5 text-xs font-medium text-[#6F5FD6] ${className}`;
+  const cls = `shrink-0 rounded-full bg-[#F3EFFC] px-3 py-1.5 text-xs font-medium text-[#9A82C8] ${className}`;
   if (as === "a") {
     return (
       <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>
@@ -173,7 +173,7 @@ export function PillButton({
 /** 文字連結樣式的小按鈕（‹ 重新搜尋、找不到？瀏覽…、切換為手動輸入）。 */
 export function LinkButton({ children, className = "", ...rest }: { children: ReactNode; className?: string } & ButtonBaseProps) {
   return (
-    <button type="button" className={`shrink-0 text-xs font-medium text-[#6F5FD6] ${className}`} {...rest}>
+    <button type="button" className={`shrink-0 text-xs font-medium text-[#9A82C8] ${className}`} {...rest}>
       {children}
     </button>
   );
@@ -184,7 +184,7 @@ export function AddButton({ children, className = "", ...rest }: { children: Rea
   return (
     <button
       type="button"
-      className={`w-full rounded-xl border border-dashed border-[#C7BFE6] py-2.5 text-sm font-medium text-[#6F5FD6] ${className}`}
+      className={`w-full rounded-xl border border-[#D5C7ED] [.transit-modal_&]:border-[#ECE4FA] bg-white py-2.5 text-sm font-medium text-[#9A82C8] ${className}`}
       {...rest}
     >
       ＋ {children}
@@ -214,10 +214,10 @@ export function IconButton({
 } & ButtonBaseProps) {
   const toneCls =
     tone === "soft"
-      ? "bg-[#F3EFFC] text-[#6F5FD6]"
+      ? "bg-[#F3EFFC] text-[#9A82C8]"
       : tone === "white"
-        ? "border border-[#ECE4FA] bg-white/80 text-[#6F5FD6] shadow-sm backdrop-blur"
-        : "text-[#6F5FD6]";
+        ? "border border-[#D5C7ED] bg-white/80 text-[#9A82C8] shadow-sm backdrop-blur"
+        : "text-[#9A82C8]";
   return (
     <button
       type="button"
@@ -225,7 +225,7 @@ export function IconButton({
       style={{ width: size, height: size }}
       {...rest}
     >
-      <FaIcon icon={icon} size={iconSize} className={tone === "plain" ? "text-icon" : "text-[#6F5FD6]"} />
+      <FaIcon icon={icon} size={iconSize} className="text-[#9A82C8]" />
     </button>
   );
 }
@@ -252,22 +252,23 @@ export function SegmentedTabs<T extends string>({
   ready?: boolean;
   className?: string;
 }) {
-  const container = tone === "solid" ? "bg-white" : "bg-[#F3EFFC]";
+  const container = tone === "solid" ? "border border-[#D5C7ED] bg-white min-h-9 p-[3px]" : "bg-[#F3EFFC] p-1";
   return (
-    <div className={`inline-flex items-center gap-1 rounded-full p-1 ${container} ${className}`}>
+    <div className={`inline-flex items-center gap-0.5 rounded-full ${container} ${className}`}>
       {items.map((item) => {
         const active = ready && value === item.key;
         const activeCls =
-          tone === "solid" ? "bg-[#6F5FD6] text-white" : "bg-white text-[#6F5FD6]";
+          tone === "solid" ? "bg-[#8A7CEE] text-white" : "bg-white text-[#6F5FD6]";
         return (
           <button
             key={item.key}
             type="button"
             onClick={() => onChange(item.key)}
+            aria-pressed={active}
             className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
               active ? activeCls : "text-[#9C94C4]"
             }`}
-            style={active ? { boxShadow: shadow.pill } : undefined}
+            style={active && tone === "soft" ? { boxShadow: "0 2px 8px -2px rgba(111,95,214,0.4)" } : undefined}
           >
             {item.label}
           </button>
@@ -327,14 +328,14 @@ export function Field({
   );
 }
 
-const FIELD_BORDER = "border border-[#ECE4FA]";
-const FIELD_SHELL = `flex items-center gap-2 rounded-2xl ${FIELD_BORDER} bg-white px-3 py-3 text-left`;
+export const FIELD_SURFACE = `${panel.row} [.transit-modal_&]:border-[#ECE4FA]`;
+const FIELD_SHELL = `flex min-w-0 items-center gap-2 ${FIELD_SURFACE} px-3 py-2.5 text-left`;
 
 /** 文字輸入框。 */
 export function TextInput({ className = "", ...rest }: InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
-      className={`rounded-2xl border border-[#ECE4FA] bg-white px-4 py-3 text-sm font-medium text-[#4A3B7C] outline-none transition-colors placeholder:text-[#C7BFE6] focus:border-[#6F5FD6] ${className}`}
+      className={`${FIELD_SURFACE} min-w-0 px-3 py-2.5 text-sm font-normal text-[#4A3B7C] outline-none transition-colors placeholder:text-[#9C94C4] focus:border-[#9A82C8] ${className}`}
       {...rest}
     />
   );
@@ -344,7 +345,7 @@ export function TextInput({ className = "", ...rest }: InputHTMLAttributes<HTMLI
 export function TextArea({ className = "", ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
     <textarea
-      className={`resize-none rounded-2xl border border-[#ECE4FA] bg-white px-4 py-3 text-sm font-medium text-[#4A3B7C] outline-none transition-colors placeholder:text-[#C7BFE6] focus:border-[#6F5FD6] ${className}`}
+      className={`resize-none ${FIELD_SURFACE} px-3 py-2.5 text-sm font-normal text-[#4A3B7C] outline-none transition-colors placeholder:text-[#9C94C4] focus:border-[#9A82C8] ${className}`}
       {...rest}
     />
   );
@@ -411,7 +412,7 @@ export function ListCard({
   bordered?: boolean;
 } & Omit<HTMLAttributes<HTMLDivElement>, "className" | "children" | "style">) {
   return (
-    <div className={`rounded-2xl bg-white p-3 ${bordered ? FIELD_BORDER : ""} ${className}`} style={{ boxShadow: strong ? shadow.cardStrong : shadow.card }} {...rest}>
+    <div className={`${bordered ? panel.row : "rounded-[12px_13px_14px_12px] bg-white"} p-3 ${className}`} style={strong ? { boxShadow: shadow.cardStrong } : undefined} {...rest}>
       {children}
     </div>
   );
@@ -420,7 +421,7 @@ export function ListCard({
 /** 白底、列與列之間有淡分隔線的清單容器（設定頁的幾個清單、Ubike 站點清單）。 */
 export function DividedCard({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`flex flex-col divide-y divide-[#F2EEFA] overflow-hidden rounded-2xl bg-white ${className}`} style={{ boxShadow: shadow.card }}>
+    <div className={`flex flex-col divide-y divide-dashed divide-[#D5C7ED] overflow-hidden ${FIELD_SURFACE} ${className}`}>
       {children}
     </div>
   );
@@ -430,7 +431,7 @@ export function DividedCard({ children, className = "" }: { children: ReactNode;
 export function ScrollList({ children, className = "", divided = false }: { children: ReactNode; className?: string; divided?: boolean }) {
   return (
     <div
-      className={`flex flex-col overflow-y-auto rounded-2xl border border-[#F2EEFA] ${divided ? "divide-y divide-[#F2EEFA]" : ""} ${className}`}
+      className={`flex flex-col overflow-y-auto rounded-2xl border border-[#ECE4FA] ${divided ? "divide-y divide-[#F2EEFA]" : ""} ${className}`}
     >
       {children}
     </div>
@@ -465,7 +466,7 @@ export function ListMessage({ children, tone = "hint" }: { children: ReactNode; 
 
 /** 彈窗裡「一則／一組／一個區塊」的外框。 */
 export function EditorItemCard({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`flex flex-col gap-2.5 rounded-2xl border border-[#F2EEFA] p-3 ${className}`}>{children}</div>;
+  return <div className={`flex flex-col gap-2.5 rounded-2xl border border-[#ECE4FA] p-3 ${className}`}>{children}</div>;
 }
 
 /**
@@ -505,8 +506,10 @@ export function EditorItemHeader({
  */
 export function DragHandle({
   label,
+  compact = false,
   ...rest
 }: {
+  compact?: boolean;
   /** 無障礙用的說明，例如「拖曳排序 上班」。 */
   label: string;
 } & ButtonHTMLAttributes<HTMLButtonElement>) {
@@ -514,7 +517,7 @@ export function DragHandle({
     <button
       type="button"
       aria-label={label}
-      className="grid size-7 shrink-0 place-items-center rounded-lg text-[#C7BFE6] transition-colors hover:bg-[#F3EFFC] hover:text-[#6F5FD6]"
+      className={`grid ${compact ? "size-5" : "size-7"} shrink-0 place-items-center rounded-lg text-[#C7BFE6] transition-colors hover:bg-[#F3EFFC] hover:text-[#9A82C8]`}
       {...rest}
     >
       <FaIcon icon="grip-vertical" size={13} className="text-current" />

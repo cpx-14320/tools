@@ -7,7 +7,7 @@ import { transitArtworkPath } from "./artwork";
  *  路徑先指定好、檔案還沒上傳（404）時也會自動退回佔位，不會顯示壞掉的圖示。瀏覽器真的
  *  在下載／解碼這張圖的期間（尤其是第一次沒有快取時），img 標籤本身在載完之前是空的，
  *  這裡額外疊一層骨架佔住版面，load 完才讓圖片淡入，不會讓使用者看到一塊空白。 */
-export function ImageSlot({ src: source, alt, className = "" }: { src?: string; alt: string; className?: string }) {
+export function ImageSlot({ src: source, alt, className = "", fit = "cover" }: { src?: string; alt: string; className?: string; fit?: "cover" | "contain" }) {
   const src = transitArtworkPath(source);
   const [errored, setErrored] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -32,13 +32,13 @@ export function ImageSlot({ src: source, alt, className = "" }: { src?: string; 
     const positioned = className.includes("absolute") ? "" : "relative";
     return (
       <div className={`${positioned} overflow-hidden ${className}`}>
-        {!loaded && <div className="absolute inset-0 animate-pulse bg-[#E4DBF9]" />}
+        {!loaded && <div className="absolute inset-0 animate-pulse rounded-xl bg-[#E4DBF9]/55" />}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           ref={imgRef}
           src={src}
           alt={alt}
-          className={`h-full w-full object-cover transition-opacity duration-200 ${loaded ? "opacity-100" : "opacity-0"}`}
+          className={`h-full w-full ${fit === "contain" ? "object-contain" : "object-cover"} transition-opacity duration-200 ${loaded ? "opacity-100" : "opacity-0"}`}
           onLoad={() => setLoaded(true)}
           onError={() => setErrored(true)}
         />

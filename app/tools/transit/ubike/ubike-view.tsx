@@ -1,6 +1,8 @@
 "use client";
 
 import pageArt from "@/components/transit/page-art.module.css";
+import { NotebookSheet } from "@/components/transit/notebook";
+import { ICON_PATHS } from "@/components/transit/icon-paths";
 
 import { useEffect, useState } from "react";
 import { FaIcon } from "@/components/transit/fa-icon";
@@ -71,7 +73,7 @@ function StationRow({
   return (
     <div className="flex items-center gap-3 px-4 py-3">
       <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#F3EFFC]">
-        <FaIcon icon="bicycle" size={16} className="text-[#6F5FD6]" />
+        <FaIcon icon="bicycle" size={16} className="text-[#9A82C8]" />
       </span>
       <div className="min-w-0 flex-1">
         <p className={`truncate ${text.bodyStrong}`}>{station.name}</p>
@@ -230,12 +232,13 @@ export function UbikeView() {
   }, [cityName, query, nearbyActive]);
 
   return (
-    <div className={`flex flex-col px-5 pb-6 pt-6 ${pageArt.pageBackground}`}>
-      <PageTitle
+    <div className={`flex flex-col px-4 py-5 ${pageArt.pageBackground}`}>
+      <PageTitle image={ICON_PATHS.headerUbike}
         actions={<NearbyButton active={nearbyActive} locating={locating} label="附近站點" onClick={nearbyActive ? cancelNearby : requestNearby} />}
       >
         Ubike
       </PageTitle>
+      <NotebookSheet>
       {/* 即時可借／可還車輛數只有「附近站點」才查（見 lib/transit/ubike.ts 的說明：依縣市
           瀏覽動輒上百站，一次性查詢車輛數對這個情境沒意義，只有真的要馬上出發的「附近」
           才需要）——所以這句說明只在依縣市瀏覽模式顯示，附近站點模式不顯示（因為那裡
@@ -328,6 +331,7 @@ export function UbikeView() {
         </>
       )}
 
+      </NotebookSheet>
       {/* 一個縣市動輒上百筆站點，捲到底下想回頂端重選縣市／搜尋時很需要這顆按鈕——
           跟搜尋結果頁、我的行程同一份共用元件。 */}
       <GoTopButton visible={(nearbyActive && (nearbyStations?.length ?? 0) > 0) || (!nearbyActive && (stations?.length ?? 0) > 0)} />
@@ -342,7 +346,7 @@ export function UbikeView() {
               setCityPickerOpen(false);
             }}
             className={`rounded-2xl border px-4 py-3 text-left text-sm font-medium transition-colors ${
-              city === cityName ? "border-[#6F5FD6] bg-[#F3EFFC] text-[#6F5FD6]" : "border-[#ECE4FA] text-[#4A3B7C] hover:bg-[#F3EFFC]"
+              city === cityName ? "border-[#9A82C8] bg-[#F3EFFC] text-[#9A82C8]" : "border-[#D5C7ED] text-[#4A3B7C] hover:bg-[#F3EFFC]"
             }`}
           >
             {city}

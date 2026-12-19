@@ -21,10 +21,10 @@ export function NearbyButton({
       onClick={onClick}
       disabled={locating}
       className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold transition-colors disabled:opacity-60 ${
-        active ? "bg-[#F3EFFC] text-[#6F5FD6]" : "bg-[#6F5FD6] text-white"
+        active ? "bg-[#F3EFFC] text-[#8A7CEE]" : "bg-[#8A7CEE] text-white"
       }`}
     >
-      <FaIcon icon={active ? "xmark" : "location-dot"} size={12} className={active ? "text-[#6F5FD6]" : "text-white"} />
+      <FaIcon icon={active ? "xmark" : "location-dot"} size={12} className={active ? "text-[#8A7CEE]" : "text-white"} />
       {locating ? "定位中…" : active ? "取消定位" : label}
     </button>
   );

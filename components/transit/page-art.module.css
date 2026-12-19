@@ -1,44 +1,147 @@
-/* 搭乘車頁面共用底圖；不改原容器內距或內容結構，上下裝飾保持比例。 */
-.contentBackground,
+/* Transit-only notebook appearance. The assets and selectors belong to the
+   transit tool; paper geometry follows the existing notebook proportions. */
 .pageBackground {
-  isolation: isolate;
-  background-image: url("/transit/page-middle-paper-v2.webp");
-  background-size: 100% auto;
-  background-repeat: repeat-y;
+  min-height: 100%;
+  min-width: 0;
+  background: #EFE5FB url("/transit/notebook-cover-v1.png") center top / 430px auto repeat-y;
+  color: #4A3B7C;
 }
 
-.contentBackground::before,
-.contentBackground::after,
-.pageBackground::before,
-.pageBackground::after {
-  content: "";
+.header {
+  position: relative;
+  z-index: 2;
+  isolation: isolate;
+  display: grid;
+  align-items: start;
+  padding: 8px 8px 0;
+}
+
+.headerArt {
+  position: relative;
+  z-index: -1;
+  grid-area: 1 / 1;
+  width: calc(100% + 16px);
+  aspect-ratio: 2.5;
+  margin: 0 -8px -24px;
   pointer-events: none;
+}
+
+.headerTitle {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  white-space: nowrap;
+  color: #665098;
+  letter-spacing: .06em;
+  -webkit-text-stroke: 5px white;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 3px 1px #a58cc54d);
+}
+
+.sheet {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+
+}
+
+.sheet::before {
+  content: "";
   position: absolute;
   z-index: -1;
-  left: 0;
-  width: 100%;
-  aspect-ratio: 2 / 1;
-  max-height: 50%;
-  border-radius: inherit;
+  inset: 7px -1px -5px 4px;
+  border: 2px solid #b29bdc;
+  border-radius: 18px 12px 18px 10px;
+  background: #d8c9ef;
+  box-shadow: 0 0 0 3px #fff, 0 5px 6px #89709d26;
+  transform: skewY(.65deg);
+}
+
+.paperTop,
+.paperBottom {
+  display: block;
+  height: 24px;
   background-size: 100% 100%;
   background-repeat: no-repeat;
 }
 
-.contentBackground::before,
-.pageBackground::before {
-  top: 0;
-  background-image: url("/transit/page-top-paper-v2.webp");
-  mask-image: linear-gradient(to bottom, black 65%, transparent);
+.paperTop { background-image: url("/transit/notebook-paper-top-v1.png"); }
+.paperBottom { background-image: url("/transit/notebook-paper-bottom-v1.png"); }
+
+.paperBody {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  background-image: url("/transit/notebook-paper-middle-v1.png");
+  background-size: 100% auto;
+  background-repeat: repeat-y;
 }
 
-.contentBackground::after,
-.pageBackground::after {
-  bottom: 0;
-  background-image: url("/transit/page-bottom-paper-v2.webp");
-  mask-image: linear-gradient(to top, black 65%, transparent);
+.rings {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  top: 80px;
+  bottom: 32px;
+  left: -3px;
+  width: 18px;
+  background: radial-gradient(circle 6px at 9px 7px, #f7f0ff 0 45%, #ab8bd9 48% 72%, white 75% 96%, transparent 100%) 0 0 / 18px 88px repeat-y;
 }
 
-.pageBackground {
+.indexes {
+  position: absolute;
+  z-index: -1;
+  top: 48px;
+  right: -4px;
+  bottom: 30px;
+  width: 17px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  pointer-events: none;
+}
+
+.indexes i {
+  height: 40px;
+  background: #c6b0ef;
+  border: 2px solid white;
+  border-radius: 0 6px 6px 0;
+  box-shadow: 1px 2px 2px #8063a333;
+}
+
+.indexes i:nth-child(2) { background: #ffe1a4; }
+.indexes i:nth-child(3) { background: #efb9dc; }
+
+/* Bookmark label: real HTML content, width adjusts with the title. */
+.bookmark {
   position: relative;
-  min-height: 100%;
+  isolation: isolate;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 30px;
+  padding: 5px 22px 5px 12px;
+  color: #4A3B7C;
+  margin: 0 0 8px;
+  transform: translate(-20px, -2px);
+  filter: drop-shadow(2px 2px 0 #D5C7ED);
+}
+
+.bookmark::before,
+.bookmark::after {
+  position: absolute;
+  content: "";
+  pointer-events: none;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%);
+}
+.bookmark::before { z-index: -2; inset: 0; background: #D5C7ED; }
+.bookmark::after { z-index: -1; inset: 1px; background: #FBF3DE; }
+
+/* 面板內標籤與設定頁標籤對齊同一個紙張邊緣；卡片本身保留12px內距。 */
+.panel .bookmark {
+  margin-bottom: 0;
+  transform: translate(-33px, -2px);
 }

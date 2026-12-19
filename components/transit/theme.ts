@@ -18,11 +18,11 @@ export const colors = {
   /** 次要說明文字、欄位小標 */
   muted: "#9C94C4",
   /** 更淡的輔助文字：空狀態、載入中、列表附註 */
-  faint: "#B3ABD4",
+  faint: "#9C94C4",
   /** placeholder、箭頭等「還沒填 / 純裝飾」的文字 */
   placeholder: "#C7BFE6",
   /** 一般邊框（輸入框、下拉選單、彈窗標題列分隔線） */
-  border: "#ECE4FA",
+  border: "#D5C7ED",
   /** 卡片內部的淡分隔線 */
   borderSoft: "#F2EEFA",
   /** 虛線「新增」按鈕的邊框 */
@@ -34,9 +34,10 @@ export const colors = {
   /** 更淡的 hover 底（清單列） */
   surfaceHover: "#F8F6FD",
   /** 品牌紫 */
-  brand: "#6F5FD6",
+  brand: "#9A82C8",
   /** 品牌紫漸層亮端 */
   brandLight: "#8A7CEE",
+  primaryEnd: "#B38CFF",
   /** 骨架灰（淡紫） */
   skeleton: "#E4DBF9",
   positive: "#2FAE82",
@@ -49,20 +50,20 @@ export const colors = {
 
 export const gradient = {
   /** 主要行動按鈕（搜尋班次、儲存、確定）的漸層 */
-  primary: `linear-gradient(90deg, ${colors.brandLight}, ${colors.brand})`,
+  primary: `linear-gradient(90deg, ${colors.brandLight}, ${colors.primaryEnd})`,
 } as const;
 
 export const shadow = {
   /** 清單卡片 */
-  card: "0 6px 20px -8px rgba(111,95,214,0.2)",
+  card: "0 6px 20px -8px rgba(154,130,200,0.2)",
   /** 班次卡片（比清單卡片再深一點） */
-  cardStrong: "0 6px 20px -8px rgba(111,95,214,0.25)",
+  cardStrong: "0 6px 20px -8px rgba(154,130,200,0.25)",
   /** 主要行動按鈕 */
-  cta: "0 8px 20px -6px rgba(111,95,214,0.6)",
+  cta: "0 8px 20px -6px rgba(154,130,200,0.6)",
   /** 分頁選中態的小陰影 */
-  pill: "0 2px 8px -2px rgba(111,95,214,0.4)",
+  pill: "0 2px 8px -2px rgba(154,130,200,0.4)",
   /** 浮起的圓形小按鈕（交換站點） */
-  float: "0 4px 12px -4px rgba(111,95,214,0.4)",
+  float: "0 4px 12px -4px rgba(154,130,200,0.4)",
 } as const;
 
 export const radius = {
@@ -98,13 +99,13 @@ export const radius = {
 export const text = {
   heroTitle: "text-2xl font-bold leading-snug",
   pageTitle: "text-xl font-bold text-[#4A3B7C]",
-  sectionTitle: "text-sm font-semibold text-[#4A3B7C]",
-  cardTitle: "text-sm font-semibold text-[#4A3B7C]",
+  sectionTitle: "text-sm font-bold [.transit-modal_&]:font-medium text-[#4A3B7C]",
+  cardTitle: "text-sm font-medium text-[#4A3B7C]",
   body: "text-sm text-[#4A3B7C]",
   bodyStrong: "text-sm font-medium text-[#4A3B7C]",
-  label: "text-xs font-medium text-[#9C94C4]",
+  label: "text-xs font-medium text-[#4A3B7C]",
   note: "text-xs text-[#9C94C4]",
-  hint: "text-xs text-[#B3ABD4]",
+  hint: "text-xs text-[#9C94C4]",
   error: "text-xs text-[#D1517E]",
   meta: "text-[11px] text-[#9C94C4]",
   badge: "text-[11px] font-medium",
@@ -115,9 +116,8 @@ export const text = {
 /** 間距規範——區塊之間、欄位之間統一用這幾階，不要每個頁面自己湊 gap-2／gap-3／gap-5。 */
 /** 首頁功能區塊及我的行程各分類共用白底卡片。 */
 export const panel = {
-  base: "flex flex-col gap-3 rounded-3xl bg-white p-4",
-  plain: "shadow-[0_6px_20px_-8px_rgba(111,95,214,0.2)]",
-  stacked: "shadow-[5px_6px_0_#F3E1FA,0_6px_20px_-8px_rgba(111,95,214,0.2)]",
+  base: "flex min-w-0 flex-col gap-3 rounded-[12px_13px_14px_12px] border border-[#D5C7ED] bg-white p-3",
+  row: "rounded-[12px_13px_14px_12px] border border-[#D5C7ED] bg-white",
 } as const;
 
 export const spacing = {

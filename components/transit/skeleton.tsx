@@ -3,7 +3,7 @@
  *  一刻畫面高度會跳一下，比沒有骨架更糟。所以這裡的每個元件都要求呼叫端傳 `count`，
  *  而 count 應該來自 skeleton-count.ts 記住的「上次實際筆數」，不是隨便寫死一個數字。 */
 
-import { colors, shadow } from "./theme";
+import { colors, panel } from "./theme";
 import { ListCard } from "./ui";
 
 /** 骨架的單一色塊。寬度用 % 或 px 字串都可以。 */
@@ -80,7 +80,7 @@ export function ResultCardSkeleton({ count, columns = 3 }: { count: number; colu
   return (
     <div className="flex flex-col gap-2.5">
       {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="rounded-[1.5rem] bg-white p-4" style={{ boxShadow: shadow.cardStrong }}>
+        <div key={i} className={`${panel.row} p-4`}>
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1">
               <SkeletonBar width="55%" height={14} />
@@ -111,8 +111,7 @@ export function StopCardSkeleton({ count }: { count: number }) {
       {Array.from({ length: count }, (_, i) => (
         <div
           key={i}
-          className="flex items-center justify-between gap-3 rounded-2xl bg-white p-4"
-          style={{ boxShadow: shadow.cardStrong }}
+          className={`flex items-center justify-between gap-3 ${panel.row} p-4`}
         >
           <SkeletonBar width={`${40 + ((i * 11) % 25)}%`} height={14} />
           <SkeletonBar width={44} height={18} />

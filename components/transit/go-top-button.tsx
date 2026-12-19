@@ -29,8 +29,8 @@ export function GoTopButton({ visible }: { visible: boolean }) {
       type="button"
       onClick={scrollToTop}
       aria-label="回到頂部"
-      style={{ bottom: "calc(env(safe-area-inset-bottom) + 5.5rem)", background: "linear-gradient(90deg, #8A7CEE, #6F5FD6)" }}
-      className="fixed right-5 z-20 grid size-11 place-items-center rounded-full shadow-[0_8px_20px_-6px_rgba(111,95,214,0.6)] transition-opacity hover:opacity-90"
+      style={{ bottom: "calc(env(safe-area-inset-bottom) + 6rem)", background: "linear-gradient(90deg, #8A7CEE, #B38CFF)" }}
+      className="fixed right-5 z-20 grid size-11 place-items-center rounded-full shadow-[0_8px_20px_-6px_rgba(154,130,200,0.6)] transition-opacity hover:opacity-90"
     >
       <FaIcon icon="arrow-up" size={18} className="text-white" />
     </button>

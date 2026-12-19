@@ -6,7 +6,7 @@ import { BUS_CITIES } from "./bus-cities";
 import { NearbyButton } from "./nearby-button";
 import { formatDistance } from "@/lib/geo";
 import type { BusEtaStatus } from "@/lib/transit/bus-routing";
-import { Badge, Field, FieldRow, LinkButton, ListMessage, ScrollList, ScrollListRow, SegmentedTabs, SelectButton, TextInput } from "./ui";
+import { Badge, FIELD_SURFACE, Field, FieldRow, LinkButton, ListMessage, ScrollList, ScrollListRow, SegmentedTabs, SelectButton, TextInput } from "./ui";
 import { copy, text } from "./theme";
 import { ScrollRowsSkeleton } from "./skeleton";
 import { loadSkeletonCount, saveSkeletonCount } from "./skeleton-count";
@@ -73,7 +73,7 @@ export function etaToneStyle(eta: { status: BusEtaStatus; etaMinutes: number | n
     return eta.etaMinutes !== null && eta.etaMinutes <= 3 ? "bg-[#FDE7D8] text-[#D97A3D]" : "bg-[#E3F6EC] text-[#2FAE82]";
   }
   if (eta.status === "arriving") return "bg-[#FDEEF0] text-[#D1517E]";
-  return "bg-[#F3EFFC] text-[#B3ABD4]";
+  return "bg-[#F3EFFC] text-[#9C94C4]";
 }
 
 // 路線色塊：淺底＋飽和字，沿用專案已經在用的色票（公車路線徽章綠色、捷運線色標籤同一套
@@ -87,7 +87,7 @@ const ROUTE_COLOR_PREFIX_STYLE: Record<string, string> = {
   橘: "bg-[#FDE7D8] text-[#D97A3D]",
   黃: "bg-[#FEF6D8] text-[#C9971F]",
   F: "bg-[#E8F7F3] text-[#2BA38A]",
-  小: "bg-[#F3EFFC] text-[#6F5FD6]",
+  小: "bg-[#F3EFFC] text-[#9A82C8]",
   幹: "bg-[#EDEAFC] text-[#8477C2]",
 };
 
@@ -732,7 +732,7 @@ export function BusRoutePickerModal({
                     <Field as="div" label="路線編號">
                       {/* 路線編號用下面自訂的數字／色塊鍵盤輸入，不是原生文字框（原生鍵盤
                           打不出「紅29」這種組合又慢），所以這裡只顯示目前打到哪。 */}
-                      <div className="flex items-center rounded-2xl border border-[#ECE4FA] bg-white px-3 py-3">
+                      <div className={`flex items-center ${FIELD_SURFACE} px-3 py-2.5`}>
                         {query ? (
                           <span className={text.bodyStrong}>{query}</span>
                         ) : (
@@ -897,7 +897,7 @@ export function BusRoutePickerModal({
               onCityChange?.(city);
             }}
             className={`rounded-2xl border px-4 py-3 text-left text-sm font-medium transition-colors ${
-              city === cityName ? "border-[#6F5FD6] bg-[#F3EFFC] text-[#6F5FD6]" : "border-[#ECE4FA] text-[#4A3B7C] hover:bg-[#F3EFFC]"
+              city === cityName ? "border-[#8A7CEE] bg-[#F3EFFC] text-[#8A7CEE]" : "border-[#ECE4FA] text-[#4A3B7C] hover:bg-[#F3EFFC]"
             }`}
           >
             {city}

@@ -85,7 +85,7 @@ export function TimePickerModal({
           type="button"
           onClick={() => setStage("hour")}
           className={`rounded-xl px-2 py-1 text-3xl font-bold transition-colors ${
-            stage === "hour" ? "bg-[#EFEAFC] text-[#6F5FD6]" : "text-[#4A3B7C]"
+            stage === "hour" ? "bg-[#EFEAFC] text-[#8A7CEE]" : "text-[#4A3B7C]"
           }`}
         >
           {String(hour12).padStart(2, "0")}
@@ -95,16 +95,16 @@ export function TimePickerModal({
           type="button"
           onClick={() => setStage("minute")}
           className={`rounded-xl px-2 py-1 text-3xl font-bold transition-colors ${
-            stage === "minute" ? "bg-[#EFEAFC] text-[#6F5FD6]" : "text-[#4A3B7C]"
+            stage === "minute" ? "bg-[#EFEAFC] text-[#8A7CEE]" : "text-[#4A3B7C]"
           }`}
         >
           {String(minute).padStart(2, "0")}
         </button>
         <div className="ml-2 flex flex-col gap-0.5 text-xs font-medium">
-          <button type="button" onClick={() => setAmPm(false)} className={!isPM ? "text-[#6F5FD6]" : "text-[#D9D3F0]"}>
+          <button type="button" onClick={() => setAmPm(false)} className={!isPM ? "text-[#8A7CEE]" : "text-[#D9D3F0]"}>
             上午
           </button>
-          <button type="button" onClick={() => setAmPm(true)} className={isPM ? "text-[#6F5FD6]" : "text-[#D9D3F0]"}>
+          <button type="button" onClick={() => setAmPm(true)} className={isPM ? "text-[#8A7CEE]" : "text-[#D9D3F0]"}>
             下午
           </button>
         </div>
@@ -125,7 +125,7 @@ export function TimePickerModal({
               transform: `rotate(${selectedIndex * 30 - 90}deg)`,
             }}
           />
-          <div aria-hidden className="absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#6F5FD6]" style={{ left: CENTER, top: CENTER }} />
+          <div aria-hidden className="absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#8A7CEE]" style={{ left: CENTER, top: CENTER }} />
           {activeNumbers.map((n, i) => {
             const pos = positionFor(i);
             const selected = stage === "hour" ? n === hour12 : n === minuteMark;
@@ -135,7 +135,7 @@ export function TimePickerModal({
                 type="button"
                 onClick={() => (stage === "hour" ? selectHour12(n) : setMinute(n))}
                 className={`absolute grid size-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-sm font-medium transition-colors ${
-                  selected ? "bg-[#6F5FD6] text-white" : "text-[#4A3B7C] hover:bg-[#EFEAFC]"
+                  selected ? "bg-[#8A7CEE] text-white" : "text-[#4A3B7C] hover:bg-[#EFEAFC]"
                 }`}
                 style={{ left: pos.left, top: pos.top }}
               >

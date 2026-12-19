@@ -29,15 +29,15 @@ export function TransitMobileNav() {
     // 導覽列佔用手機外框底部實際高度，上面的 main 獨立捲動。
     <div className="relative z-10 shrink-0">
       <nav
-        className="flex items-center justify-around border-t border-[#ECE4FA] bg-white px-2 py-2.5"
-        style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 10px)" }}
+        className="flex items-center justify-around border-t-[3px] border-[#D5C7ED] bg-white px-2 py-2"
+        style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 8px)" }}
       >
         {tabs.map((tab) => {
           const active = resultsFrom ? tab.href === resultsFrom : tab.href === "/tools/transit" ? pathname === tab.href : pathname.startsWith(tab.href);
           return (
-            <Link key={tab.href} href={tab.href} className="flex flex-1 flex-col items-center gap-0.5 py-1 text-[11px]">
-              <IconImg src={tab.icon} alt={tab.label} size={32} background={false} className={active ? "" : "opacity-50"} />
-              <span className={active ? "font-semibold text-[#6F5FD6]" : "text-[#B3ABD4]"}>{tab.label}</span>
+            <Link key={tab.href} href={tab.href} aria-current={active ? "page" : undefined} className="flex flex-1 flex-col items-center gap-0 py-0.5 text-xs">
+              <IconImg src={tab.icon} alt={tab.label} size={40} background={false} className={active ? "" : "opacity-50"} />
+              <span className={active ? "font-semibold text-[#9A82C8]" : "text-[#9C94C4]"}>{tab.label}</span>
             </Link>
           );
         })}

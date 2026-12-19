@@ -1,6 +1,7 @@
 "use client";
 
 import pageArt from "@/components/transit/page-art.module.css";
+import { NotebookSheet } from "@/components/transit/notebook";
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -17,7 +18,7 @@ import { formatDuration, todayInTaipei, nowHHmmInTaipei } from "@/lib/transit/td
 import { routeBadgeStyle, etaLabel, etaToneStyle } from "@/components/transit/bus-route-picker-modal";
 import { fetchTrainStationCities } from "@/lib/transit/train-cities-client";
 import { Badge, ErrorText, Hint, IconButton, SegmentedTabs } from "@/components/transit/ui";
-import { copy, shadow, text } from "@/components/transit/theme";
+import { copy, panel, text } from "@/components/transit/theme";
 import { ResultCardSkeleton, StopCardSkeleton } from "@/components/transit/skeleton";
 import { loadSkeletonCount, saveSkeletonCount } from "@/components/transit/skeleton-count";
 
@@ -584,7 +585,7 @@ export function ResultsView({
           共幾筆班次時不用先滑回最上面。sticky 是相對這個可捲動區域本身，不像 fixed
           需要額外處理寬螢幕手機外框卡片置中的問題。背景要蓋住，不然捲動時後面的卡片
           會透出來。 */}
-      <div className="sticky top-0 z-10 bg-white px-5 pb-4 pt-6">
+      <div className="sticky top-0 z-10 border-b border-[#D5C7ED] bg-[#F5EFFF] px-5 pb-4 pt-6">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             {isBus ? (
@@ -615,7 +616,7 @@ export function ResultsView({
             <Link
               href={from === "trips" ? "/tools/transit/trips" : "/tools/transit"}
               aria-label={from === "trips" ? "返回我的行程" : "返回首頁"}
-              className="grid size-8 shrink-0 place-items-center rounded-full bg-white text-[#6F5FD6]"
+              className="grid size-8 shrink-0 place-items-center rounded-full bg-white text-[#9A82C8]"
             >
               <FaIcon icon="arrow-left" size={16} />
             </Link>
@@ -634,8 +635,9 @@ export function ResultsView({
         )}
       </div>
 
+      <NotebookSheet className="mx-4.75 mt-3 mb-2" bodyClassName="gap-3">
       {queryError && (
-        <div className="mx-5 mt-4 rounded-2xl bg-[#FDEEF0] px-4 py-3">
+        <div className="rounded-xl bg-[#FDEEF0] px-4 py-3">
           <ErrorText>{queryError}</ErrorText>
         </div>
       )}
@@ -644,7 +646,7 @@ export function ResultsView({
           真正的卡片一致，資料回來那一刻版面不會整塊跳。沒有上次的紀錄（第一次查這組）
           才退回一行「搜尋中…」文字。 */}
       {loading && !queryError && (
-        <div className="mt-4 px-5 pb-6">
+        <div>
           {skeletonCount === 0 ? (
             <Hint>{copy.searching}</Hint>
           ) : isBus ? (
@@ -656,15 +658,15 @@ export function ResultsView({
       )}
 
       {!isBus && !loading && !queryError && visibleResults.length === 0 && (
-        <Hint className="mx-5 mt-6">目前沒有查到任何班次。</Hint>
+        <Hint>目前沒有查到任何班次。</Hint>
       )}
 
       {isBus && !loading && !queryError && (busStops?.length ?? 0) === 0 && (
-        <Hint className="mx-5 mt-6">目前查不到這條路線這個方向的站序資料。</Hint>
+        <Hint>目前查不到這條路線這個方向的站序資料。</Hint>
       )}
 
       {isBus && !loading && (
-        <div className="mt-4 flex flex-col gap-2.5 px-5 pb-6">
+        <div className="flex flex-col gap-2.5">
           {(busStops ?? []).map((s, i) => (
             <div
               key={s.name}
@@ -674,10 +676,9 @@ export function ResultsView({
               // 未發車的站灰階處理，跟火車／高鐵「已過站」卡片同一個 opacity-50 效果——
               // 都是「現在搭不到這班／這段」的意思，用同一套視覺語言使用者才看得出來
               // 是同一種狀態，不用分別學兩種樣式。
-              className={`flex items-center justify-between gap-3 rounded-2xl bg-white p-4 ${
-                s.name === busStop ? "ring-2 ring-[#6F5FD6]" : ""
+              className={`flex items-center justify-between gap-3 ${panel.row} p-4 ${
+                s.name === busStop ? "ring-2 ring-[#9A82C8]" : ""
               } ${s.status === "notStarted" ? "opacity-50" : ""}`}
-              style={{ boxShadow: shadow.cardStrong }}
             >
               <span className={`truncate ${text.bodyStrong}`}>{s.name}</span>
               <Badge className={`font-semibold ${etaToneStyle(s)}`}>{etaLabel(s)}</Badge>
@@ -687,15 +688,14 @@ export function ResultsView({
       )}
 
       {!isBus && !loading && (
-      <div className="mt-4 flex flex-col gap-2.5 px-5 pb-6">
+      <div className="flex flex-col gap-2.5">
         {visibleResults.map((r, i) => (
           <div
             key={i}
             ref={(el) => {
               cardRefs.current[i] = el;
             }}
-            className={`rounded-[1.5rem] bg-white p-4 ${r.isPast ? "opacity-50" : ""}`}
-            style={{ boxShadow: shadow.cardStrong }}
+            className={`${panel.row} p-4 ${r.isPast ? "opacity-50" : ""}`}
           >
             <div className="flex items-start gap-3">
               <div className="min-w-0 flex-1">
@@ -720,7 +720,7 @@ export function ResultsView({
                                 <Badge style={{ backgroundColor: `${step.lineColor}1F`, color: step.lineColor }}>{step.lineNo}</Badge>
                               ) : (
                                 // 跨系統轉乘：沒有官方色可查，固定用品牌色，走 Badge 的 className。
-                                <Badge className="bg-[#F3EFFC] text-[#6F5FD6]">{step.lineNo}</Badge>
+                                <Badge className="bg-[#F3EFFC] text-[#9A82C8]">{step.lineNo}</Badge>
                               ))}
                             {idx < arr.length - 1 && "、"}
                           </span>
@@ -756,22 +756,22 @@ export function ResultsView({
               }`}
             >
               <div>
-                <p className="text-[11px] text-[#B3ABD4]">車程時間</p>
+                <p className="text-[11px] text-[#9C94C4]">車程時間</p>
                 <p className="mt-0.5 text-xs font-medium text-[#4A3B7C]">{r.duration}</p>
               </div>
               <div>
-                <p className="text-[11px] text-[#B3ABD4]">停靠站數</p>
+                <p className="text-[11px] text-[#9C94C4]">停靠站數</p>
                 <p className="mt-0.5 text-xs font-medium text-[#4A3B7C]">{r.stops} 站</p>
               </div>
               {(isTrain || isMetro || isThsr) && (
                 <div>
-                  <p className="text-[11px] text-[#B3ABD4]">全票</p>
+                  <p className="text-[11px] text-[#9C94C4]">全票</p>
                   <p className="mt-0.5 text-xs font-medium text-[#4A3B7C]">{r.fare ?? "—"}</p>
                 </div>
               )}
               {isThsr && r.earlyBirdDiscount && (
                 <div>
-                  <p className="text-[11px] text-[#B3ABD4]">早鳥</p>
+                  <p className="text-[11px] text-[#9C94C4]">早鳥</p>
                   <p className="mt-0.5 text-xs font-medium text-[#4A3B7C]">{r.earlyBirdDiscount}</p>
                 </div>
               )}
@@ -781,6 +781,7 @@ export function ResultsView({
       </div>
       )}
 
+      </NotebookSheet>
       <GoTopButton visible={visibleResults.length > 0 || (isBus && (busStops?.length ?? 0) > 0)} />
 
       <TripGroupPickerModal

@@ -121,8 +121,8 @@
             ],
             [
               "天氣",
-              "36小時／鄉鎮預報",
-              "縣市對應正確dataset，來源失敗有回饋"
+              "七天／鄉鎮預報、逐小時詳情",
+              "日期輪播、每小時更新；標示原始分時預報，缺值顯示—"
             ],
             [
               "我的行程",
@@ -240,12 +240,15 @@
         {
           "title": "天氣與提醒",
           "body": [
-            "鄉鎮天氣依縣市對應F-D0047系列dataset，不能把鄉鎮當全國共用單一dataset。",
+            "鄉鎮天氣依縣市對應F-D0047系列三日及七日dataset。首頁可切換未來七天，每個整點及重新回到頁面時更新資料。",
+            "詳情依臺灣時間排列24小時，呈現氣象署原始預報時段及數值。三日分時與七日12小時預報使用原始粒度，缺少的降雨機率等欄位以—顯示。",
             "memos有remindAt欄位，但本輪未在工具元件找到Notification／背景推播實作；不可把畫面提醒或儲存時間宣稱為關閉網頁後仍會推播。"
           ],
           "sources": [
             "lib/transit/cwa-districts.ts",
             "app/api/transit/weather/forecast/route.ts",
+            "lib/transit/cwa-forecast.ts",
+            "components/transit/weather-carousel.tsx",
             "lib/transit/memos.ts"
           ]
         }
@@ -716,7 +719,9 @@
       "sources": [
         "lib/transit/cwa-client.ts",
         "lib/transit/cwa-districts.ts",
-        "app/api/transit/weather/forecast/route.ts"
+        "app/api/transit/weather/forecast/route.ts",
+        "lib/transit/cwa-forecast.ts",
+        "components/transit/weather-carousel.tsx"
       ],
       "nodes": [
         {
@@ -724,7 +729,7 @@
           "col": 0,
           "row": 0,
           "title": "選縣市／鄉鎮",
-          "body": "對照dataset",
+          "body": "對照三日及七日dataset",
           "kind": "action"
         },
         {
@@ -748,7 +753,7 @@
           "col": 1,
           "row": 1,
           "title": "回傳預報",
-          "body": "來源失敗顯示回饋",
+          "body": "七日摘要及24時段詳情，原始資料缺值顯示—",
           "kind": "action"
         }
       ],

@@ -112,7 +112,7 @@ export function CaptionImageEditorModal({
                   aria-label={`選擇背景圖 ${option}`}
                   className={item.image === option ? "" : "opacity-50"}
                 >
-                  <ImageSlot src={option} alt="背景圖選項" className="size-14 rounded-xl" />
+                  <ImageSlot src={option} alt="背景圖選項" fit="contain" className="h-14 w-20 rounded-xl" />
                 </button>
               ))}
             </div>

@@ -17,8 +17,9 @@ import { WeatherCarousel, WeatherCarouselSkeleton, type WeatherBlock } from "@/c
 import { CardListSkeleton } from "@/components/transit/skeleton";
 import { loadSkeletonCount, saveSkeletonCount } from "@/components/transit/skeleton-count";
 import { fetchTrainStationCities } from "@/lib/transit/train-cities-client";
-import { Field, FieldRow, Hint, IconButton, ListCard, PrimaryButton, SectionTitle, SelectButton } from "@/components/transit/ui";
-import { panel, copy, text } from "@/components/transit/theme";
+import { Field, FieldRow, Hint, IconButton, ListCard, PageTitle, PrimaryButton, SectionTitle, SelectButton } from "@/components/transit/ui";
+import { copy, text } from "@/components/transit/theme";
+import { NotebookPanel, NotebookSheet } from "@/components/transit/notebook";
 import homeArt from "@/components/transit/page-art.module.css";
 
 const DEFAULTS_KEY = "cpx-tools:transit:home-defaults";
@@ -562,67 +563,19 @@ export function TransitHomeView() {
     });
     router.push(`/tools/transit/results?${qs.toString()}`);
   }
+  const todayHeroBanner = heroBannerIndex !== null ? heroBanners[heroBannerIndex] : null;
   return (
-    <div className="flex min-h-full flex-col bg-white">
-      {(() => {
-        // 跟 todayWeekendTrip 同一套：還沒在「設定」頁設定過（heroBanners 是空陣列）就退回
-        // 原本寫死的那組文案＋圖片，連同原本固定 2 行的排版（<br/> 強制斷行）一起保留；
-        // 使用者自己設定的文案不知道長度，改成不強制斷行的單行文字，讓它自然換行。
-        const todayHeroBanner = heroBannerIndex !== null ? heroBanners[heroBannerIndex] : null;
-        return (
-          <div className="relative h-80 w-full shrink-0 overflow-hidden">
-            {/* src 要等 heroReady 才給值：一開始就先放預設圖，等資料回來發現抽到別組又要
-                換一張，使用者會看到背景圖先顯示預設圖、閃一下才換成抽到的那張。沒有 src
-                的這段時間 ImageSlot 會顯示漸層佔位，資料回來後只會載入一次最終真的要顯示
-                的那張圖，不會先載一張錯的。 */}
-            <ImageSlot
-              src={heroReady ? (todayHeroBanner?.image ?? ICON_PATHS.heroMain) : undefined}
-              alt={todayHeroBanner?.title || "夢幻紫彩火車旅行插畫"}
-              className="absolute inset-0 h-full w-full"
-            />
-            <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-transparent" />
-            {/* 跟著首頁內容一起捲動，不是外殼層級的 fixed／absolute 覆蓋層，滑動時不會貼著螢幕
-                右上角不動。 */}
-            <IconButton
-              icon="pen"
-              tone="white"
-              size={36}
-              onClick={openSettings}
-              aria-label="編輯首頁設定"
-              className="absolute right-4 top-4 z-20"
-            />
-            {/* 底圖現在是真的插畫照片，不是單純漸層，文字沒有夠深的陰影很容易被底圖的淺色
-                區域吃掉；drop-shadow-sm 太淡，改用自己調的 text-shadow 加深。 */}
-            <div className="absolute left-5 top-6 right-5 text-white" style={{ textShadow: "0 1px 6px rgba(0,0,0,0.5), 0 1px 2px rgba(0,0,0,0.6)" }}>
-              {!heroReady ? (
-                // fetch 還沒回來，先用骨架佔著位置，不要讓使用者先看到寫死的預設文案、
-                // fetch 回來後又突然跳成抽到的那組——避免文字內容中途變來變去。
-                <div>
-                  <div className="h-7 w-3/4 animate-pulse rounded-full bg-white/30" />
-                  <div className="mt-3 h-4 w-1/2 animate-pulse rounded-full bg-white/20" />
-                </div>
-              ) : todayHeroBanner ? (
-                <>
-                  {todayHeroBanner.title && <p className={text.heroTitle}>{todayHeroBanner.title}</p>}
-                  {todayHeroBanner.caption && <p className={`${todayHeroBanner.title ? "mt-2 " : ""}text-sm opacity-90`}>{todayHeroBanner.caption}</p>}
-                </>
-              ) : (
-                <>
-                  <p className={text.heroTitle}>下一站，去看更大的世界</p>
-                  <p className="mt-2 text-sm opacity-90">一段旅程，都是生活的延伸</p>
-                </>
-              )}
-            </div>
-          </div>
-        );
-      })()}
-      <div className={`relative z-10 -mt-6 flex flex-1 flex-col gap-5 rounded-t-3xl bg-[#EFE9FB] px-5 pb-6 pt-4 ${homeArt.contentBackground}`}>
-        <section aria-label="天氣" className={`${panel.base} ${panel.plain}`}>
-          {weatherReady ? <WeatherCarousel blocks={weatherBlocks} surface="white" /> : <WeatherCarouselSkeleton count={weatherSkeletonCount} surface="white" />}
-        </section>
-        <section aria-label="行程查詢" className={`${panel.base} ${panel.stacked}`}>
-        <SectionTitle diamond>行程查詢</SectionTitle>
-        <div className="flex items-center gap-2">
+    <div className={`flex flex-col px-4 py-5 ${homeArt.pageBackground}`}>
+      <PageTitle image={heroReady ? (todayHeroBanner?.image ?? ICON_PATHS.heroMain) : undefined}
+        actions={<IconButton icon="pen" tone="white" size={32} onClick={openSettings} aria-label="天氣區域設定" />}
+      >搭乘車</PageTitle>
+      <NotebookSheet bodyClassName="gap-4">
+        <NotebookPanel role="region" aria-label="天氣">
+          {weatherReady ? <WeatherCarousel blocks={weatherBlocks} /> : <WeatherCarouselSkeleton count={weatherSkeletonCount} />}
+        </NotebookPanel>
+        <NotebookPanel role="region" aria-label="行程查詢">
+        <SectionTitle>行程查詢</SectionTitle>
+        <div className="grid grid-cols-4 gap-1">
           {MODES.map((m) => {
             // modeReady 前不顯示任何 active 背景；
             // 保留車種選中底色的設定，目前透明顯示。
@@ -633,7 +586,7 @@ export function TransitHomeView() {
                 type="button"
                 onClick={() => selectMode(m.key)}
                 aria-pressed={active}
-                className={`flex h-[88px] flex-1 shrink-0 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2.5 text-xs transition-colors ${active ? "bg-[#EFEAFC]/0 font-semibold text-[#6F5FD6]" : "text-[#B3ABD4]"
+                className={`flex h-[88px] min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-0 py-2.5 text-xs transition-colors ${active ? "bg-[#EFEAFC]/0 font-semibold text-[#9A82C8]" : "text-[#9C94C4]"
                   }`}
               >
                 <ImageSlot src={m.icon} alt={`${m.label}圖示`} className={`size-12 shrink-0 rounded-lg ${active ? "" : "opacity-50"}`} />
@@ -821,10 +774,9 @@ export function TransitHomeView() {
             {`搜尋${MODES.find((m) => m.key === mode)?.label}班次`}
           </PrimaryButton>
         )}
-        </section>
-        <section aria-label={copy.memo} className={`${panel.base} ${panel.stacked}`}>
+        </NotebookPanel>
+        <NotebookPanel role="region" aria-label={copy.memo}>
         <SectionTitle
-          diamond
           action={<IconButton icon="pen" onClick={() => setMemoEditorOpen(true)} aria-label={`編輯${copy.memo}`} size={28} />}
         >
           {copy.memo}
@@ -858,7 +810,7 @@ export function TransitHomeView() {
                         <span className={`inline-block w-fit shrink-0 rounded-full px-2 py-0.5 font-medium ${text.micro} ${REMIND_TONE_STYLE[countdown.tone]}`}>
                           {countdown.text}
                         </span>
-                        <span className={`truncate ${text.micro} text-[#B3ABD4]`}>{formatRemindDateTime(m.remindAt)}</span>
+                        <span className={`truncate ${text.micro} text-[#9C94C4]`}>{formatRemindDateTime(m.remindAt)}</span>
                       </div>
                     )}
                   </div>
@@ -867,43 +819,33 @@ export function TransitHomeView() {
             })}
           </div>
         )}
-        </section>
+        </NotebookPanel>
         {/* 使用者在「設定」頁設定過幾組標題＋文案＋背景圖的話，每次進頁面／重新整理隨機挑
             一組（見掛載時那個 effect）；還沒設定過（weekendTrips 是空陣列）就退回原本寫死
             的那組，不影響舊有畫面。 */}
         {(() => {
           const todayWeekendTrip = weekendTripIndex !== null ? weekendTrips[weekendTripIndex] : null;
           return (
-            <div className="relative h-28 overflow-hidden rounded-2xl">
-              {/* 整個卡片背景換成真圖，不是右邊一個小圖示；圖還沒上傳前 ImageSlot 會自動退回
-                  漸層佔位，所以這裡不用再額外寫死一層漸層背景。src 要等 weekendReady 才給
-                  值，理由跟上面首頁主視覺那段一樣：避免先顯示預設圖、資料回來才又換成抽到
-                  的那張，使用者會看到背景圖切換的瞬間。 */}
-              <ImageSlot
-                src={weekendReady ? (todayWeekendTrip?.image ?? ICON_PATHS.weekendTripBanner) : undefined}
-                alt={todayWeekendTrip?.title || "週末小旅行"}
-                className="absolute inset-0 h-full w-full"
-              />
-              <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/20" />
-              <div className="relative z-10 flex h-full items-center px-5 py-4">
+            <NotebookPanel className="relative min-h-28 !flex-row items-center overflow-hidden">
+              <div className="relative z-10 flex min-w-0 flex-1 flex-col gap-1">
                 {!weekendReady ? (
-                  // 跟首頁最上方主視覺同一套：fetch 回來前先用骨架佔位，不要先看到寫死的
-                  // 預設文案才又跳成抽到的那組。
-                  <div className="w-2/3">
-                    <div className="h-4 w-full animate-pulse rounded-full bg-white/30" />
-                    <div className="mt-2 h-3 w-4/5 animate-pulse rounded-full bg-white/20" />
+                  <div className="flex flex-col gap-2">
+                    <div className="h-4 w-3/4 animate-pulse rounded-full bg-[#E4DBF9]" />
+                    <div className="h-3 w-2/3 animate-pulse rounded-full bg-[#E4DBF9]" />
                   </div>
                 ) : (
-                  <div style={{ textShadow: "0 1px 6px rgba(0,0,0,0.5), 0 1px 2px rgba(0,0,0,0.6)" }}>
-                    {(todayWeekendTrip?.title ?? "週末小旅行") && <p className="text-base font-bold text-white">{todayWeekendTrip?.title ?? "週末小旅行"}</p>}
-                    {(todayWeekendTrip?.caption ?? "找尋屬於自己的風景") && <p className={`${(todayWeekendTrip?.title ?? "週末小旅行") ? "mt-0.5 " : ""}text-xs text-white/85`}>{todayWeekendTrip?.caption ?? "找尋屬於自己的風景"}</p>}
-                  </div>
+                  <>
+                    {(todayWeekendTrip?.title ?? "週末小旅行") && <p className="text-base font-bold text-[#4A3B7C]">{todayWeekendTrip?.title ?? "週末小旅行"}</p>}
+                    {(todayWeekendTrip?.caption ?? "找尋屬於自己的風景") && <p className={text.meta}>{todayWeekendTrip?.caption ?? "找尋屬於自己的風景"}</p>}
+                  </>
                 )}
               </div>
-            </div>
+              <ImageSlot src={weekendReady ? (todayWeekendTrip?.image ?? ICON_PATHS.weekendTripBanner) : undefined}
+                alt="" fit="contain" className="aspect-[3/2] w-[43%] shrink-0" />
+            </NotebookPanel>
           );
         })()}
-      </div>
+      </NotebookSheet>
       <MemoEditorModal
         key={memoEditorOpen ? "memo-open" : "memo-closed"}
         open={memoEditorOpen}

@@ -32,9 +32,9 @@ export function CenterToast({ message, onDone }: { message: string; onDone: () =
   return (
     <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center px-10">
       <div
-        // 背景色跟首頁「搜尋OO班次」那顆按鈕同一個深紫色（#6F5FD6），不是另外配的深色調。
-        className="rounded-2xl px-5 py-3.5 text-center text-sm font-medium text-white shadow-[0_12px_32px_-8px_rgba(111,95,214,0.5)] transition-opacity ease-out"
-        style={{ background: "rgba(111,95,214,0.95)", opacity: visible ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
+        // 背景色跟首頁「搜尋OO班次」那顆按鈕同一個紫色（#8A7CEE）。
+        className="rounded-2xl px-5 py-3.5 text-center text-sm font-medium text-white shadow-[0_12px_32px_-8px_rgba(154,130,200,0.5)] transition-opacity ease-out"
+        style={{ background: "rgba(138,124,238,0.95)", opacity: visible ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
       >
         {message}
       </div>

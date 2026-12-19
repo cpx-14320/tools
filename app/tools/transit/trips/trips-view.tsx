@@ -1,6 +1,8 @@
 "use client";
 
 import pageArt from "@/components/transit/page-art.module.css";
+import { NotebookSheet, NotebookPanel } from "@/components/transit/notebook";
+import { ICON_PATHS } from "@/components/transit/icon-paths";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -26,7 +28,7 @@ import {
   SectionTitle,
   SegmentedTabs,
 } from "@/components/transit/ui";
-import { copy, panel, text } from "@/components/transit/theme";
+import { copy, text } from "@/components/transit/theme";
 import { moveItem, useDragReorder } from "@/components/transit/use-drag-reorder";
 
 type Mode = "bus" | "train" | "metro" | "thsr";
@@ -315,12 +317,13 @@ export function TripsView() {
   }
 
   return (
-    <div className={`flex flex-col px-5 pb-6 pt-6 ${pageArt.pageBackground}`}>
-      <PageTitle
+    <div className={`flex flex-col px-4 py-5 ${pageArt.pageBackground}`}>
+      <PageTitle image={ICON_PATHS.headerTrips}
         actions={<NearbyButton active={false} locating={locatingNearbyStation} label="附近站點" onClick={openNearbyStationsMap} />}
       >
         我的{copy.tripItem}
       </PageTitle>
+      <NotebookSheet>
       {nearbyStationError && <ErrorText className="mt-2">{nearbyStationError}</ErrorText>}
 
       <FrequentTripModal
@@ -340,7 +343,7 @@ export function TripsView() {
       />
 
       <div className="mt-4 self-start">
-        <SegmentedTabs items={TABS} value={tab} onChange={selectTab} />
+        <SegmentedTabs tone="solid" items={TABS} value={tab} onChange={selectTab} />
       </div>
 
       {!tripsReady ? (
@@ -353,8 +356,8 @@ export function TripsView() {
           // 骨架的分類數、每個分類底下的行程列數都跟上次實際的一模一樣（不是用總數平均
           // 分配），資料回來那一刻版面高度不會跳。
           skeletonShape.map((rows, groupIndex) => (
-            <div key={groupIndex} className={`mt-5 ${panel.base} ${panel.stacked}`}>
-              <SkeletonBar width={96} height={16} />
+            <NotebookPanel key={groupIndex} className="mt-4">
+              <SectionTitle action={<div className="size-7" />}><SkeletonBar width={56} height={12} /></SectionTitle>
               {rows === 0 ? (
                 <SkeletonBar width="40%" height={12} />
               ) : (
@@ -364,7 +367,7 @@ export function TripsView() {
                   </ListCard>
                 ))
               )}
-            </div>
+            </NotebookPanel>
           ))
         )
       ) : (
@@ -372,14 +375,14 @@ export function TripsView() {
           {groupsForTab.map((g, groupIndex) => {
             const groupTrips = frequentTrips.filter((f) => f.groupId === g.id);
             return (
-              <div key={g.id} ref={drag.rowRef(groupIndex)} className={`mt-5 ${panel.base} ${panel.stacked} ${drag.rowClass(groupIndex)}`}>
+              <NotebookPanel key={g.id} ref={drag.rowRef(groupIndex)} className={`mt-4 ${drag.rowClass(groupIndex)}`}>
                 <SectionTitle
                   action={
                     <IconButton icon="pen" size={28} onClick={() => setGroupModal({ groupId: g.id, name: g.name })} aria-label={`編輯${g.name}`} />
                   }
                 >
                   {/* 只有兩個以上的分類才需要排序，單一分類時不顯示握把（拖也沒意義）。 */}
-                  {groupsForTab.length > 1 && <DragHandle label={`拖曳排序 ${g.name}`} {...drag.handleProps(groupIndex)} />}
+                  {groupsForTab.length > 1 && <DragHandle compact label={`拖曳排序 ${g.name}`} {...drag.handleProps(groupIndex)} />}
                   <span className="truncate">{g.name}</span>
                 </SectionTitle>
                 {groupTrips.length === 0 ? (
@@ -426,7 +429,7 @@ export function TripsView() {
                     ))}
                   </div>
                 )}
-              </div>
+              </NotebookPanel>
             );
           })}
 
@@ -442,6 +445,7 @@ export function TripsView() {
         新增{copy.group}
       </AddButton>
 
+      </NotebookSheet>
       {/* 分類、行程兩層清單疊起來很容易一拉就是好幾個螢幕高，跟搜尋結果頁、Ubike 同一顆
           共用按鈕：資料載入完、這個車種底下至少有一個分類才顯示，載入中／空狀態都不用。 */}
       <GoTopButton visible={tripsReady && groupsForTab.length > 0} />

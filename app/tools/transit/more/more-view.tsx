@@ -1,6 +1,8 @@
 "use client";
 
 import pageArt from "@/components/transit/page-art.module.css";
+import { NotebookSheet } from "@/components/transit/notebook";
+import { ICON_PATHS } from "@/components/transit/icon-paths";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -12,7 +14,7 @@ import { ImageSlot } from "@/components/transit/image-slot";
 import { transitToolArtwork } from "@/components/transit/artwork";
 import { DividedRowsSkeleton } from "@/components/transit/skeleton";
 import { loadSkeletonCount, saveSkeletonCount } from "@/components/transit/skeleton-count";
-import { DividedCard, FieldLabel, Hint, IconButton, PageTitle } from "@/components/transit/ui";
+import { DividedCard, Hint, IconButton, PageTitle, SectionTitle } from "@/components/transit/ui";
 import { copy, text } from "@/components/transit/theme";
 import { HERO_BANNER_IMAGE_OPTIONS, WEEKEND_TRIP_IMAGE_OPTIONS } from "@/components/transit/caption-image-options";
 import { CaptionImageEditorModal, type CaptionImageDraft, type CaptionImageInitial } from "@/components/transit/caption-image-editor-modal";
@@ -147,15 +149,13 @@ export function MoreView() {
   }
 
   return (
-    <div className={`flex flex-col px-5 pb-6 pt-6 ${pageArt.pageBackground}`}>
-      <div className="flex items-center justify-between gap-3"><PageTitle>設定</PageTitle></div>
+    <div className={`flex flex-col px-4 py-5 ${pageArt.pageBackground}`}>
+      <PageTitle image={ICON_PATHS.headerSettings}>設定</PageTitle>
+      <NotebookSheet>
 
-      <div className="mt-5 flex flex-col gap-5">
+      <div className="flex flex-col gap-6">
         <div>
-          <div className="mb-2 flex items-center justify-between px-1">
-            <FieldLabel>主視覺</FieldLabel>
-            <IconButton icon="pen" size={24} iconSize={12} onClick={() => setHeroEditorOpen(true)} aria-label="編輯主視覺" />
-          </div>
+          <SectionTitle action={<IconButton icon="pen" size={24} iconSize={12} onClick={() => setHeroEditorOpen(true)} aria-label="編輯主視覺" />}>主視覺</SectionTitle>
           <DividedCard>
             {!heroReady ? (
               heroSkeletonCount === 0 ? (
@@ -166,11 +166,11 @@ export function MoreView() {
                 <DividedRowsSkeleton count={heroSkeletonCount} />
               )
             ) : heroBanners.length === 0 ? (
-              <Hint className="px-4 py-3">還沒設定，首頁目前顯示預設的文案跟背景圖</Hint>
+              <Hint className="px-4 py-3">還沒設定，首頁目前顯示預設的主視覺插畫</Hint>
             ) : (
               heroBanners.map((b) => (
                 <div key={b.id} className="flex w-full items-center gap-3 px-4 py-3 text-left">
-                  <ImageSlot src={b.image} alt={b.title || "主視覺"} className="size-10 shrink-0 rounded-xl" />
+                  <ImageSlot src={b.image} alt={b.title || "主視覺"} fit="contain" className="size-10 shrink-0 rounded-xl" />
                   <div className="min-w-0 flex-1">
                     {b.title && <p className={`truncate ${text.bodyStrong}`}>{b.title}</p>}
                     {b.caption && <p className={`truncate ${text.meta}`}>{b.caption}</p>}
@@ -182,10 +182,7 @@ export function MoreView() {
         </div>
 
         <div>
-          <div className="mb-2 flex items-center justify-between px-1">
-            <FieldLabel>橫幅</FieldLabel>
-            <IconButton icon="pen" size={24} iconSize={12} onClick={() => setWeekendEditorOpen(true)} aria-label="編輯橫幅" />
-          </div>
+          <SectionTitle action={<IconButton icon="pen" size={24} iconSize={12} onClick={() => setWeekendEditorOpen(true)} aria-label="編輯橫幅" />}>橫幅</SectionTitle>
           <DividedCard>
             {!weekendReady ? (
               weekendSkeletonCount === 0 ? (
@@ -198,7 +195,7 @@ export function MoreView() {
             ) : (
               weekendTrips.map((t) => (
                 <div key={t.id} className="flex w-full items-center gap-3 px-4 py-3 text-left">
-                  <ImageSlot src={t.image} alt={t.title || "橫幅"} className="size-10 shrink-0 rounded-xl" />
+                  <ImageSlot src={t.image} alt={t.title || "橫幅"} fit="contain" className="size-10 shrink-0 rounded-xl" />
                   <div className="min-w-0 flex-1">
                     {t.title && <p className={`truncate ${text.bodyStrong}`}>{t.title}</p>}
                     {t.caption && <p className={`truncate ${text.meta}`}>{t.caption}</p>}
@@ -210,9 +207,7 @@ export function MoreView() {
         </div>
 
         <div>
-          <div className="mb-2 px-1">
-            <FieldLabel>其他小工具</FieldLabel>
-          </div>
+          <SectionTitle>其他小工具</SectionTitle>
           <DividedCard>
             {loading ? (
               otherToolsSkeletonCount === 0 ? (
@@ -230,7 +225,7 @@ export function MoreView() {
                       露出底下那顆線條圖示，不像 <img> 會留一個破圖。不直接印 tool.icon
                       那個表情符號——它的長相由作業系統字型決定，跟旁邊幾列的插畫不同調。 */}
                   <span className="relative grid size-10 shrink-0 place-items-center rounded-xl">
-                    <FaIcon icon={tool.faIcon ?? "shapes"} size={16} className="text-[#6F5FD6]" />
+                    <FaIcon icon={tool.faIcon ?? "shapes"} size={16} className="text-[#9A82C8]" />
                     {tool.iconImage && (
                       <span
                         aria-hidden
@@ -252,17 +247,18 @@ export function MoreView() {
         <button
           type="button"
           onClick={handleLogout}
-          className="rounded-2xl bg-white px-4 py-3 text-center text-sm font-medium text-[#D1517E] shadow-[0_6px_20px_-8px_rgba(111,95,214,0.2)]"
+          className="rounded-xl border border-[#D5C7ED] bg-white px-4 py-3 text-center text-sm font-medium text-[#D1517E]"
         >
           登出
         </button>
       </div>
 
+      </NotebookSheet>
       <CaptionImageEditorModal
         key={heroEditorOpen ? "hero-open" : "hero-closed"}
         open={heroEditorOpen}
         heading="編輯主視覺"
-        description="首頁最上方的大張插畫 Banner，每次進頁面或重新整理時隨機顯示一組背景圖，標題及文案皆可留空"
+        description="首頁每次進頁面或重新整理時隨機顯示一組主視覺插畫，原標題及文案暫不在首頁顯示"
         itemLabel="組"
         imageOptions={HERO_BANNER_IMAGE_OPTIONS}
         initial={heroBanners}

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { DISTRICTS_BY_CITY } from "@/lib/transit/cwa-districts";
 import { StationPickerModal } from "./station-picker-modal";
 import { EditorSheet } from "./editor-sheet";
-import { AddButton, DragHandle, EditorItemCard, EditorItemHeader, FieldLabel, FieldRow, SelectButton } from "./ui";
+import { AddButton, DragHandle, EditorItemCard, EditorItemHeader, FieldRow, SelectButton } from "./ui";
 import { moveItem, useDragReorder } from "./use-drag-reorder";
 import type { WeatherBlock } from "./weather-carousel";
 
@@ -63,14 +63,8 @@ export function HomeSettingsModal({
   const editingSafeCity = editingBlock && DISTRICTS_BY_CITY[editingBlock.city] ? editingBlock.city : Object.keys(DISTRICTS_BY_CITY)[0];
 
   return (
-    <EditorSheet open={open} title="首頁設定" onClose={onClose} onSave={() => onSave(draft)}>
+    <EditorSheet open={open} title="天氣區域設定" onClose={onClose} onSave={() => onSave(draft)}>
       <div className="flex flex-col gap-3">
-        <FieldLabel>天氣地區</FieldLabel>
-        {/* 說明文字走 EditorSheet 的 description 太長（這一段是在解釋「區塊」這個概念
-            怎麼變成首頁的卡片），放在欄位標籤底下，字級照設計系統的備註說明。 */}
-        <p className="text-xs text-[#9C94C4]">
-          每個區塊會自動展開成「今天」「明天」兩張首頁輪播卡，可新增多個區塊；按住左邊的握把可以拖曳調整順序。
-        </p>
 
         {draft.weatherBlocks.map((block, i) => {
           const safeCity = DISTRICTS_BY_CITY[block.city] ? block.city : Object.keys(DISTRICTS_BY_CITY)[0];

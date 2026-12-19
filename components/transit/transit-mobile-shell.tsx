@@ -25,14 +25,14 @@ export function TransitMobileShell({ children }: { children: ReactNode }) {
         // 捲），連帶讓 sticky 失效（sticky 參照的「最近捲動祖先」變成這個永遠
         // scrollTop=0 的卡片本身，不是真的在捲的那層）、go-top 按鈕的點擊命中也跟著
         // 出問題。
-        className="relative flex h-dvh w-full max-w-[430px] flex-col overflow-hidden sm:h-[850px] sm:rounded-[2.25rem] sm:border-[6px] sm:border-white sm:shadow-2xl"
+        className="relative flex h-dvh w-full max-w-[430px] flex-col overflow-hidden sm:h-[850px] sm:max-h-[calc(100dvh-3rem)] sm:rounded-[2.25rem] sm:border-[6px] sm:border-white sm:shadow-2xl"
         // transform（哪怕是沒作用的 translateZ(0)）會讓這個卡片容器變成底下所有
         // position:fixed 子孫的定位基準，不再是整個瀏覽器視窗。寬螢幕時卡片本身是
         // 置中、縮小顯示的「手機外觀」，不加這個的話 fixed 子孫（底部導覽列、
         // go-top 按鈕）會貼齊整個瀏覽器視窗邊緣、跟卡片分家飄走，之前得每個 fixed
         // 元素各自用 mx-auto max-w-[430px] 去手動湊；加了這行，底下的 fixed 元素
         // 直接 inset-x-0／right-*／bottom-* 就會精確貼齊卡片邊界，不用再湊。
-        style={{ background: "linear-gradient(180deg, #EDE6FB 0%, #F3E7F3 45%, #E7DEF9 100%)", transform: "translateZ(0)" }}
+        style={{ background: "#EFE5FB", transform: "translateZ(0)" }}
       >
         <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
 
