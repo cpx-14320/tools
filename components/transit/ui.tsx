@@ -5,6 +5,7 @@ import { colors, intervalBadge, panel, paperShadow, shadow, text } from "./theme
 import { FaIcon } from "./fa-icon";
 import { ImageSlot } from "./image-slot";
 import { CharacterBubble } from "./character-bubble";
+import { heroCharacterSide } from "./artwork";
 import art from "./page-art.module.css";
 
 // 「搭乘車」工具的共用元件庫，搭配 theme.ts 的 token 一起用。
@@ -33,7 +34,7 @@ export function PageTitle({ children, actions, image, dialogue, compact = false 
           <h1 className={`${art.titleOutline} ${compact ? `pl-1.5 ${text.pageTitle}` : `text-3xl font-bold ${art.headerTitle}`}`}>{children}</h1>
           {actions && <div className="shrink-0">{actions}</div>}
         </div>
-        {!compact && dialogue && <CharacterBubble key={JSON.stringify(dialogue)} lines={dialogue} />}
+        {!compact && dialogue && <CharacterBubble key={JSON.stringify(dialogue)} lines={dialogue} characterSide={heroCharacterSide(image)} />}
       </div>
       {!compact && <ImageSlot key={image ?? "loading"} src={image} alt="" fit="contain" skeleton={false} className={`absolute ${art.headerArt}`} />}
     </header>

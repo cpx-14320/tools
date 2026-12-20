@@ -6,7 +6,7 @@ import styles from "./page-art.module.css";
 const HOLD_MS = 15000;
 const FADE_MS = 400;
 
-export function CharacterBubble({ lines }: { lines: readonly string[] }) {
+export function CharacterBubble({ lines, characterSide }: { lines: readonly string[]; characterSide: "left" | "right" }) {
   const [index, setIndex] = useState(0);
   const [visible, setVisible] = useState(true);
 
@@ -25,10 +25,12 @@ export function CharacterBubble({ lines }: { lines: readonly string[] }) {
 
   if (!lines.length) return null;
   return (
-    <div className={`${styles.characterBubble} mt-4 py-2.5 px-3`}>
-      <p className="text-sm font-normal text-[#4A3B7C] [overflow-wrap:anywhere] transition-opacity duration-[400ms] motion-reduce:transition-none" style={{ opacity: visible ? 1 : 0 }}>
-        {lines[index % lines.length]}
-      </p>
+    <div className={`${styles.speech} ${characterSide === "left" ? styles.speechRight : ""}`}>
+      <div className={`${styles.characterBubble} py-2.5 px-3`}>
+        <p className="text-sm font-normal text-[#4A3B7C] [overflow-wrap:anywhere] transition-opacity duration-[400ms] motion-reduce:transition-none" style={{ opacity: visible ? 1 : 0 }}>
+          {lines[index % lines.length]}
+        </p>
+      </div>
     </div>
   );
 }

@@ -229,15 +229,15 @@ export function UbikeView() {
   }, [cityName, query, nearbyActive]);
 
   return (
-    <div className={`flex flex-col gap-4 px-4 pb-6 pt-6 ${pageArt.pageBackground}`}>
+    <div className={`flex flex-col gap-4 px-4 py-5 ${pageArt.pageBackground}`}>
       <PageTitle compact
         actions={<NearbyButton active={nearbyActive} locating={locating} label="附近站點" onClick={nearbyActive ? cancelNearby : requestNearby} />}
       >
         Ubike
       </PageTitle>
-      <NotebookSheet bodyClassName="gap-3">
+      <NotebookSheet>
       {!nearbyActive && (
-        <>
+        <div className="flex flex-col gap-3">
           {/* 11 個縣市橫向捲動要滑很長，而且不容易注意到還能往右滑；改成跟首頁日期／時間
               同一套「標籤＋按鈕開彈窗」寫法，點了跳出跟其他選擇器一樣的 BottomSheetModal，
               不用瀏覽器原生 <select>（展開樣式是系統內建的，跟這個 App 的視覺對不起來）。
@@ -252,7 +252,7 @@ export function UbikeView() {
             </Field>
           </FieldRow>
           <Note>查詢站點位置，不含即時可借還車輛數。</Note>
-        </>
+        </div>
       )}
       {nearbyActive ? (
         <div>

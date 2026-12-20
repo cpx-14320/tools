@@ -5,6 +5,7 @@ import type { HeroBannerPage } from "@/lib/transit/hero-banners";
 import { CaptionImageEditorModal, type CaptionImageDraft, type CaptionImageInitial } from "./caption-image-editor-modal";
 import { HERO_BANNER_IMAGE_OPTIONS } from "./caption-image-options";
 import { CenterToast } from "./center-toast";
+import { transitArtworkPath } from "./artwork";
 import { IconButton, PageTitle } from "./ui";
 import { copy } from "./theme";
 
@@ -17,7 +18,7 @@ async function loadHeroBanners(page: HeroBannerPage): Promise<CaptionImageInitia
   if (!response.ok) throw Error("主視覺載入失敗");
   const data: { items?: CaptionImageInitial[] } = await response.json();
   if (!Array.isArray(data.items)) throw Error("主視覺載入失敗");
-  return data.items;
+  return data.items.map((item) => ({ ...item, image: transitArtworkPath(item.image) ?? item.image }));
 }
 
 /** 首頁與設定共用同一個編輯器，各自讀寫該頁的圖片和對話。 */

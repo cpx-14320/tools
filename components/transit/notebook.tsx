@@ -6,11 +6,11 @@ import { FaIcon } from "./fa-icon";
 import { transitArtworkPath } from "./artwork";
 
 /** Transit paper: fixed illustrated end pieces, repeatable middle and HTML content. */
-export function NotebookSheet({ children, bodyClassName = "", className = "mx-0.75 mb-2" }: { children: ReactNode; bodyClassName?: string; className?: string }) {
+export function NotebookSheet({ children, className = "mx-0.75 mb-2" }: { children: ReactNode; className?: string }) {
   return (
     <div className={`${styles.sheet} ${className}`}>
       <span aria-hidden="true" className={styles.paperTop} />
-      <div className={`${styles.paperBody} px-6 ${bodyClassName}`}>{children}</div>
+      <div className={`${styles.paperBody} gap-6 px-6`}>{children}</div>
       <span aria-hidden="true" className={styles.paperBottom} />
       <span aria-hidden="true" className={styles.rings} />
       <span aria-hidden="true" className={styles.indexes}><i /><i /><i /></span>

@@ -319,7 +319,7 @@ export function TripsView() {
   }
 
   return (
-    <div className={`flex flex-col gap-4 px-4 pb-6 pt-6 ${pageArt.pageBackground}`}>
+    <div className={`flex flex-col gap-4 px-4 py-5 ${pageArt.pageBackground}`}>
       <PageTitle compact
         actions={<NearbyButton active={false} locating={locatingNearbyStation} label="附近站點" onClick={openNearbyStationsMap} />}
       >
@@ -329,8 +329,7 @@ export function TripsView() {
         <SegmentedTabs tone="solid" items={TABS} value={tab} onChange={selectTab} className="min-w-0 [&>button]:px-2.5" />
         <SortToggle sorting={sorting} disabled={!tripsReady || orderSaving || groupsForTab.length < 2} onToggle={() => setSorting((value) => !value)} />
       </div>
-      <NotebookSheet bodyClassName="gap-6">
-      {nearbyStationError && <ErrorText className="mt-2">{nearbyStationError}</ErrorText>}
+      <NotebookSheet>
 
       <FrequentTripModal
         key={groupModal ? `group-${groupModal.groupId ?? "new"}` : "group-closed"}
@@ -443,6 +442,7 @@ export function TripsView() {
       </AddButton>
 
       </NotebookSheet>
+      {nearbyStationError && <ErrorText center>{nearbyStationError}</ErrorText>}
       {/* 分類、行程兩層清單疊起來很容易一拉就是好幾個螢幕高，跟搜尋結果頁、Ubike 同一顆
           共用按鈕：資料載入完、這個車種底下至少有一個分類才顯示，載入中／空狀態都不用。 */}
       <GoTopButton visible={tripsReady && groupsForTab.length > 0} />

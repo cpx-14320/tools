@@ -491,9 +491,9 @@ export function TransitHomeView() {
     router.push(`/tools/transit/results?${qs.toString()}`);
   }
   return (
-    <div className={`flex flex-col px-4 pb-6 pt-6 ${homeArt.pageBackground}`}>
+    <div className={`flex flex-col px-4 py-5 ${homeArt.pageBackground}`}>
       <EditablePageTitle page="home" title="搭乘車" defaultImage={ICON_PATHS.heroMain} defaultDialogue={DEFAULT_HERO_DIALOGUE} />
-      <NotebookSheet bodyClassName="gap-6">
+      <NotebookSheet>
         {weatherReady ? <WeatherCarousel blocks={weatherBlocks} onEdit={openSettings} /> : <WeatherCarouselSkeleton count={weatherSkeletonCount} onEdit={openSettings} />}
         <NotebookSection title="行程查詢" aria-label="行程查詢">
         <NotebookPanel>

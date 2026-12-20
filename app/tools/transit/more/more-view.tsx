@@ -52,9 +52,9 @@ export function MoreView() {
   }
 
   return (
-    <div className={`flex flex-col px-4 pb-6 pt-6 ${pageArt.pageBackground}`}>
+    <div className={`flex flex-col px-4 py-5 ${pageArt.pageBackground}`}>
       <EditablePageTitle page="settings" title="設定" defaultImage={ICON_PATHS.headerSettings} defaultDialogue={["整理設定，出門更順手。"]} />
-      <NotebookSheet bodyClassName="gap-6">
+      <NotebookSheet>
         <NotebookSection title="其他小工具" action={<a href="https://tools-orpin-seven.vercel.app/" className="text-xs text-[#9C94C4]">工具總覽</a>}>
           <DividedCard>
             {loading ? (
