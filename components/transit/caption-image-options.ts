@@ -1,6 +1,6 @@
 import { ICON_PATHS } from "./icon-paths";
 
-/** 首頁主視覺可選既有的六款手帳插畫。舊路徑仍由 artwork.ts 對應至現行圖片。 */
+/** 首頁及設定頁主視覺可選既有的六款手帳插畫。舊路徑仍由 artwork.ts 對應至現行圖片。 */
 export const HERO_BANNER_IMAGE_OPTIONS: string[] = [
   ICON_PATHS.heroMainThink,
   ICON_PATHS.heroMainWork,

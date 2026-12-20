@@ -12,7 +12,8 @@ import { TOOLS_REGISTRY } from "@/lib/tools-registry";
 import { transitToolArtwork } from "@/components/transit/artwork";
 import { DividedRowsSkeleton } from "@/components/transit/skeleton";
 import { loadSkeletonCount, saveSkeletonCount } from "@/components/transit/skeleton-count";
-import { DividedCard, Hint, PageTitle } from "@/components/transit/ui";
+import { DividedCard, Hint } from "@/components/transit/ui";
+import { EditablePageTitle } from "@/components/transit/editable-page-title";
 import { copy, text } from "@/components/transit/theme";
 
 const CURRENT_TOOL_ID = "transit";
@@ -52,9 +53,9 @@ export function MoreView() {
 
   return (
     <div className={`flex flex-col px-4 pb-6 pt-6 ${pageArt.pageBackground}`}>
-      <PageTitle image={ICON_PATHS.headerSettings} dialogue={["整理設定，出門更順手。"]}>設定</PageTitle>
+      <EditablePageTitle page="settings" title="設定" defaultImage={ICON_PATHS.headerSettings} defaultDialogue={["整理設定，出門更順手。"]} />
       <NotebookSheet bodyClassName="gap-6">
-        <NotebookSection title="其他小工具">
+        <NotebookSection title="其他小工具" action={<a href="https://tools-orpin-seven.vercel.app/" className="text-xs text-[#9C94C4]">工具總覽</a>}>
           <DividedCard>
             {loading ? (
               otherToolsSkeletonCount === 0 ? (

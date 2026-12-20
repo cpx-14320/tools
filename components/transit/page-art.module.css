@@ -73,6 +73,8 @@
 
 }
 
+.header ~ .sheet { margin-top: -24px; }
+
 .sheet::before {
   content: "";
   position: absolute;
@@ -153,8 +155,8 @@
   min-height: 30px;
   padding: 5px 22px 5px 12px;
   color: #4A3B7C;
-  margin: 0 0 8px;
-  transform: translate(-20px, -2px);
+  margin: 0;
+  transform: translateX(-20px);
   filter: drop-shadow(2px 2px 0 #D5C7ED);
 }
 

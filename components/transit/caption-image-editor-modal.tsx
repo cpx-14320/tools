@@ -20,11 +20,14 @@ export interface CaptionImageInitial {
   image: string;
 }
 
-/** 首頁主視覺編輯：每組選一張圖與一句對話，保留既有多組設定與排序。 */
+/** 頁面主視覺編輯：每組選一張圖與一句對話，保留既有多組設定與排序。 */
 export function CaptionImageEditorModal({
   open,
   imageOptions,
   initial,
+  defaultImage = imageOptions[0] ?? "",
+  defaultCaption = "",
+  pageLabel = "首頁",
   onClose,
   onSave,
 }: {
@@ -33,6 +36,9 @@ export function CaptionImageEditorModal({
    *  或指到不存在的檔案，跟備忘錄的圖示選擇用同一套做法。 */
   imageOptions: string[];
   initial: CaptionImageInitial[];
+  defaultImage?: string;
+  defaultCaption?: string;
+  pageLabel?: string;
   onClose: () => void;
   onSave: (items: CaptionImageDraft[]) => Promise<void>;
 }) {
@@ -40,7 +46,7 @@ export function CaptionImageEditorModal({
   const [items, setItems] = useState<CaptionImageDraft[]>(
     initial.length
       ? initial.map((item) => ({ ...item, caption: item.caption?.trim() || item.title?.trim() || "" }))
-      : [{ title: "", caption: "", image: imageOptions[0] ?? "" }],
+      : [{ title: "", caption: defaultCaption, image: defaultImage }],
   );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -76,7 +82,7 @@ export function CaptionImageEditorModal({
     <EditorSheet
       open={open}
       title="編輯主視覺"
-      description="新增多組圖片與對話文字，首頁每次進入時隨機顯示一組。"
+      description={`新增多組圖片與對話文字，${pageLabel}每次進入時隨機顯示一組。`}
       onClose={() => { if (!saving) onClose(); }}
       footer={<><GhostButton disabled={saving} onClick={onClose}>取消</GhostButton><PrimaryButton disabled={saving} onClick={save}>{saving ? "儲存中…" : "儲存"}</PrimaryButton></>}
     >
@@ -112,7 +118,7 @@ export function CaptionImageEditorModal({
         </div>
       ))}
 
-      <AddButton onClick={() => setItems((list) => [...list, { title: "", caption: "", image: imageOptions[0] ?? "" }])}>
+      <AddButton onClick={() => setItems((list) => [...list, { title: "", caption: "", image: defaultImage }])}>
         新增一組
       </AddButton>
     </EditorSheet>

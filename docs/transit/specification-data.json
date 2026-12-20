@@ -1,6 +1,6 @@
 {
   "date": "2026-12-20",
-  "sourceCommit": "0ffe6c6",
+  "sourceCommit": "b3d8c6a",
   "database": "Tools",
   "schemas": [
     {
@@ -519,7 +519,7 @@
         {
           "name": "HeroBannerDoc",
           "file": "lib/transit/hero-banners.ts",
-          "line": 4
+          "line": 6
         }
       ],
       "fields": [
@@ -530,7 +530,7 @@
           "optional": false,
           "description": "依型別與來源使用，未自行推定預設值",
           "file": "lib/transit/hero-banners.ts",
-          "line": 5,
+          "line": 7,
           "origin": "declared"
         },
         {
@@ -540,7 +540,17 @@
           "optional": false,
           "description": "依型別與來源使用，未自行推定預設值",
           "file": "lib/transit/hero-banners.ts",
-          "line": 6,
+          "line": 8,
+          "origin": "declared"
+        },
+        {
+          "name": "page",
+          "type": "HeroBannerPage",
+          "resolvedType": "\"home\" | \"settings\"",
+          "optional": true,
+          "description": "舊版無 page 的資料為首頁主視覺。",
+          "file": "lib/transit/hero-banners.ts",
+          "line": 10,
           "origin": "declared"
         },
         {
@@ -550,7 +560,7 @@
           "optional": false,
           "description": "依型別與來源使用，未自行推定預設值",
           "file": "lib/transit/hero-banners.ts",
-          "line": 7,
+          "line": 11,
           "origin": "declared"
         },
         {
@@ -560,7 +570,7 @@
           "optional": false,
           "description": "依型別與來源使用，未自行推定預設值",
           "file": "lib/transit/hero-banners.ts",
-          "line": 8,
+          "line": 12,
           "origin": "declared"
         },
         {
@@ -570,7 +580,7 @@
           "optional": false,
           "description": "依型別與來源使用，未自行推定預設值",
           "file": "lib/transit/hero-banners.ts",
-          "line": 9,
+          "line": 13,
           "origin": "declared"
         },
         {
@@ -580,7 +590,7 @@
           "optional": false,
           "description": "依型別與來源使用，未自行推定預設值",
           "file": "lib/transit/hero-banners.ts",
-          "line": 10,
+          "line": 14,
           "origin": "declared"
         },
         {
@@ -590,7 +600,7 @@
           "optional": false,
           "description": "依型別與來源使用，未自行推定預設值",
           "file": "lib/transit/hero-banners.ts",
-          "line": 11,
+          "line": 15,
           "origin": "declared"
         },
         {
@@ -600,115 +610,129 @@
           "optional": false,
           "description": "依型別與來源使用，未自行推定預設值",
           "file": "lib/transit/hero-banners.ts",
-          "line": 12,
+          "line": 16,
           "origin": "declared"
         }
       ],
       "observedWrites": [
         {
+          "name": "page",
+          "operation": "$set",
+          "type": "HeroBannerPage",
+          "file": "lib/transit/hero-banners.ts",
+          "line": 70
+        },
+        {
           "name": "title",
           "operation": "$set",
           "type": "string",
           "file": "lib/transit/hero-banners.ts",
-          "line": 59
+          "line": 70
         },
         {
           "name": "caption",
           "operation": "$set",
           "type": "string",
           "file": "lib/transit/hero-banners.ts",
-          "line": 59
+          "line": 70
         },
         {
           "name": "image",
           "operation": "$set",
           "type": "string",
           "file": "lib/transit/hero-banners.ts",
-          "line": 59
+          "line": 70
         },
         {
           "name": "order",
           "operation": "$set",
           "type": "number",
           "file": "lib/transit/hero-banners.ts",
-          "line": 59
+          "line": 70
         },
         {
           "name": "updatedAt",
           "operation": "$set",
           "type": "Date",
           "file": "lib/transit/hero-banners.ts",
-          "line": 59
+          "line": 70
         },
         {
           "name": "_id",
           "operation": "insert",
           "type": "ObjectId",
           "file": "lib/transit/hero-banners.ts",
-          "line": 63
+          "line": 74
         },
         {
           "name": "userId",
           "operation": "insert",
           "type": "ObjectId",
           "file": "lib/transit/hero-banners.ts",
-          "line": 64
+          "line": 75
+        },
+        {
+          "name": "page",
+          "operation": "insert",
+          "type": "HeroBannerPage",
+          "file": "lib/transit/hero-banners.ts",
+          "line": 76
         },
         {
           "name": "title",
           "operation": "insert",
           "type": "string",
           "file": "lib/transit/hero-banners.ts",
-          "line": 65
+          "line": 77
         },
         {
           "name": "caption",
           "operation": "insert",
           "type": "string",
           "file": "lib/transit/hero-banners.ts",
-          "line": 66
+          "line": 78
         },
         {
           "name": "image",
           "operation": "insert",
           "type": "string",
           "file": "lib/transit/hero-banners.ts",
-          "line": 67
+          "line": 79
         },
         {
           "name": "order",
           "operation": "insert",
           "type": "number",
           "file": "lib/transit/hero-banners.ts",
-          "line": 68
+          "line": 80
         },
         {
           "name": "createdAt",
           "operation": "insert",
           "type": "Date",
           "file": "lib/transit/hero-banners.ts",
-          "line": 69
+          "line": 81
         },
         {
           "name": "updatedAt",
           "operation": "insert",
           "type": "Date",
           "file": "lib/transit/hero-banners.ts",
-          "line": 70
+          "line": 82
         }
       ],
       "sources": [
         {
           "file": "lib/transit/hero-banners.ts",
-          "line": 35
+          "line": 45
         },
         {
           "file": "lib/transit/hero-banners.ts",
-          "line": 42
+          "line": 52
         }
       ],
       "label": "transit.heroBanners",
-      "note": "個人首頁主視覺圖文"
+      "note": "個人各頁主視覺圖文，依userId及page隔離"
     },
     {
       "name": "transit.memos",
@@ -1323,9 +1347,9 @@
     },
     {
       "name": "HeroBannerDTO",
-      "code": "export interface HeroBannerDTO {\r\n  id: string;\r\n  title: string;\r\n  caption: string;\r\n  image: string;\r\n}",
+      "code": "export interface HeroBannerDTO {\n  id: string;\n  title: string;\n  caption: string;\n  image: string;\n}",
       "file": "lib/transit/hero-banners.ts",
-      "line": 15
+      "line": 19
     },
     {
       "name": "MemoDTO",
@@ -1532,24 +1556,26 @@
         {
           "method": "GET",
           "file": "app/api/transit/hero-banners/route.ts",
-          "line": 6
+          "line": 11
         },
         {
           "method": "PUT",
           "file": "app/api/transit/hero-banners/route.ts",
-          "line": 14
+          "line": 21
         }
       ],
       "fields": [
         "items"
       ],
-      "query": [],
+      "query": [
+        "page"
+      ],
       "actions": [],
       "auth": "requireTool(\"transit\")",
       "idempotent": false,
       "file": "app/api/transit/hero-banners/route.ts",
       "line": 1,
-      "summary": "個人首頁主視覺整批同步"
+      "summary": "個人各頁主視覺整批同步"
     },
     {
       "route": "/api/transit/memos",
@@ -2009,7 +2035,7 @@
             ],
             [
               "設定",
-              "其他工具與帳號；首頁主視覺改由首頁編輯",
+              "其他工具、帳號與設定頁主視覺編輯",
               "資料屬於登入帳號，不誤改其他人的清單"
             ]
           ],
@@ -2154,7 +2180,7 @@
         {
           "title": "備忘與首頁圖文",
           "body": [
-            "備忘與首頁主視覺各自保存userId、order及時間欄位，屬使用者資料；刪除／排序依各API實作。首頁主視覺每組圖片必填，單一對話欄位選填。",
+            "備忘與主視覺各自保存userId、order及時間欄位，屬使用者資料；主視覺依page分首頁與設定頁，舊資料沒有page時屬首頁。各頁主視覺每組圖片必填，單一對話欄位選填。",
             "標題、說明與圖片路徑與公開交通資料無關；不要因為清TDX快取而清除這些集合。"
           ],
           "sources": [
@@ -2243,7 +2269,7 @@
     ],
     [
       "users._id",
-      "heroBanners.userId",
+      "heroBanners.userId／page",
       "個人首頁圖文"
     ],
     [
@@ -2835,5 +2861,5 @@
       ]
     }
   ],
-  "sourceBase": "https://github.com/cpx-14320/tools/blob/0ffe6c6/"
+  "sourceBase": "https://github.com/cpx-14320/tools/blob/b3d8c6a/"
 }

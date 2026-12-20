@@ -43,7 +43,7 @@ function trainNumberOf(code: string): string {
 }
 
 // 查詢頁右上角兩個操作使用相同的圓形底色與白色圖示。
-const RESULT_HEADER_ACTION = "grid size-8 shrink-0 place-items-center rounded-full bg-[#9A82C8] text-white";
+const RESULT_HEADER_ACTION = "grid size-8 shrink-0 place-items-center rounded-full bg-[#8A7CEE] text-white";
 
 // 台鐵與高鐵的車號統一使用區間車色票。
 const MODE_STYLE: Record<Mode, string> = {

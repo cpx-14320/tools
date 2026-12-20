@@ -51,7 +51,7 @@ export function SectionTitle({
   className?: string;
 }) {
   return (
-    <div className={`flex min-w-0 items-center justify-between gap-2 text-sm font-medium text-[#4A3B7C] ${className}`}>
+    <div className={`mb-2 flex min-w-0 items-center justify-between gap-2 text-sm font-medium text-[#4A3B7C] ${className}`}>
       <h2 className={art.bookmark}>
         {children}
       </h2>
@@ -420,7 +420,7 @@ export function DividedCard({ children, className = "" }: { children: ReactNode;
 export function ScrollList({ children, className = "", divided = false }: { children: ReactNode; className?: string; divided?: boolean }) {
   return (
     <div
-      className={`flex flex-col overflow-y-auto rounded-2xl border border-[#ECE4FA] ${divided ? "divide-y divide-[#F2EEFA]" : ""} ${className}`}
+      className={`flex flex-col overflow-y-auto ${FIELD_SURFACE} ${divided ? "divide-y divide-[#F2EEFA]" : ""} ${className}`}
     >
       {children}
     </div>

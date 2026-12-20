@@ -182,25 +182,22 @@ function WeatherSection({ date, onDetails, onEdit, children }: { date: string; o
 
 function WeatherDetails({ dates, index, onDateChange, blocks, forecast, onClose }: { dates: string[]; index: number; onDateChange: (index: number) => void; blocks: WeatherBlock[]; forecast: ForecastState; onClose: () => void }) {
   const date = dates[index];
+  const dateArrowClass = "grid size-6 shrink-0 place-items-center rounded-full text-[#9C94C4] not-disabled:hover:bg-[#F3EFFC] not-disabled:hover:text-[#9A82C8] disabled:text-[#DDD6F3]";
   const [regionId, setRegionId] = useState(blocks[0]?.id ?? "");
   const selected = blocks.find((b) => b.id === regionId) ?? blocks[0];
   const day = selected && forecast.data?.get(blockKey(selected.city, selected.district))?.days.find((d) => d.date === date);
   return (
     <BottomSheetModal open title="天氣詳情" onClose={onClose} bodyClassName="flex flex-col gap-3 px-5 py-4">
-      {blocks.length > 1 && (
-        <div className="overflow-x-auto">
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0 flex-1 overflow-x-auto">
           <SegmentedTabs items={blocks.map((b) => ({ key: b.id, label: `${b.city} ${b.district}` }))} value={selected?.id ?? ""} onChange={setRegionId} />
         </div>
-      )}
-      <div className="flex items-center justify-between gap-2">
-        {selected && <p className={`min-w-0 ${text.bodyStrong}`}>{selected.city} {selected.district}</p>}
-        <div className="flex shrink-0 items-center gap-1">
-          <IconButton icon="chevron-left" size={28} iconSize={12} disabled={index === 0} onClick={() => onDateChange(index - 1)} aria-label="前一天" />
-          <span aria-live="polite" className={text.sectionTitle}>{forecastDateLabel(date)}</span>
-          <IconButton icon="chevron-right" size={28} iconSize={12} disabled={index === dates.length - 1} onClick={() => onDateChange(index + 1)} aria-label="後一天" />
+        <div className="flex shrink-0 items-center gap-1 rounded-full border border-[#D5C7ED] bg-white py-1 pl-1 pr-2">
+          <button type="button" className={dateArrowClass} disabled={index === 0} onClick={() => onDateChange(index - 1)} aria-label="前一天">‹</button>
+          <span aria-live="polite" className="whitespace-nowrap text-sm font-medium tabular-nums text-[#4A3B7C]">{forecastDateLabel(date)}</span>
+          <button type="button" className={dateArrowClass} disabled={index === dates.length - 1} onClick={() => onDateChange(index + 1)} aria-label="後一天">›</button>
         </div>
       </div>
-      <DayDots dates={dates} index={index} onChange={onDateChange} />
       <p className={text.note}>中央氣象署提供近一天逐時氣溫、近3天分時天氣，以及7天逐12小時預報。每小時顯示所屬預報時段，缺少資料以「—」表示</p>
       {forecast.data === null ? (
         <DividedCard>{Array.from({ length: 5 }, (_, i) => <div key={i} className="px-3 py-3"><WeatherCardSkeleton /></div>)}</DividedCard>

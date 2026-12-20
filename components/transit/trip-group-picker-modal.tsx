@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { Mode } from "./stations-data";
 import { EditorSheet } from "./editor-sheet";
-import { AddButton, ErrorText, Hint, TextInput } from "./ui";
+import { AddButton, ErrorText, FIELD_SURFACE, Hint, TextInput } from "./ui";
 import { copy } from "./theme";
 import { SkeletonBar } from "./skeleton";
 import { loadSkeletonCount, saveSkeletonCount } from "./skeleton-count";
@@ -98,7 +98,7 @@ export function TripGroupPickerModal({
           // 骨架列數＝上次這個車種實際的分類數，列高也跟下面真正的分類按鈕一致。
           <div className="flex flex-col gap-2">
             {Array.from({ length: skeletonCount }, (_, i) => (
-              <div key={i} className="rounded-2xl border border-[#ECE4FA] px-4 py-3">
+              <div key={i} className={`${FIELD_SURFACE} px-4 py-3`}>
                 <SkeletonBar width={`${40 + ((i * 17) % 30)}%`} height={14} />
               </div>
             ))}
@@ -115,7 +115,7 @@ export function TripGroupPickerModal({
                   key={g.id}
                   type="button"
                   onClick={() => onSelectGroup(g.id)}
-                  className="rounded-2xl border border-[#ECE4FA] px-4 py-3 text-left text-sm font-medium text-[#4A3B7C] transition-colors hover:bg-[#F3EFFC]"
+                  className={`${FIELD_SURFACE} px-4 py-3 text-left text-sm font-medium text-[#4A3B7C] transition-colors hover:bg-[#F3EFFC]`}
                 >
                   {g.name}
                 </button>

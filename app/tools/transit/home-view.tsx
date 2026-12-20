@@ -12,15 +12,13 @@ import { StationPickerModal } from "@/components/transit/station-picker-modal";
 import { BusRoutePickerModal, type BusRouteSelection } from "@/components/transit/bus-route-picker-modal";
 import { BUS_CITIES } from "@/components/transit/bus-cities";
 import { MemoEditorModal, type MemoDraft } from "@/components/transit/memo-editor-modal";
-import { CaptionImageEditorModal, type CaptionImageDraft, type CaptionImageInitial } from "@/components/transit/caption-image-editor-modal";
-import { HERO_BANNER_IMAGE_OPTIONS } from "@/components/transit/caption-image-options";
-import { CenterToast } from "@/components/transit/center-toast";
+import { EditablePageTitle } from "@/components/transit/editable-page-title";
 import { memoIconPath } from "@/components/transit/memo-icons";
 import { WeatherCarousel, WeatherCarouselSkeleton, type WeatherBlock } from "@/components/transit/weather-carousel";
 import { DividedRowsSkeleton } from "@/components/transit/skeleton";
 import { loadSkeletonCount, saveSkeletonCount } from "@/components/transit/skeleton-count";
 import { fetchTrainStationCities } from "@/lib/transit/train-cities-client";
-import { DividedCard, Field, FieldRow, Hint, IconButton, PageTitle, PrimaryButton, SelectButton } from "@/components/transit/ui";
+import { DividedCard, Field, FieldRow, Hint, IconButton, PrimaryButton, SelectButton } from "@/components/transit/ui";
 import { copy, intervalBadge, text } from "@/components/transit/theme";
 import { NotebookAvatar, NotebookPanel, NotebookSection, NotebookSheet, notebookRowClass } from "@/components/transit/notebook";
 import homeArt from "@/components/transit/page-art.module.css";
@@ -154,18 +152,6 @@ interface Memo {
 }
 const DEFAULT_HERO_DIALOGUE = ["下一站，準備出發！", "出門前別忘了看天氣。"];
 
-function heroDialogue(item: CaptionImageInitial): string {
-  return item.caption?.trim() || item.title?.trim() || "";
-}
-
-async function loadHeroBanners(): Promise<CaptionImageInitial[]> {
-  const response = await fetch("/api/transit/hero-banners");
-  if (!response.ok) throw Error("主視覺載入失敗");
-  const data: { items?: CaptionImageInitial[] } = await response.json();
-  if (!Array.isArray(data.items)) throw Error("主視覺載入失敗");
-  return data.items;
-}
-
 function formatRemindCountdown(remindAtIso: string): string {
   const diffMs = new Date(remindAtIso).getTime() - Date.now();
   if (diffMs <= 0) return "已逾期";
@@ -226,12 +212,6 @@ export function TransitHomeView() {
   // 最後只會顯示一段「還沒有備忘錄」文字，載入中卻先看到幾排骨架會很奇怪。
   const [memosSkeletonCount, setMemosSkeletonCount] = useState(0);
   const [memoEditorOpen, setMemoEditorOpen] = useState(false);
-  const [heroBanners, setHeroBanners] = useState<CaptionImageInitial[]>([]);
-  const [heroBannerIndex, setHeroBannerIndex] = useState<number | null>(null);
-  const [heroReady, setHeroReady] = useState(false);
-  const [heroLoadFailed, setHeroLoadFailed] = useState(false);
-  const [heroEditorOpen, setHeroEditorOpen] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
   // 日期欄位的初始值只在掛載那一刻算一次，分頁開著跨過半夜沒重新整理的話，日期會一直卡在
   // 「昨天」——除了搜尋當下會自動校正（見 searchTrains），分頁從背景切回來時也順便校正一次，
   // 不要讓使用者看到畫面上日期欄位顯示昨天的日期才覺得奇怪。只往前校正：使用者自己選了
@@ -270,65 +250,6 @@ export function TransitHomeView() {
       cancelled = true;
     };
   }, []);
-  // 每次進入首頁抽一組，畫面更新時維持該組。載入失敗時不讓空資料進入編輯流程。
-  useEffect(() => {
-    let cancelled = false;
-    loadHeroBanners()
-      .then((items) => {
-        if (cancelled) return;
-        setHeroBanners(items);
-        setHeroBannerIndex(items.length ? Math.floor(Math.random() * items.length) : null);
-        setHeroLoadFailed(false);
-        setHeroReady(true);
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setHeroLoadFailed(true);
-        setHeroReady(true);
-      });
-    return () => { cancelled = true; };
-  }, []);
-
-  async function openHeroEditor() {
-    if (!heroReady) return;
-    if (heroLoadFailed) {
-      setHeroReady(false);
-      try {
-        const items = await loadHeroBanners();
-        setHeroBanners(items);
-        setHeroBannerIndex(items.length ? Math.floor(Math.random() * items.length) : null);
-        setHeroLoadFailed(false);
-      } catch {
-        setToast("主視覺載入失敗，請稍後再試");
-        return;
-      } finally {
-        setHeroReady(true);
-      }
-    }
-    setHeroEditorOpen(true);
-  }
-
-  async function saveHeroBanners(drafts: CaptionImageDraft[]) {
-    const response = await fetch("/api/transit/hero-banners", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ items: drafts }),
-    });
-    if (!response.ok) throw Error("儲存失敗");
-    const data: { items?: CaptionImageInitial[] } = await response.json();
-    if (!Array.isArray(data.items)) throw Error("儲存失敗");
-
-    const editedIndex = drafts.findIndex((draft) => {
-      const original = heroBanners.find((item) => item.id === draft.id);
-      return !original || original.image !== draft.image || heroDialogue(original) !== draft.caption.trim();
-    });
-    const currentId = heroBannerIndex === null ? undefined : heroBanners[heroBannerIndex]?.id;
-    const currentIndex = data.items.findIndex((item) => item.id === currentId);
-    setHeroBanners(data.items);
-    setHeroBannerIndex(data.items.length ? (editedIndex >= 0 && editedIndex < data.items.length ? editedIndex : Math.max(currentIndex, 0)) : null);
-    setHeroEditorOpen(false);
-    setToast(copy.saved);
-  }
   // datetime-local 的值是瀏覽器所在時區的本地時間字串，沒有填就是空字串；送去 API 前
   // 轉成帶時區資訊的 ISO 字串（.toISOString()），這一步要在瀏覽器端做——伺服器收到裸的
   // "YYYY-MM-DDTHH:mm" 字串時是用伺服器自己的時區去解讀，跟使用者選的時間可能會對不上。
@@ -569,15 +490,9 @@ export function TransitHomeView() {
     });
     router.push(`/tools/transit/results?${qs.toString()}`);
   }
-  const todayHeroBanner = heroBannerIndex !== null ? heroBanners[heroBannerIndex] : null;
-  const selectedDialogue = todayHeroBanner ? heroDialogue(todayHeroBanner) : "";
-  const dialogue = todayHeroBanner ? (selectedDialogue ? [selectedDialogue] : []) : DEFAULT_HERO_DIALOGUE;
   return (
     <div className={`flex flex-col px-4 pb-6 pt-6 ${homeArt.pageBackground}`}>
-      <PageTitle image={heroReady ? (todayHeroBanner?.image ?? ICON_PATHS.heroMain) : undefined}
-        dialogue={heroReady ? dialogue : undefined}
-        actions={<IconButton icon="pen" tone="white" size={32} onClick={openHeroEditor} disabled={!heroReady} aria-label="編輯主視覺" />}
-      >搭乘車</PageTitle>
+      <EditablePageTitle page="home" title="搭乘車" defaultImage={ICON_PATHS.heroMain} defaultDialogue={DEFAULT_HERO_DIALOGUE} />
       <NotebookSheet bodyClassName="gap-6">
         {weatherReady ? <WeatherCarousel blocks={weatherBlocks} onEdit={openSettings} /> : <WeatherCarouselSkeleton count={weatherSkeletonCount} onEdit={openSettings} />}
         <NotebookSection title="行程查詢" aria-label="行程查詢">
@@ -815,14 +730,6 @@ export function TransitHomeView() {
           </DividedCard>
         </NotebookSection>
       </NotebookSheet>
-      {heroEditorOpen && <CaptionImageEditorModal
-        open={heroEditorOpen}
-        imageOptions={HERO_BANNER_IMAGE_OPTIONS}
-        initial={heroBanners}
-        onClose={() => setHeroEditorOpen(false)}
-        onSave={saveHeroBanners}
-      />}
-      {toast && <CenterToast message={toast} onDone={() => setToast(null)} />}
       <MemoEditorModal
         key={memoEditorOpen ? "memo-open" : "memo-closed"}
         open={memoEditorOpen}
