@@ -2,6 +2,7 @@
 
 import pageArt from "@/components/transit/page-art.module.css";
 import { NotebookAvatar, NotebookSheet, notebookRowClass } from "@/components/transit/notebook";
+import { ICON_PATHS } from "@/components/transit/icon-paths";
 
 import { useEffect, useState } from "react";
 import { BottomSheetModal } from "@/components/transit/bottom-sheet-modal";
@@ -70,7 +71,7 @@ function StationRow({
 }) {
   return (
     <div className={notebookRowClass}>
-      <NotebookAvatar icon="bicycle" />
+      <NotebookAvatar src={ICON_PATHS.navUbike} />
       <div className="min-w-0 flex-1">
         <p className={`truncate ${text.bodyStrong}`}>{station.name}</p>
         {distance && <p className={`mt-0.5 ${text.meta}`}>{distance}</p>}
@@ -234,9 +235,9 @@ export function UbikeView() {
       >
         Ubike
       </PageTitle>
+      <NotebookSheet bodyClassName="gap-3">
       {!nearbyActive && (
-        <div className="flex flex-col gap-3">
-          <Note>查詢站點位置，不含即時可借還車輛數。</Note>
+        <>
           {/* 11 個縣市橫向捲動要滑很長，而且不容易注意到還能往右滑；改成跟首頁日期／時間
               同一套「標籤＋按鈕開彈窗」寫法，點了跳出跟其他選擇器一樣的 BottomSheetModal，
               不用瀏覽器原生 <select>（展開樣式是系統內建的，跟這個 App 的視覺對不起來）。
@@ -250,10 +251,9 @@ export function UbikeView() {
               <TextInput type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="搜尋站名" className="px-3" />
             </Field>
           </FieldRow>
-        </div>
+          <Note>查詢站點位置，不含即時可借還車輛數。</Note>
+        </>
       )}
-      {nearbyError && <ErrorText center>{nearbyError}</ErrorText>}
-      <NotebookSheet>
       {nearbyActive ? (
         <div>
           <DividedCard>
@@ -326,6 +326,7 @@ export function UbikeView() {
       )}
 
       </NotebookSheet>
+      {nearbyError && <ErrorText center>{nearbyError}</ErrorText>}
       {/* 一個縣市動輒上百筆站點，捲到底下想回頂端重選縣市／搜尋時很需要這顆按鈕——
           跟搜尋結果頁、我的行程同一份共用元件。 */}
       <GoTopButton visible={(nearbyActive && (nearbyStations?.length ?? 0) > 0) || (!nearbyActive && (stations?.length ?? 0) > 0)} />

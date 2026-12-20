@@ -18,7 +18,7 @@ import { formatDuration, todayInTaipei, nowHHmmInTaipei } from "@/lib/transit/td
 import { routeBadgeStyle, etaLabel, etaToneStyle } from "@/components/transit/bus-route-picker-modal";
 import { fetchTrainStationCities } from "@/lib/transit/train-cities-client";
 import { Badge, ErrorText, Hint, IconButton, SegmentedTabs } from "@/components/transit/ui";
-import { copy, panel, paperShadow, text } from "@/components/transit/theme";
+import { copy, intervalBadge, panel, paperShadow, text } from "@/components/transit/theme";
 import { ResultCardSkeleton, StopCardSkeleton } from "@/components/transit/skeleton";
 import { loadSkeletonCount, saveSkeletonCount } from "@/components/transit/skeleton-count";
 
@@ -42,12 +42,13 @@ function trainNumberOf(code: string): string {
   return code.match(/\d+/)?.[0] ?? code;
 }
 
-// 火車不分車種（自強／莒光／區間...），車次號統一用這個樣式，不再逐車種配色。
-const TRAIN_BADGE_STYLE = "bg-[#EDEAFC] text-[#8477C2]";
+// 查詢頁右上角兩個操作使用相同的圓形底色與白色圖示。
+const RESULT_HEADER_ACTION = "grid size-8 shrink-0 place-items-center rounded-full bg-[#9A82C8] text-white";
 
+// 台鐵與高鐵的車號統一使用區間車色票。
 const MODE_STYLE: Record<Mode, string> = {
-  train: TRAIN_BADGE_STYLE,
-  thsr: "bg-[#F3E8FC] text-[#9A5FD6]",
+  train: intervalBadge,
+  thsr: intervalBadge,
   bus: "bg-[#E3F6EC] text-[#2FAE82]",
   metro: "bg-[#E6EEFC] text-[#4E7FE0]",
 };
@@ -611,14 +612,16 @@ export function ResultsView({
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {isBus && (
-              <IconButton icon="plus" tone="white" size={32} iconSize={13} onClick={() => setBusAddOpen(true)} aria-label={`加入${copy.tripItem}`} />
+              <button type="button" className={RESULT_HEADER_ACTION} onClick={() => setBusAddOpen(true)} aria-label={`加入${copy.tripItem}`}>
+                <FaIcon icon="plus" size={16} className="text-current" />
+              </button>
             )}
             <Link
               href={from === "trips" ? "/tools/transit/trips" : "/tools/transit"}
               aria-label={from === "trips" ? "返回我的行程" : "返回首頁"}
-              className="grid size-8 shrink-0 place-items-center rounded-full bg-white text-[#9A82C8]"
+              className={RESULT_HEADER_ACTION}
             >
-              <FaIcon icon="arrow-left" size={16} />
+              <FaIcon icon="arrow-left" size={16} className="text-current" />
             </Link>
           </div>
         </div>

@@ -87,8 +87,3 @@ export async function groupTraStationsByCity(): Promise<{ city: string; stations
   }
   return [...byCity.entries()].map(([city, cityStations]) => ({ city, stations: cityStations }));
 }
-
-export async function resolveTraStationId(name: string): Promise<string | undefined> {
-  const stations = await getTraStations();
-  return stations.find((s) => s.name === name)?.id;
-}

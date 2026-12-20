@@ -92,7 +92,6 @@ export function MemoEditorModal({
     <EditorSheet
       open={open}
       title={`編輯${copy.memo}`}
-      description="可以按住左邊的握把拖曳調整顯示順序。"
       onClose={onClose}
       onSave={() => onSave(items.filter((it) => it.content.trim()))}
     >

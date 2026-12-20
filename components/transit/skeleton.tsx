@@ -17,7 +17,7 @@ export function SkeletonBar({ width, height = 12, className = "" }: { width: num
 }
 
 /** 一列「圖示 ＋ 幾行文字」的骨架，給備忘錄／常用行程／設定頁的清單共用。 */
-export function ListRowSkeleton({ iconSize = 40, lines = 2 }: { iconSize?: number; lines?: number }) {
+function ListRowSkeleton({ iconSize = 40, lines = 2 }: { iconSize?: number; lines?: number }) {
   return (
     <div className="flex w-full items-center gap-2.25">
       <div

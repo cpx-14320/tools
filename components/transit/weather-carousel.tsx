@@ -125,7 +125,7 @@ function hasReading(reading?: WeatherReading | null): reading is WeatherReading 
 function WeatherCardSkeleton() {
   return (
     <div className="flex min-w-0 items-center gap-2">
-      <div className="size-8 shrink-0 animate-pulse rounded-lg bg-[#E4DBF9]" />
+      <div className="size-10 shrink-0 animate-pulse rounded-lg bg-[#E4DBF9]" />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <SkeletonBar width="72%" height={11} />
         <SkeletonBar width="54%" height={11} />
@@ -139,8 +139,8 @@ function WeatherCard({ block, reading }: { block: WeatherBlock; reading?: Weathe
   const icon = reading && weatherIcon(reading);
   return (
     <div className="flex min-w-0 items-center gap-2">
-      {icon ? <ImageSlot src={icon} alt={reading?.label ?? "天氣"} className="size-8 shrink-0 rounded-lg" />
-        : <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center text-xl text-[#9C94C4]">—</span>}
+      {icon ? <ImageSlot src={icon} alt={reading?.label ?? "天氣"} className="size-10 shrink-0 rounded-lg" />
+        : <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center text-xl text-[#9C94C4]">—</span>}
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className={`${text.meta} truncate`}>{block.city} {block.district}</p>
         <p className={text.meta}>降雨機率 {reading?.pop !== undefined ? `${reading.pop}%` : "—"}</p>
@@ -180,19 +180,27 @@ function WeatherSection({ date, onDetails, onEdit, children }: { date: string; o
   );
 }
 
-function WeatherDetails({ date, blocks, forecast, onClose }: { date: string; blocks: WeatherBlock[]; forecast: ForecastState; onClose: () => void }) {
+function WeatherDetails({ dates, index, onDateChange, blocks, forecast, onClose }: { dates: string[]; index: number; onDateChange: (index: number) => void; blocks: WeatherBlock[]; forecast: ForecastState; onClose: () => void }) {
+  const date = dates[index];
   const [regionId, setRegionId] = useState(blocks[0]?.id ?? "");
   const selected = blocks.find((b) => b.id === regionId) ?? blocks[0];
   const day = selected && forecast.data?.get(blockKey(selected.city, selected.district))?.days.find((d) => d.date === date);
   return (
     <BottomSheetModal open title="天氣詳情" onClose={onClose} bodyClassName="flex flex-col gap-3 px-5 py-4">
-      <p className={text.sectionTitle}>{forecastDateLabel(date)}</p>
       {blocks.length > 1 && (
         <div className="overflow-x-auto">
           <SegmentedTabs items={blocks.map((b) => ({ key: b.id, label: `${b.city} ${b.district}` }))} value={selected?.id ?? ""} onChange={setRegionId} />
         </div>
       )}
-      {selected && <p className={text.bodyStrong}>{selected.city} {selected.district}</p>}
+      <div className="flex items-center justify-between gap-2">
+        {selected && <p className={`min-w-0 ${text.bodyStrong}`}>{selected.city} {selected.district}</p>}
+        <div className="flex shrink-0 items-center gap-1">
+          <IconButton icon="chevron-left" size={28} iconSize={12} disabled={index === 0} onClick={() => onDateChange(index - 1)} aria-label="前一天" />
+          <span aria-live="polite" className={text.sectionTitle}>{forecastDateLabel(date)}</span>
+          <IconButton icon="chevron-right" size={28} iconSize={12} disabled={index === dates.length - 1} onClick={() => onDateChange(index + 1)} aria-label="後一天" />
+        </div>
+      </div>
+      <DayDots dates={dates} index={index} onChange={onDateChange} />
       <p className={text.note}>中央氣象署提供近一天逐時氣溫、近3天分時天氣，以及7天逐12小時預報。每小時顯示所屬預報時段，缺少資料以「—」表示</p>
       {forecast.data === null ? (
         <DividedCard>{Array.from({ length: 5 }, (_, i) => <div key={i} className="px-3 py-3"><WeatherCardSkeleton /></div>)}</DividedCard>
@@ -204,9 +212,9 @@ function WeatherDetails({ date, blocks, forecast, onClose }: { date: string; blo
             const tempTime = forecastPeriodLabel(reading.temperatureFrom, reading.temperatureTo);
             const rainTime = forecastPeriodLabel(reading.popFrom, reading.popTo);
             return (
-              <div key={reading.hour} className="flex items-start gap-2 px-3 py-2.5 text-xs">
-                <span className="w-11 shrink-0 pt-2 font-medium tabular-nums text-[#4A3B7C]">{String(reading.hour).padStart(2, "0")}:00</span>
-                {icon ? <ImageSlot src={icon} alt={reading.label ?? "天氣"} className="size-8 shrink-0" /> : <span className="size-8 shrink-0" />}
+              <div key={reading.hour} className="flex items-center gap-2 px-3 py-2.5 text-xs">
+                <span className="w-11 shrink-0 font-medium tabular-nums text-[#4A3B7C]">{String(reading.hour).padStart(2, "0")}:00</span>
+                {icon ? <ImageSlot src={icon} alt={reading.label ?? "天氣"} className="size-10 shrink-0" /> : <span className="size-10 shrink-0" />}
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <p className="text-[#4A3B7C]">{reading.label ?? "—"}{period && <span className="ml-1 text-[#9C94C4]">{period}</span>}</p>
                   {tempTime && (!reading.temperatureTo && tempTime !== `${String(reading.hour).padStart(2, "0")}:00` || reading.temperatureTo) && <p className={text.meta}>氣溫預報 {tempTime}</p>}
@@ -281,7 +289,7 @@ export function WeatherCarousel({ blocks, onEdit }: { blocks: WeatherBlock[]; on
           {forecast.failed && <Hint>部分天氣預報暫時無法取得，稍後自動更新</Hint>}
         </>
       )}
-      {detailsOpen && <WeatherDetails date={date} blocks={blocks} forecast={forecast} onClose={() => setDetailsOpen(false)} />}
+      {detailsOpen && <WeatherDetails dates={dates} index={index} onDateChange={setIndex} blocks={blocks} forecast={forecast} onClose={() => setDetailsOpen(false)} />}
     </WeatherSection>
   );
 }

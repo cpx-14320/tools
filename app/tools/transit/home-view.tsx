@@ -21,7 +21,7 @@ import { DividedRowsSkeleton } from "@/components/transit/skeleton";
 import { loadSkeletonCount, saveSkeletonCount } from "@/components/transit/skeleton-count";
 import { fetchTrainStationCities } from "@/lib/transit/train-cities-client";
 import { DividedCard, Field, FieldRow, Hint, IconButton, PageTitle, PrimaryButton, SelectButton } from "@/components/transit/ui";
-import { copy, text } from "@/components/transit/theme";
+import { copy, intervalBadge, text } from "@/components/transit/theme";
 import { NotebookAvatar, NotebookPanel, NotebookSection, NotebookSheet, notebookRowClass } from "@/components/transit/notebook";
 import homeArt from "@/components/transit/page-art.module.css";
 
@@ -166,22 +166,13 @@ async function loadHeroBanners(): Promise<CaptionImageInitial[]> {
   return data.items;
 }
 
-type RemindTone = "soon" | "later";
-// 跟我的行程頁面卡片徽章同一種「圓角淡色底」視覺語言。
-const REMIND_TONE_STYLE: Record<RemindTone, string> = {
-  soon: "bg-[#DFF4EB] text-[#2FAE82]",
-  later: "bg-[#F3EFFC] text-[#9C94C4]",
-};
-// remindAt 已經過去就算「soon」（用同一個醒目色調提示使用者已經逾期），24 小時內也算
-// soon，再久一點才轉成 later 那種比較不急迫的淡色。
-function formatRemindCountdown(remindAtIso: string): { text: string; tone: RemindTone } {
+function formatRemindCountdown(remindAtIso: string): string {
   const diffMs = new Date(remindAtIso).getTime() - Date.now();
-  if (diffMs <= 0) return { text: "已逾期", tone: "soon" };
+  if (diffMs <= 0) return "已逾期";
   const totalHours = Math.floor(diffMs / (60 * 60 * 1000));
   const days = Math.floor(totalHours / 24);
   const hours = totalHours % 24;
-  const label = days > 0 ? `還有 ${days} 天 ${hours} 小時` : `還有 ${hours} 小時`;
-  return { text: label, tone: days === 0 ? "soon" : "later" };
+  return days > 0 ? `還有 ${days} 天 ${hours} 小時` : `還有 ${hours} 小時`;
 }
 // 年月日格式跟 memo-editor-modal.tsx 選日期時顯示的 pickedDate.replaceAll("-", "/") 同一套
 // 斜線分隔慣例，不要另外發明一種格式；remindAt 存的是 UTC ISO 字串，直接餵進 Date 物件會
@@ -810,8 +801,8 @@ export function TransitHomeView() {
                       <p className={`truncate ${text.cardTitle}`}>{m.content}</p>
                       {m.remindAt && countdown && (
                         <div className="mt-1.5 flex items-center justify-between gap-2">
-                          <span className={`inline-block w-fit shrink-0 rounded-full px-2 py-0.5 font-medium ${text.micro} ${REMIND_TONE_STYLE[countdown.tone]}`}>
-                            {countdown.text}
+                          <span className={`inline-block w-fit shrink-0 rounded-full px-2 py-0.5 font-medium ${text.micro} ${intervalBadge}`}>
+                            {countdown}
                           </span>
                           <span className={`truncate ${text.micro} text-[#9C94C4]`}>{formatRemindDateTime(m.remindAt)}</span>
                         </div>

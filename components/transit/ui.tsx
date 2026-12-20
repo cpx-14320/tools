@@ -1,7 +1,7 @@
 "use client";
 
 import type { ButtonHTMLAttributes, CSSProperties, InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from "react";
-import { colors, gradient, panel, paperShadow, shadow, text } from "./theme";
+import { colors, intervalBadge, panel, paperShadow, shadow, text } from "./theme";
 import { FaIcon } from "./fa-icon";
 import { ImageSlot } from "./image-slot";
 import { CharacterBubble } from "./character-bubble";
@@ -61,7 +61,7 @@ export function SectionTitle({
 }
 
 /** 欄位小標（縣市、日期、時間、分類名稱…）。 */
-export function FieldLabel({ children }: { children: ReactNode }) {
+function FieldLabel({ children }: { children: ReactNode }) {
   return <span className={text.label}>{children}</span>;
 }
 
@@ -206,7 +206,7 @@ export function AddButton({ children, className = "", ...rest }: { children: Rea
  * 圓形圖示按鈕。三種底色：
  * - `plain`：沒有底色，直接畫在內容上（區塊標題旁的編輯筆）。
  * - `soft`：淡紫底（班次卡片的「＋」）。
- * - `white`：白底（結果頁標題列的返回／加入、主視覺右上角的編輯）。
+ * - `white`：半透明白底（首頁主視覺編輯及交換站點）。
  */
 export function IconButton({
   icon,
@@ -224,7 +224,7 @@ export function IconButton({
 } & ButtonBaseProps) {
   const toneCls =
     tone === "soft"
-      ? "bg-[#F3EFFC] text-[#9A82C8]"
+      ? intervalBadge
       : tone === "white"
         ? "border border-[#D5C7ED] bg-white/80 text-[#9A82C8] shadow-sm backdrop-blur"
         : "text-[#9A82C8]";
@@ -235,7 +235,7 @@ export function IconButton({
       style={{ width: size, height: size }}
       {...rest}
     >
-      <FaIcon icon={icon} size={iconSize} className="text-[#9A82C8]" />
+      <FaIcon icon={icon} size={iconSize} className="text-current" />
     </button>
   );
 }
@@ -511,6 +511,3 @@ export function DragHandle({
     </button>
   );
 }
-
-/** 顏色 token 也一起 re-export，少數真的需要行內樣式（漸層、陰影）的地方才用。 */
-export { colors, gradient, shadow, text };

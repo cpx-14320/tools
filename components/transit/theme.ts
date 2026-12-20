@@ -17,62 +17,24 @@ export const colors = {
   ink: "#4A3B7C",
   /** 次要說明文字、欄位小標 */
   muted: "#9C94C4",
-  /** 更淡的輔助文字：空狀態、載入中、列表附註 */
-  faint: "#9C94C4",
-  /** placeholder、箭頭等「還沒填 / 純裝飾」的文字 */
-  placeholder: "#C7BFE6",
   /** 一般邊框（輸入框、下拉選單、彈窗標題列分隔線） */
   border: "#D5C7ED",
-  /** 卡片內部的淡分隔線 */
-  borderSoft: "#F2EEFA",
-  /** 虛線「新增」按鈕的邊框 */
-  borderDashed: "#C7BFE6",
   /** 淡紫底：pill 選單底、hover 底、列尾小按鈕底 */
   surfaceSoft: "#F3EFFC",
-  /** 選中態底色（車種分頁、今天的日期） */
-  surfaceActive: "#EFEAFC",
   /** 更淡的 hover 底（清單列） */
   surfaceHover: "#F8F6FD",
   /** 品牌紫 */
   brand: "#9A82C8",
-  /** 品牌紫漸層亮端 */
+  /** 主要行動按鈕底色 */
   brandLight: "#8A7CEE",
-  primaryEnd: "#B38CFF",
   /** 骨架灰（淡紫） */
   skeleton: "#E4DBF9",
-  positive: "#2FAE82",
-  positiveBg: "#E3F6EC",
-  warning: "#D97A3D",
-  warningBg: "#FDE7D8",
   negative: "#D1517E",
-  negativeBg: "#FDEEF0",
-} as const;
-
-export const gradient = {
-  /** 主要行動按鈕（搜尋班次、儲存、確定）的漸層 */
-  primary: `linear-gradient(90deg, ${colors.brandLight}, ${colors.primaryEnd})`,
 } as const;
 
 export const shadow = {
-  /** 清單卡片 */
-  card: "0 6px 20px -8px rgba(154,130,200,0.2)",
-  /** 班次卡片（比清單卡片再深一點） */
-  cardStrong: "0 6px 20px -8px rgba(154,130,200,0.25)",
   /** 主要行動按鈕 */
   cta: "0 8px 20px -6px rgba(154,130,200,0.6)",
-  /** 分頁選中態的小陰影 */
-  pill: "0 2px 8px -2px rgba(154,130,200,0.4)",
-  /** 浮起的圓形小按鈕（交換站點） */
-  float: "0 4px 12px -4px rgba(154,130,200,0.4)",
-} as const;
-
-export const radius = {
-  /** 輸入框、下拉選單、清單卡片 */
-  field: "rounded-2xl",
-  /** 班次卡片、彈窗外框 */
-  card: "rounded-[1.5rem]",
-  /** 圓角藥丸（按鈕、徽章、分頁） */
-  pill: "rounded-full",
 } as const;
 
 /**
@@ -81,10 +43,8 @@ export const radius = {
  *
  * | token         | 大小        | 用在什麼 |
  * | ------------- | ----------- | -------- |
- * | heroTitle     | 24px bold   | 首頁主視覺大標 |
  * | pageTitle     | 20px bold   | 每一頁最上方的 h1（我的行程／Ubike／設定） |
  * | sectionTitle  | 14px semi   | 頁面內的區塊標題（備忘錄、分類名稱） |
- * | body          | 14px        | 清單主要內容、欄位裡選到的值 |
  * | label         | 12px medium | 欄位小標（縣市、日期、時間） |
  * | note          | 12px        | 備註說明（真的在解釋一件事的句子） |
  * | hint          | 12px faint  | 空狀態、載入中、查無資料 |
@@ -97,11 +57,9 @@ export const radius = {
  * 12px 的 hint。
  */
 export const text = {
-  heroTitle: "text-2xl font-bold leading-snug",
   pageTitle: "text-xl font-bold text-[#4A3B7C]",
   sectionTitle: "text-sm font-bold [.transit-modal_&]:font-medium text-[#4A3B7C]",
   cardTitle: "text-sm font-medium text-[#4A3B7C]",
-  body: "text-sm text-[#4A3B7C]",
   bodyStrong: "text-sm font-medium text-[#4A3B7C]",
   label: "text-xs font-medium text-[#4A3B7C]",
   note: "text-xs text-[#9C94C4]",
@@ -113,6 +71,9 @@ export const text = {
   placeholder: "text-sm text-[#C7BFE6]",
 } as const;
 
+/** 區間車種、行程按鈕及備忘錄倒數共用淡紫色。 */
+export const intervalBadge = "bg-[#EDEAFC] text-[#8477C2]";
+
 /** 紙張上的內容卡片與資料列共用記帳本的陰影。 */
 export const paperShadow = "shadow-[0_3px_0_#DED1F1,0_7px_14px_-9px_#7E659C4D]";
 
@@ -120,17 +81,6 @@ export const paperShadow = "shadow-[0_3px_0_#DED1F1,0_7px_14px_-9px_#7E659C4D]";
 export const panel = {
   base: "flex min-w-0 flex-col gap-3 rounded-[12px_13px_14px_12px] border border-[#D5C7ED] bg-white p-3",
   row: "rounded-[12px_13px_14px_12px] border border-[#D5C7ED] bg-white",
-} as const;
-
-export const spacing = {
-  /** 圖示格、徽章這種本來就密集的排列 */
-  tight: "gap-2",
-  /** 清單卡片之間 */
-  list: "gap-2.5",
-  /** 表單欄位之間 */
-  field: "gap-3",
-  /** 頁面區塊之間 */
-  section: "gap-5",
 } as const;
 
 /**

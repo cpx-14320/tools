@@ -56,7 +56,7 @@ export function forecastDateLabel(date: string): string {
   return `${parsed.getUTCMonth() + 1}/${parsed.getUTCDate()}(${"日一二三四五六"[parsed.getUTCDay()]})`;
 }
 
-export function forecastHourLabel(value: string): string {
+function forecastHourLabel(value: string): string {
   const instant = Date.parse(value);
   return Number.isFinite(instant) ? new Date(instant + TAIPEI_OFFSET).toISOString().slice(11, 16) : "";
 }

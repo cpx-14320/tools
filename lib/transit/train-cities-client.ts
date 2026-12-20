@@ -33,9 +33,3 @@ export function fetchTrainStationCities(): Promise<TrainStationCities> {
     });
   return pending;
 }
-
-/** 這個站名屬於哪個縣市；查不到回 undefined，由呼叫端決定要怎麼退回。 */
-export async function resolveTrainStationCity(stationName: string): Promise<string | undefined> {
-  const { byCity } = await fetchTrainStationCities();
-  return Object.keys(byCity).find((city) => byCity[city].includes(stationName));
-}
